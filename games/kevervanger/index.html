@@ -89,7 +89,7 @@ button.link:active{transform:none}
     <div class="panel">
       <h1>Kevervanger</h1>
       <p>Vlieg met je schip door het veld en schiet muren. Een muur groeit vanuit je schip naar twee kanten. Haalt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld. Raakt een kever de muur voor hij af is, dan is de hele muur weg en ben je een leven kwijt.</p>
-      <p class="small">Kevers in dat stuk sterven en laten soms een power-up vallen. Haal het doelpercentage of ruim alle kevers op. Pas op voor de wachters op de rand: die schieten op je muur.</p>
+      <p class="small">Kevers in dat stuk sterven en laten soms een power-up vallen. Haal het doelpercentage om door te gaan, ook als alle kevers al weg zijn. Pas op voor de wachters op de rand: die schieten op je muur.</p>
       <p class="small"><b>Telefoon:</b> sleep om te vliegen, kies Liggend of Staand en tik op Schiet.<br><b>Computer:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
       <button id="go">Start level 1</button>
@@ -134,7 +134,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=9.1"></script>
+<script src="../../version.js?v=9.2"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -505,7 +505,7 @@ function killGuard(s){
 }
 function checkWin(){
   if(state!=='play')return;
-  if(claimed/playable*100>=L.doel||bugs.length===0)levelClear();
+  if(claimed/playable*100>=L.doel)levelClear();
 }
 
 function usePower(type){
