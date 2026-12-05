@@ -88,7 +88,7 @@ button.link:active{transform:none}
   <div class="overlay" id="start">
     <div class="panel">
       <h1>Kevervanger</h1>
-      <p>Vlieg met je schip door het veld en schiet muren. Een muur groeit vanuit je schip naar twee kanten. Haalt hij aan beide kanten de wand zonder dat een kever hem raakt, dan wordt het kleinste stuk gevuld.</p>
+      <p>Vlieg met je schip door het veld en schiet muren. Een muur groeit vanuit je schip naar twee kanten. Haalt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld. Raakt een kever de muur voor hij af is, dan is de hele muur weg en ben je een leven kwijt.</p>
       <p class="small">Kevers in dat stuk sterven en laten soms een power-up vallen. Haal het doelpercentage of ruim alle kevers op. Pas op voor de wachters op de rand: die schieten op je muur.</p>
       <p class="small"><b>Telefoon:</b> sleep om te vliegen, kies Liggend of Staand en tik op Schiet.<br><b>Computer:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
@@ -134,7 +134,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=9.0"></script>
+<script src="../../version.js?v=9.1"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -391,45 +391,30 @@ function shoot(o){
   wall={ox,oy,o,acc:0,hurt:false,arms:d.map(([dx,dy])=>({dx,dy,x:ox,y:oy,cells:[],done:false,dead:false}))};
   beep(660,0.06,'square',0.05,1.6);
 }
-function armsLeft(){return wall?wall.arms.filter(a=>!a.done&&!a.dead):[]}
+function armsLeft(){return wall?wall.arms.filter(a=>!a.done):[]}
+// alle vakjes van de muur in aanbouw (het middenvakje en beide kanten)
+function wallCells(){return wall?[I(wall.ox,wall.oy),...wall.arms[0].cells,...wall.arms[1].cells]:[]}
+// een kant raakt de rand; pas als beide kanten klaar zijn, wordt de muur vast
 function finishArm(a){
   a.done=true;
-  let n=a.cells.length;
-  for(const i of a.cells)g[i]=1;
-  if(g[I(wall.ox,wall.oy)]===2){g[I(wall.ox,wall.oy)]=1;n++;}
-  const w=wall;
-  if(!armsLeft().length)wall=null;
-  claim(n);
-  if(wall===w&&!armsLeft().length)wall=null;
+  if(armsLeft().length)return;
+  const cells=wallCells();
+  for(const i of cells)g[i]=1;
+  wall=null;
+  claim(cells.length);
 }
-function breakArm(a){
-  if(a.done||a.dead)return;
-  a.dead=true;
-  for(const i of a.cells)g[i]=0;
-  const other=wall.arms.find(b=>b!==a);
-  if(other.dead&&g[I(wall.ox,wall.oy)]===2)g[I(wall.ox,wall.oy)]=0;
-  shake=.8;
-  const tip=a.cells.length?a.cells[a.cells.length-1]:I(wall.ox,wall.oy);
-  booms.push({x:tip%cols+.5,y:(tip/cols|0)+.5,t:0,r:3,color:'#7ef0ff'});
-  const first=!wall.hurt;
-  wall.hurt=true;
-  const otherDone=other.done;
-  if(!armsLeft().length)wall=null;
-  if(first)loseLife('Muur kapot!');
-  if(otherDone&&state==='play')claim(0);
-  dirty=true;
-}
-// welke takken horen bij dit muurvakje? (het middenvakje hoort bij beide)
-function armsAt(i){
-  if(!wall)return [];
-  if(i===I(wall.ox,wall.oy))return armsLeft();
-  return armsLeft().filter(a=>a.cells.includes(i));
+// geraakt voor hij af is: de hele muur verdwijnt en je bent een leven kwijt
+function breakWall(cx,cy){
+  if(!wall)return;
+  for(const i of wallCells())if(g[i]===2)g[i]=0;
+  wall=null;shake=.8;dirty=true;
+  booms.push({x:cx+.5,y:cy+.5,t:0,r:3,color:'#7ef0ff'});
+  loseLife('Muur kapot!');
 }
 function hitWallCell(cx,cy){
-  if(effects.sterk>0)return false;
-  const list=armsAt(I(cx,cy));
-  for(const a of list)if(wall)breakArm(a);
-  return list.length>0;
+  if(effects.sterk>0||!wall)return false;
+  breakWall(cx,cy);
+  return true;
 }
 
 function growWall(dt){
@@ -440,7 +425,7 @@ function growWall(dt){
     wall.acc-=1;
     for(const a of wall.arms.slice()){
       if(!wall||state!=='play')return;
-      if(a.done||a.dead)continue;
+      if(a.done)continue;
       const nx=a.x+a.dx, ny=a.y+a.dy, v=at(nx,ny);
       if(solid(v)){finishArm(a);continue;}
       g[I(nx,ny)]=2;a.cells.push(I(nx,ny));a.x=nx;a.y=ny;
@@ -555,8 +540,7 @@ function loseLife(text){
 function levelClear(){
   state='clear';
   if(wall){
-    for(const a of wall.arms)if(!a.done&&!a.dead)for(const i of a.cells)g[i]=0;
-    if(g[I(wall.ox,wall.oy)]===2)g[I(wall.ox,wall.oy)]=0;
+    for(const i of wallCells())if(g[i]===2)g[i]=0;
     wall=null;dirty=true;
   }
   const pct=claimed/playable*100;
