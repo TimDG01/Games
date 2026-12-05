@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
 <style>
-/* Layout: balk met score/level/levens bovenaan, speelveld eronder, panelen erover */
+/* Layout: balk met score/level/levens bovenaan, speelveld in het midden, knoppen onderaan, panelen erover */
 :root{
   --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
@@ -30,11 +30,18 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .pause{border:0;padding:0;font-family:var(--body);font-weight:600;font-size:15px;cursor:pointer;box-shadow:none}
 .pause:active{transform:none;box-shadow:none}
 .home:focus-visible,.pause:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;color:var(--muted);
-  font-size:13px;letter-spacing:.06em;pointer-events:none;transition:opacity .4s;padding:0 16px}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(11,15,29,.62);overflow:auto}
+/* onderbalk: twee schietknoppen en de actieve power-ups */
+.ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0 auto;max-width:560px;padding:0 12px;
+  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.ctl button.fire{font-family:var(--body);font-weight:600;font-size:15px;padding:12px 6px;color:var(--fg);background:#26305a;border:2px solid #3a4680;
+  box-shadow:0 4px 0 #0b0f1d;touch-action:none}
+.ctl button.fire[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.ctl button.fire b{font-size:20px;display:block;line-height:1}
+#fx{font-size:12px;color:var(--muted);text-align:center;min-width:70px;line-height:1.3}
+#fx .good{color:#7bd88f} #fx .bad{color:#ff7a8a}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(11,15,29,.62);overflow:auto;z-index:4}
 .overlay[hidden]{display:none}
-.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:24px 20px;max-width:340px;width:100%;text-align:center;
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:22px 18px;max-width:360px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--bg-deep)}
 .panel h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.05;margin:0;text-wrap:balance}
 .panel p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
@@ -46,13 +53,15 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
 button.link:active{transform:none}
-.lvl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.lvl button{font-family:var(--body);font-weight:600;font-size:14px;padding:7px 0;color:var(--fg);background:transparent;border:2px solid #2f3860;box-shadow:none}
+.lvl{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-height:190px;overflow:auto;padding:2px}
+.lvl button{font-family:var(--body);font-weight:600;font-size:12px;padding:6px 0;color:var(--fg);background:transparent;border:1px solid #2f3860;box-shadow:none;border-radius:3px}
 .lvl button:active{transform:none}
 .lvl button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
-.lvl button:disabled{opacity:.3;cursor:default}
+.lvl button:disabled{opacity:.28;cursor:default}
 .lvl button.done{border-color:#4a7a5a}
-.small{font-size:13px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;text-align:left;font-size:13px;color:var(--muted);align-items:center}
+.legend i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:600;color:#0b0f1d}
 </style>
 </head><body>
 
@@ -67,16 +76,30 @@ button.link:active{transform:none}
     <button class="pause" id="pausebtn" aria-label="Pauze">&#10074;&#10074;</button>
     <button class="sndbtn" aria-label="Geluid aan of uit"></button>
   </div>
-  <div class="hint" id="hint">Sleep met je vinger om te bewegen &middot; pijltjestoetsen op de computer</div>
+  <div class="ctl" id="ctl">
+    <button class="fire" id="fireh" aria-pressed="true"><b>&#8596;</b>Liggend</button>
+    <div id="fx"></div>
+    <button class="fire" id="firev" aria-pressed="false"><b>&#8597;</b>Staand</button>
+  </div>
 
   <div class="overlay" id="start">
     <div class="panel">
       <h1>Kevervanger</h1>
-      <p>Het ruimtestation zit vol kevers. Vlieg met je drone over de rand en trek lijnen door het open veld. Sluit je een stuk af, dan is het van jou.</p>
-      <p class="small">Raakt een kever je lijn, of haalt een rode vonk je in, dan ben je een leven kwijt. Sluit je een kever op in een klein vak, dan heb je hem gevangen. Haal het doelpercentage om door te gaan.</p>
+      <p>Vlieg met je schip door het veld en schiet muren. Een muur groeit vanuit je schip naar twee kanten. Haalt hij de wand zonder dat een kever hem raakt, dan is het stuk zonder kevers van jou.</p>
+      <p class="small">Sluit je een kever op in een klein stuk, dan is hij weg en laat hij soms een power-up vallen. Haal het doelpercentage of ruim alle kevers op. Pas op voor de wachters op de rand: die schieten op je muur.</p>
+      <p class="small"><b>Telefoon:</b> sleep om te vliegen, tik op Liggend of Staand om te schieten.<br><b>Computer:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
       <button id="go">Start level 1</button>
+      <button class="link" id="legendbtn">Power-ups uitleg</button>
       <div class="ver">Versie <span id="ver"></span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="legend" hidden>
+    <div class="panel">
+      <h1>Power-ups</h1>
+      <div class="legend" id="legendlist"></div>
+      <button id="legendok">Terug</button>
     </div>
   </div>
 
@@ -108,47 +131,62 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=8.8"></script>
+<script src="../../version.js?v=8.9"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 /* ---------- levels ----------
-   30 levels die steeds lastiger worden: meer en snellere kevers, vonken op de rand,
-   een hoger doel en rotsblokken in het veld. */
+   100 levels die steeds lastiger worden: meer en snellere kevers, wachters op de rand die schieten,
+   kevers die je achtervolgen, een hoger doel en rotsblokken in het veld. */
+const MAXLEVEL=100;
 const ROCKS={
   midden:[[.40,.42,.60,.58]],
   pilaren:[[.22,.24,.30,.31],[.70,.24,.78,.31],[.22,.69,.30,.76],[.70,.69,.78,.76]],
-  balk:[[.28,.485,.72,.515]],
-  stippen:[.25,.5,.75].flatMap(a=>[.25,.5,.75].map(b=>[a-.025,b-.02,a+.025,b+.02])),
-  muren:[[.12,.32,.46,.35],[.54,.65,.88,.68]],
-  kruis:[[.47,.30,.53,.70],[.30,.48,.70,.52]],
-  hoeken:[[.15,.15,.25,.21],[.75,.15,.85,.21],[.15,.79,.25,.85],[.75,.79,.85,.85]],
+  balk:[[.28,.48,.72,.52]],
+  stippen:[.25,.5,.75].flatMap(a=>[.25,.5,.75].map(b=>[a-.03,b-.025,a+.03,b+.025])),
+  muren:[[.12,.32,.46,.36],[.54,.64,.88,.68]],
+  kruis:[[.46,.30,.54,.70],[.30,.47,.70,.53]],
+  hoeken:[[.15,.15,.26,.22],[.74,.15,.85,.22],[.15,.78,.26,.85],[.74,.78,.85,.85]],
+  trap:[[.15,.25,.35,.29],[.40,.45,.60,.49],[.65,.65,.85,.69]],
 };
-const ROCKORDER=['midden','pilaren','balk','stippen','muren','kruis','hoeken'];
+const ROCKORDER=Object.keys(ROCKS);
 const HUES=[150,195,265,320,30,95,215,0,175,45];
 const LEVELS=[];
-for(let n=1;n<=30;n++){
+for(let n=1;n<=MAXLEVEL;n++){
   LEVELS.push({
     n,
-    kevers:Math.min(1+Math.floor(n/4),6),
-    wespen:n>=8?Math.min(1+Math.floor((n-8)/6),4):0,
-    reuzen:(n%5===0||n>=22)?1+(n>=28?1:0):0,
-    vonken:n>=3?Math.min(1+Math.floor((n-3)/7),4):0,
-    doel:Math.min(80,68+Math.floor(n/2.5)),
-    speed:1+(n-1)*0.03,
-    rocks:n%3===0?ROCKORDER[(n/3-1)%ROCKORDER.length]:null,
+    kevers:Math.min(2+Math.floor(n/6),7),
+    wespen:n>=5?Math.min(1+Math.floor((n-5)/10),4):0,
+    reuzen:n%5===0?1+(n>=50?1:0):(n>=40&&n%2===0?1:0),
+    jagers:n>=15?Math.min(1+Math.floor((n-15)/20),3):0,
+    wachters:n>=8?Math.min(1+Math.floor((n-8)/12),4):0,
+    doel:Math.min(85,70+Math.floor(n/7)),
+    speed:1+Math.min(0.9,(n-1)*0.011),
+    vuur:Math.max(1.1,3.2-n*0.022),
+    rocks:n%4===0?ROCKORDER[(n/4-1)%ROCKORDER.length]:null,
     hue:HUES[(n-1)%HUES.length],
   });
 }
+
+/* ---------- power-ups ---------- */
+const POWERS={
+  raket:{good:true, color:'#7bd88f',letter:'R',name:'Raketten',desc:'schieten de twee dichtstbijzijnde kevers kapot'},
+  bom:{good:true, color:'#ffd35c',letter:'B',name:'Bom',desc:'blaast alle vijanden rond je schip weg'},
+  snel:{good:true, color:'#7ef0ff',letter:'S',name:'Snelle muur',desc:'je muren groeien 15 seconden dubbel zo snel',time:15},
+  sterk:{good:true, color:'#b48cff',letter:'P',name:'Pantser',desc:'12 seconden kan niets je muur breken',time:12},
+  traag:{good:false,color:'#ff7a8a',letter:'T',name:'Trage muur',desc:'je muren groeien 12 seconden half zo snel',time:12},
+  wild:{good:false,color:'#ff5a5a',letter:'W',name:'Wilde kevers',desc:'de kevers zijn 10 seconden extra snel',time:10},
+};
+const POWERBAG=['raket','raket','bom','snel','snel','sterk','sterk','traag','wild'];
 
 /* ---------- opslag ---------- */
 const store={
   get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 };
-let unlocked=Math.max(1,Math.min(30,+store.get('kevervanger-unlocked',1)||1));
+let unlocked=Math.max(1,Math.min(MAXLEVEL,+store.get('kevervanger-unlocked',1)||1));
 let best=+store.get('kevervanger-best',0)||0;
 let chosen=Math.max(1,Math.min(unlocked,+store.get('kevervanger-level',unlocked)||unlocked));
 
@@ -164,18 +202,19 @@ function beep(f,d=0.09,type='triangle',v=0.1,slide=0){
 }
 
 /* ---------- veld ----------
-   g: 0 = open ruimte, 1 = van jou, 2 = je lijn die je nu trekt, 3 = rots */
+   g: 0 = open ruimte, 1 = van jou (dicht), 2 = muur die nog groeit, 3 = rots */
 let W,H,dpr,cols=0,rows=0,cell=10,fx=0,fy=0;
 let g=null, L=null, level=1, lives=3, score=0, state='menu';
 let playable=1, claimed=0;
-let player, trail=[], trailStart=null, still=0, fuse=0, inv=0, pAcc=0;
-let bugs=[], sparks=[], floats=[], flash=null, flashT=0, shake=0, dirty=true;
+let ship, orient='h', wall=null, inv=0;
+let bugs=[], guards=[], shots=[], items=[], booms=[], floats=[], flash=null, flashT=0, shake=0, dirty=true;
+let effects={};   // naam -> resterende tijd
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.3,p:Math.random()*6}));
 const layer=document.createElement('canvas'), lctx=layer.getContext('2d');
 
 function fieldBox(){
-  const top=$('top').getBoundingClientRect().bottom+10;
-  const bottom=$('hint').getBoundingClientRect().top-6;
+  const top=$('top').getBoundingClientRect().bottom+8;
+  const bottom=$('ctl').getBoundingClientRect().top-8;
   return {top,aw:W-20,ah:Math.max(100,bottom-top)};
 }
 function resize(){
@@ -192,43 +231,61 @@ function resize(){
 addEventListener('resize',resize);
 function chooseGrid(){
   W=innerWidth;H=innerHeight;
-  const b=fieldBox(), c=Math.sqrt(b.aw*b.ah/4400);
-  cols=Math.max(36,Math.min(90,Math.round(b.aw/c)));
-  rows=Math.max(36,Math.min(96,Math.round(b.ah/c)));
+  const b=fieldBox(), c=Math.sqrt(b.aw*b.ah/2600);
+  cols=Math.max(30,Math.min(72,Math.round(b.aw/c)));
+  rows=Math.max(30,Math.min(80,Math.round(b.ah/c)));
 }
 
 const I=(x,y)=>y*cols+x;
 const at=(x,y)=>(x<0||y<0||x>=cols||y>=rows)?1:g[I(x,y)];
+const solid=v=>v===1||v===3;
 function isEdge(x,y){
-  if(at(x,y)!==1||x<0||y<0||x>=cols||y>=rows)return false;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-    const v=at(x+dx,y+dy); if(v===0||v===2)return true;
-  }
+  if(x<0||y<0||x>=cols||y>=rows||g[I(x,y)]!==1)return false;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const v=at(x+dx,y+dy);if(v===0||v===2)return true;}
   return false;
 }
-// dichtstbijzijnde randvakje (via vakjes die van jou zijn)
-function nearestEdge(x,y){
-  if(isEdge(x,y))return {x,y};
-  const seen=new Uint8Array(cols*rows), q=[[x,y]]; seen[I(x,y)]=1;
+// dichtstbijzijnde vakje dat aan een voorwaarde voldoet (zoekt in ringen over het hele veld)
+function nearest(x,y,test){
+  if(x<0||y<0||x>=cols||y>=rows)return null;
+  const seen=new Uint8Array(cols*rows), q=[[x,y]];
+  seen[I(x,y)]=1;
   for(let h=0;h<q.length;h++){
     const [cx,cy]=q[h];
+    if(test(cx,cy))return {x:cx,y:cy};
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const nx=cx+dx,ny=cy+dy;
       if(nx<0||ny<0||nx>=cols||ny>=rows||seen[I(nx,ny)])continue;
-      seen[I(nx,ny)]=1;
-      if(g[I(nx,ny)]!==1)continue;
-      if(isEdge(nx,ny))return {x:nx,y:ny};
-      q.push([nx,ny]);
+      seen[I(nx,ny)]=1;q.push([nx,ny]);
     }
   }
   return null;
 }
+function boxAny(x,y,r,test){
+  const x0=Math.floor(x-r),x1=Math.floor(x+r-1e-6),y0=Math.floor(y-r),y1=Math.floor(y+r-1e-6);
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)if(test(at(cx,cy),cx,cy))return true;
+  return false;
+}
+
+/* ---------- vijanden ---------- */
+const BUGTYPES={
+  kever:{r:.8,speed:6.5,color:'#7bd88f',dark:'#3f8f55'},
+  wesp:{r:.6,speed:9.5,color:'#ffd35c',dark:'#a8801d'},
+  reus:{r:1.6,speed:4.2,color:'#ff6fa8',dark:'#a3356a'},
+  jager:{r:.85,speed:5,color:'#b48cff',dark:'#6a46b8'},
+};
+function makeBug(type,avoid){
+  const T=BUGTYPES[type];
+  let x,y,tries=0;
+  do{
+    x=2+T.r+Math.random()*(cols-4-2*T.r); y=2+T.r+Math.random()*(rows-4-2*T.r); tries++;
+  }while(tries<500&&(boxAny(x,y,T.r+.5,v=>v!==0)||(avoid&&Math.hypot(x-avoid.x,y-avoid.y)<10)));
+  const a=(Math.floor(Math.random()*4)*90+25+Math.random()*40)*Math.PI/180;
+  const sp=T.speed*(L?L.speed:1);
+  return {type,x,y,r:T.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,sp,turn:1+Math.random()*2,ph:Math.random()*9};
+}
 
 /* ---------- level opbouwen ---------- */
-function startLevel(n){
-  level=n; L=LEVELS[n-1];
-  store.set('kevervanger-level',n);
-  chooseGrid(); resize();
+function buildField(){
   g=new Uint8Array(cols*rows);
   for(let x=0;x<cols;x++){g[I(x,0)]=1;g[I(x,rows-1)]=1;}
   for(let y=0;y<rows;y++){g[I(0,y)]=1;g[I(cols-1,y)]=1;}
@@ -239,102 +296,155 @@ function startLevel(n){
   }
   playable=0; for(let i=0;i<g.length;i++)if(g[i]===0)playable++;
   claimed=0;
-  player={x:cols>>1,y:rows-1,drawing:false,dir:null};
-  trail=[];trailStart=null;still=0;fuse=0;inv=1.5;pAcc=0;
-  floats=[];flash=null;flashT=0;shake=0;
+}
+function startLevel(n){
+  level=n; L=LEVELS[n-1];
+  store.set('kevervanger-level',n);
+  chooseGrid(); resize(); buildField();
+  // schip in het midden, of het dichtstbijzijnde open plekje
+  const s=nearest(cols>>1,rows>>1,(x,y)=>!boxAny(x+.5,y+.5,.9,v=>v!==0));
+  ship={x:s.x+.5,y:s.y+.5,r:.75};
+  wall=null;inv=2;effects={};mouseAim=null;
+  shots=[];items=[];booms=[];floats=[];flash=null;flashT=0;shake=0;
   bugs=[];
-  const add=(type,count)=>{for(let k=0;k<count;k++)bugs.push(makeBug(type))};
-  add('reus',L.reuzen); add('kever',L.kevers); add('wesp',L.wespen);
-  sparks=[];
-  for(let k=0;k<L.vonken;k++){
-    const x=Math.floor(cols*(0.2+0.6*Math.random()));
-    sparks.push({x,y:0,dx:k%2?1:-1,dy:0,acc:-k*0.6});
+  const add=(type,count)=>{for(let k=0;k<count;k++)bugs.push(makeBug(type,ship))};
+  add('reus',L.reuzen); add('kever',L.kevers); add('wesp',L.wespen); add('jager',L.jagers);
+  guards=[];
+  for(let k=0;k<L.wachters;k++){
+    const side=k%4, f=0.25+0.5*Math.random();
+    const p=[[Math.floor(cols*f),0],[cols-1,Math.floor(rows*f)],[Math.floor(cols*f),rows-1],[0,Math.floor(rows*f)]][side];
+    guards.push({x:p[0],y:p[1],dx:side%2?0:1,dy:side%2?1:0,acc:0,fire:L.vuur*(0.5+Math.random()),ph:Math.random()*9});
   }
-  hud(); dirty=true; state='play';
-  $('start').hidden=$('clear').hidden=$('over').hidden=$('paused').hidden=true;
+  hud(); fxHud(); dirty=true; state='play';
+  for(const id of ['start','clear','over','paused','legend'])$(id).hidden=true;
   beep(520,0.08);beep(780,0.12);
-}
-const BUGTYPES={
-  kever:{r:.85,speed:7.5,color:'#7bd88f',dark:'#3f8f55'},
-  wesp:{r:.6,speed:11,color:'#ffd35c',dark:'#a8801d'},
-  reus:{r:1.7,speed:5,color:'#ff6fa8',dark:'#a3356a'},
-};
-function boxAny(x,y,r,test){
-  const x0=Math.floor(x-r),x1=Math.floor(x+r-1e-6),y0=Math.floor(y-r),y1=Math.floor(y+r-1e-6);
-  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)if(test(at(cx,cy),cx,cy))return true;
-  return false;
-}
-const solid=v=>v===1||v===3;
-function makeBug(type){
-  const T=BUGTYPES[type];
-  let x,y,tries=0;
-  do{
-    x=2+T.r+Math.random()*(cols-4-2*T.r); y=2+T.r+Math.random()*(rows-4-2*T.r); tries++;
-  }while(tries<400&&(boxAny(x,y,T.r+.5,v=>v!==0)||Math.hypot(x-player.x,y-player.y)<14));
-  const a=(Math.floor(Math.random()*4)*90+25+Math.random()*40)*Math.PI/180;
-  const sp=T.speed*L.speed;
-  return {type,x,y,r:T.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,sp,turn:1+Math.random()*2,ph:Math.random()*9};
 }
 
 /* ---------- invoer ---------- */
 const DIRS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
-let keys=[], touchDir=null, jo=null;
-function inputDir(){return touchDir||(keys.length?DIRS[keys[keys.length-1]]:null)}
+let keys=new Set(), drag=null, mouseAim=null;
+function setOrient(o){
+  orient=o;
+  $('fireh').setAttribute('aria-pressed',o==='h');$('firev').setAttribute('aria-pressed',o==='v');
+}
 addEventListener('keydown',e=>{
-  if(DIRS[e.code]){
-    if(state==='play')e.preventDefault();
-    if(!keys.includes(e.code))keys.push(e.code);
-    hideHint();
-  }else if((e.code==='KeyP'||e.code==='Escape')&&(state==='play'||state==='pause')){togglePause();}
+  if(DIRS[e.code]){if(state==='play')e.preventDefault();keys.add(e.code);mouseAim=null;}
+  else if(e.code==='Space'&&state==='play'){e.preventDefault();shoot(orient);}
+  else if((e.code==='KeyQ'||e.code==='KeyE'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&state==='play')setOrient(orient==='h'?'v':'h');
+  else if((e.code==='KeyP'||e.code==='Escape')&&(state==='play'||state==='pause'))togglePause();
 });
-addEventListener('keyup',e=>{keys=keys.filter(k=>k!==e.code)});
-addEventListener('blur',()=>{keys=[];touchDir=null;jo=null});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{keys.clear();drag=null;});
+const onField=e=>!e.target.closest('.overlay,.home,.sndbtn,.pause,.ctl');
+$('wrap').addEventListener('contextmenu',e=>e.preventDefault());
 $('wrap').addEventListener('pointerdown',e=>{
-  if(e.target.closest('.overlay,.home,.sndbtn,.pause'))return;
-  jo={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,id:e.pointerId};
+  if(!onField(e)||state!=='play')return;
+  if(e.pointerType==='mouse'){
+    if(e.button===2)setOrient(orient==='h'?'v':'h');
+    else if(e.button===0)shoot(orient);
+    return;
+  }
+  // aanraken: slepen verschuift het schip, zoals op een touchpad
+  if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY};
 });
 $('wrap').addEventListener('pointermove',e=>{
-  if(!jo||e.pointerId!==jo.id)return;
-  let dx=e.clientX-jo.x, dy=e.clientY-jo.y; const d=Math.hypot(dx,dy);
-  jo.cx=e.clientX;jo.cy=e.clientY;
-  if(d>12){
-    // een beetje voorkeur voor de huidige richting, zodat hij niet heen en weer springt
-    const cur=touchDir, bias=1.25;
-    if(cur&&cur[0]!==0&&Math.abs(dx)*bias>Math.abs(dy))touchDir=[Math.sign(dx),0];
-    else if(cur&&cur[1]!==0&&Math.abs(dy)*bias>Math.abs(dx))touchDir=[0,Math.sign(dy)];
-    else touchDir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
-    hideHint();
+  if(e.pointerType==='mouse'){
+    if(state==='play')mouseAim={x:(e.clientX-fx)/cell,y:(e.clientY-fy)/cell};
+    return;
   }
-  if(d>44){jo.x=e.clientX-dx/d*44;jo.y=e.clientY-dy/d*44;}
+  if(!drag||e.pointerId!==drag.id||state!=='play')return;
+  const k=1.25/cell;
+  moveShip((e.clientX-drag.x)*k,(e.clientY-drag.y)*k);
+  drag.x=e.clientX;drag.y=e.clientY;
 });
-const endTouch=e=>{if(jo&&e.pointerId===jo.id){jo=null;touchDir=null;}};
-addEventListener('pointerup',endTouch);addEventListener('pointercancel',endTouch);
-function hideHint(){$('hint').style.opacity=0}
-
-/* ---------- spelregels ---------- */
-function tryMove(d){
-  const nx=player.x+d[0], ny=player.y+d[1];
-  if(nx<0||ny<0||nx>=cols||ny>=rows)return false;
-  const v=g[I(nx,ny)];
-  if(!player.drawing){
-    if(v===1&&isEdge(nx,ny)){player.x=nx;player.y=ny;return true;}
-    if(v===0){
-      player.drawing=true;trailStart={x:player.x,y:player.y};trail=[I(nx,ny)];g[I(nx,ny)]=2;
-      player.x=nx;player.y=ny;beep(300,0.04,'square',0.04);return true;
-    }
-    return false;
-  }
-  if(v===0){g[I(nx,ny)]=2;trail.push(I(nx,ny));player.x=nx;player.y=ny;return true;}
-  if(v===1){player.x=nx;player.y=ny;closeTrail();return true;}
-  return false;
+const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null;};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+for(const [id,o] of [['fireh','h'],['firev','v']]){
+  $(id).addEventListener('pointerdown',e=>{e.preventDefault();setOrient(o);if(state==='play')shoot(o);});
 }
 
-function closeTrail(){
-  for(const i of trail)g[i]=1;
-  let gained=trail.length;
-  const newly=trail.slice();
-  trail=[];player.drawing=false;fuse=0;still=0;
-  // open gebieden zoeken (8 buren); gebieden zonder kever worden van jou
+/* ---------- schip ---------- */
+const shipFree=v=>v===0||v===2;
+function moveShip(dx,dy){
+  // in kleine stapjes, zodat je niet door een dunne muur glipt
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/0.3));
+  for(let k=0;k<n;k++){
+    const nx=ship.x+dx/n;
+    if(!boxAny(nx,ship.y,ship.r,v=>!shipFree(v)))ship.x=nx;
+    const ny=ship.y+dy/n;
+    if(!boxAny(ship.x,ny,ship.r,v=>!shipFree(v)))ship.y=ny;
+  }
+}
+
+/* ---------- muren ---------- */
+const WALLSPEED=24;
+function shoot(o){
+  if(state!=='play'||wall)return;
+  const ox=Math.floor(ship.x), oy=Math.floor(ship.y);
+  if(at(ox,oy)!==0)return;
+  g[I(ox,oy)]=2;
+  const d=o==='h'?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+  wall={ox,oy,o,acc:0,hurt:false,arms:d.map(([dx,dy])=>({dx,dy,x:ox,y:oy,cells:[],done:false,dead:false}))};
+  beep(660,0.06,'square',0.05,1.6);
+}
+function armsLeft(){return wall?wall.arms.filter(a=>!a.done&&!a.dead):[]}
+function finishArm(a){
+  a.done=true;
+  let n=a.cells.length;
+  for(const i of a.cells)g[i]=1;
+  if(g[I(wall.ox,wall.oy)]===2){g[I(wall.ox,wall.oy)]=1;n++;}
+  const w=wall;
+  if(!armsLeft().length)wall=null;
+  claim(n);
+  if(wall===w&&!armsLeft().length)wall=null;
+}
+function breakArm(a){
+  if(a.done||a.dead)return;
+  a.dead=true;
+  for(const i of a.cells)g[i]=0;
+  const other=wall.arms.find(b=>b!==a);
+  if(other.dead&&g[I(wall.ox,wall.oy)]===2)g[I(wall.ox,wall.oy)]=0;
+  shake=.8;
+  const tip=a.cells.length?a.cells[a.cells.length-1]:I(wall.ox,wall.oy);
+  booms.push({x:tip%cols+.5,y:(tip/cols|0)+.5,t:0,r:3,color:'#7ef0ff'});
+  const first=!wall.hurt;
+  wall.hurt=true;
+  if(!armsLeft().length)wall=null;
+  if(first)loseLife('Muur kapot!');
+  dirty=true;
+}
+// welke takken horen bij dit muurvakje? (het middenvakje hoort bij beide)
+function armsAt(i){
+  if(!wall)return [];
+  if(i===I(wall.ox,wall.oy))return armsLeft();
+  return armsLeft().filter(a=>a.cells.includes(i));
+}
+function hitWallCell(cx,cy){
+  if(effects.sterk>0)return false;
+  const list=armsAt(I(cx,cy));
+  for(const a of list)if(wall)breakArm(a);
+  return list.length>0;
+}
+
+function growWall(dt){
+  if(!wall)return;
+  const sp=WALLSPEED*(effects.snel>0?2:1)*(effects.traag>0?.5:1);
+  wall.acc+=dt*sp;
+  while(wall&&wall.acc>=1){
+    wall.acc-=1;
+    for(const a of wall.arms.slice()){
+      if(!wall||state!=='play')return;
+      if(a.done||a.dead)continue;
+      const nx=a.x+a.dx, ny=a.y+a.dy, v=at(nx,ny);
+      if(solid(v)){finishArm(a);continue;}
+      g[I(nx,ny)]=2;a.cells.push(I(nx,ny));a.x=nx;a.y=ny;
+    }
+  }
+}
+
+/* ---------- gebied innemen ---------- */
+function claim(wallCells=0){
+  // open gebieden zoeken (8 buren); een muur in aanbouw telt als open
   const reg=new Int32Array(cols*rows).fill(-1), regions=[];
   const flood=(start,id)=>{
     const st=[start],cells=[];reg[start]=id;
@@ -344,72 +454,122 @@ function closeTrail(){
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
         const nx=x+dx,ny=y+dy;
         if(nx<0||ny<0||nx>=cols||ny>=rows)continue;
-        const j=I(nx,ny); if(reg[j]===-1&&g[j]===0){reg[j]=id;st.push(j);}
+        const j=I(nx,ny); if(reg[j]===-1&&(g[j]===0||g[j]===2)){reg[j]=id;st.push(j);}
       }
     }
     return cells;
   };
   for(const b of bugs){
     const s=I(Math.floor(b.x),Math.floor(b.y));
-    if(g[s]!==0)continue;
+    if(g[s]!==0&&g[s]!==2)continue;
     if(reg[s]===-1){const id=regions.length;regions.push({cells:flood(s,id),bugs:[]});}
     regions[reg[s]].bugs.push(b);
   }
+  // waar nog een muur groeit, blijft open tot hij af is
+  if(wall){const s=I(wall.ox,wall.oy);if(g[s]===2&&reg[s]===-1){const id=regions.length;regions.push({cells:flood(s,id),bugs:[],keep:true});}}
+  let gained=wallCells;const newly=[];
   for(let i=0;i<g.length;i++)if(g[i]===0&&reg[i]===-1){g[i]=1;gained++;newly.push(i);}
-  // klein vak met kevers erin: gevangen!
-  const trapMax=Math.max(40,playable*0.035);
-  let caught=0;
-  for(const r of regions){
-    if(r.cells.length<=trapMax){
-      for(const i of r.cells){g[i]=1;newly.push(i);}
-      gained+=r.cells.length;
-      for(const b of r.bugs){
-        caught++;
-        floats.push({x:b.x,y:b.y,text:'Gevangen!',t:1.4,color:'#ffd35c'});
-      }
-      bugs=bugs.filter(b=>!r.bugs.includes(b));
+  // een klein gebied met kevers erin wordt ook dichtgemaakt: die kevers zijn weg
+  const trapMax=Math.max(40,playable*0.08);
+  const killed=[];
+  if(regions.length>1){
+    for(const r of regions){
+      if(r.keep||r.cells.length>trapMax)continue;
+      if(r.cells.some(i=>g[i]===2))continue;
+      for(const i of r.cells){g[i]=1;gained++;newly.push(i);}
+      killed.push(...r.bugs);
     }
   }
   claimed+=gained;
-  const pts=Math.round(gained*(1+(level-1)*0.1))+caught*500;
+  const pts=Math.round(gained*(1+(level-1)*0.05));
   score+=pts;
-  floats.push({x:player.x+.5,y:player.y+.5,text:'+'+pts,t:1.1,color:'#f4f0e6'});
+  if(gained)floats.push({x:ship.x,y:ship.y-1,text:'+'+pts,t:1.1,color:'#f4f0e6'});
   flash=newly;flashT=1;dirty=true;
-  if(caught){beep(880,0.12,'square',0.07);setTimeout(()=>beep(1175,0.18,'square',0.07),110);}
-  else beep(420+Math.min(gained,400),0.12,'triangle',0.1);
-  // speler en vonken terug op een rand zetten
-  const p=nearestEdge(player.x,player.y); if(p){player.x=p.x;player.y=p.y;}
-  for(const s of sparks){const e=nearestEdge(s.x,s.y);if(e){s.x=e.x;s.y=e.y;}}
+  if(!killed.length)beep(380+Math.min(gained,500),0.12,'triangle',0.1);
+  // zit het schip nu in een dicht stuk? dan naar de dichtstbijzijnde open plek
+  if(boxAny(ship.x,ship.y,ship.r,v=>!shipFree(v))){
+    const p=nearest(Math.floor(ship.x),Math.floor(ship.y),(x,y)=>!boxAny(x+.5,y+.5,ship.r,v=>!shipFree(v)));
+    if(p){ship.x=p.x+.5;ship.y=p.y+.5;}
+  }
+  for(const b of killed)killBug(b,'Gevangen!');
+  for(const s of guards){if(!isEdge(s.x,s.y)){const e=nearest(s.x,s.y,isEdge);if(e){s.x=e.x;s.y=e.y;}}}
+  for(const it of items){if(at(Math.floor(it.x),Math.floor(it.y))!==0){const p=nearest(Math.floor(it.x),Math.floor(it.y),(x,y)=>at(x,y)===0);if(p){it.x=p.x+.5;it.y=p.y+.5;}}}
   hud();
+  checkWin();
+}
+function killBug(b,text){
+  if(!bugs.includes(b))return;
+  bugs=bugs.filter(x=>x!==b);
+  const pts=b.type==='reus'?1000:500;
+  score+=pts;
+  floats.push({x:b.x,y:b.y,text:text+' +'+pts,t:1.4,color:'#ffd35c'});
+  booms.push({x:b.x,y:b.y,t:0,r:2+b.r*2,color:BUGTYPES[b.type].color});
+  beep(880,0.1,'square',0.07);setTimeout(()=>beep(1175,0.16,'square',0.06),90);
+  // soms valt er een power-up uit, op het dichtstbijzijnde open plekje
+  if(Math.random()<0.4){
+    const p=nearest(Math.floor(b.x),Math.floor(b.y),(x,y)=>at(x,y)===0&&at(x+1,y)===0&&at(x,y+1)===0);
+    if(p)items.push({x:p.x+.5,y:p.y+.5,type:POWERBAG[Math.floor(Math.random()*POWERBAG.length)],t:12});
+  }
+  hud();
+}
+function killGuard(s){
+  guards=guards.filter(x=>x!==s);
+  score+=750;
+  floats.push({x:s.x+.5,y:s.y+.5,text:'+750',t:1.2,color:'#ffd35c'});
+  booms.push({x:s.x+.5,y:s.y+.5,t:0,r:3,color:'#ff5a5a'});
+}
+function checkWin(){
+  if(state!=='play')return;
   if(claimed/playable*100>=L.doel||bugs.length===0)levelClear();
 }
 
-function hit(){
-  if(inv>0||state!=='play')return;
-  lives--;shake=1;
+function usePower(type){
+  const P=POWERS[type];
+  floats.push({x:ship.x,y:ship.y-1.5,text:P.name+'!',t:1.4,color:P.color});
+  if(P.good){beep(700,0.08);setTimeout(()=>beep(1050,0.12),80);}else beep(240,0.25,'sawtooth',0.07,0.6);
+  if(type==='raket'){
+    const tg=bugs.slice().sort((a,b)=>Math.hypot(a.x-ship.x,a.y-ship.y)-Math.hypot(b.x-ship.x,b.y-ship.y)).slice(0,2);
+    for(const b of tg){booms.push({x:ship.x,y:ship.y,tx:b.x,ty:b.y,t:0,r:0,trail:true});killBug(b,'Raak!');}
+    checkWin();
+  }else if(type==='bom'){
+    booms.push({x:ship.x,y:ship.y,t:0,r:10,color:'#ffd35c',ring:true});shake=1;
+    for(const b of bugs.slice())if(Math.hypot(b.x-ship.x,b.y-ship.y)<10)killBug(b,'Boem!');
+    for(const s of guards.slice())if(Math.hypot(s.x+.5-ship.x,s.y+.5-ship.y)<10)killGuard(s);
+    checkWin();
+  }else{
+    effects[type]=P.time;
+    if(type==='snel')delete effects.traag;
+    if(type==='traag')delete effects.snel;
+  }
+}
+
+function loseLife(text){
+  if(state!=='play')return;
+  lives--;shake=1;inv=2;
+  floats.push({x:ship.x,y:ship.y-1,text,t:1.2,color:'#ff7a8a'});
   beep(200,0.5,'sawtooth',0.1,0.3);
-  for(const i of trail)g[i]=0;
-  trail=[];fuse=0;still=0;
-  if(player.drawing&&trailStart){player.x=trailStart.x;player.y=trailStart.y;}
-  player.drawing=false;inv=2;dirty=true;
-  floats.push({x:player.x+.5,y:player.y+.5,text:'Au!',t:1,color:'#ff7a8a'});
   hud();
-  if(lives<=0){state='dying';setTimeout(gameOver,900);}
+  if(lives<=0){state='dying';setTimeout(()=>gameOver(false),900);}
 }
 
 function levelClear(){
   state='clear';
+  if(wall){
+    for(const a of wall.arms)if(!a.done&&!a.dead)for(const i of a.cells)g[i]=0;
+    if(g[I(wall.ox,wall.oy)]===2)g[I(wall.ox,wall.oy)]=0;
+    wall=null;dirty=true;
+  }
   const pct=claimed/playable*100;
   const extra=Math.max(0,Math.round((pct-L.doel)*100));
   const allCaught=bugs.length===0;
   const bonus=extra+(allCaught?2000:0)+lives*100;
   score+=bonus;
-  let msg='Bonus +'+bonus+(allCaught?' (alle kevers gevangen!)':'');
-  if(level%5===0&&lives<5){lives++;msg+=' · extra leven!';}
-  if(level<30&&unlocked<level+1){unlocked=level+1;store.set('kevervanger-unlocked',unlocked);}
+  let msg='Bonus +'+bonus+(allCaught?' (alle kevers weg!)':'');
+  if(level%10===0&&lives<6){lives++;msg+=' · extra leven!';}
+  if(level<MAXLEVEL&&unlocked<level+1){unlocked=level+1;store.set('kevervanger-unlocked',unlocked);}
   hud();
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.14),i*110));
-  if(level===30){setTimeout(()=>gameOver(true),900);return;}
+  if(level===MAXLEVEL){setTimeout(()=>gameOver(true),900);return;}
   $('cleartitle').textContent='Level '+level+' gehaald!';
   $('clearpct').textContent=Math.floor(pct)+'%';
   $('clearmsg').textContent=msg;
@@ -421,7 +581,7 @@ function gameOver(won){
   state='over';lastWon=!!won;
   const rec=score>best;
   if(rec){best=score;store.set('kevervanger-best',best);}
-  $('overtitle').textContent=won?'Alle 30 levels gehaald!':'Game over';
+  $('overtitle').textContent=won?'Alle '+MAXLEVEL+' levels gehaald!':'Game over';
   $('final').textContent=score;
   $('overmsg').textContent=(won?'punten · het station is kevervrij':'punten · tot level '+level)+(rec&&score>0?' · nieuw record!':'');
   $('again').textContent=won?'Nog een keer':'Opnieuw vanaf level '+level;
@@ -437,9 +597,15 @@ function hud(){
   $('goal').textContent='Doel '+(L?L.doel:0)+'%';
   $('lives').textContent=lives>0?'♥'.repeat(lives):'-';
 }
+let fxText=null;
+function fxHud(){
+  const parts=Object.entries(effects).filter(([k,v])=>v>0).map(([k,v])=>`<span class="${POWERS[k].good?'good':'bad'}">${POWERS[k].name} ${Math.ceil(v)}</span>`);
+  const t=parts.join('<br>');
+  if(t!==fxText){fxText=t;$('fx').innerHTML=t;}
+}
 
 function togglePause(){
-  if(state==='play'){state='pause';$('paused').hidden=false;$('resume').focus();keys=[];touchDir=null;jo=null;}
+  if(state==='play'){state='pause';$('paused').hidden=false;$('resume').focus();keys.clear();drag=null;}
   else if(state==='pause'){state='play';$('paused').hidden=true;}
 }
 $('pausebtn').addEventListener('click',()=>{if(state==='play'||state==='pause')togglePause();});
@@ -450,7 +616,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 /* ---------- startscherm ---------- */
 function buildLevels(){
   const grid=$('lvlgrid');grid.innerHTML='';
-  for(let n=1;n<=30;n++){
+  for(let n=1;n<=MAXLEVEL;n++){
     const b=document.createElement('button');
     b.textContent=n;b.disabled=n>unlocked;
     if(n<unlocked)b.classList.add('done');
@@ -460,7 +626,12 @@ function buildLevels(){
     grid.appendChild(b);
   }
   $('go').textContent='Start level '+chosen;
+  const sel=grid.children[chosen-1];
+  if(sel)grid.scrollTop=Math.max(0,sel.offsetTop-grid.offsetTop-60);
 }
+$('legendlist').innerHTML=Object.values(POWERS).map(p=>`<i style="background:${p.color}">${p.letter}</i><span><b style="color:var(--fg)">${p.name}</b>: ${p.desc}${p.good?'':' (pech!)'}</span>`).join('');
+$('legendbtn').addEventListener('click',()=>{$('start').hidden=true;$('legend').hidden=false;});
+$('legendok').addEventListener('click',()=>{$('legend').hidden=true;$('start').hidden=false;});
 function newRun(n){score=0;lives=3;startLevel(n);}
 $('go').addEventListener('click',()=>newRun(chosen));
 $('next').addEventListener('click',()=>startLevel(level+1));
@@ -469,62 +640,102 @@ $('menu').addEventListener('click',()=>{$('over').hidden=true;chosen=Math.min(le
 buildLevels();
 
 /* ---------- bijwerken ---------- */
-const PSPEED=17, FUSESPEED=9;
+const SHIPSPEED=16;
 function update(dt){
   if(inv>0)inv-=dt;
-  // drone
-  const d=inputDir(), stepT=1/PSPEED;
-  let moved=false;
-  if(d){
-    pAcc+=dt;
-    while(pAcc>=stepT&&state==='play'){pAcc-=stepT;if(tryMove(d))moved=true;else{pAcc=0;break;}checkSparks();}
-  }else pAcc=stepT;   // eerste stap meteen
-  if(state!=='play')return;
-  // stilstaan met een halve lijn: dan brandt er een lont langs je lijn naar je toe
-  if(player.drawing){
-    if(moved){still=0;fuse=Math.max(0,fuse-3);}
-    else{still+=dt;if(still>0.8){fuse+=FUSESPEED*dt;if(fuse>=trail.length){hit();return;}}}
+  for(const k in effects){effects[k]-=dt;if(effects[k]<=0)delete effects[k];}
+  // schip met toetsen of muis
+  let kx=0,ky=0;for(const k of keys){kx+=DIRS[k][0];ky+=DIRS[k][1];}
+  if(kx||ky){const m=Math.hypot(kx,ky);moveShip(kx/m*SHIPSPEED*dt,ky/m*SHIPSPEED*dt);}
+  else if(mouseAim){
+    const dx=mouseAim.x-ship.x, dy=mouseAim.y-ship.y, d=Math.hypot(dx,dy), max=SHIPSPEED*1.4*dt;
+    if(d>0.05){const f=Math.min(1,max/d);moveShip(dx*f,dy*f);}
   }
+  growWall(dt);
+  if(state!=='play')return;
   // kevers
-  for(const b of bugs){
-    const T=BUGTYPES[b.type];
+  const wild=effects.wild>0?1.5:1;
+  for(const b of bugs.slice()){
+    if(!bugs.includes(b))continue;
     if(b.type==='wesp'){
       b.turn-=dt;
       if(b.turn<=0){b.turn=.8+Math.random()*1.6;const a=Math.atan2(b.vy,b.vx)+(Math.random()-.5)*1.6;b.vx=Math.cos(a)*b.sp;b.vy=Math.sin(a)*b.sp;}
+    }else if(b.type==='jager'){
+      // draait langzaam naar het schip toe
+      const want=Math.atan2(ship.y-b.y,ship.x-b.x), cur=Math.atan2(b.vy,b.vx);
+      let d=want-cur;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+      const a=cur+Math.max(-1.4*dt,Math.min(1.4*dt,d));
+      b.vx=Math.cos(a)*b.sp;b.vy=Math.sin(a)*b.sp;
     }
-    const n=Math.max(1,Math.ceil(b.sp*dt/0.4)), h=dt/n;
+    const n=Math.max(1,Math.ceil(b.sp*wild*dt/0.35)), h=dt*wild/n;
     for(let k=0;k<n;k++){
       let nx=b.x+b.vx*h, ny=b.y;
       if(boxAny(nx,ny,b.r,solid)){b.vx=-b.vx;nx=b.x;}
       ny=b.y+b.vy*h;
       if(boxAny(nx,ny,b.r,solid)){b.vy=-b.vy;ny=b.y;}
       if(boxAny(nx,ny,b.r,solid)){b.vx=-b.vx;b.vy=-b.vy;nx=b.x;ny=b.y;}
+      if(wall&&effects.sterk>0&&boxAny(nx,ny,b.r,v=>v===2)){
+        // pantser: de kever stuitert terug van de muur
+        if(wall.o==='h')b.vy=-b.vy;else b.vx=-b.vx;
+        nx=b.x;ny=b.y;
+      }
       b.x=nx;b.y=ny;
-      if(inv<=0&&(boxAny(b.x,b.y,b.r,v=>v===2)||
-        (player.drawing&&Math.abs(player.x+.5-b.x)<b.r+.4&&Math.abs(player.y+.5-b.y)<b.r+.4))){hit();return;}
+      if(wall&&!(effects.sterk>0)){
+        let hit=null;
+        boxAny(b.x,b.y,b.r,(v,cx,cy)=>{if(v===2){hit=[cx,cy];return true}return false});
+        if(hit){hitWallCell(hit[0],hit[1]);if(state!=='play')return;}
+      }
+      // raakt hij het schip?
+      if(inv<=0&&Math.abs(ship.x-b.x)<b.r+ship.r*.8&&Math.abs(ship.y-b.y)<b.r+ship.r*.8){
+        loseLife('Au!');if(state!=='play')return;
+      }
     }
     b.ph+=dt*b.sp;
   }
-  // vonken lopen over de rand
-  const sstep=1/((7+level*0.22));
-  for(const s of sparks){
-    s.acc+=dt;
-    while(s.acc>=sstep){
-      s.acc-=sstep;
+  // wachters lopen over de rand en schieten zodra je een muur zet
+  const gstep=1/4;
+  for(const s of guards){
+    s.acc+=dt;s.ph+=dt;
+    while(s.acc>=gstep){
+      s.acc-=gstep;
       const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>isEdge(s.x+dx,s.y+dy));
-      if(!opts.length){const e=nearestEdge(s.x,s.y);if(e){s.x=e.x;s.y=e.y;}continue;}
+      if(!opts.length){const e=nearest(s.x,s.y,isEdge);if(e){s.x=e.x;s.y=e.y;}continue;}
       const fwd=opts.filter(([dx,dy])=>!(dx===-s.dx&&dy===-s.dy));
-      let pick;
-      if(fwd.some(([dx,dy])=>dx===s.dx&&dy===s.dy)&&Math.random()>0.12)pick=[s.dx,s.dy];
-      else pick=fwd.length?fwd[Math.floor(Math.random()*fwd.length)]:opts[0];
+      const pick=fwd.some(([dx,dy])=>dx===s.dx&&dy===s.dy)&&Math.random()>0.1?[s.dx,s.dy]:(fwd.length?fwd[Math.floor(Math.random()*fwd.length)]:opts[0]);
       s.dx=pick[0];s.dy=pick[1];s.x+=s.dx;s.y+=s.dy;
-      checkSparks();if(state!=='play')return;
+    }
+    if(wall){
+      s.fire-=dt;
+      if(s.fire<=0){
+        s.fire=L.vuur*(0.8+Math.random()*0.4);
+        // mikt op de muur in aanbouw die het dichtst bij is, of anders op het schip
+        let tx=ship.x,ty=ship.y,bd=1e9;
+        for(const a of armsLeft()){const d=Math.hypot(a.x-s.x,a.y-s.y);if(d<bd){bd=d;tx=a.x+.5-a.dx*2;ty=a.y+.5-a.dy*2;}}
+        const dx=tx-(s.x+.5),dy=ty-(s.y+.5),d=Math.hypot(dx,dy)||1;
+        shots.push({x:s.x+.5,y:s.y+.5,vx:dx/d*13,vy:dy/d*13,age:0});
+        beep(900,0.05,'square',0.03,0.5);
+      }
+    }else s.fire=Math.max(s.fire,0.6);
+  }
+  // kogels
+  for(const sh of shots){
+    for(let k=0;k<2&&!sh.gone;k++){
+      sh.x+=sh.vx*dt/2;sh.y+=sh.vy*dt/2;sh.age+=dt/2;
+      const cx=Math.floor(sh.x),cy=Math.floor(sh.y),v=at(cx,cy);
+      if(v===2){sh.gone=true;hitWallCell(cx,cy);}
+      else if(solid(v)&&sh.age>0.15)sh.gone=true;
+      else if(inv<=0&&Math.hypot(sh.x-ship.x,sh.y-ship.y)<ship.r+.2){sh.gone=true;loseLife('Geraakt!');}
+      if(sh.x<0||sh.y<0||sh.x>cols||sh.y>rows)sh.gone=true;
+      if(state!=='play')return;
     }
   }
-}
-function checkSparks(){
-  if(inv>0)return;
-  for(const s of sparks)if(s.x===player.x&&s.y===player.y){hit();return;}
+  shots=shots.filter(s=>!s.gone);
+  // power-ups oppakken
+  for(const it of items){
+    it.t-=dt;
+    if(it.t>0&&Math.hypot(it.x-ship.x,it.y-ship.y)<1.6){it.t=0;usePower(it.type);if(state!=='play')return;}
+  }
+  items=items.filter(it=>it.t>0);
 }
 
 /* ---------- tekenen ---------- */
@@ -541,13 +752,10 @@ function drawLayer(){
       lctx.fillRect(X(x),Y(y),X(e)-X(x),Y(y+1)-Y(y));x=e;
     }
   }
-  // zacht ruitpatroon op je gebied
   lctx.fillStyle=`hsla(${hue},40%,40%,.35)`;
   for(let y=0;y<rows;y+=4)for(let x=(y/4)%2*2;x<cols;x+=4)if(g[I(x,y)]===1)lctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));
-  // randvakjes helder
   lctx.fillStyle=`hsl(${hue},65%,60%)`;
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(isEdge(x,y))lctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));
-  // rotsen
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(g[I(x,y)]===3){
     lctx.fillStyle=((x*7+y*13)%5===0)?'#2c3046':'#454a66';
     lctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));
@@ -556,20 +764,17 @@ function drawLayer(){
 }
 
 function drawBug(b,t){
-  const T=BUGTYPES[b.type], R=Math.max(7,b.r*cell*1.6);
+  const T=BUGTYPES[b.type], R=Math.max(7,b.r*cell*1.45);
   const px=fx+b.x*cell, py=fy+b.y*cell, a=Math.atan2(b.vy,b.vx);
   ctx.save();ctx.translate(px,py);ctx.rotate(a);
-  // pootjes
   ctx.strokeStyle=T.dark;ctx.lineWidth=Math.max(1.2,R*0.12);ctx.lineCap='round';
   for(let i=0;i<3;i++)for(const s of[-1,1]){
     const w=Math.sin(b.ph*1.4+i*2+(s>0?Math.PI:0))*R*0.18;
     const bx=(i-1)*R*0.45;
     ctx.beginPath();ctx.moveTo(bx,s*R*0.3);ctx.lineTo(bx+w+(i-1)*R*0.15,s*R*0.85);ctx.stroke();
   }
-  // voelsprieten
   ctx.beginPath();ctx.moveTo(R*0.75,-R*0.12);ctx.quadraticCurveTo(R*1.1,-R*0.2,R*1.2,-R*0.5);
   ctx.moveTo(R*0.75,R*0.12);ctx.quadraticCurveTo(R*1.1,R*0.2,R*1.2,R*0.5);ctx.stroke();
-  // lijf
   ctx.fillStyle=T.color;
   ctx.beginPath();ctx.ellipse(-R*0.08,0,R*0.72,R*0.55,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=T.dark;
@@ -581,53 +786,78 @@ function drawBug(b,t){
     const f=Math.sin(b.ph*6)*0.3;
     ctx.beginPath();ctx.ellipse(-R*0.1,-R*0.55,R*0.45,R*0.22,-0.5+f,0,Math.PI*2);ctx.fill();
     ctx.beginPath();ctx.ellipse(-R*0.1,R*0.55,R*0.45,R*0.22,0.5-f,0,Math.PI*2);ctx.fill();
+  }else if(b.type==='jager'){
+    ctx.fillStyle=T.dark;
+    ctx.beginPath();ctx.moveTo(-R*0.6,-R*0.4);ctx.lineTo(R*0.3,0);ctx.lineTo(-R*0.6,R*0.4);ctx.closePath();ctx.fill();
   }else{
     ctx.strokeStyle=T.dark;ctx.lineWidth=Math.max(1,R*0.07);
     ctx.beginPath();ctx.moveTo(R*0.5,0);ctx.lineTo(-R*0.78,0);ctx.stroke();
     ctx.fillStyle=T.dark;
     for(const [sx,sy] of[[-.3,-.25],[-.3,.25],[.1,-.3],[.1,.3]]){ctx.beginPath();ctx.arc(sx*R,sy*R,R*0.09,0,Math.PI*2);ctx.fill();}
   }
-  // oogjes
-  ctx.fillStyle='#fff';
+  ctx.fillStyle=b.type==='jager'?'#ff5a5a':'#fff';
   for(const s of[-1,1]){ctx.beginPath();ctx.arc(R*0.78,s*R*0.12,R*0.08+.6,0,Math.PI*2);ctx.fill();}
   ctx.restore();
 }
 
-function drawSpark(s,t){
-  const cx=X(s.x)+cell/2, cy=Y(s.y)+cell/2, R=Math.max(6,cell*1.3);
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(t/120);
-  ctx.fillStyle='rgba(255,90,90,.25)';ctx.beginPath();ctx.arc(0,0,R*0.9,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ff5a5a';ctx.beginPath();
-  for(let i=0;i<8;i++){const r=i%2?R*0.3:R*0.85,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
-  ctx.closePath();ctx.fill();
-  ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(0,0,R*0.18,0,Math.PI*2);ctx.fill();
+function drawGuard(s,t){
+  const cx=X(s.x)+cell/2, cy=Y(s.y)+cell/2, R=Math.max(8,cell*1.2);
+  ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle='#5a2030';ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ff5a5a';ctx.lineWidth=2;ctx.stroke();
+  // oog dat naar het schip kijkt
+  const a=Math.atan2(ship.y-(s.y+.5),ship.x-(s.x+.5));
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,R*0.55,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=wall&&s.fire<0.5&&Math.floor(t/80)%2?'#ffef7a':'#ff3a4a';
+  ctx.beginPath();ctx.arc(Math.cos(a)*R*0.25,Math.sin(a)*R*0.25,R*0.28,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
 
-function drawPlayer(t){
-  if(inv>0&&Math.floor(t/90)%2)return;
-  const cx=X(player.x)+cell/2, cy=Y(player.y)+cell/2, R=Math.max(7,cell*1.5);
+function drawShip(t){
+  if(inv>0&&state==='play'&&Math.floor(t/90)%2)return;
+  const cx=fx+ship.x*cell, cy=fy+ship.y*cell, R=Math.max(9,cell*1.15);
   ctx.save();ctx.translate(cx,cy);
-  ctx.fillStyle='rgba(255,179,71,.22)';ctx.beginPath();ctx.arc(0,0,R*1.1,0,Math.PI*2);ctx.fill();
-  ctx.rotate(Math.PI/4);
-  ctx.fillStyle='#ffb347';ctx.fillRect(-R*0.55,-R*0.55,R*1.1,R*1.1);
-  ctx.rotate(-Math.PI/4);
-  ctx.fillStyle='#0b0f1d';ctx.beginPath();ctx.arc(0,0,R*0.36,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=player.drawing?'#7ef0ff':'#fff';ctx.beginPath();ctx.arc(0,0,R*0.22,0,Math.PI*2);ctx.fill();
+  if(effects.sterk>0){ctx.strokeStyle='rgba(180,140,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R*1.35,0,Math.PI*2);ctx.stroke();}
+  // schotel met koepel en twee lanceerbuizen in de richting waarin je schiet
+  ctx.rotate(orient==='h'?0:Math.PI/2);
+  ctx.fillStyle='#b86e14';ctx.fillRect(-R*1.15,-R*0.18,R*2.3,R*0.36);
+  ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(0,0,R*0.95,R*0.62,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#0b0f1d';ctx.beginPath();ctx.arc(0,0,R*0.38,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=wall?'#7ef0ff':'#fff';ctx.beginPath();ctx.arc(0,0,R*0.22,0,Math.PI*2);ctx.fill();
   ctx.restore();
+}
+
+function drawAim(){
+  if(wall||state!=='play')return;
+  const ox=Math.floor(ship.x),oy=Math.floor(ship.y);
+  if(at(ox,oy)!==0)return;
+  ctx.fillStyle='rgba(126,240,255,.13)';
+  const d=orient==='h'?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+  for(const [dx,dy] of d){
+    let x=ox,y=oy;
+    while(!solid(at(x+dx,y+dy))){x+=dx;y+=dy;ctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));}
+  }
+}
+
+function drawItem(it,t){
+  if(it.t<3&&Math.floor(t/120)%2)return;
+  const P=POWERS[it.type], cx=fx+it.x*cell, cy=fy+it.y*cell, R=Math.max(9,cell*1.1)*(1+0.08*Math.sin(t/150));
+  ctx.fillStyle=P.color;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#0b0f1d';ctx.font=`600 ${Math.round(R*1.1)}px Outfit, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(P.letter,cx,cy+1);ctx.textBaseline='alphabetic';
 }
 
 let last=performance.now();
 function frame(t){
   const dt=Math.min((t-last)/1000,0.05);last=t;
-  if(state==='play')update(dt);
+  if(state==='play'){update(dt);fxHud();}
 
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#141a2e';ctx.fillRect(0,0,W,H);
   if(g){
     ctx.save();
     if(shake>0){ctx.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);shake=Math.max(0,shake-dt*2.5);}
-    // ruimte
     ctx.fillStyle='#070a16';ctx.fillRect(X(0),Y(0),X(cols)-X(0),Y(rows)-Y(0));
     for(const s of stars){
       ctx.fillStyle=`rgba(244,240,230,${0.35+0.35*Math.sin(t/700+s.p)})`;
@@ -635,28 +865,41 @@ function frame(t){
     }
     if(dirty)drawLayer();
     ctx.drawImage(layer,0,0,W,H);
-    // net gewonnen stuk licht even op
     if(flash&&flashT>0){
       ctx.fillStyle=`rgba(255,255,255,${flashT*0.45})`;
       for(const i of flash){const x=i%cols,y=(i/cols)|0;ctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));}
       flashT-=dt*2.2;
     }
-    // je lijn
-    if(trail.length){
-      ctx.fillStyle='#7ef0ff';ctx.shadowColor='#7ef0ff';ctx.shadowBlur=8;
-      for(const i of trail){const x=i%cols,y=(i/cols)|0;ctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));}
+    drawAim();
+    // muur in aanbouw
+    if(wall){
+      ctx.fillStyle=effects.sterk>0?'#c9b0ff':'#7ef0ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;
+      for(let i=0;i<g.length;i++){if(g[i]!==2)continue;const x=i%cols,y=(i/cols)|0;ctx.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y));}
       ctx.shadowBlur=0;
-      if(fuse>0){
-        const i=trail[Math.min(trail.length-1,Math.floor(fuse))],x=i%cols,y=(i/cols)|0;
-        const r=Math.max(4,cell*0.9)*(1+0.25*Math.sin(t/40));
-        ctx.fillStyle='#ffef7a';ctx.beginPath();ctx.arc(X(x)+cell/2,Y(y)+cell/2,r,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';
+      for(const a of armsLeft()){ctx.beginPath();ctx.arc(X(a.x)+cell/2,Y(a.y)+cell/2,Math.max(2.5,cell*.45)*(1+.3*Math.sin(t/30)),0,Math.PI*2);ctx.fill();}
+    }
+    for(const it of items)drawItem(it,t);
+    for(const b of bugs)drawBug(b,t);
+    for(const s of guards)drawGuard(s,t);
+    ctx.fillStyle='#ffef7a';
+    for(const s of shots){ctx.beginPath();ctx.arc(fx+s.x*cell,fy+s.y*cell,Math.max(2.5,cell*.3),0,Math.PI*2);ctx.fill();}
+    drawShip(t);
+    // explosies en raketsporen
+    for(const b of booms){
+      b.t+=dt;
+      const k=b.t/0.5;
+      if(b.trail){
+        ctx.strokeStyle=`rgba(123,216,143,${Math.max(0,1-k)})`;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(fx+b.x*cell,fy+b.y*cell);ctx.lineTo(fx+b.tx*cell,fy+b.ty*cell);ctx.stroke();
+      }else{
+        ctx.strokeStyle=b.color;ctx.globalAlpha=Math.max(0,1-k);ctx.lineWidth=b.ring?4:3;
+        ctx.beginPath();ctx.arc(fx+b.x*cell,fy+b.y*cell,Math.max(4,b.r*cell*Math.min(1,k*1.4)),0,Math.PI*2);ctx.stroke();
+        ctx.globalAlpha=1;
       }
     }
-    for(const b of bugs)drawBug(b,t);
-    for(const s of sparks)drawSpark(s,t);
-    drawPlayer(t);
-    // zwevende teksten
-    ctx.textAlign='center';ctx.font='16px Bungee, Impact, sans-serif';
+    booms=booms.filter(b=>b.t<0.5);
+    ctx.textAlign='center';ctx.font='15px Bungee, Impact, sans-serif';
     for(const f of floats){
       ctx.globalAlpha=Math.min(1,f.t*1.5);ctx.fillStyle=f.color;
       ctx.fillText(f.text,fx+f.x*cell,fy+f.y*cell-(1.4-f.t)*30);
@@ -665,25 +908,15 @@ function frame(t){
     ctx.globalAlpha=1;floats=floats.filter(f=>f.t>0);
     ctx.restore();
   }
-  // joystick-aanwijzer
-  if(jo&&state==='play'){
-    ctx.strokeStyle='rgba(244,240,230,.25)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(jo.x,jo.y,44,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='rgba(244,240,230,.3)';ctx.beginPath();ctx.arc(jo.cx,jo.cy,14,0,Math.PI*2);ctx.fill();
-  }
   requestAnimationFrame(frame);
 }
 
-// achtergrond voor het startscherm: level 1 alvast klaarzetten
-L=LEVELS[0];chooseGrid();resize();
-g=new Uint8Array(cols*rows);
-for(let x=0;x<cols;x++){g[I(x,0)]=1;g[I(x,rows-1)]=1;}
-for(let y=0;y<rows;y++){g[I(0,y)]=1;g[I(cols-1,y)]=1;}
-playable=(cols-2)*(rows-2);player={x:cols>>1,y:rows-1,drawing:false};
-bugs=[makeBug('kever'),makeBug('wesp')];
+// achtergrond voor het startscherm: een leeg veld met een paar kevers
+L=LEVELS[0];chooseGrid();resize();buildField();
+ship={x:cols/2,y:rows/2,r:.75};
+bugs=[makeBug('kever'),makeBug('wesp'),makeBug('reus')];
 hud();
 requestAnimationFrame(frame);
-// op het startscherm laten we de kevers wat rondlopen
 setInterval(()=>{if(state==='menu'){for(const b of bugs){b.x+=b.vx*0.03;b.y+=b.vy*0.03;b.ph+=0.03*b.sp;
   if(b.x<1+b.r||b.x>cols-1-b.r)b.vx=-b.vx;if(b.y<1+b.r||b.y>rows-1-b.r)b.vy=-b.vy;}}},30);
 </script>
