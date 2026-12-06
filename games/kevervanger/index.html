@@ -77,7 +77,7 @@ button.link:active{transform:none}
   </div>
   <div class="ctl" id="ctl">
     <div id="fx"></div>
-    <button class="shoot" id="shoot">Schiet <span id="dirsym">&#8596;</span></button>
+    <button class="shoot" id="shoot">Draai <span id="dirsym">&#8596;</span></button>
   </div>
 
   <div class="overlay" id="start">
@@ -85,7 +85,7 @@ button.link:active{transform:none}
       <h1>Kevervanger</h1>
       <p>Vlieg met je schip door het veld en schiet muren. Een muur groeit vanuit je schip naar twee kanten. Haalt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld. Raakt een kever de muur voor hij af is, dan is de hele muur weg en ben je een leven kwijt.</p>
       <p class="small">Kevers in dat stuk sterven en laten soms een power-up vallen. Haal het doelpercentage om door te gaan, ook als alle kevers al weg zijn. Pas op voor de wachters op de rand: die schieten op je muur.</p>
-      <p class="small"><b>Telefoon:</b> sleep om te vliegen, tik op het veld om de lijn te draaien (liggend of staand) en druk op Schiet.<br><b>Computer:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</p>
+      <p class="small"><b>Telefoon:</b> sleep om te vliegen, tik op het veld om te schieten en druk op Draai om de lijn liggend of staand te zetten.<br><b>Computer:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
       <button id="go">Start level 1</button>
       <button class="link" id="legendbtn">Power-ups uitleg</button>
@@ -129,7 +129,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=9.5"></script>
+<script src="../../version.js?v=9.6"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -397,14 +397,14 @@ $('wrap').addEventListener('pointermove',e=>{
   moveShip((e.clientX-drag.x)*k,(e.clientY-drag.y)*k);
   drag.x=e.clientX;drag.y=e.clientY;
 });
-// een korte tik zonder te slepen draait de richting van de lijn
+// een korte tik zonder te slepen schiet een muur
 const endDrag=e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  if(e.type==='pointerup'&&state==='play'&&drag.moved<10&&e.timeStamp-drag.time<350){setOrient(orient==='h'?'v':'h');beep(520,0.04,'triangle',0.05);}
+  if(e.type==='pointerup'&&state==='play'&&drag.moved<10&&e.timeStamp-drag.time<350)shoot(orient);
   drag=null;
 };
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
-$('shoot').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')shoot(orient);});
+$('shoot').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'){setOrient(orient==='h'?'v':'h');beep(520,0.04,'triangle',0.05);}});
 
 /* ---------- schip ---------- */
 const shipFree=v=>v===0||v===2;
