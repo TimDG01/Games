@@ -31,10 +31,11 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .pause:active{transform:none;box-shadow:none}
 .home:focus-visible,.pause:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* onderbalk: twee schietknoppen en de actieve power-ups */
-.ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0 auto;max-width:560px;padding:0 12px;
-  display:flex;justify-content:center}
-.ctl button.shoot{font-size:20px;padding:16px 4px;width:100%;max-width:360px;touch-action:none}
-#dirsym{display:inline-block;margin-left:6px;font-family:var(--body);font-weight:600}
+.ctl{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 10px);
+  display:flex;justify-content:center;touch-action:none}
+/* grote knop: de hele onderbalk (ook de rand rond de knop) draait de lijn */
+.ctl button.shoot{font-size:24px;min-height:80px;padding:12px 4px;width:100%;touch-action:none}
+#dirsym{display:inline-block;margin-left:8px;font-family:var(--body);font-weight:600;font-size:30px;vertical-align:-3px}
 #fx{position:absolute;left:0;right:0;bottom:100%;margin-bottom:4px;font-size:12px;color:var(--muted);text-align:center;line-height:1.3;pointer-events:none}
 #fx span{display:inline-block;margin:0 6px;background:rgba(11,15,29,.75);padding:1px 6px;border-radius:3px}
 #fx .good{color:#7bd88f} #fx .bad{color:#ff7a8a}
@@ -129,7 +130,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=9.6"></script>
+<script src="../../version.js?v=9.7"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -404,7 +405,7 @@ const endDrag=e=>{
   drag=null;
 };
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
-$('shoot').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'){setOrient(orient==='h'?'v':'h');beep(520,0.04,'triangle',0.05);}});
+$('ctl').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'){setOrient(orient==='h'?'v':'h');beep(520,0.04,'triangle',0.05);}});
 
 /* ---------- schip ---------- */
 const shipFree=v=>v===0||v===2;
