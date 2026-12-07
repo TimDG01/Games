@@ -130,7 +130,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=9.7"></script>
+<script src="../../version.js?v=9.8"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -173,14 +173,14 @@ const LEVELS=[];
 for(let n=1;n<=MAXLEVEL;n++){
   LEVELS.push({
     n,
-    kevers:Math.min(2+Math.floor(n/6),7),
-    wespen:n>=5?Math.min(1+Math.floor((n-5)/10),4):0,
-    reuzen:n%5===0?1+(n>=50?1:0):(n>=40&&n%2===0?1:0),
-    jagers:n>=15?Math.min(1+Math.floor((n-15)/20),3):0,
-    wachters:n>=8?Math.min(1+Math.floor((n-8)/12),4):0,
+    kevers:Math.min(2+Math.floor(n/10),6),
+    wespen:n>=5?Math.min(1+Math.floor((n-5)/15),3):0,
+    reuzen:n%5===0?1+(n>=60?1:0):0,
+    jagers:n>=15?Math.min(1+Math.floor((n-15)/30),3):0,
+    wachters:n>=8?Math.min(1+Math.floor((n-8)/20),3):0,
     doel:85,
-    speed:1+Math.min(0.9,(n-1)*0.011),
-    vuur:Math.max(1.1,3.2-n*0.022),
+    speed:1+Math.min(0.6,(n-1)*0.006),
+    vuur:Math.max(1.6,3.2-n*0.015),
     rocks:n%4===0?ROCKORDER[(n/4-1)%ROCKORDER.length]:null,
     shape:n>=6?SHAPEORDER[(n-6)%SHAPEORDER.length]:null,
     hue:HUES[(n-1)%HUES.length],
@@ -195,8 +195,9 @@ const POWERS={
   sterk:{good:true, color:'#b48cff',letter:'P',name:'Pantser',desc:'12 seconden kan niets je muur breken',time:12},
   traag:{good:false,color:'#ff7a8a',letter:'T',name:'Trage muur',desc:'je muren groeien 12 seconden half zo snel',time:12},
   wild:{good:false,color:'#ff5a5a',letter:'W',name:'Wilde kevers',desc:'de kevers zijn 10 seconden extra snel',time:10},
+  hart:{good:true, color:'#ff4fa0',letter:'\u2665',name:'Hartje',desc:'een extra leven (tot 6)'},
 };
-const POWERBAG=['raket','raket','bom','snel','snel','sterk','sterk','traag','wild'];
+const POWERBAG=['raket','raket','bom','snel','snel','sterk','sterk','traag','wild','hart','hart'];
 
 /* ---------- opslag ---------- */
 const store={
@@ -552,7 +553,9 @@ function usePower(type){
   const P=POWERS[type];
   floats.push({x:ship.x,y:ship.y-1.5,text:P.name+'!',t:1.4,color:P.color});
   if(P.good){beep(700,0.08);setTimeout(()=>beep(1050,0.12),80);}else beep(240,0.25,'sawtooth',0.07,0.6);
-  if(type==='raket'){
+  if(type==='hart'){
+    if(lives<6){lives++;hud();}else{score+=500;floats.push({x:ship.x,y:ship.y-2.5,text:'+500',t:1.2,color:'#ff7a8a'});hud();}
+  }else if(type==='raket'){
     const tg=bugs.slice().sort((a,b)=>Math.hypot(a.x-ship.x,a.y-ship.y)-Math.hypot(b.x-ship.x,b.y-ship.y)).slice(0,2);
     for(const b of tg){booms.push({x:ship.x,y:ship.y,tx:b.x,ty:b.y,t:0,r:0,trail:true});killBug(b,'Raak!');}
     checkWin();
@@ -589,7 +592,7 @@ function levelClear(){
   const bonus=extra+(allCaught?2000:0)+lives*100;
   score+=bonus;
   let msg='Bonus +'+bonus+(allCaught?' (alle kevers weg!)':'');
-  if(level%10===0&&lives<6){lives++;msg+=' · extra leven!';}
+  if(level%5===0&&lives<6){lives++;msg+=' · extra leven!';}
   if(level<MAXLEVEL&&unlocked<level+1){unlocked=level+1;store.set('kevervanger-unlocked',unlocked);}
   hud();
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.14),i*110));
