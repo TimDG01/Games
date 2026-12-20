@@ -1,0 +1,59 @@
+HANDOFF – Roblox-spel "Slijmboerderij"
+=====================================
+
+WIE / WAT
+- Eigenaar wil een eigen Roblox-spel maken en er (eventueel) Robux mee verdienen.
+- Schrijf alles in het Nederlands (teksten, uitleg, commitberichten).
+- De eigenaar programmeert zelf niet; Claude schrijft de code, de eigenaar test in Roblox Studio.
+
+BELANGRIJK OM TE WETEN
+- Claude kan Roblox Studio niet bedienen en niet publiceren. De eigenaar zet de code in Studio,
+  test, en stuurt foutmeldingen (venster "Output") of screenshots terug.
+- Code in Luau. Liefst via Rojo (bestanden synchroniseren naar Studio); anders kopiëren/plakken.
+- Laat de wereld zoveel mogelijk via code opbouwen (plots, bakken, winkel), zodat de eigenaar
+  weinig hoeft te bouwen.
+- Server is de baas over geld/voortgang (geen vertrouwen op de client, tegen valsspelen).
+- Controleer code waar mogelijk met luau-analyze / selene voordat je het doorgeeft.
+
+ACHTERGROND (onderzoek dec. 2026)
+- Populairste Roblox-spellen: Brookhaven RP (~86 mld bezoeken), Blox Fruits, Steal a Brainrot
+  (record >25 mln spelers tegelijk), Grow a Garden (piek 22,3 mln), Adopt Me!, Murder Mystery 2.
+  Nu bovenaan: Anime Pixel Legends en Steal An Egg.
+- Gemeenschappelijke succesfactoren: verzamelen/ruilen, langzaam groeien (dagelijks terugkomen),
+  samen spelen, simpel om te starten, vaak updates/evenementen.
+- Gekozen richting: een eigen kweek-/verzamelspel (eigen thema, geen kopie van een bestaand spel).
+
+GELD / KOSTEN
+- Roblox Studio en publiceren zijn gratis; servers ook.
+- Verdienen via game passes, developer products, Premium Payouts, private servers (~70% voor maker).
+- Robux omzetten naar geld (DevEx): 13+, geverifieerd account, ~30.000 verdiende Robux minimum.
+  (Actuele regels controleren op create.roblox.com.)
+
+HET SPEL: "Slijmboerderij" (werktitel, thema nog te bevestigen)
+- Speler krijgt een eigen stuk land met kweekbakken.
+- Koop eitjes -> leg ze in een bak -> na een tijd groeit er een slijmpje uit -> dat levert
+  per seconde "goo" op (het geld van het spel).
+- Met goo: betere eitjes, meer bakken, snellere groei.
+- Zeldzame varianten (goud, regenboog, glitch) + verzamelboek.
+
+FASEN
+0. Voorbereiding (eigenaar): Roblox-account, Roblox Studio, eventueel Rojo; nieuwe Baseplate opslaan.
+1. Kern: eigen plot met 3 bakken, eitjeswinkel, groeien, goo-inkomen, geldteller (leaderstats/UI),
+   alles server-side.
+2. Opslaan (DataStoreService; in Studio "Enable Studio Access to API Services" aanzetten),
+   upgrades (bakken, groeisnelheid, inkomen), dagelijkse beloning.
+3. Zeldzaamheid + verzamelboek + melding bij zeldzame vondst.
+4. Samen: scorebord, tuinen bezoeken, later eventueel ruilen (pas als laatste, lastig veilig te maken).
+5. Robux: game passes (2x goo, extra rij bakken, VIP) en developer products (direct volgroeien,
+   eitjespakket) via MarketplaceService/ProcessReceipt.
+6. Publiceren: icoon, thumbnails, beschrijving (NL + EN), openbaar zetten, evenementen.
+
+OPEN VRAGEN AAN DE EIGENAAR
+1. Thema: slijmpjes of iets anders (kristallen, paddenstoelen, robotjes...)?
+2. Code overzetten: Rojo of kopiëren/plakken?
+3. Waar komt de code: map roblox/slijmboerderij/ in de bestaande repo timdg01/games,
+   of een nieuwe aparte (privé) GitHub-repo?
+
+VOLGENDE STAP
+- Na antwoord op de open vragen: beginnen met fase 1 (projectstructuur + kernspel) en een
+  stap-voor-stap handleiding voor de eigenaar om het in Studio te zetten en te testen.
