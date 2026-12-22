@@ -110,7 +110,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 @media (max-height:700px) and (min-height:521px){.panel{padding:14px 20px;gap:10px}#prent{width:200px}.panel p{font-size:15px;line-height:1.35}}
 /* telefoon op zijn kant: kommen, rij en hulpjes links, het water rechts */
 @media (max-height:520px){
-  .bar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(50% - 30px)}
+  .bar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);/* even breed als de plank, zodat de bellen er vrij van blijven, ook naast de camera van een iPhone */
+    width:calc(50% - 12px - max(12px,env(safe-area-inset-left,0px))/2 - max(12px,env(safe-area-inset-right,0px))/2)}
   .hulp{height:56px}
   .stage{margin:0}
   .overlay{padding-top:58px;padding-bottom:8px}
@@ -178,7 +179,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.6"></script>
+<script src="../../version.js?v=13.7"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
