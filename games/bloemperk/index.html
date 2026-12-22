@@ -39,6 +39,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none!important;cursor:pointer}
 .bar{display:flex;gap:10px}
 .bar #hint{flex:1.25}
+@media (max-width:340px){#wrap .bar button{font-size:13.5px}}
 .bar button{flex:1;min-width:0;height:56px;border-radius:18px;background:var(--paper);box-shadow:0 4px 0 #1d5a3355;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;padding:0 6px}
 .bar button:active,.go:active,.alt:active{transform:translateY(3px);box-shadow:none}
 .bar svg{width:26px;height:26px;flex:none}
@@ -75,7 +76,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   #wrap{grid-template:auto 1fr auto/minmax(0,1fr) 270px;column-gap:16px;padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
   #wrap>*{max-width:none}
   .stage{grid-column:1;grid-row:1/4}.top,.tip,.bar{grid-column:2}.lvl{font-size:18px}
-  .bar{flex-wrap:wrap}.bar button{height:48px;flex:1 1 40%}
+  .bar{flex-wrap:wrap}.bar button,.bar #hint{height:48px;flex:1 1 40%}
   .overlay{padding:8px}
   .home{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:10px}
   .panel{max-width:520px;gap:7px;padding:12px 18px 10px}.panel h1{font-size:34px}.panel h2{font-size:25px}.panel p{font-size:14px}
@@ -105,7 +106,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   <div class="tip" id="tip" aria-live="polite"></div>
   <div class="stage" id="stage"><canvas id="board" aria-label="De tuin"></canvas></div>
   <div class="bar">
-    <button id="hint" aria-label="Gieter: laat één perk vanzelf groeien"><svg viewBox="0 0 28 28" fill="none" stroke="#2f7d4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h12v11H8z" fill="#bfe6ea"/><path d="M8 19 2 11M1 13l4-4M10 12c0-8 13-8 13 1s-3 6-3 6"/></svg>Gieter<b id="hintn"></b></button>
+    <button id="hint" aria-label="Gieter: laat één perk vanzelf groeien"><svg viewBox="0 0 28 28" fill="none" stroke="#2f7d4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h12v11H8z" fill="#bfe6ea"/><path d="M8 19 2 11M1 13l4-4M10 12c0-8 13-8 13 1s-3 6-3 6"/></svg><span>Gieter</span><b id="hintn"></b></button>
     <button id="again">Opnieuw</button>
     <button id="tolevels">Levels</button>
   </div>
@@ -113,7 +114,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <div class="overlay" id="start"><div class="panel">
   <canvas class="art" id="art"></canvas>
   <h1>Bloemperk</h1>
-  <p>Trek rond elk getal een perk met precies zoveel vakjes, tot de hele tuin in bloei staat.</p>
+  <p>Laat elk getal groeien over precies zoveel vakjes. Klopt het, dan is het weg. Maak de hele tuin leeg!</p>
   <button class="go" id="play"></button>
   <div class="two"><button class="alt" id="daily"></button><button class="alt" id="s-levels">Levels</button></div>
   <button class="alt" id="s-help" style="flex:none">Uitleg</button>
@@ -124,13 +125,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   <h2>Zo werkt het</h2>
   <div class="rules">
     <svg viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="9" fill="#f9b9cd"/><circle cx="21" cy="21" r="13" fill="#fffaf0"/><text x="21" y="28" text-anchor="middle" font-size="19" font-weight="800" fill="#24432f">6</text></svg>
-    <div>Sleep een rechthoek met één getal erin. Bij 6 horen 6 vakjes: 1 × 6 of 2 × 3.</div>
+    <div>Sleep vanaf een getal over lege vakjes tot een rechthoek. Bij een 6 vul je er 6, het getal telt mee: 1 × 6 of 2 × 3.</div>
     <svg viewBox="0 0 42 42"><rect x="2" y="12" width="38" height="18" rx="6" fill="#ffd98a"/><path d="M8 21h25m-6-6 6 6-6 6" fill="none" stroke="#24432f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div>Staat het getal in het midden? Begin dan in een hoek van het perk. Tik op een perk om het weg te halen.</div>
+    <div>Klopt het, dan verdwijnt het en komen de vakjes vrij voor andere getallen. Kies dus een slimme volgorde.</div>
     <svg viewBox="0 0 42 42"><path d="M21 37C-8 18 9-1 21 11 33-1 50 18 21 37z" fill="#e34f7d"/></svg>
-    <div>Een verkeerde grootte of twee getallen in één perk kost een hartje.</div>
-    <svg viewBox="0 0 42 42"><path d="M4 32c0-14 8-22 18-21s16 10 16 21z" fill="#a9b0ad"/><path d="M12 22c2-5 6-7 10-7" stroke="#dfe4e1" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-    <div>Later komen er keien, pijlen (alleen die kant op groeien), loopbanden (duwen je perk één vakje verder) en bordjes met een ?.</div>
+    <div>Laat je los bij een verkeerd aantal? Dat kost een hartje. Terug op het getal loslaten mag altijd.</div>
+    <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" fill="#c9d1da"/><text x="21" y="29" text-anchor="middle" font-size="23" font-weight="800" fill="#24432f">?</text></svg>
+    <div>Een ? toont zijn getal als er iets naast bloeit. Later komen er ook keien, pijlen en loopbanden.</div>
   </div>
   <button class="go" id="helpok">Begrepen</button>
 </div></div>
@@ -150,7 +151,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=10.0"></script>
+<script src="../../version.js?v=11.0"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -158,113 +159,128 @@ $('ver').textContent=SITE_VERSION;
 const store={get(k,d){try{const v=localStorage.getItem('bloemperk-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('bloemperk-'+k,JSON.stringify(v))}catch(e){}}};
 
-/* ---------- levels maken: elke tuin heeft precies één oplossing ---------- */
+/* ---------- levels maken ----------
+   Een getal groeit over lege vakjes tot een rechthoek; klopt de grootte, dan verdwijnt het en zijn de vakjes weer vrij.
+   We maken een level achterstevoren: begin met een leeg bord en zet er steeds een getal bij dat op dat moment past.
+   Weghalen geeft alleen maar meer ruimte, dus een level kan nooit vastlopen. */
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// maat, grootste perk, keien, pijlen, vraagtekens
 // eerlijk husselen, op elke telefoon hetzelfde (sort met toeval verschilt per browser)
 const mix=(a,R)=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// figuren: elk cijfer is een bloemsoort (zie KINDS), een punt is geen vakje
+const SHAPES=[
+  ['hart',".4.4. 44444 44444 .444. ..4.."],
+  ['tulp',"4.4.4 44444 44444 .444. ..1.. 1.1.1 .111."],
+  ['vis',"..666..6 .6666.66 66766666 .6666.66 ..666..6"],
+  ['paddenstoel',"..0000.. .000000. 00300300 00000000 ..3333.. ..3333.. ..3333.. .333333."],
+  ['kat',"6......6 66....66 66666666 66266266 66666666 66644666 .666666. ..6666.."],
+  ['eend',"....333.. ...3333.. ...333366 ....333.. 3..33333. 33333333. 33333333. .333333.."],
+  ['slak',"..6666..2 .666666.2 663336622 663636622 666666622 .66662222 222222222"],
+  ['vlinder',"55.....55 555.3.555 555535555 .5553555. ..55355.. .4443444. 444.3.444 44..3..44"],
+  ['vogelhuis',"...0... ..000.. .00000. 0000000 .33333. .33533. .33333. .33333. ...6..."],
+  ['bij',"..77.77.. .777.777. ..77577.. 335335333 335335333 335335333 .3533533."],
+  ['aardbei',"..1111.. .111111. 00011000 00000000 00300300 00000000 .003000. ..0000.. ...00..."],
+  ['zon',"....3.... .3..3..3. ..36663.. ..66666.. 336666633 ..66666.. ..36663.. .3..3..3. ....3...."],
+  ['gieter',"...777... ..7...7.. 2.2222222 222222222 .22222222 ..2222222 ...222222 ...222222"],
+  ['boom',"...11... .111111. 11111111 11101111 11111111 11110111 .111111. ...66... ...66... ..6666.."],
+  ['parasol',"....5.... ..55555.. .5544455. 554444455 554444455 ....6.... ....6.... ..6.6.... ..666...."],
+  ['cactus',"...44... ...11... 1..11... 1..11..1 111111.1 ...11111 ...11... .666666. ..6666.. ..6666.."],
+  ['dennenboom',"....3.... ...111... ..11111.. ...111... ..11011.. .1111111. ..11111.. .1131111. 111111111 ....6.... ...666..."],
+];
 function config(n){
-  const s=[[1,4,4,4],[2,4,5,5],[4,5,5,6],[7,5,6,6],[10,6,6,6],[16,6,7,8],[24,7,7,8],[34,7,8,9],[46,7,9,10],[60,8,9,10],[78,8,10,12],[100,8,11,12]].filter(a=>n>=a[0]).pop();
-  return{W:s[1],H:s[2],max:s[3],corner:n<7,
-    rocks:n<10?0:n%3===0?0:Math.min(6,2+(n/18|0)),arrows:n<20?0:n%4===1?0:Math.min(6,2+(n/25|0)),
-    belts:n<28||n%4===3?0:Math.min(5,2+(n/40|0)),unknown:n<35?0:n%5===2?0:Math.min(5,1+(n/30|0))};
+  return{shape:(n-1)%SHAPES.length,flip:n>SHAPES.length&&(n/SHAPES.length|0)%2===1,
+    max:n<3?4:n<6?6:n<14?8:n<40?9:10,fill:Math.min(.72,.42+n*.012),tries:n<8?3:6,hard:n>=8,
+    rocks:n<8?0:n%4===2?0:Math.min(5,1+(n/12|0)),arrows:n<12?0:n%5===0?0:Math.min(9,2+(n/10|0)),
+    unknown:n<18?0:n%6===1?0:Math.min(8,2+(n/14|0)),belts:n<26?0:n%4===3?0:Math.min(4,1+(n/22|0))};
 }
 const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
 const same=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
-// mag dit perk bij dit getal? (grootte en pijlen)
-function dirsOf(c,r){return(r.x<c.x?1:0)|(r.x+r.w-1>c.x?2:0)|(r.y<c.y?4:0)|(r.y+r.h-1>c.y?8:0)}
-const fits=(c,r)=>(c.q||r.w*r.h===c.n)&&!(c.dirs&&(dirsOf(c,r)&~c.dirs));
+const span=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+// kanten waar een perk heen groeit vanaf het getal: links 1, rechts 2, omhoog 4, omlaag 8
+const dirsOf=(c,r)=>(r.x<c.x?1:0)|(r.x+r.w-1>c.x?2:0)|(r.y<c.y?4:0)|(r.y+r.h-1>c.y?8:0);
 // loopbanden: raakt een perk een band, dan hoort het vakje waar de pijl heen wijst er ook bij. null = daar is geen vakje
 const DX=[0,-1,1,0,0],DY=[0,0,0,-1,1];
-function pushed(r,belt,W,H){
+function pushed(r,l){
   for(let again=true;again;){again=false;
     for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
-      const d=belt[y*W+x];if(!d)continue;
+      const d=l.belt[y*l.W+x];if(!d)continue;
       const u=x+DX[d],v=y+DY[d];if(inR(r,u,v))continue;
-      if(u<0||v<0||u>=W||v>=H)return null;
-      const a=Math.min(r.x,u),b=Math.min(r.y,v);
-      r={x:a,y:b,w:Math.max(r.x+r.w,u+1)-a,h:Math.max(r.y+r.h,v+1)-b};again=true;
+      if(u<0||v<0||u>=l.W||v>=l.H)return null;
+      r={x:Math.min(r.x,u),y:Math.min(r.y,v),w:Math.max(r.x+r.w,u+1)-Math.min(r.x,u),h:Math.max(r.y+r.h,v+1)-Math.min(r.y,v)};again=true;
     }}
   return r;
 }
-// zoekt hoogstens twee oplossingen; null als het zoeken te lang duurt
-function solve(W,H,clues,rock,belt){
-  const at=new Int16Array(W*H).fill(-1);clues.forEach((c,i)=>at[c.y*W+c.x]=i);
-  const cands=[];
-  clues.forEach((c,i)=>{
-    for(let x0=c.x;x0>=0;x0--)for(let x1=c.x;x1<W;x1++)for(let y0=c.y;y0>=0;y0--)for(let y1=c.y;y1<H;y1++){
-      const r={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};if(!fits(c,r))continue;
-      const q=pushed(r,belt,W,H);if(!q||!same(q,r))continue;
-      const cells=[];let ok=true;
-      for(let y=y0;y<=y1&&ok;y++)for(let x=x0;x<=x1;x++){const k=y*W+x;if(rock[k]||(at[k]>=0&&at[k]!==i)){ok=false;break}cells.push(k)}
-      if(ok)cands.push({i,r,cells});
-    }});
-  const used=new Uint8Array(W*H),pick=[],sols=[];let nodes=0;
-  (function go(alive){
-    if(sols.length>1||nodes++>1500)return;
-    const cnt=new Uint16Array(W*H);for(const c of alive)for(const k of c.cells)cnt[k]++;
-    let best=-1,bn=1e9;
-    for(let k=0;k<W*H;k++)if(!used[k]&&!rock[k]&&cnt[k]<bn){bn=cnt[k];best=k}
-    if(best<0){const s=[];for(const p of pick)s[p.i]=p.r;sols.push(s);return}
-    if(!bn)return;
-    for(const c of alive)if(c.cells.includes(best)){
-      for(const k of c.cells)used[k]=1;pick.push(c);
-      go(alive.filter(o=>!o.cells.some(k=>used[k])));
-      pick.pop();for(const k of c.cells)used[k]=0;
-    }
-  })(cands);
-  return nodes>1500?null:sols;
+// is alles in r leeg, behalve het getal zelf? free: 1 = leeg vakje
+function clear(l,free,c,r){
+  for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(!free[y*l.W+x]&&!(x===c.x&&y===c.y))return false;
+  return true;
 }
-function partition(cf,R){
-  const{W,H,max}=cf,rock=new Uint8Array(W*H),g=new Uint8Array(W*H);
-  for(let i=0;i<cf.rocks;i++){const k=R()*W*H|0;rock[k]=g[k]=1}
-  const rects=[];let ones=0;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    if(g[y*W+x])continue;
-    const o=[];let lim=W-x;
-    for(let h=1;y+h<=H;h++){
-      let w=0;while(w<lim&&!g[(y+h-1)*W+x+w])w++;
-      lim=w;if(!w)break;
-      for(let a=1;a<=w;a++){const s=a*h;if(s>1&&s<=max)o.push([a,h,(a>1&&h>1?2.2:1)*Math.sqrt(s)*(Math.max(a,h)>5?.35:1)])}
-    }
-    let r;
-    if(!o.length){if(++ones>1+W*H/40)return null;r=[1,1]}
-    else{let t=R()*o.reduce((s,a)=>s+a[2],0);r=o.find(a=>(t-=a[2])<=0)||o[0]}
-    rects.push({x,y,w:r[0],h:r[1]});
-    for(let b=0;b<r[1];b++)for(let a=0;a<r[0];a++)g[(y+b)*W+x+a]=1;
+// alle perken die je vanaf dit getal kunt slepen (het getal ligt in een hoek, tenzij een loopband duwt); n = 0: elke grootte tot max
+function moves(l,free,c,max,first){
+  const out=[];
+  for(const sx of[1,-1])for(let i=0;i<l.W;i++){const x=c.x+sx*i;if(x<0||x>=l.W||(sx<0&&!i))continue;
+    if(i&&!free[c.y*l.W+x])break;
+    for(const sy of[1,-1])for(let j=0;j<l.H;j++){const y=c.y+sy*j;if(y<0||y>=l.H||(sy<0&&!j))continue;
+      if((i+1)*(j+1)>max)break;
+      const s=span(c,{x,y});if(!clear(l,free,c,s))break;
+      const r=pushed(s,l);if(!r)continue;const n=r.w*r.h;
+      if(n<2||n>max||(c.n&&n!==c.n)||(c.dirs&&dirsOf(c,r)&~c.dirs)||!clear(l,free,c,r))continue;
+      if(first)return[r];out.push(r);
+    }}
+  return out;
+}
+const freeCells=(l,tiles)=>{const f=new Uint8Array(l.W*l.H);for(let k=0;k<f.length;k++)f[k]=l.kind[k]>=0&&!l.rock[k]?1:0;for(const c of tiles)f[c.y*l.W+c.x]=0;return f};
+const touches=(c,r)=>(c.x>=r.x&&c.x<r.x+r.w&&(c.y===r.y-1||c.y===r.y+r.h))||(c.y>=r.y&&c.y<r.y+r.h&&(c.x===r.x-1||c.x===r.x+r.w));
+// speelt het level uit; geeft null als het niet kan, anders hoeveel getallen er gemiddeld te kiezen waren
+function playThrough(l){
+  let tiles=l.tiles.map(c=>({...c})),sum=0,steps=0;
+  while(tiles.length){
+    const free=freeCells(l,tiles),o=tiles.filter(c=>!c.q&&moves(l,free,c,c.n,true).length);
+    if(!o.length)return null;
+    sum+=o.length/tiles.length;steps++;
+    const c=o[0];tiles=tiles.filter(t=>t!==c);
+    // reken alleen op het vakje van het getal zelf: dat bloeit altijd, welk perk je ook kiest
+    for(const t of tiles)if(t.q&&touches(t,{x:c.x,y:c.y,w:1,h:1}))t.q=false;
   }
-  return{rects,rock};
+  return sum/steps;
+}
+function build(cf,R){
+  let rows=SHAPES[cf.shape][1].split(' ');if(cf.flip)rows=rows.map(a=>[...a].reverse().join(''));
+  const W=rows[0].length,H=rows.length,l={W,H,kind:rows.join('').split('').map(c=>c==='.'?-1:+c),rock:new Uint8Array(W*H),belt:new Uint8Array(W*H),tiles:[]};
+  const cells=l.kind.map((k,i)=>i).filter(i=>l.kind[i]>=0),order=mix(cells.slice(),R);
+  for(const k of order.splice(0,cf.rocks))l.rock[k]=1;
+  let left=cf.belts;
+  for(const k of order){if(!left)break;
+    const x=k%W,y=k/W|0,o=[1,2,3,4].filter(d=>{const u=x+DX[d],v=y+DY[d],q=v*W+u;return u>=0&&v>=0&&u<W&&v<H&&l.kind[q]>=0&&!l.rock[q]&&!l.belt[q]&&l.kind[(y-DY[d])*W+x-DX[d]]>=0&&x-DX[d]>=0&&x-DX[d]<W});
+    if(o.length){l.belt[k]=o[R()*o.length|0];left--}
+  }
+  const goal=Math.round((cells.length-cf.rocks-cf.belts)*cf.fill),need=new Uint8Array(W*H);
+  while(l.tiles.length<goal){
+    const free=freeCells(l,l.tiles);let best=null,bs=-1;
+    for(const k of cells){
+      if(!free[k]||l.belt[k])continue;
+      const c={x:k%W,y:k/W|0};
+      for(const m of moves(l,free,c,cf.max)){
+        // liefst grote perken, en getallen die een ander in de weg liggen
+        const sc=R()*Math.pow(m.w*m.h,.8)*(m.w>1&&m.h>1?1.3:1)*(1+Math.min(3,need[k])*.8);
+        if(sc>bs){bs=sc;best={c,m}}
+      }
+    }
+    if(!best)break;
+    const{c,m}=best;l.tiles.push({...c,n:m.w*m.h,dirs:0,q:false,k:l.kind[c.y*W+c.x],m});
+    for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)need[y*W+x]++;
+  }
+  const o=mix(l.tiles.slice(),R);
+  for(const c of o.slice(0,cf.arrows))c.dirs=dirsOf(c,c.m);
+  for(const c of mix(o,R)){if(!cf.unknown||l.tiles.filter(t=>t.q).length>=cf.unknown)break;if(c.dirs)continue;c.q=true;if(playThrough(l)===null)c.q=false}
+  l.goal=goal;return l;
 }
 function makeLevel(cf,seed){
-  const R=rng(seed),{W,H}=cf;
-  for(let t=0;;t++){
-    const p=partition(cf,R);if(!p)continue;
-    const belt=new Uint8Array(W*H);
-    const spot=r=>cf.corner?{x:r.x+(R()<.5?0:r.w-1),y:r.y+(R()<.5?0:r.h-1)}:{x:r.x+(R()*r.w|0),y:r.y+(R()*r.h|0)};
-    const place=r=>{let c;do c=spot(r);while(belt[c.y*W+c.x]);return c};
-    const clues=p.rects.map(r=>({...place(r),n:r.w*r.h,q:false,dirs:0}));
-    const big=mix(clues.map((c,i)=>i).filter(i=>clues[i].n>1),R);
-    for(const i of big.slice(0,cf.arrows))clues[i].dirs=-1;
-    for(const i of big.slice(cf.arrows,cf.arrows+cf.unknown))clues[i].q=true;
-    // hoogstens één loopband per perk, en nooit op een getal
-    if(cf.belts)for(const i of mix(big.filter(i=>clues[i].n>2),R).slice(0,cf.belts)){
-      const a=p.rects[i],o=[];
-      for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++)if(x!==clues[i].x||y!==clues[i].y)for(let d=1;d<5;d++)if(inR(a,x+DX[d],y+DY[d]))o.push([y*W+x,d]);
-      const[k,d]=o[R()*o.length|0];belt[k]=d;
-    }
-    const fixDirs=()=>clues.forEach((c,i)=>{if(c.dirs)c.dirs=dirsOf(c,p.rects[i])});
-    for(let k=0;k<40;k++){
-      fixDirs();
-      const s=solve(W,H,clues,p.rock,belt);if(!s)break;
-      if(s.length===1)return{W,H,rock:p.rock,belt,clues,sol:p.rects};
-      // twee oplossingen: verschuif een getal dat in de andere oplossing een ander perk heeft
-      const other=s.find(a=>a.some((r,i)=>!same(r,p.rects[i])));
-      const diff=p.rects.map((r,i)=>i).filter(i=>!same(other[i],p.rects[i]));
-      const i=diff[R()*diff.length|0];
-      if(clues[i].q&&k>20)clues[i].q=false;
-      Object.assign(clues[i],place(p.rects[i]));
-    }
+  const R=rng(seed);let best=null,bs=1e9;
+  for(let t=0;t<cf.tries;t++){
+    const l=build(cf,R),p=playThrough(l);if(p===null)continue;
+    const sc=(cf.hard?p:-p)+(1-l.tiles.length/l.goal);if(sc<bs){bs=sc;best=l}
   }
+  return best;
 }
 
 /* ---------- bloemen tekenen ---------- */
@@ -302,139 +318,116 @@ function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d')
 /* ---------- spel ---------- */
 const cv=$('board'),ctx=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let L=null,no=1,daily=false,beds=[],hearts=3,drag=null,state='idle',parts=[],shake=0,badRect=null,won=0,used=false,moved=false;
+let L=null,no=1,daily=false,tiles=[],blooms=[],hearts=3,drag=null,state='idle',parts=[],shake=0,badRect=null,won=0,used=false,moved=false,note='';
 let cell=40,ox=0,oy=0,vw=0,vh=0,dpr=1;
 let stars=store.get('sterren',{}),best=store.get('best',0),water=store.get('gieters',3);
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 
-function colours(){
-  // buurperken in de oplossing krijgen liefst een andere bloem
-  const R=rng(no*7+3);
-  L.clues.forEach((c,i)=>{
-    const a=L.sol[i],near=new Set();
-    L.sol.forEach((b,j)=>{if(j<i&&a.x<=b.x+b.w&&b.x<=a.x+a.w&&a.y<=b.y+b.h&&b.y<=a.y+a.h)near.add(L.clues[j].k)});
-    let o=KINDS.map((_,k)=>k).filter(k=>!near.has(k));if(!o.length)o=[0,1,2,3,4,5,6,7];
-    c.k=o[R()*o.length|0];
-  });
-}
 function begin(n,isDaily=false){
   daily=isDaily;no=n;
-  L=daily?makeLevel({W:7,H:9,max:10,rocks:3,belts:2,arrows:3,unknown:2},n):makeLevel(config(n),n*7919+17);
-  colours();restart();hide();
+  L=makeLevel(daily?{shape:rng(n)()*(SHAPES.length-3)+3|0,flip:n%2===1,max:9,fill:.66,tries:6,hard:true,rocks:2,arrows:4,unknown:3,belts:1}:config(n),n*7919+17);
+  restart();hide();
 }
 function restart(){
-  beds=L.clues.map(()=>null);hearts=3;drag=null;parts=[];won=0;badRect=null;used=false;moved=false;state='play';
-  L.clues.forEach((c,i)=>{if(c.n===1&&!c.q)beds[i]={...L.sol[i],t:performance.now(),lock:true}});
+  tiles=L.tiles.map(c=>({...c}));blooms=[];hearts=3;drag=null;parts=[];won=0;badRect=null;used=false;moved=false;note='';state='play';
   $('lvl').textContent=daily?'Perk van de dag':'Level '+no;
   layout();hud();
 }
-const TIPS={1:'Sleep vanaf een getal tot het perk zoveel vakjes telt.',2:'Een 4 kan een rij van 4 zijn, of een vierkant van 2 × 2.',3:'Niet goed? Tik op een perk om het weg te halen.',
-  7:'Staat een getal in het midden? Begin dan in een hoek van het perk.',10:'Keien blijven liggen: bouw je perken eromheen.',
-  20:'Pijlen: dit perk groeit alleen die kant op.',28:'Een loopband duwt je perk één vakje verder, de pijl achterna.',35:'Een ? kan elke grootte hebben. Reken uit wat er past.'};
+const TIPS={1:'Sleep vanaf een getal over de lege vakjes. Bij een 3 vul je 3 vakjes, het getal telt mee.',2:'Klopt het aantal? Dan verdwijnt het perk en zijn de vakjes weer vrij.',3:'Past een getal nog niet? Haal eerst iets anders weg.',
+  9:'Over een kei kun je niet slepen.',12:'Pijlen: dit getal groeit alleen die kant op.',18:'Een ? laat zijn getal zien als er iets naast bloeit.',26:'Een loopband duwt je perk één vakje verder, de pijl achterna.'};
 function hud(){
   $('hearts').innerHTML=[0,1,2].map(i=>`<svg class="${i<hearts?'':'off'}" viewBox="0 0 24 24"><path d="M12 21C-5 10 5-1 12 6c7-7 17 4 0 15z"/></svg>`).join('');
   $('hearts').setAttribute('aria-label',hearts+' van 3 hartjes');
   $('hintn').textContent=water;$('hint').disabled=!water||state!=='play';
-  const left=L.W*L.H-L.rock.reduce((a,b)=>a+b,0)-beds.reduce((a,b)=>a+(b?b.w*b.h:0),0);
-  $('tip').textContent=state!=='play'?'':!moved&&!daily&&TIPS[no]?TIPS[no]:left===1?'Nog 1 vakje te vullen':`Nog ${left} vakjes te vullen`;
+  const n=tiles.length;
+  $('tip').textContent=note||(state!=='play'?'':!moved&&!daily&&TIPS[no]?TIPS[no]:n===1?'Nog 1 getal':`Nog ${n} getallen`);
 }
 function layout(){
   const r=$('stage').getBoundingClientRect();if(!r.width||!L)return;
   dpr=Math.min(3,devicePixelRatio||1);vw=r.width;vh=r.height;
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
-  cell=Math.floor(Math.min((vw-22)/L.W,(vh-34)/L.H,78));
+  cell=Math.floor(Math.min((vw-18)/L.W,(vh-26)/L.H,72));
   ox=Math.round((vw-cell*L.W)/2);oy=Math.round((vh-cell*L.H)/2);
   makeSprites(Math.round(cell*dpr));
 }
 const cellAt=e=>{const r=cv.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left-ox)/cell),y:Math.floor((e.clientY-r.top-oy)/cell)}};
-const inside=p=>p.x>=0&&p.y>=0&&p.x<L.W&&p.y<L.H;
-const span=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
-const hits=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
-function blocked(r,skip){
-  for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(L.rock[y*L.W+x])return true;
-  return beds.some((b,i)=>b&&i!==skip&&hits(b,r));
+// het perk dat je vinger het dichtst benadert zonder over getallen, keien of verkeerde kanten te gaan
+function reach(c,p){
+  const free=freeCells(L,tiles);let best={x:c.x,y:c.y,w:1,h:1},bd=1e9;
+  const sx=Math.sign(p.x-c.x),sy=Math.sign(p.y-c.y),nx=Math.abs(p.x-c.x),ny=Math.abs(p.y-c.y);
+  for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){
+    const d=(nx-i)+(ny-j);if(d>=bd)continue;
+    const s=span(c,{x:c.x+sx*i,y:c.y+sy*j});if(!clear(L,free,c,s))continue;
+    const r=pushed(s,L);if(!r||!clear(L,free,c,r)||(c.dirs&&dirsOf(c,r)&~c.dirs))continue;
+    bd=d;best=r;
+  }
+  return best;
 }
-const cluesIn=r=>L.clues.map((c,i)=>i).filter(i=>inR(r,L.clues[i].x,L.clues[i].y));
-
 cv.addEventListener('pointerdown',e=>{
   if(state!=='play'||drag)return;audio();
-  const p=cellAt(e);if(!inside(p)||L.rock[p.y*L.W+p.x])return;
-  const on=beds.findIndex(b=>b&&inR(b,p.x,p.y));
-  if(on>=0&&beds[on].lock){beds[on].wob=performance.now();return}
+  const p=cellAt(e),c=tiles.find(c=>c.x===p.x&&c.y===p.y);
+  if(!c)return;
+  if(c.q){c.wob=performance.now();note='Laat ernaast iets bloeien, dan zie je het getal.';hud();return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  drag={id:e.pointerId,a:p,r:span(p,p),on,go:false};
+  note='';drag={id:e.pointerId,c,r:{x:c.x,y:c.y,w:1,h:1}};
 });
 cv.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const p=cellAt(e);p.x=Math.max(0,Math.min(L.W-1,p.x));p.y=Math.max(0,Math.min(L.H-1,p.y));
-  const r=pushed(span(drag.a,p),L.belt,L.W,L.H);
-  if(!r){$('tip').textContent='De loopband duwt je perk van het bord af.';return}
-  if(same(r,drag.r))return;
-  if(blocked(r,drag.on))return;            // keien en andere perken houden je tegen
-  if(!drag.go){drag.go=true;if(drag.on>=0){beds[drag.on]=null;drag.on=-1;hud()}}
-  drag.r=r;tone(300+r.w*r.h*32,.05,.05,'triangle');
+  const r=reach(drag.c,p);if(same(r,drag.r))return;
+  drag.r=r;tone(300+Math.min(12,r.w*r.h)*40,.05,.05,'triangle');
 });
 function drop(e){
   if(!drag||e.pointerId!==drag.id)return;
-  const d=drag;drag=null;
+  const{c,r}=drag;drag=null;
   if(e.type!=='pointerup')return;
-  if(!d.go){
-    if(d.on>=0){beds[d.on]=null;tone(260,.1,.08);hud();return}
-    const c=L.clues.findIndex(c=>c.x===d.a.x&&c.y===d.a.y);
-    if(c>=0&&fits(L.clues[c],d.r))put(c,d.r);   // een ? kan ook 1 vakje zijn
-    return;
-  }
-  if(d.r.w*d.r.h===1)return;
-  const list=cluesIn(d.r);
-  if(!list.length)return;                     // geen getal erin: geen fout, gewoon opnieuw
+  const n=r.w*r.h;
+  if(n===1){c.wob=performance.now();hud();return}      // terug op het getal: geen fout
   moved=true;
-  if(list.length>1)return wrong(d.r,'Er mag maar één getal in een perk.');
-  const c=L.clues[list[0]];
-  if(!fits(c,d.r))return wrong(d.r,!c.q&&d.r.w*d.r.h!==c.n?`Dit perk telt ${d.r.w*d.r.h} vakjes, het moeten er ${c.n} zijn.`:'Dit perk mag alleen groeien waar de pijl heen wijst.');
-  put(list[0],d.r);
+  n===c.n?bloom(c,r):wrong(r,`Dit zijn ${n} vakjes, het moeten er ${c.n} zijn.`);
 }
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 addEventListener('keydown',e=>{if(e.key==='Escape')drag=null});
 
-function put(i,r,lock=false){
-  moved=true;beds[i]={...r,t:performance.now(),lock};
-  for(let k=0;k<r.w*r.h;k++)setTimeout(()=>tone(SCALE[Math.min(k,11)],.16,.07),k*45);
+function bloom(c,r){
+  moved=true;note='';const now=performance.now();
+  tiles=tiles.filter(t=>t!==c);blooms.push({...r,k:c.k,t:now});
+  for(let k=0;k<r.w*r.h;k++)setTimeout(()=>tone(SCALE[Math.min(k,11)],.16,.07),k*30);
+  for(const t of tiles)if(t.q&&touches(t,r)){t.q=false;t.seen=now+300}
+  if(!tiles.length)win();
   hud();
-  if(L.clues.every((c,j)=>beds[j])&&beds.reduce((s,b)=>s+b.w*b.h,0)+L.rock.reduce((a,b)=>a+b,0)===L.W*L.H)win();
 }
 function wrong(r,why){
-  hearts--;badRect={...r,t:performance.now()};shake=performance.now();
+  hearts--;badRect={...r,t:performance.now()};shake=performance.now();note=why;
   tone(170,.22,.12,'sawtooth');setTimeout(()=>tone(120,.25,.12,'sawtooth'),110);
-  hud();$('hearts').children[hearts].classList.add('pop');$('tip').textContent=why;
-  if(!hearts){state='lost';const g=L;setTimeout(()=>{if(L===g&&state==='lost')finish(false)},1100)}
+  if(!hearts)state='lost';
+  hud();$('hearts').children[hearts].classList.add('pop');
+  if(!hearts){const g=L;setTimeout(()=>{if(L===g&&state==='lost')finish(false)},1100)}
 }
 function win(){
-  state='won';won=performance.now();hud();
-  SCALE.slice(0,8).forEach((f,i)=>setTimeout(()=>tone(f,.35,.08),350+i*80));
-  if(!calm)setTimeout(()=>{for(let i=0;i<70;i++)parts.push({x:Math.random()*vw,y:-20-Math.random()*vh*.6,vx:Math.random()*30-15,vy:90+Math.random()*110,a:Math.random()*7,s:4+Math.random()*5,c:KINDS[Math.random()*8|0].c})},300);
+  state='won';won=performance.now()+750;
+  SCALE.slice(0,8).forEach((f,i)=>setTimeout(()=>tone(f,.35,.08),900+i*80));
   if(daily)store.set('dag',no);
   else{
     if(no>best){best=no;store.set('best',best);if(no%3===0){water=Math.min(9,water+1);store.set('gieters',water)}}
     if((stars[no]||0)<hearts){stars[no]=hearts;store.set('sterren',stars)}
   }
-  const g=L;setTimeout(()=>{if(L===g&&state==='won')finish(true)},1900);
+  const g=L;setTimeout(()=>{if(L===g&&state==='won')finish(true)},3300);
 }
 function finish(ok){
   const b=$('blooms');b.innerHTML='';
   for(let i=0;i<3;i++){const c=document.createElement('canvas');b.append(c);paint(c,62,62,g=>{g.translate(31,31);g.scale(.6,.6);if(!ok||i>=hearts){g.globalAlpha=.35;g.filter='grayscale(1)'}flower(g,[4,3,2][i])})}
-  $('otitle').textContent=ok?(daily?'Dagperk in bloei!':hearts===3?'Prachtige tuin!':'Je tuin bloeit!'):'De hartjes zijn op';
-  $('otext').textContent=ok?(daily?'Morgen ligt er een nieuwe tuin voor je klaar.':(hearts===3?'Zonder één fout.':`Met ${hearts} ${hearts===1?'hartje':'hartjes'} over.`)+(used?' De gieter hielp een handje.':'')):'Dezelfde tuin ligt klaar voor een nieuwe poging.';
+  $('otitle').textContent=ok?(daily?'Dagperk klaar!':hearts===3?'Prachtig gedaan!':'Alles weg!'):'De hartjes zijn op';
+  $('otext').textContent=ok?(daily?'Morgen ligt er een nieuwe tuin voor je klaar.':(hearts===3?'Zonder één fout.':`Met ${hearts} ${hearts===1?'hartje':'hartjes'} over.`)+(used?' De gieter hielp een handje.':'')):'Hetzelfde level ligt klaar voor een nieuwe poging.';
   $('onext').textContent=!ok?'Probeer opnieuw':daily?`Verder met level ${best+1}`:'Volgend level';
   $('onext').onclick=()=>{hide();!ok?restart():begin(daily?best+1:no+1)};
   show('over');
 }
 $('hint').onclick=()=>{
   if(state!=='play'||!water)return;audio();drag=null;
-  // liefst een perk dat nog leeg is, anders een perk dat verkeerd ligt
-  const o=L.sol.map((s,i)=>i).filter(i=>!beds[i]||!same(beds[i],L.sol[i])).sort((a,b)=>(beds[a]?1:0)-(beds[b]?1:0)||L.clues[b].n-L.clues[a].n);
+  const free=freeCells(L,tiles),o=tiles.filter(c=>!c.q&&moves(L,free,c,c.n,true).length).sort((a,b)=>b.n-a.n);
   if(!o.length)return;
-  const s=L.sol[o[0]];beds.forEach((b,i)=>{if(b&&hits(b,s))beds[i]=null});
-  water--;used=true;store.set('gieters',water);put(o[0],s,true);
+  water--;used=true;store.set('gieters',water);bloom(o[0],moves(L,free,o[0],o[0].n,true)[0]);
 };
 $('again').onclick=()=>{if(state==='play')restart()};
 
@@ -467,37 +460,46 @@ function beltAt(x,y,d,now){
   for(let i=-2;i<2;i++){const u=i*38+m+8;ctx.beginPath();ctx.moveTo(u-8,-16);ctx.lineTo(u+8,0);ctx.lineTo(u-8,16);ctx.stroke()}
   ctx.restore();
 }
-function bed(b,k,now){
-  const x=ox+b.x*cell,y=oy+b.y*cell,w=b.w*cell,h=b.h*cell,K=KINDS[k],p=Math.min(1,(now-b.t)/180),r=cell*.2;
-  const sx=b.wob&&now-b.wob<300?Math.sin((now-b.wob)/20)*2:0;
-  ctx.save();ctx.translate(sx,0);ctx.globalAlpha=.4+.6*p;
-  box(x+2,y+3,w-4,h-4,r,'#4a2c1780');
-  box(x+2,y+1,w-4,h-4,r,K.f==='madelief'?'#6fa548':K.c);
-  box(x+4.500,y+3.500,w-9,h-9,r*.8,K.bg);
-  ctx.globalAlpha=1;
-  const c=L.clues[beds.indexOf(b)];let i=0;
-  for(let cy=0;cy<b.h;cy++)for(let cx=0;cx<b.w;cx++){
-    const gx=b.x+cx,gy=b.y+cy;
-    if(c&&gx===c.x&&gy===c.y)continue;
-    let q=calm?1:back((now-b.t-60-i++*45)/280);if(q<=0)continue;
-    const wave=won?Math.max(0,Math.sin(Math.min(Math.PI,Math.max(0,(now-won-300-(gx+gy)*60)/130)))):0;
-    ctx.save();ctx.translate(x+(cx+.5)*cell,y+(cy+.5)*cell-1-wave*cell*.2);
-    ctx.rotate((calm?0:Math.sin(now/900+gx*.9+gy*.6)*.07)+((gx*7+gy*13)%5-2)*.09);
-    q*=.84+wave*.2;ctx.scale(q,q);ctx.drawImage(sprites[k],-cell/2,-cell/2,cell,cell);ctx.restore();
+const bloomTime=b=>430+b.w*b.h*25;
+const hue=k=>KINDS[k].f==='madelief'?'#6fa548':KINDS[k].c;
+function pluck(b){
+  tone(990,.12,.09,'triangle');if(calm)return;
+  for(let v=0;v<b.h;v++)for(let u=0;u<b.w;u++)for(let i=0;i<5;i++){
+    const a=Math.random()*6.3,f=60+Math.random()*110;
+    parts.push({x:ox+(b.x+u+.5)*cell,y:oy+(b.y+v+.5)*cell,vx:Math.cos(a)*f,vy:Math.sin(a)*f-90,life:.7,a,s:3+Math.random()*cell*.1,c:KINDS[b.k].c});
   }
+}
+// een bloeiend perk: eerst groeien de bloemen, dan springt het op en verdwijnt het
+function bed(b,now){
+  const x=ox+b.x*cell,y=oy+b.y*cell,w=b.w*cell,h=b.h*cell,r=cell*.2;
+  const e=calm?0:Math.max(0,1-(bloomTime(b)-(now-b.t))/140),z=1+.08*Math.sin(Math.min(1,e)*Math.PI);
+  ctx.save();ctx.translate(x+w/2,y+h/2);ctx.scale(z,z);ctx.translate(-x-w/2,-y-h/2);
+  box(x+2,y+2,w-4,h-4,r,hue(b.k));box(x+4.5,y+4.5,w-9,h-9,r*.8,KINDS[b.k].bg);
+  let i=0;for(let cy=0;cy<b.h;cy++)for(let cx=0;cx<b.w;cx++)bud(x+(cx+.5)*cell,y+(cy+.5)*cell,b.k,calm?1:back((now-b.t-i++*25)/220),b.x+cx,b.y+cy,now);
   ctx.restore();
 }
-function sign(c,done){
-  const x=ox+(c.x+.5)*cell,y=oy+(c.y+.5)*cell,r=cell*(c.dirs&&!done?.3:.34),col=KINDS[c.k].f==='madelief'?'#6fa548':KINDS[c.k].c;
-  ctx.fillStyle='#3b221033';ctx.beginPath();ctx.arc(x,y+cell*.045,r+1,0,7);ctx.fill();
-  if(c.dirs&&!done)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
-    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.56,0);ctx.lineTo(cell*.32,-cell*.2);ctx.lineTo(cell*.32,cell*.2);ctx.closePath();
-    ctx.lineJoin='round';ctx.strokeStyle='#fffaf0';ctx.lineWidth=cell*.09;ctx.stroke();ctx.fillStyle=col;ctx.fill();ctx.restore();
+function bud(x,y,k,q,gx,gy,now){
+  if(q<=0)return;
+  ctx.save();ctx.translate(x,y-1);ctx.rotate((calm?0:Math.sin(now/900+gx*.9+gy*.6)*.07)+((gx*7+gy*13)%5-2)*.09);
+  ctx.scale(q*.86,q*.86);ctx.drawImage(sprites[k],-cell/2,-cell/2,cell,cell);ctx.restore();
+}
+// een getal: een bloem met het getal in het hart, op een eigen lapje
+function tile(c,now,num){
+  const wob=c.wob&&now-c.wob<300?Math.sin((now-c.wob)/22)*cell*.05:0,px=ox+c.x*cell,py=oy+c.y*cell,x=px+cell/2+wob,y=py+cell/2,R=cell*.31;
+  const hid=c.q||(c.seen&&now<c.seen),col=hid?'#8f9aa8':hue(c.k),pet=hid?'#c9d1da':KINDS[c.k].c;
+  const pop=c.seen&&now>=c.seen&&now<c.seen+260&&!calm?1+.25*Math.sin((now-c.seen)/260*Math.PI):1;
+  ctx.save();ctx.translate(wob,0);
+  box(px+1.5,py+1.5,cell-3,cell-3,cell*.2,col);box(px+3,py+3,cell-6,cell-6,cell*.16,hid?'#e4e9ee':KINDS[c.k].bg);ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);
+  ctx.fillStyle=pet;for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;ctx.beginPath();ctx.arc(Math.cos(a)*cell*.285,Math.sin(a)*cell*.285,cell*.125,0,7);ctx.fill()}
+  dot(ctx,0,0,R,'#fffaf0');
+  const t=hid?'?':String(num??c.n);ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(t.length>1?.36:.44)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const m=ctx.measureText(t);ctx.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+  if(c.dirs&&!hid)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
+    ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.53,0);ctx.lineTo(cell*.33,-cell*.17);ctx.lineTo(cell*.33,cell*.17);ctx.closePath();
+    ctx.lineJoin='round';ctx.strokeStyle='#fffaf0';ctx.lineWidth=cell*.07;ctx.stroke();ctx.fillStyle='#24432f';ctx.fill();ctx.restore();
   }
-  dot(ctx,x,y,r,col);dot(ctx,x,y,r-Math.max(2.5,cell*.055),'#fffaf0');
-  ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(c.n>9&&!c.q?.34:.4)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  const t=c.q&&!done?'?':String(c.q?done.w*done.h:c.n),m=ctx.measureText(t);
-  ctx.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+  ctx.restore();
 }
 let last=0;
 function frame(now){
@@ -507,47 +509,44 @@ function frame(now){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   ctx.save();
   if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
-  const W=cell*L.W,H=cell*L.H;
-  // houten bak
-  box(ox-9,oy-4,W+18,H+17,16,'#1d5a3355');box(ox-9,oy-9,W+18,H+18,16,'#85512a');box(ox-9,oy-9,W+18,H+14,16,'#c98a4c');
-  box(ox-2,oy-2,W+4,H+4,11,'#6b4124');
-  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){
-    const px=ox+x*cell,py=oy+y*cell;
-    box(px+1.5,py+1.5,cell-3,cell-3,cell*.17,(x+y)%2?'#94633c':'#9c6a41');
-    ctx.fillStyle='#7c5030';const a=(x*37+y*61)%10/10;
+  const each=f=>{for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++)if(L.kind[y*L.W+x]>=0)f(ox+x*cell,oy+y*cell,x,y,y*L.W+x)};
+  // houten rand in de vorm van het figuur
+  each((x,y)=>box(x-7,y-3,cell+14,cell+15,12,'#1d5a3340'));
+  each((x,y)=>box(x-7,y-7,cell+14,cell+16,12,'#85512a'));
+  each((x,y)=>box(x-7,y-7,cell+14,cell+13,12,'#c98a4c'));
+  each((x,y)=>box(x-1.5,y-1.5,cell+3,cell+3,6,'#5f3a20'));
+  each((px,py,x,y,k)=>{
+    box(px+1.5,py+1.5,cell-3,cell-3,cell*.17,(x+y)%2?'#8a5a36':'#92613b');
+    ctx.fillStyle='#754a2b';const a=(x*37+y*61)%10/10;
     for(const[u,v]of[[.2+a*.15,.24],[.75-a*.2,.7],[.28,.78-a*.12]]){ctx.beginPath();ctx.ellipse(px+u*cell,py+v*cell,cell*.045,cell*.028,0,0,7);ctx.fill()}
-    if(L.rock[y*L.W+x])rockAt(px,py);
-    if(L.belt[y*L.W+x])beltAt(px,py,L.belt[y*L.W+x],now);
-  }
-  beds.forEach((b,i)=>{if(b&&!(drag&&drag.on===i&&drag.go))bed(b,L.clues[i].k,now)});
-  let label=null;
+    if(won&&now>won){                       // gewonnen: het hele figuur komt in bloei
+      const q=calm?1:back((now-won-(x+y)*55)/320);
+      if(q>0){box(px+1,py+1,cell-2,cell-2,cell*.2,KINDS[L.kind[k]].bg);bud(px+cell/2,py+cell/2,L.kind[k],q,x,y,now)}
+    }else if(L.rock[k])rockAt(px,py);else if(L.belt[k])beltAt(px,py,L.belt[k],now);
+  });
+  for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
+  blooms=blooms.filter(b=>{if(now-b.t<bloomTime(b))return true;pluck(b);return false});
+  for(const b of blooms)bed(b,now);
   if(drag){
-    const r=drag.r,list=cluesIn(r),c=list.length===1?L.clues[list[0]]:null,n=r.w*r.h;
-    if(drag.go||drag.on<0){
-      const bad=list.length>1||(c&&((!c.q&&n>c.n)||(c.dirs&&dirsOf(c,r)&~c.dirs))),ok=c&&!bad&&fits(c,r);
-      const col=bad?'#d42f2f':ok?'#2f7d4a':'#fffaf0';
-      box(ox+r.x*cell+3,oy+r.y*cell+3,r.w*cell-6,r.h*cell-6,cell*.2,bad?'#ff6b5ab0':ok?'#a6e07bd0':'#fff6d880');
-      ctx.strokeStyle=col;ctx.lineWidth=4;ctx.stroke();
-      label={r,t:c&&!c.q?`${n} / ${c.n}`:String(n),col:bad?'#c22626':ok?'#24693d':'#24432f'};
-    }
+    const{c,r}=drag,n=r.w*r.h,ok=n===c.n,bad=n>c.n,x=ox+r.x*cell,y=oy+r.y*cell,w=r.w*cell,h=r.h*cell;
+    box(x+2,y+2,w-4,h-4,cell*.2,bad?'#d42f2f':ok?'#2f7d4a':hue(c.k));box(x+5,y+5,w-10,h-10,cell*.15,bad?'#ffb3a8':ok?'#c9efa9':KINDS[c.k].bg);
+    ctx.fillStyle=bad?'#d42f2f55':ok?'#2f7d4a55':hue(c.k)+'66';
+    for(let v=0;v<r.h;v++)for(let u=0;u<r.w;u++){ctx.beginPath();ctx.arc(x+(u+.5)*cell,y+(v+.5)*cell,cell*.12,0,7);ctx.fill()}
+    tile(c,now);
+    const bw=78,bx=Math.max(2,Math.min(vw-bw-2,x+w/2-bw/2)),by=Math.max(1,y-39);
+    box(bx,by,bw,33,16,bad?'#c22626':ok?'#24693d':'#24432f');ctx.fillStyle='#fff';ctx.font='800 18px Grandstander,"Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${n} / ${c.n}`,bx+bw/2,by+18);
   }
   if(badRect&&now-badRect.t<700){const r=badRect;ctx.globalAlpha=1-(now-r.t)/700;box(ox+r.x*cell+3,oy+r.y*cell+3,r.w*cell-6,r.h*cell-6,cell*.2,'#f0503f');ctx.globalAlpha=1}
-  L.clues.forEach((c,i)=>sign(c,beds[i]));
-  // voordoen in level 1: een vinger die het eerste perk trekt
+  // voordoen in level 1: een vinger die een perk trekt
   if(no===1&&!daily&&!moved&&!drag&&state==='play'&&$('start').hidden){
-    const i=L.clues.findIndex(c=>c.n>2),c=L.clues[i],s=L.sol[i],tx=s.x===c.x?s.x+s.w-1:s.x,ty=s.y===c.y?s.y+s.h-1:s.y;
-    const p=Math.min(1,Math.max(0,(now%2400-300)/1200)),e=p*p*(3-2*p),fx=ox+(c.x+.5+(tx-c.x)*e)*cell,fy=oy+(c.y+.5+(ty-c.y)*e)*cell;
-    const sx=ox+(c.x+.5)*cell,sy=oy+(c.y+.5)*cell,q=cell*.42;
-    ctx.strokeStyle='#fffaf0';ctx.lineWidth=3;ctx.setLineDash([7,6]);box(Math.min(sx,fx)-q,Math.min(sy,fy)-q,Math.abs(fx-sx)+2*q,Math.abs(fy-sy)+2*q,cell*.2);ctx.stroke();ctx.setLineDash([]);
-    ctx.globalAlpha=.85;dot(ctx,fx,fy,cell*.2,'#fffaf0');dot(ctx,fx,fy,cell*.13,'#e34f7d');ctx.globalAlpha=1;
-  }
-  if(label){
-    const r=label.r,w=74,x=Math.max(2,Math.min(vw-w-2,ox+(r.x+r.w/2)*cell-w/2)),y=Math.max(1,oy+r.y*cell-37);
-    box(x,y,w,32,16,label.col);ctx.fillStyle='#fff';ctx.font='800 18px Grandstander,"Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.t,x+w/2,y+18);
+    const free=freeCells(L,tiles),c=tiles.find(c=>moves(L,free,c,c.n,true).length),s=moves(L,free,c,c.n,true)[0],tx=s.x===c.x?s.x+s.w-1:s.x,ty=s.y===c.y?s.y+s.h-1:s.y;
+    const p=Math.min(1,Math.max(0,(now%2400-300)/1200)),e=p*p*(3-2*p),sx=ox+(c.x+.5)*cell,sy=oy+(c.y+.5)*cell,fx=sx+(tx-c.x)*e*cell,fy=sy+(ty-c.y)*e*cell,q=cell*.44;
+    ctx.strokeStyle='#fffaf0';ctx.lineWidth=4;ctx.setLineDash([8,6]);box(Math.min(sx,fx)-q,Math.min(sy,fy)-q,Math.abs(fx-sx)+2*q,Math.abs(fy-sy)+2*q,cell*.2);ctx.stroke();ctx.setLineDash([]);
+    dot(ctx,fx,fy,cell*.2,'#fffaf0');dot(ctx,fx,fy,cell*.13,'#e34f7d');
   }
   ctx.restore();
-  parts=parts.filter(p=>p.y<vh+20);
-  for(const p of parts){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(now/400+p.a)*30)*dt;p.a+=dt*2;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.6,0,0,7);ctx.fill();ctx.restore()}
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.vy+=420*dt;p.life-=dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.a+=dt*2;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.life*3));ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.6,0,0,7);ctx.fill();ctx.restore()}
 }
 
 /* ---------- panelen ---------- */
