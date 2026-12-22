@@ -5,14 +5,14 @@
 const fs=require('fs'),path=require('path'),{Worker,isMainThread,workerData,parentPort}=require('worker_threads');
 const bestand=path.join(__dirname,'../games/beestenboel/index.html');
 const html=fs.readFileSync(process.env.LOGICA||bestand,'utf8');
-const L=new Function(html.split('/*LOGICA*/')[1].split('/*EINDE LOGICA*/')[0]+';return{LEVELS,rng,recept,verdeel,start,slim,tikDier,kanTikken,komVoor_,vast,vol}')();
+const L=new Function(html.split('/*LOGICA*/')[1].split('/*EINDE LOGICA*/')[0]+';return{LEVELS,rng,recept,verdeel,start,slim,tikDier,kanTikken,nodig,past}')();
 const POGINGEN=8,SPEL=16;
 function kans(v,r){
   let ok=0;
   for(let i=0;i<SPEL;i++){
     const T=L.start(v);
     while(T.over>0){
-      const k=L.kanTikken(T),p=k.filter(([b,j])=>L.komVoor_(T,b.d[j])>=0);if(!p.length&&L.vol(T))break;
+      const k=L.kanTikken(T).filter(z=>L.past(T,...z)),p=k.filter(z=>!L.nodig(T,...z));if(!k.length)break;
       let z;if(p.length)z=p[Math.floor(r()*p.length)];
       else{z=k[Math.floor(r()*k.length)];for(let q=0;q<2;q++){const x=k[Math.floor(r()*k.length)];if(x[0].d.length<z[0].d.length)z=x;}}
       L.tikDier(T,...z);

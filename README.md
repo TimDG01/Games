@@ -46,5 +46,5 @@ Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of al
 
 ```
 node tools/beestenboel-levels.js           # controleren
-node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een minuut); spelers krijgen dan andere levels
+node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een paar minuten); spelers krijgen dan andere levels
 ```
