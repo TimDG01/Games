@@ -86,6 +86,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 .rol::-webkit-scrollbar{display:none}
 .waren{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .waar{border-radius:12px;background:#22335f;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.35);padding:8px;text-align:center;display:flex;flex-direction:column;gap:7px;min-width:0}
+.groep{grid-column:1/-1;margin:10px 2px 0;font:400 17px/1.2 var(--display)}.groep small{font:400 13px/1 var(--body);color:#a9b6dc}
 .waar.kies{outline:3px solid #ffd36b}
 .waar canvas{width:100%;aspect-ratio:1.55;border-radius:8px;display:block;background:#17406a}
 .waar b{font-size:16px}
@@ -105,6 +106,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 .velden button.nu{color:#fff;background:linear-gradient(#5ed07a,#1f8f46);box-shadow:0 3px 0 #0d5226}
 .velden button.zwaar::after{content:"★";position:absolute;right:4px;top:3px;font-size:11px;line-height:1;color:#d8303c}
 .velden button.zwaar:disabled::after{color:#7f92c0}
+@media (max-width:380px){.tabs{gap:4px}.tabs button{font-size:11.5px}}
 @media (max-width:360px){.top{gap:4px}.top > .pil{font-size:12px;padding:0 3px}.top .munt{width:16px;height:16px;margin-right:3px}#figuren{gap:2px}#figuren canvas{width:20px;height:20px}.hulp{font-size:11px}}
 /* kort telefoonscherm */
 @media (max-height:700px) and (min-height:521px){.panel{padding:14px 20px;gap:10px}#prent{width:200px}.panel p{font-size:15px;line-height:1.35}}
@@ -170,7 +172,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 
 <div class="vol" id="winkel" tabindex="-1" role="dialog" aria-label="Winkel" hidden>
   <div class="kopje"><button class="restart" data-sluit aria-label="Sluit de winkel">&#10005;</button><h2>Winkel</h2><div class="pil"><i class="munt"></i><span class="cent">0</span></div></div>
-  <div class="tabs" id="tabs"><button data-tab="dieren">Dieren</button><button data-tab="plekken">Plekken</button><button data-tab="hulp">Hulpjes</button></div>
+  <div class="tabs" id="tabs"><button data-tab="dieren">Dieren</button><button data-tab="potten">Potten</button><button data-tab="plekken">Plekken</button><button data-tab="hulp">Hulpjes</button></div>
   <div class="rol" id="waren"></div>
 </div>
 <div class="vol" id="kaart" tabindex="-1" role="dialog" aria-label="Levels" hidden>
@@ -179,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.8"></script>
+<script src="../../version.js?v=13.9"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -970,12 +972,13 @@ const MAXPLEK=7;
 const WINKELSVG='<path d="M5 13h22v14H5z" fill="#fff3d6" stroke="#7a3c04" stroke-width="2"/><path d="M4 5h24l2 7a3.500 3.500 0 0 1-7 .5 3.500 3.500 0 0 1-7 0 3.500 3.500 0 0 1-7 0A3.500 3.500 0 0 1 2 12z" fill="#e8404a" stroke="#7a3c04" stroke-width="1.800" stroke-linejoin="round"/><path d="M13 27v-8h6v8" fill="#8fd0f0" stroke="#7a3c04" stroke-width="1.800"/>';
 const svg=s=>`<svg viewBox="0 0 32 32" aria-hidden="true">${s}</svg>`;
 const KEY='beestenboel-spel';
-let B={v:2,munten:100,level:1,net:2,veeg:2,hussel:2,gekocht:[],dier:'vissen',plek:'rif',dag:'',reeks:0,stand:null};
+let B={v:2,munten:100,level:1,net:2,veeg:2,hussel:2,gekocht:[],pot:{},dier:'vissen',plek:'rif',dag:'',reeks:0,stand:null};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===2)B={...B,...o};
   else if(o){for(const k of['munten','gekocht','dier','plek','dag','reeks'])if(k in o)B[k]=o[k];localStorage.removeItem('beestenboel-level');}   // van het vorige spel blijven munten en aankopen
 }catch(e){}
 // alleen vissen en het aquarium zijn gratis; wat niet gekocht is, valt daarop terug
 const heeft=(id,prijs)=>!prijs||B.gekocht.includes(id);
+if(!B.pot||typeof B.pot!=='object')B.pot={};
 if(!DIEREN[B.dier]||!heeft('dier:'+B.dier,DIEREN[B.dier].prijs))B.dier='vissen';if(!PLEKKEN[B.plek]||!heeft('plek:'+B.plek,PLEKKEN[B.plek].prijs))B.plek='rif';
 function bewaar(){
   B.stand=S.T&&S.state==='play'?{n:S.n,T:S.T}:null;
@@ -1270,24 +1273,41 @@ function proef(c,soort,id){
   }
   g.drawImage(p,0,0);
 }
+let potBlad=null;
+function potProef(c,d,k){ // een pot met drie dieren erin, op zijn eigen achtergrond
+  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=139';}
+  potBlad.decode().then(()=>{if(!c.isConnected)return;
+    const g=c.getContext('2d'),id='pot'+d;let v=proefjes[id];
+    if(!v){v=proefjes[id]={pl:mk(330,213),im:DIEREN[d].teken(150,4,kostuum(d,4,3)).rust[0]};const e=v.pl.getContext('2d'),pl=DIEREN[d].plek;e.beginPath();e.rect(0,0,330,213);e.clip();e.translate(0,-207);PLEKKEN[pl].teken(e,330,420,rng(11));}
+    g.drawImage(v.pl,0,0);g.fillStyle='rgba(6,24,56,.35)';g.fillRect(0,0,330,213);g.save();g.translate(80,196);g.scale(170/330,170/330);hout(g,-.03*330,0,1.06*330,14,'#d99a5a',rng(5));g.restore();
+    const P=POTTEN[k],bw=170,dik=bw*DIK[d];g.save();g.translate(165,196);
+    if(!P){g.translate(-85,-.83*170);g.scale(170,170);komAchter(g,d);[[.3,.6],[.7,.62],[.5,.38]].forEach(([x,y])=>g.drawImage(v.im,x-.27,y-.27,.54,.54));komVoor(g,d);}
+    else{const S=bw*P.schaal,n=Object.keys(POTTEN).indexOf(k)*2,laag=s=>g.drawImage(potBlad,(n+s)%8*180+.5,Math.floor((n+s)/8)*180+.5,179,179,-S/2,-S/2,S,S);g.translate(0,-S*.483);laag(0);P.vis.forEach(([x,y])=>g.drawImage(v.im,x/100*S-dik/2,y/100*S-dik/2,dik,dik));laag(1);}
+    g.restore();}).catch(()=>{potBlad=null;});
+}
 function toonWinkel(){
   toonMunten();document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   const knop=(id,prijs,actief)=>actief?'<button disabled>In gebruik</button>':heeft(id,prijs)?`<button class="heb" data-neem="${id}">Kies</button>`:B.munten>=prijs?`<button data-koop="${id}"><i class="munt"></i>${prijs}</button>`:`<button disabled><i class="munt"></i>${prijs}</button>`;
   let h='<p class="uitleg">Munten verdien je door levels uit te spelen. Elk tiende level geeft dubbel, met een hulpje erbij.</p><div class="waren">';
   if(tab==='dieren')for(const[k,d]of Object.entries(DIEREN))h+=`<div class="waar${B.dier===k?' kies':''}"><canvas width="330" height="213" data-proef="dier:${k}"></canvas><b>${d.naam}</b>${knop('dier:'+k,d.prijs,B.dier===k)}</div>`;
   if(tab==='plekken'){for(const[k,p]of Object.entries(PLEKKEN))h+=`<div class="waar${B.plek===k?' kies':''}"><canvas width="330" height="213" data-proef="plek:${k}"></canvas><b>${p.naam}</b>${knop('plek:'+k,p.prijs,B.plek===k)}</div>`;}
+  if(tab==='potten')for(const d of Object.keys(DIEREN).sort((a,b)=>(b===B.dier)-(a===B.dier))){const nu_=potVan(d);
+    h+=`<h3 class="groep">${DIEREN[d].naam}${heeft('dier:'+d,DIEREN[d].prijs)?'':' <small>nog niet gekocht</small>'}</h3>`;
+    for(const[k,prijs]of Object.entries(POTKEUS[d]))h+=`<div class="waar${nu_===k?' kies':''}"><canvas width="330" height="213" data-pot="${d}-${k}"></canvas><b>${POTTEN[k]?POTTEN[k].naam:'Vissenkom'}</b>${knop('pot:'+d+'-'+k,prijs,nu_===k)}</div>`;}
   if(tab==='hulp')for(const[k,u]of Object.entries(HULP))h+=`<div class="waar">${svg(u.svg)}<b>${u.naam}</b><p>${u.tekst}<br>Je hebt er ${B[k]}.</p><button data-hulpkoop="${k}" ${B.munten<u.prijs?'disabled':''}><i class="munt"></i>${u.prijs}</button></div>`;
   $('waren').innerHTML=h+'</div>';
   // de voorbeelden één voor één tekenen, zodat de winkel meteen opent
+  const potrij=[...$('waren').querySelectorAll('[data-pot]')];(function volg(){const c=potrij.shift();if(!c||!c.isConnected)return;potProef(c,...c.dataset.pot.split('-'));setTimeout(volg,0);})();
   const rij=[...$('waren').querySelectorAll('[data-proef]')];(function volg(){const c=rij.shift();if(!c||!c.isConnected)return;proef(c,...c.dataset.proef.split(':'));proefjes[rij[0]&&rij[0].dataset.proef.replace(':','')]?volg():setTimeout(volg,0);})();
 }
 function neem(id){
-  const[s,k]=id.split(':');if(s==='dier')B.dier=k;else B.plek=k;
+  const[s,k]=id.split(':');if(s==='pot'){const[d,p]=k.split('-');B.pot[d]=p;bewaar();toonWinkel();ROEP[d]();return;}
+  if(s==='dier')B.dier=k;else B.plek=k;
   tekenPlek();tekenPrent();bewaar();toonWinkel();if(s==='dier')ROEP[k]();else toon(600,900,.12,'triangle',.1);
 }
 $('waren').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.neem)neem(d.neem);
-  if(d.koop){const[s,k]=d.koop.split(':'),p=(s==='dier'?DIEREN:PLEKKEN)[k].prijs;if(B.munten<p||heeft(d.koop,p))return;B.munten-=p;B.gekocht.push(d.koop);kassa();neem(d.koop);}
+  if(d.koop){const[s,k]=d.koop.split(':'),p=s==='pot'?POTKEUS[k.split('-')[0]][k.split('-')[1]]:(s==='dier'?DIEREN:PLEKKEN)[k].prijs;if(B.munten<p||heeft(d.koop,p))return;B.munten-=p;B.gekocht.push(d.koop);kassa();neem(d.koop);}
   if(d.hulpkoop&&koopHulp(d.hulpkoop))toonWinkel();});
 document.querySelectorAll('[data-winkel]').forEach(b=>b.addEventListener('click',()=>openWinkel(b.dataset.winkel)));
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;toonWinkel();$('waren').scrollTop=0;}));
@@ -1363,25 +1383,51 @@ function tekenBel(g,b,m,t){
   if(sl){g.save();g.translate(b.x+dx,b.y);g.fillStyle='rgba(8,16,44,.34)';ei(g,0,0,b.r*.97);g.fill();ketting(g,b.r);g.restore();hangslot(g,b.x+dx,b.y,F*.3);}
 }
 function plusje(g,x,y,s){g.lineCap='round';for(const[k,w]of[['#0d5a22',.42],['#4be06a',.28]]){g.strokeStyle=k;g.lineWidth=s*w;g.beginPath();g.moveTo(x-s*.38,y);g.lineTo(x+s*.38,y);g.moveTo(x,y-s*.38);g.lineTo(x,y+s*.38);g.stroke();}}
-/* De potten: 3D-modellen die vooraf in beeldjes zijn getekend (potten/<naam>.webp), per beeldje een achterkant en een voorkant.
+/* De potten: 3D-modellen die vooraf in beeldjes zijn getekend (potten/<sleutel>.webp), per beeldje een achterkant en een voorkant.
    De dieren komen daartussen. Eerst RUST beeldjes waarin de pot wiegt, dan AKTIE beeldjes voor als hij vol is.
-   Terug naar een getekende kom (komAchter/komVoor)? Haal dan de regel van dat dier hier weg.
-   schaal = grootte van het beeldje tegenover de plaats op de plank, maat = grootte van een dier in de pot */
+   schaal = grootte van het beeldje tegenover de plaats op de plank, vis = de plaats van de drie dieren (in honderdsten van het beeldje),
+   dicht/diep = de dieren zakken erin en verdwijnen, rijdt = vertrekt naar rechts en zoveel laatste beeldjes herhalen, zweeft = stijgt op.
+   potten/winkel.webp heeft van elke pot één beeldje, in deze volgorde, voor de winkel */
 const POTTEN={
-  katten:{naam:'doos',schaal:1.38,maat:0.319,vis:[[-13.7,1.6],[13.7,1.6],[0,-6]],dicht:.5,diep:.3},
-  honden:{naam:'kar',schaal:1.38,maat:0.319,vis:[[-14.5,0],[14.5,0],[0,-6]],rijdt:6},
-  konijnen:{naam:'hoed',schaal:1.27,maat:0.346,vis:[[-12.4,-1.7],[12.4,-1.7],[0,-7.5]],dicht:.56,diep:.27},
-  vogels:{naam:'nest',schaal:1.38,maat:0.319,vis:[[-14.1,1.6],[14.1,1.6],[0,-5]],zweeft:1},
-  vlinders:{naam:'bloem',schaal:1.24,maat:0.36,vis:[[-14.5,5.7],[14.5,5.7],[0,-6.6]],dicht:.54,diep:.1}
-},RUST=9,AKTIE=14,potBeeld={};
-function pot3d(){ // de pot van dit dier, of niets zolang het plaatje er nog niet is
-  const P=POTTEN[B.dier];if(!P)return null;let im=potBeeld[P.naam];
-  if(!im){im=potBeeld[P.naam]=new Image();im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{delete potBeeld[P.naam];},5000);};im.src='potten/'+P.naam+'.webp';}
-  return im.klaar?P:null;
+  bokaal:{naam:'Koningsbokaal',schaal:1.4,vis:[[-11.4,12.2],[11.9,10.6],[0,-1.7]]},
+  snoeppot:{naam:'Snoeppot',schaal:1.42,vis:[[-11.3,21],[11.8,19.1],[0,5.7]]},
+  schatkist:{naam:'Schatkist',schaal:1.38,vis:[[-15.3,7.4],[15.3,7.4],[0,0]],dicht:.6,diep:.12},
+  schelp:{naam:'Reuzenschelp',schaal:1.25,vis:[[-14.4,9],[14.4,9],[0,-2.5]],dicht:.6,diep:.12},
+  duikboot:{naam:'Duikboot',schaal:1.25,vis:[[-11,10.6],[11.4,9.4],[0,-2.1]],rijdt:1},
+  theekop:{naam:'Theekopje',schaal:1.25,vis:[[-13.7,0],[13.7,-0.8],[0,-7.5]]},
+  doos:{naam:'Kattendoos',schaal:1.38,vis:[[-13.7,1.6],[13.7,1.6],[0,-3.1]],dicht:.5,diep:.3},
+  kar:{naam:'Bolderkar',schaal:1.38,vis:[[-14.5,0],[14.5,0],[0,-3.1]],rijdt:6},
+  hoed:{naam:'Toverhoed',schaal:1.27,vis:[[-12.4,-1.7],[12.4,-1.7],[0,-7.5]],dicht:.56,diep:.27},
+  nest:{naam:'Ballonnennest',schaal:1.38,vis:[[-14.1,1.6],[14.1,1.6],[0,-3.1]],zweeft:1},
+  bloem:{naam:'Toverbloem',schaal:1.24,vis:[[-14.5,5.7],[14.5,5.7],[0,-6.6]],dicht:.54,diep:.1},
+  glaskom:{naam:'Grote glaskom',schaal:1.18,vis:[[-16.5,13],[16.5,10.7],[0,-2.3]]},
+  aquarium:{naam:'Kasteelaquarium',schaal:1.22,vis:[[-17.4,16.5],[17.5,14.3],[0,1.6]]},
+  kauwgom:{naam:'Kauwgombalpot',schaal:1.2,vis:[[-16.1,7.8],[16.2,5.5],[0,-6.3]]},
+  boot:{naam:'Zeilbootje',schaal:1.15,vis:[[-16.9,8.6],[16.9,8.6],[0,2.8]],rijdt:1},
+  wolmand:{naam:'Wolmandje',schaal:1.3,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.5]]},
+  voerbak:{naam:'Voerbak',schaal:1.23,vis:[[-14.3,0.8],[14.3,0.8],[0,-4.3]]},
+  paasei:{naam:'Paasei',schaal:1.42,vis:[[-14.6,0.8],[14.6,0.8],[0,-1.7]],dicht:.6,diep:.14},
+  kooi:{naam:'Gouden kooi',schaal:1.27,vis:[[-14.9,8],[14.9,8],[0,1.6]]},
+  stolp:{naam:'Bloemenstolp',schaal:1.24,vis:[[-15.7,5.2],[15.8,3.7],[0,-5.7]]}
+},RUST=9,AKTIE=14,DIK={vissen:.5,katten:.44,vogels:.44,honden:.44,konijnen:.44,vlinders:.45};
+/* wat er per dier te koop is, met de prijs; de eerste is gratis. 'kom' is de getekende vissenkom (komAchter/komVoor) */
+const POTKEUS={
+  vissen:{kom:0,glaskom:800,bokaal:1000,snoeppot:1000,boot:1200,kauwgom:1500,schelp:1500,aquarium:2000,schatkist:2000,duikboot:2500},
+  katten:{doos:0,wolmand:800,theekop:1000,schatkist:2000},
+  vogels:{nest:0,kooi:1200,paasei:1200,hoed:1500},
+  honden:{kar:0,voerbak:800,boot:1200,schatkist:2000},
+  konijnen:{hoed:0,wolmand:800,theekop:1000,paasei:1200},
+  vlinders:{bloem:0,theekop:1000,stolp:1200,schelp:1500}};
+const potVan=d=>{const k=B.pot[d],K=POTKEUS[d];return k in K&&heeft('pot:'+d+'-'+k,K[k])?k:Object.keys(K)[0];};
+let potIm=null;   // alleen de pot die in gebruik is, dat spaart geheugen
+function pot3d(){ // de gekozen pot, of niets bij de getekende kom of zolang het plaatje er nog niet is
+  const k=potVan(B.dier),P=POTTEN[k];if(!P)return null;
+  if(!potIm||potIm.pot!==k){const im=potIm=new Image();im.pot=k;im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{if(potIm===im)potIm=null;},5000);};im.src='potten/'+k+'.webp?v=139';}
+  return potIm.klaar?P:null;
 }
 /* u = hoe ver de pot aan het sluiten is (0 tot 1), weg = hoe ver hij al vertrokken is, in_ = hoe ver hij is aangekomen */
 function tekenPot(g,P,k,f,t,{u=0,weg=0,in_=1}={}){
-  const bw=Z.bw,S=bw*P.schaal,rijdt=P.rijdt,stil=rustig.matches,wieg=stil||u?0:Math.sin(t*.0011+k*1.3),im=potBeeld[P.naam];
+  const bw=Z.bw,S=bw*P.schaal,rijdt=P.rijdt,stil=rustig.matches,wieg=stil||u?0:Math.sin(t*.0011+k*1.3),im=potIm;
   const nr=rijdt&&(weg>0||in_<1)?RUST+AKTIE-rijdt+Math.floor(t/38)%rijdt:u?RUST+Math.round(u*(AKTIE-1)):Math.round((wieg+1)/2*(RUST-1));
   const laag=s=>{const i=nr*2+s;g.drawImage(im,i%8*280+.5,Math.floor(i/8)*280+.5,279,279,-S/2,-S/2,S,S);};
   let dx=0,dy=0,sx=1,sy=1;
@@ -1389,8 +1435,8 @@ function tekenPot(g,P,k,f,t,{u=0,weg=0,in_=1}={}){
   if(weg){if(rijdt)dx=weg*weg*bw*1.1;else dy=-weg*weg*bw*(P.zweeft?1.1:.9);g.globalAlpha*=Math.min(1,(1-weg)*2);}
   else for(const a of f.aan){const q=(t-a)/240;if(q>0&&q<1&&!stil){sy-=Math.sin(q*Math.PI)*.05;sx+=Math.sin(q*Math.PI)*.04;}}
   g.translate(Z.k[k].x+dx,Z.k[k].y+bw*.84+dy);g.scale(sx,sy);g.translate(0,-S*.483);laag(0);
-  const toe=P.dicht?Math.min(1,Math.max(0,(u-.12)/.42)):0,z=toe*toe*(3-2*toe),m=S*P.maat*(1-z*.6)/MAAT[B.dier];
-  if(!P.dicht||u<=P.dicht)f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const val=stil?1:Math.min(1,(t-f.aan[i])/200),[x,y]=P.vis[i];
+  const toe=P.dicht?Math.min(1,Math.max(0,(u-.12)/.42)):0,z=toe*toe*(3-2*toe),m=bw*DIK[B.dier]*(1-z*.6)/MAAT[B.dier];
+  if(!P.dicht||(u<=P.dicht&&!weg))f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const val=stil?1:Math.min(1,(t-f.aan[i])/200),[x,y]=P.vis[i];
     tekenDier(g,a,(x*(1-z*.4)/100+wieg*.02*(i-1))*S,(y/100+z*(P.diep||0))*S-(1-val)*(1-val)*bw*.2,m,t);});
   laag(1);
 }
