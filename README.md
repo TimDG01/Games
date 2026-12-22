@@ -38,3 +38,13 @@ Geluid: `version.js` zet een knop "Geluid aan/uit" op het start- en eindscherm (
 en koppelt elk `<button class="sndbtn">` (het luidsprekertje rechtsboven) zodat je ook tijdens het spelen kunt wisselen.
 De toets M wisselt ook. De keuze geldt voor alle games. Laat een nieuwe game in zijn geluidsfunctie eerst
 `if(window.SITE_SOUND&&!SITE_SOUND.on)return;` doen.
+
+## Beestenboel: levels
+
+Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
+Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of alle 5000 levels nog op te lossen zijn:
+
+```
+node tools/beestenboel-levels.js           # controleren
+node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een minuut); spelers krijgen dan andere levels
+```
