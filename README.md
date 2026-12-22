@@ -42,7 +42,7 @@ De toets M wisselt ook. De keuze geldt voor alle games. Laat een nieuwe game in 
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
-Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of alle 5000 levels nog op te lossen zijn:
+Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of alle 5000 levels nog uit te spelen zijn:
 
 ```
 node tools/beestenboel-levels.js           # controleren
