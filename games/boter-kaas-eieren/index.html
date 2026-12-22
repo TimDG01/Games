@@ -6,54 +6,57 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
 <style>
-/* Layout: stand bovenaan, raster in het midden, panelen erover */
+/* Layout: stand bovenaan, raster in het midden, panelen erover. De wereld (muur, schoolbord, krijt) staat op canvassen erachter */
 :root{
-  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
-  --x:#6cb6ff; --o:#ff7a7a;
+  --bg:#1f352c; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+  --x:#a6d4ff; --o:#ffb3a0; --krijt:#f3f1e7; --krijt-zacht:#e2e7da; --hout:none; --korrel:none;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
-  --cell:100px; --n:3; --gap:8px;
+  --cell:100px; --n:3; --gap:8px; --extra:0px;
   color-scheme:dark;
 }
+@media (min-width:700px){:root{--extra:clamp(0px,calc((100vh - 724px)*.45),34px)}}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+  padding:calc(env(safe-area-inset-top,0px) + 12px + var(--extra)) 12px calc(env(safe-area-inset-bottom,0px) + 14px + var(--extra))}
+.laag{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#fx,#wisser{z-index:2}
+#wisser{width:auto;height:auto;transform-origin:50% 50%;will-change:transform}
 .top{width:100%;max-width:520px;height:44px;display:grid;grid-template-columns:40px 1fr 1fr 1fr 40px 40px;align-items:center;gap:6px}
 .stat{text-align:center;line-height:1}
-.stat b{display:block;font-family:var(--display);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums;color:var(--krijt);
+  -webkit-mask-image:var(--korrel);mask-image:var(--korrel)}
+.stat span{font-size:11px;color:var(--krijt-zacht);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 #sx b{color:var(--x)} #so b{color:var(--o)}
-#best{margin-top:8px;font-size:13px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#best{margin-top:8px;font-size:13px;color:var(--krijt-zacht);letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:0}
-#msg{font-family:var(--display);font-size:20px;min-height:24px;text-align:center}
+#msg{font-family:var(--display);font-size:20px;height:24px;line-height:24px;white-space:nowrap;text-align:center;
+  -webkit-mask-image:var(--korrel);mask-image:var(--korrel)}
 #msg.x{color:var(--x)} #msg.o{color:var(--o)}
 #board{display:grid;grid-template-columns:repeat(var(--n),var(--cell));gap:var(--gap);touch-action:manipulation}
-.cell{width:var(--cell);height:var(--cell);border:0;padding:0;border-radius:calc(var(--cell) * .09);background:#2a3358;cursor:pointer;
-  box-shadow:inset 0 -4px 0 #1d2440, inset 0 2px 0 #36406a;display:grid;place-items:center}
+/* de vakjes zijn doorzichtige knoppen; lijnen, kruisjes en rondjes staan in krijt op het canvas erachter */
+.cell{width:var(--cell);height:var(--cell);border:0;padding:0;border-radius:calc(var(--cell) * .12);background:transparent;cursor:pointer}
 .cell:disabled{cursor:default}
-.cell:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.cell svg{width:62%;height:62%;overflow:visible}
-.cell svg *{fill:none;stroke-width:14;stroke-linecap:round}
-.cell .mx{stroke:var(--x)} .cell .mo{stroke:var(--o)}
-.cell svg path,.cell svg circle{stroke-dasharray:150;stroke-dashoffset:150;animation:draw .25s ease-out forwards}
-.cell svg circle{stroke-dasharray:220;stroke-dashoffset:220}
-.cell svg path+path{animation-delay:.12s}
-@keyframes draw{to{stroke-dashoffset:0}}
-.cell.win{background:#36406a;animation:pop .4s ease-out}
-.cell.dim svg{opacity:.35}
-@keyframes pop{50%{transform:scale(1.08)}}
-#next{font-family:var(--display);font-size:18px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
-  padding:12px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14;visibility:hidden}
+.cell:focus-visible{outline:3px solid var(--fg);outline-offset:-3px}
+@media (hover:hover){.cell:not(:disabled):hover{background:radial-gradient(closest-side,rgba(243,241,231,.13),rgba(243,241,231,0))}}
+/* houten bordje, handgeschilderd */
+#next{font-family:var(--display);font-size:18px;color:#24140a;background:linear-gradient(rgba(255,190,92,.86),rgba(240,158,58,.86)),var(--hout);border:0;
+  border-radius:5px;padding:12px 18px;cursor:pointer;visibility:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,240,205,.75),inset 0 -2px 0 rgba(110,55,10,.35),0 4px 0 #8a5118,3px 9px 10px rgba(0,0,0,.45)}
 #next.show{visibility:visible}
-#next:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
-.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
+#next:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,240,205,.75),0 1px 0 #8a5118,1px 3px 4px rgba(0,0,0,.45)}
+.home,.restart,.top .sndbtn{width:40px;height:40px;display:grid;place-items:center;border:0;padding:0;border-radius:6px;color:var(--fg);
+  text-decoration:none;font-size:20px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.7);
+  background:linear-gradient(rgba(46,25,12,.62),rgba(34,17,8,.78)),var(--hout) #4a2c17;
+  box-shadow:inset 1px 1px 0 rgba(255,220,170,.35),inset -1px -1px 0 rgba(0,0,0,.4),2px 3px 5px rgba(0,0,0,.45)}
+.top .sndbtn{font-size:17px}
+.restart:active,.top .sndbtn:active{transform:translateY(1px)}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.restart{width:40px;height:40px;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);border:0;font-size:20px;cursor:pointer;padding:0}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
+.overlay{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -68,10 +71,19 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
 .levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
 .levels[hidden]{display:none}
+#hero{display:block;width:240px;height:100px;margin:-8px auto 0}
+@media (max-height:700px){.panel{padding:18px 22px;gap:11px}#hero{width:180px;height:75px;margin-top:-4px}}
+@media (max-height:480px){#hero{display:none}.panel{max-width:344px;padding:10px 16px;gap:8px}.panel h1{font-size:20px}}
 </style>
 </head><body>
 
 <div id="wrap">
+  <canvas class="laag" id="scene" aria-hidden="true"></canvas>
+  <canvas class="laag" id="veeg" aria-hidden="true"></canvas>
+  <canvas class="laag" id="oud" aria-hidden="true"></canvas>
+  <canvas class="laag" id="krijt" aria-hidden="true"></canvas>
+  <canvas class="laag" id="wisser" aria-hidden="true"></canvas>
+  <canvas class="laag" id="fx" aria-hidden="true"></canvas>
   <div class="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
     <div class="stat" id="sx"><b id="scx">0</b><span id="nx">Jij</span></div>
@@ -89,6 +101,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 
   <div class="overlay" id="start">
     <div class="panel">
+      <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Boter, Kaas en Eieren</h1>
       <p>Zet om de beurt een kruisje of een rondje. Wie het eerst <span id="rule">drie</span> op een rij heeft, wint: horizontaal, verticaal of schuin.</p>
       <div class="levels" role="group" aria-label="Tegenstander">
@@ -111,7 +124,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=11.4"></script>
+<script src="../../version.js?v=11.5"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -129,10 +142,6 @@ function makeLines(){ // alle rijtjes van K vakjes op een veld van N×N
   }
 }
 const LEVELS={makkelijk:'Makkelijk',normaal:'Normaal',moeilijk:'Moeilijk'};
-const MARK={
-  X:'<svg viewBox="0 0 100 100" aria-hidden="true"><path class="mx" d="M18 18L82 82"/><path class="mx" d="M82 18L18 82"/></svg>',
-  O:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mo" cx="50" cy="50" r="34" transform="rotate(-90 50 50)"/></svg>',
-};
 // record: zoveel keer op rij van de computer gewonnen, per moeilijkheid
 const bestKey=l=>'bke-best-'+l;
 
@@ -192,6 +201,7 @@ function fit(){
   const gap=N>5?5:N>3?6:8, st=document.documentElement.style;
   const cell=Math.floor(Math.min((availW-gap*(N-1))/N,(availH-gap*(N-1))/N,140));
   st.setProperty('--n',N);st.setProperty('--gap',gap+'px');st.setProperty('--cell',Math.max(32,cell)+'px');
+  if(maten())tekenAlles();
 }
 addEventListener('resize',fit);
 
@@ -208,6 +218,376 @@ function buildBoard(){
 function winner(b){
   for(const l of LINES)if(b[l[0]]&&l.every(i=>b[i]===b[l[0]]))return {who:b[l[0]],line:l};
   return b.every(Boolean)?{who:null,line:[]}:null;
+}
+
+/* ---------- uiterlijk: schoolbord, krijt en wisser ---------- */
+const TAU=Math.PI*2, KRIJT={X:'#a6d4ff',O:'#ffb3a0',wit:'#f3f1e7',geel:'#ffe08a',groen:'#bfe3b4'};
+const kalm=matchMedia('(prefers-reduced-motion:reduce)');
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const maak=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;};
+const laag=id=>$(id).getContext('2d');
+const scene=laag('scene'),veeg=laag('veeg'),oud=laag('oud'),krijt=laag('krijt'),fx=laag('fx');
+let W=0,H=0,D=1,F={x:0,y:0,w:0,cel:0,gap:0},rustplek={x:0,y:0},sceneKey='';
+
+// korrel van de lei: krijt pakt alleen op de hoge puntjes. Zonder naad herhaalbaar (GR×GR)
+const GR=256, GROF=new Float32Array(GR*GR);
+(function(){
+  const ruw=new Float32Array(GR*GR).map(()=>Math.random());
+  let lo=9,hi=-9;
+  for(let y=0;y<GR;y++)for(let x=0;x<GR;x++){
+    let s=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)s+=ruw[((y+j)&255)*GR+((x+i)&255)]*(i||j?1:3);
+    s=s/11+(ruw[((y>>2)&255)*GR+((x>>2)&255)]-.5)*.16;
+    GROF[y*GR+x]=s;lo=Math.min(lo,s);hi=Math.max(hi,s);
+  }
+  for(let i=0;i<GROF.length;i++)GROF[i]=(GROF[i]-lo)/(hi-lo);
+})();
+function tegel(w,h,f){ // textuur per pixel; f geeft [r,g,b,a]
+  const c=maak(w,h),x=c.getContext('2d'),d=x.createImageData(w,h);
+  for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const p=f(i,j);d.data[k]=p[0];d.data[k+1]=p[1];d.data[k+2]=p[2];d.data[k+3]=p[3];}
+  x.putImageData(d,0,0);return c;
+}
+const grein=(x,y)=>GROF[(y&255)*GR+(x&255)];
+const KORREL=tegel(GR,GR,(x,y)=>{const g=grein(x,y);return g>.5?[255,255,255,(g-.5)*90]:[0,0,0,(.5-g)*150];});
+// eikenhout, nerf loopt horizontaal en sluit links en rechts aan
+const HOUT=(function(){
+  const w=512,h=96,fase=[...Array(h)].map(()=>rnd(-1,1)*.5),q=[1,2,3].map(()=>rnd(TAU));
+  return tegel(w,h,(x,y)=>{
+    const a=x/w*TAU, golf=Math.sin(a+q[0])*5+Math.sin(a*2+q[1])*2.5+Math.sin(a*3+q[2]);
+    const v=y+golf*(.5+.5*Math.sin(y/h*TAU));
+    let t=Math.sin(v*.42+Math.sin(v*.11)*3)*.5+Math.sin(v*1.7)*.18;                 // jaarringen
+    t+=fase[((v|0)+h*4)%h]*.35+(grein(x>>3,y*3)-.5)*.75+(grein(x,y)-.5)*.2;           // vezels
+    if(grein((x>>4)+90,y*5)>.8)t-=.55;                                               // poriën
+    return [150+t*26,99+t*22,56+t*15,255];
+  });
+})();
+document.documentElement.style.setProperty('--hout','url('+HOUT.toDataURL()+')');
+document.documentElement.style.setProperty('--korrel','url('+tegel(128,128,(x,y)=>[0,0,0,grein(x*2,y*2)<.34?120:grein(x*2,y*2)<.42?200:255]).toDataURL()+')');
+
+/* --- krijtstrepen: een pad van punten om de halve pixel, waarlangs korreltjes worden gestrooid --- */
+function pad(hoeken){
+  const uit=[];
+  for(let i=1;i<hoeken.length;i++){
+    const [ax,ay]=hoeken[i-1],[bx,by]=hoeken[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)*2));
+    for(let k=0;k<n;k++)uit.push([ax+(bx-ax)*k/n,ay+(by-ay)*k/n]);
+  }
+  return uit;
+}
+const boog=(cx,cy,rx,ry,a,b,n=48)=>[...Array(n+1)].map((_,i)=>{const t=a+(b-a)*i/n;return [cx+Math.cos(t)*rx,cy+Math.sin(t)*ry];});
+function streep(ax,ay,bx,by,bol){ // rechte haal met een heel lichte bolling, zoals uit de hand
+  const mx=(ax+bx)/2-(by-ay)*bol,my=(ay+by)/2+(bx-ax)*bol;
+  return pad([...Array(17)].map((_,i)=>{const t=i/16,u=1-t;return [u*u*ax+2*u*t*mx+t*t*bx,u*u*ay+2*u*t*my+t*t*by];}));
+}
+function strooi(g,p,dik,kleur,van=0,tot=p.length,s=D,alfa=1){ // tekent stukje [van,tot) van het pad
+  const n=Math.max(3,dik*1.5);g.fillStyle=kleur;
+  for(let i=van;i<tot;i++){
+    const [x,y]=p[i],druk=.86+.14*Math.sin(i*.045+p.length)-(i<5||i>p.length-6?.12:0);
+    for(let k=0;k<n;k++){
+      const los=Math.random()<.07, u=rnd(-1,1)*(los?1.55:1), hoek=rnd(TAU), r=dik/2*Math.sqrt(Math.abs(u));
+      const px=x+Math.cos(hoek)*r, py=y+Math.sin(hoek)*r;
+      const grip=grein(px*s|0,py*s|0)-.34-.24*u*u+(druk-.86)*.8;
+      if(grip<0&&Math.random()<.93)continue;
+      const m=rnd(.7,1.45);
+      g.globalAlpha=alfa*(los?.22:Math.min(.95,.45+grip*1.5));
+      g.fillRect(px-m/2,py-m/2,m,m);
+    }
+  }
+  g.globalAlpha=1;
+}
+const dikte=()=>Math.max(4.5,Math.min(12,F.cel*.1));
+const celXY=i=>[F.x+(i%N)*(F.cel+F.gap),F.y+Math.floor(i/N)*(F.cel+F.gap)];
+function figuur(i,wie){ // de halen van een kruisje of rondje in vakje i; elk vakje heeft zijn eigen handschrift
+  const [x,y]=celXY(i),c=F.cel,h=k=>(Math.sin((i+1)*12.9898+k*78.233)*43758.5453%1)*.035*c;
+  if(wie==='X')return [streep(x+c*.2+h(1),y+c*.2+h(2),x+c*.8+h(3),y+c*.8+h(4),.03),streep(x+c*.8+h(5),y+c*.19+h(6),x+c*.2+h(7),y+c*.81+h(8),-.03)];
+  const a=-1.9+h(1)/c*6,p=[];
+  for(let k=0;k<=60;k++){const t=a-k/60*(TAU+.32),r=c*(.315+.022*k/60);p.push([x+c/2+Math.cos(t)*r*1.02+h(2)*.5,y+c/2+Math.sin(t)*r+h(3)*.5]);}
+  return [pad(p)];
+}
+function rasterlijnen(){
+  const L=F.w,uit=[];
+  for(let k=1;k<N;k++){const m=k*(F.cel+F.gap)-F.gap/2,w=k%2?.004:-.004;
+    uit.push(streep(F.x+m,F.y+1,F.x+m+w*200,F.y+L-1,w),streep(F.x+1,F.y+m,F.x+L-1,F.y+m-w*200,w));}
+  return uit;
+}
+const lijndik=()=>N>5?3.2:N>3?4:5;
+function winstreep(l){
+  const m=l.map(i=>{const [x,y]=celXY(i);return [x+F.cel/2,y+F.cel/2];}),a=m[0],b=m[m.length-1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const u=F.cel*.4,ex=(b[0]-a[0])/d*u,ey=(b[1]-a[1])/d*u;
+  return streep(a[0]-ex,a[1]-ey,b[0]+ex,b[1]+ey,.012);
+}
+let winst=null;
+const vervaag=(l,a)=>{krijt.globalCompositeOperation='destination-out';krijt.globalAlpha=a;krijt.fillStyle='#000';
+  cells.forEach((c,i)=>{if(board[i]&&!l.includes(i)){const [x,y]=celXY(i),r=F.cel*.09;krijt.fillRect(x+r,y+r,F.cel-2*r,F.cel-2*r);}});
+  krijt.globalCompositeOperation='source-over';krijt.globalAlpha=1;};
+function tekenAlles(raster=true){ // alles in één keer, bijvoorbeeld na het draaien van het scherm
+  krijt.clearRect(0,0,W,H);
+  if(raster)for(const p of rasterlijnen())strooi(krijt,p,lijndik(),KRIJT.wit);
+  (board||[]).forEach((v,i)=>{if(v&&i<N*N)for(const p of figuur(i,v))strooi(krijt,p,dikte(),KRIJT[v]);});
+  if(winst){vervaag(winst,.6);strooi(krijt,winstreep(winst),dikte()*.65,KRIJT.geel);}
+}
+
+/* --- krijttekeningen: boter, kaas en eieren, in een vlak van 100×100 --- */
+const ei=(cx,cy,r)=>boog(cx,cy,r,r,0,TAU).map(([x,y])=>[cx+(x-cx)*(y<cy?.94-(cy-y)/r*.12:.94),y<cy?cy-(cy-y)*1.4:y]);
+const PLAATJES={
+  boter:[['wit',[[8,74],[92,74],[84,84],[16,84],[8,74]]],['geel',[[20,73],[20,46],[62,46],[62,73]]],['geel',[[20,46],[34,34],[78,34],[62,46]]],
+    ['geel',[[78,34],[78,62],[62,73]]],['geel',[[48,46],[62,34.5]]],['geel',[[48,47],[48,72]]],['wit',[[26,53],[26,60]]],['wit',[[69,49],[69,58]]]],
+  kaas:[['geel',[[8,56],[62,28],[92,50],[8,56]]],['geel',[[8,56],[8,80],[92,74],[92,50]]],['wit',boog(28,68,6,5,0,TAU)],['wit',boog(54,63,7.5,5.5,0,TAU)],
+    ['wit',boog(76,66,5,5,0,TAU)],['wit',boog(60,42,7,3.4,0,TAU)]],
+  ei:[['wit',ei(34,64,19)],['wit',ei(68,66,17)],['geel',boog(34,62,9,9,2.7,4.2,12)],['wit',[[6,85],[94,85]]],['groen',[[12,85],[8,76]]],['groen',[[16,85],[17,74]]],['groen',[[88,85],[92,75]]]],
+  zon:[['geel',boog(50,50,19,19,0,TAU)],...[...Array(9)].map((_,i)=>{const a=i/9*TAU+.2;return ['geel',[[50+Math.cos(a)*27,50+Math.sin(a)*27],[50+Math.cos(a)*41,50+Math.sin(a)*41]]];}),
+    ['wit',boog(50,50,10,9,.35,2.8,14)],['wit',boog(44,45,1.2,1.6,0,TAU,8)],['wit',boog(57,45,1.2,1.6,0,TAU,8)]],
+};
+function plaatje(g,naam,x,y,m,s,alfa){
+  const k=m/100;
+  for(const [kl,p] of PLAATJES[naam])strooi(g,pad(p.map(([a,b])=>[x+a*k,y+b*k])),Math.max(1.7,m*.026),KRIJT[kl],0,undefined,s,alfa);
+}
+
+/* --- de vaste wereld: muur, lijst, lei, krijtgoot --- */
+function vulTegel(g,t,x,y,w,h,s,draai){
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);if(draai){g.rotate(Math.PI/2);g.translate(0,-w);}
+  g.scale(s,s);g.fillStyle=g.createPattern(t,'repeat');g.fillRect(0,0,(draai?h:w)/s+1,(draai?w:h)/s+1);g.restore();
+}
+function balk(g,x,y,w,h,staand,licht){ // houten lat met ronding: licht linksboven, donker rechtsonder
+  vulTegel(g,HOUT,x,y,w,h,Math.max(.32,Math.min(w,h)/70),staand);
+  const v=staand?g.createLinearGradient(x,0,x+w,0):g.createLinearGradient(0,y,0,y+h);
+  v.addColorStop(0,'rgba(255,226,175,'+licht+')');v.addColorStop(.28,'rgba(255,226,175,.04)');v.addColorStop(.7,'rgba(30,12,2,.16)');v.addColorStop(1,'rgba(20,8,0,.62)');
+  g.fillStyle=v;g.fillRect(x,y,w,h);
+}
+function lijst(g,x,y,w,h,f,ft){ // lijst rond de lei, in verstek gezaagd; ft is de dikte van de bovenlat
+  const stuk=(p,t)=>{g.save();g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip();t();g.restore();};
+  stuk([[x,y],[x+f,y+ft],[x+f,y+h],[x,y+h]],()=>balk(g,x,y,f,h,true,.4));
+  stuk([[x+w,y],[x+w-f,y+ft],[x+w-f,y+h],[x+w,y+h]],()=>balk(g,x+w-f,y,f,h,true,.22));
+  stuk([[x,y],[x+w,y],[x+w-f,y+ft],[x+f,y+ft]],()=>balk(g,x,y,w,ft,false,.4));
+  g.strokeStyle='rgba(25,10,2,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+f,y+ft);g.moveTo(x+w,y);g.lineTo(x+w-f,y+ft);g.stroke();
+}
+function vlekken(w,h,kleur,a){ // zachte wolken: een heel klein plaatje, uitgerekt
+  return tegel(w,h,()=>[...kleur,rnd(a)]);
+}
+function veegbaan(g,x,y,len,br,hoek,a){ // spoor van een droge wisser
+  g.save();g.translate(x,y);g.rotate(hoek);
+  for(let k=0;k<br;k+=1.6){
+    const b=rnd(-len*.08,len*.05),v=g.createLinearGradient(b,0,len,0),q=a*rnd(.15,1);
+    v.addColorStop(0,'rgba(235,240,228,0)');v.addColorStop(.12,'rgba(235,240,228,'+q+')');v.addColorStop(.7,'rgba(235,240,228,'+q*.7+')');v.addColorStop(1,'rgba(235,240,228,0)');
+    g.strokeStyle=v;g.lineWidth=rnd(.8,2.6);g.beginPath();g.moveTo(b,k);g.quadraticCurveTo(len/2,k-len*.05,len,k);g.stroke();
+  }
+  g.restore();
+}
+function lei(g,x,y,w,h,s){ // het groene bord zelf, met stof en oude vegen
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  g.fillStyle='#1f382e';g.fillRect(x,y,w,h);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(vlekken(7,11,[196,214,196],22),x-w*.1,y-h*.1,w*1.2,h*1.2);
+  g.drawImage(vlekken(5,7,[4,14,10],70),x-w*.1,y-h*.1,w*1.2,h*1.2);
+  const n=Math.max(3,Math.round(w*h/26000));
+  for(let i=0;i<n;i++)veegbaan(g,x+rnd(-.15,.7)*w,y+rnd(h),rnd(120,300),rnd(18,44),rnd(-.5,.35),.05);
+  const l=g.createRadialGradient(x+w*.2,y+h*.08,0,x+w*.2,y+h*.08,Math.hypot(w,h)*.95);
+  l.addColorStop(0,'rgba(225,235,205,.07)');l.addColorStop(.45,'rgba(225,235,205,0)');l.addColorStop(1,'rgba(0,8,6,.42)');
+  g.fillStyle=l;g.fillRect(x,y,w,h);
+  g.scale(1/s,1/s);g.fillStyle=g.createPattern(KORREL,'repeat');g.globalAlpha=.55;g.fillRect(x*s,y*s,w*s,h*s);
+  g.restore();
+}
+function binnenschaduw(g,x,y,w,h,d){
+  for(const [x0,y0,x1,y1,a,rw,rh] of [[x,y,x,y+d,.6,w,d],[x,y,x+d,y,.5,d,h]]){
+    const v=g.createLinearGradient(x0,y0,x1,y1);v.addColorStop(0,'rgba(0,0,0,'+a+')');v.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=v;g.fillRect(x,y,rw,rh);}
+  g.fillStyle='rgba(230,240,220,.10)';g.fillRect(x+w-1,y,1,h);
+}
+function krijtje(g,x,y,len,dik,hoek,kleur){ // stukje schoolkrijt; (x,y) is de punt
+  g.save();g.translate(x,y);g.rotate(hoek);
+  const v=g.createLinearGradient(0,-dik/2,0,dik/2);v.addColorStop(0,'#fff');v.addColorStop(.3,kleur);v.addColorStop(1,'#6f6a60');
+  g.fillStyle=kleur;g.fillRect(0,-dik/2,len,dik);g.globalAlpha=.6;g.fillStyle=v;g.fillRect(0,-dik/2,len,dik);g.globalAlpha=1;
+  g.fillStyle=kleur;g.beginPath();g.ellipse(0,0,dik*.28,dik/2,0,0,TAU);g.fill();
+  g.fillStyle='rgba(60,50,40,.35)';g.beginPath();g.ellipse(len,0,dik*.28,dik/2,0,0,TAU);g.fill();
+  g.restore();
+}
+function tekenWisser(){ // bordenwisser: houten greep op een laag vilt
+  const c=$('wisser'),w=78,h=30;c.width=w*D;c.height=h*D;c.style.width=w+'px';c.style.height=h+'px';
+  const g=c.getContext('2d');g.scale(D,D);
+  g.fillStyle='#4b4a52';g.fillRect(3,14,72,14);
+  for(let i=0;i<420;i++){g.fillStyle=Math.random()<.5?'rgba(225,225,215,.28)':'rgba(15,15,22,.35)';g.fillRect(rnd(3,74),rnd(14,28),1,rnd(1,3));}
+  g.fillStyle='rgba(240,238,228,.5)';for(let i=0;i<90;i++)g.fillRect(rnd(3,74),28-rnd()*rnd(7),1.2,1.2);
+  g.save();g.beginPath();g.moveTo(1,17);g.lineTo(1,6);g.quadraticCurveTo(1,1,6,1);g.lineTo(72,1);g.quadraticCurveTo(77,1,77,6);g.lineTo(77,17);g.closePath();g.clip();
+  balk(g,0,0,w,18,false,.55);g.fillStyle='rgba(20,8,0,.3)';g.fillRect(10,8,58,2.5);g.fillStyle='rgba(255,225,180,.3)';g.fillRect(10,10.5,58,1);g.restore();
+}
+function tekenScene(){
+  const r=id=>$(id).getBoundingClientRect(),top=r('sx').top,next=r('next').bottom,ruim=W>=700;
+  const b=document.querySelector('.top').getBoundingClientRect(),los=W>=900,bw=los?Math.min(W-90,1060):W,f=los?22:ruim?14:8;
+  const bx=(W-bw)/2,by=los?Math.max(0,b.top-34):0,ix=bx+f,ft=los?f:Math.max(7,b.top-5),iy=by+ft;
+  const goot=Math.round(Math.max(next+8,Math.min(next+36,H-30),H-(los?66:58))),gh=Math.min(22,Math.max(9,H-goot)),iw=bw-2*f,ih=goot-iy;
+  const sleutel=[W,H,D,goot,F.x,F.y,F.w].join();
+  if(sleutel===sceneKey)return;sceneKey=sleutel;
+  const g=scene;g.clearRect(0,0,W,H);
+  // muur van oud stucwerk, met het licht van een raam linksboven
+  g.fillStyle='#b29c77';g.fillRect(0,0,W,H);
+  g.drawImage(vlekken(16,12,[70,48,22],60),-W*.05,-H*.05,W*1.1,H*1.1);
+  let v=g.createLinearGradient(0,0,W,H);v.addColorStop(0,'rgba(255,240,205,.28)');v.addColorStop(.5,'rgba(60,36,14,.12)');v.addColorStop(1,'rgba(25,12,4,.6)');
+  g.fillStyle=v;g.fillRect(0,0,W,H);
+  g.save();g.scale(1/D,1/D);g.fillStyle=g.createPattern(KORREL,'repeat');g.globalAlpha=.5;g.fillRect(0,0,W*D,H*D);g.restore();
+  // slagschaduw van het bord op de muur
+  g.save();g.shadowColor='rgba(18,8,0,.75)';g.shadowBlur=26*D;g.shadowOffsetX=10*D;g.shadowOffsetY=16*D;g.fillStyle='#2a1a0c';g.fillRect(bx,by,bw,goot+gh-by);g.restore();
+  lei(g,ix,iy,iw,ih,D);
+  // halfvergane krabbels van de vorige les
+  const s2=maak(iw/3,ih/3),q=s2.getContext('2d');q.scale(1/3,1/3);
+  for(let i=0;i<Math.round(iw*ih/34000);i++){
+    const x=rnd(iw),y=rnd(ih),m=rnd(22,40);
+    strooi(q,i%2?pad(boog(x,y,m*.5,m*.5,0,TAU)):streep(x-m/2,y-m/2,x+m/2,y+m/2,0),7,KRIJT.wit);
+    if(!(i%2))strooi(q,streep(x+m/2,y-m/2,x-m/2,y+m/2,0),7,KRIJT.wit);
+  }
+  g.globalAlpha=.035;for(let i=0;i<6;i++)g.drawImage(s2,ix+i*4-8,iy-i*1.5,iw,ih);g.globalAlpha=1;
+  // boter, kaas en eieren als tekening, waar er plek voor is
+  const zij=F.x-ix,laagte=r('best').bottom,vrij=r('msg').top-laagte;
+  if(zij>120){
+    const y0=iy+(los?70:78),hh=goot-34-y0,m=Math.min(zij*.62,hh*.46,170),x1=ix+(zij-m)/2,x2=F.x+F.w+(zij-m)/2;
+    plaatje(g,'boter',x1,y0+hh*.27-m/2,m,D,.62);plaatje(g,'ei',x1,y0+hh*.76-m/2,m,D,.62);
+    plaatje(g,'kaas',x2,y0+hh*.27-m/2,m,D,.62);plaatje(g,'zon',x2,y0+hh*.76-m/2,m,D,.62);
+  }else if(vrij>52){
+    const m=Math.min(84,vrij-10),y=laagte+(vrij-m)/2;
+    ['boter','kaas','ei'].forEach((n,i)=>plaatje(g,n,W/2+(i-1)*Math.min(118,W*.29)-m/2,y,m,D,.68));
+  }
+  // banen zonlicht door het raam
+  const zl=maak(W/14,H/14),z=zl.getContext('2d');z.scale(1/14,1/14);z.fillStyle='#fff3cf';
+  const ex=Math.max(W,H*.8);
+  for(const [a,br] of [[-.12,.2],[.13,.2],[.55,.1]]){z.beginPath();z.moveTo(ex*a,0);z.lineTo(ex*(a+br),0);z.lineTo(ex*(a+br)+H*.45,H);z.lineTo(ex*a+H*.45,H);z.fill();}
+  g.save();g.globalAlpha=.05;g.globalCompositeOperation='screen';g.drawImage(zl,0,0,W,H);g.restore();
+  // stof dat onderin blijft hangen
+  v=g.createLinearGradient(0,goot-46,0,goot);v.addColorStop(0,'rgba(235,238,225,0)');v.addColorStop(1,'rgba(235,238,225,.17)');g.fillStyle=v;g.fillRect(ix,goot-46,iw,46);
+  binnenschaduw(g,ix,iy,iw,ih,los?16:9);
+  lijst(g,bx,by,bw,goot-by,f,ft);
+  // de krijtgoot: bovenkant in het licht, voorkant met nerf
+  const dek=Math.min(8,gh*.4);
+  v=g.createLinearGradient(0,goot-dek,0,goot);v.addColorStop(0,'rgba(0,0,0,.5)');v.addColorStop(1,'rgba(255,225,175,.18)');
+  vulTegel(g,HOUT,bx,goot-dek,bw,dek,.4);g.fillStyle=v;g.fillRect(bx,goot-dek,bw,dek);
+  balk(g,bx-(los?6:0),goot,bw+(los?12:0),gh,false,.5);
+  g.fillStyle='rgba(243,241,231,.5)';
+  for(let i=0;i<bw*.9;i++)g.fillRect(bx+rnd(bw),goot-rnd(dek),rnd(.6,1.7),.9);
+  for(const [x,n] of [[.62,60],[.3,40],[.86,50]])for(let i=0;i<n;i++)g.fillRect(ix+iw*x+(rnd()+rnd()-1)*24,goot-rnd(2.6),1.3,1.1);
+  // krijtjes in de goot
+  const rx=ix+iw-14,y=goot-3;
+  for(const [x,l,k,h] of [[rx-34,34,KRIJT.wit,0],[rx-68,25,KRIJT.O,.03],[rx-99,24,KRIJT.X,-.04],[rx-120,13,KRIJT.geel,0]]){
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+2,y+2,l+2,2.4);krijtje(g,x,y-1.5,l,7.5,h,k);}
+  rustplek={x:ix+14,y:goot-28};
+  tekenWisser();zetWisser(rustplek.x,rustplek.y,0);
+}
+function zetWisser(x,y,a,s=1){$('wisser').style.transform='translate('+x+'px,'+y+'px) rotate('+a+'rad) scale('+s+')';}
+
+function maten(){ // alles even groot als het scherm, en de tekening precies onder de knoppen
+  const w=innerWidth,h=innerHeight,d=Math.min(2,window.devicePixelRatio||1);
+  const b=$('board').getBoundingClientRect(),e=cells[0].getBoundingClientRect();
+  const nieuw={x:b.left,y:b.top,w:b.width,cel:e.width,gap:N>1?cells[1].getBoundingClientRect().left-e.right:0};
+  const zelfde=w===W&&h===H&&d===D&&JSON.stringify(nieuw)===JSON.stringify(F);
+  if(zelfde)return false;
+  stopFx();
+  if(w!==W||h!==H||d!==D){
+    W=w;H=h;D=d;
+    for(const g of [scene,krijt,oud,fx]){g.canvas.width=W*D;g.canvas.height=H*D;g.setTransform(D,0,0,D,0,0);}
+    veeg.canvas.width=W/4;veeg.canvas.height=H/4;veeg.setTransform(W/4/W,0,0,W/4/W,0,0);
+  }else veeg.clearRect(0,0,W,H);
+  F=nieuw;tekenScene();return true;
+}
+
+/* --- beweging: halen die getrokken worden, vallend stof, de wisser. Alleen een lus zolang er iets beweegt --- */
+let halen=[],stof=[],wis=null,raf=0,vorige=0;
+function stopFx(){cancelAnimationFrame(raf);raf=0;halen=[];stof=[];wis=null;oud.clearRect(0,0,W,H);fx.clearRect(0,0,W,H);if(rustplek.y)zetWisser(rustplek.x,rustplek.y,0);}
+const lus=()=>{if(!raf){vorige=performance.now();raf=requestAnimationFrame(stap);}};
+function haal(p,dik,kleur,na,duur,klaar){
+  if(kalm.matches){strooi(krijt,p,dik,kleur);if(klaar)klaar();return;}
+  halen.push({p,dik,kleur,t0:performance.now()+na,duur,i:0,klaar});lus();
+}
+function wolk(x,y,kleur,n,kracht){for(let i=0;i<n&&stof.length<260;i++){const a=rnd(TAU),v=rnd(kracht);
+  stof.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7-kracht*.2,t:rnd(.35,.8),l:0,m:rnd(.8,2),kleur});}}
+function trekMark(i,wie){
+  const p=figuur(i,wie),k=KRIJT[wie],d=dikte();
+  if(wie==='X'){haal(p[0],d,k,0,130);haal(p[1],d,k,175,130);}else haal(p[0],d,k,0,290);
+}
+function trekWinst(l){
+  winst=l;
+  if(kalm.matches){vervaag(l,.6);strooi(krijt,winstreep(l),dikte()*.65,KRIJT.geel);return;}
+  haal(winstreep(l),dikte()*.65,KRIJT.geel,360,330,()=>{for(const i of l){const [x,y]=celXY(i);wolk(x+F.cel/2,y+F.cel/2,KRIJT.geel,18,90);}});
+  halen[halen.length-1].begin=()=>vervaag(l,.6);
+}
+function trekRaster(){
+  krijt.clearRect(0,0,W,H);
+  rasterlijnen().forEach((p,i)=>haal(p,lijndik(),KRIJT.wit,i*(N>3?35:70),N>3?170:210));
+}
+function veegsporen(){ // wat er na het wissen vaag op het bord achterblijft
+  veeg.globalCompositeOperation='destination-out';veeg.globalAlpha=.55;veeg.fillRect(0,0,W,H);
+  veeg.globalCompositeOperation='source-over';veeg.globalAlpha=.026;
+  for(let i=0;i<13;i++)veeg.drawImage(oud.canvas,(i-6)*F.cel*.04,Math.sin(i)*3,W,H);
+  veeg.globalAlpha=1;
+}
+function wisUit(){ // de oude ronde verhuist naar een eigen laag, zodat je tijdens het wissen al kunt zetten
+  if(!board||!board.some(Boolean)){winst=null;return;}
+  stopFx();winst=null;
+  oud.drawImage(krijt.canvas,0,0,W,H);
+  krijt.clearRect(0,0,W,H);
+  // het raster blijft staan: in de lagen gaat alleen de binnenkant van de vakjes mee
+  for(const p of rasterlijnen())strooi(krijt,p,lijndik(),KRIJT.wit);
+  veegsporen();
+  if(kalm.matches){oud.clearRect(0,0,W,H);return;}
+  const s=Math.max(1,Math.min(1.7,F.w/215)),h=Math.max(1,Math.round(F.w/(62*s))),pt=[[rustplek.x+39,rustplek.y+15]];
+  for(let k=0;k<h;k++){const y=F.y+(k+.5)*F.w/h,l=F.x+30*s,r=F.x+F.w-30*s;pt.push(k%2?[r,y]:[l,y],k%2?[l,y]:[r,y]);}
+  pt.push(pt[0]);
+  wis={pt,s,t0:performance.now(),i:0,baan:F.w/h*1.25,heen:150,veeg:470/h,tussen:35,terug:240};lus();
+}
+function wisStap(nu){
+  const w=wis,n=w.pt.length;let t=nu-w.t0,k=0;
+  const duur=j=>j===0?w.heen:j===n-2?w.terug:j%2?w.veeg:w.tussen;
+  while(k<n-1&&t>duur(k)){t-=duur(k);k++;}
+  // alle banen die tot nu toe af zijn, en het stukje van de huidige
+  oud.globalCompositeOperation='destination-out';oud.lineWidth=w.baan;oud.lineCap='round';oud.strokeStyle='rgba(0,0,0,.93)';
+  for(let j=w.i;j<=Math.min(k,n-3);j++)if(j%2){
+    const [ax,ay]=w.pt[j],[bx,by]=w.pt[j+1],f=j<k?1:t/w.veeg;
+    oud.beginPath();oud.moveTo(ax,ay);oud.lineTo(ax+(bx-ax)*f,by);oud.stroke();
+    if(j===k)wolk(ax+(bx-ax)*f,ay+w.baan*.4,KRIJT.wit,3,46);
+  }
+  oud.globalCompositeOperation='source-over';w.i=Math.min(k,n-3);
+  if(k>=n-1){wis=null;oud.clearRect(0,0,W,H);zetWisser(rustplek.x,rustplek.y,0);return;}
+  if(k===n-2)oud.clearRect(0,0,W,H);
+  const e=t/duur(k),z=k===0||k===n-2?e*e*(3-2*e):e,[ax,ay]=w.pt[k],[bx,by]=w.pt[k+1],op=k===0?z:k===n-2?1-z:1;
+  zetWisser(ax+(bx-ax)*z-39,ay+(by-ay)*z-15,k%2&&k<n-2?Math.sin(e*9)*.05:-.12*op*(k?1:z),1+(w.s-1)*op);
+}
+function stap(nu){
+  raf=0;const dt=Math.min(.05,(nu-vorige)/1000);vorige=nu;
+  fx.clearRect(0,0,W,H);
+  if(wis)wisStap(nu);
+  const punten=[];
+  for(const h of [...halen]){
+    if(nu<h.t0)continue;
+    if(h.begin){h.begin();h.begin=null;}
+    const e=Math.min(1,(nu-h.t0)/h.duur),tot=Math.round(h.p.length*(1-(1-e)*(1-e)*(1-.35*e)));
+    strooi(krijt,h.p,h.dik,h.kleur,h.i,tot);
+    const q=h.p[Math.max(0,Math.min(h.p.length-1,tot-1))];
+    if(tot>h.i)wolk(q[0],q[1],h.kleur,2,24);
+    h.i=tot;
+    if(e<1)punten.push([q,h]);else{halen.splice(halen.indexOf(h),1);if(h.klaar)h.klaar();}
+  }
+  stof=stof.filter(s=>(s.l+=dt)<s.t);
+  for(const s of stof){
+    s.vy+=210*dt;s.vx*=1-2.2*dt;s.vy*=1-1.1*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+    fx.globalAlpha=.75*(1-s.l/s.t);fx.fillStyle=s.kleur;fx.fillRect(s.x,s.y,s.m,s.m);
+  }
+  fx.globalAlpha=1;
+  for(const [[x,y],h] of punten){ // het krijtje zelf, met een schaduw op het bord
+    const d=Math.max(7,h.dik*1.05),l=d*4.6;
+    fx.globalAlpha=.28;fx.fillStyle='#000';fx.save();fx.translate(x+5,y+7);fx.rotate(.95);fx.fillRect(0,-d/2,l,d);fx.restore();fx.globalAlpha=1;
+    krijtje(fx,x,y,l,d,.72,h.kleur);
+  }
+  if(halen.length||stof.length||wis)lus();
+}
+
+function tekenHero(){ // klein schoolbord boven de titel
+  const c=$('hero'),s=Math.min(3,(window.devicePixelRatio||1)*1.5);c.width=240*s;c.height=100*s;
+  const g=c.getContext('2d');g.scale(s,s);
+  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=8*s;g.shadowOffsetX=3*s;g.shadowOffsetY=4*s;g.fillStyle='#2a1a0c';g.fillRect(8,2,222,86);g.restore();
+  lei(g,14,8,210,76,s);
+  plaatje(g,'boter',20,9,56,s,1);plaatje(g,'kaas',163,12,58,s,1);
+  const o=F,n=N;N=3;F={x:89,y:13,w:62,cel:19.2,gap:2.2};
+  for(const p of rasterlijnen())strooi(g,p,1.9,KRIJT.wit,0,undefined,s);
+  for(const [i,v] of [[0,'X'],[1,'O'],[4,'X'],[6,'O'],[8,'X']])for(const p of figuur(i,v))strooi(g,p,2.7,KRIJT[v],0,undefined,s);
+  strooi(g,winstreep([0,4,8]),3,KRIJT.geel,0,undefined,s);
+  F=o;N=n;
+  binnenschaduw(g,14,8,210,76,6);lijst(g,8,2,222,83,6,6);
+  balk(g,4,84,230,8,false,.5);
+  krijtje(g,176,81,20,5,0,KRIJT.X);krijtje(g,201,81,15,5,.04,KRIJT.O);
+  g.drawImage($('wisser'),20,69.5,38,14.6);
 }
 
 /* computer is altijd rondje (O), en speelt altijd op 3×3 */
@@ -258,8 +638,9 @@ function showTurn(){
 
 function newRound(){
   clearTimeout(cpuTimer);
+  wisUit();
   board=Array(N*N).fill('');turn=starter;state='play';
-  for(const c of cells){c.innerHTML='';c.className='cell';c.disabled=false;c.setAttribute('aria-label','Leeg vakje');}
+  for(const c of cells){c.disabled=false;c.setAttribute('aria-label','Leeg vakje');}
   $('next').classList.remove('show');
   showTurn();
   if(mode==='cpu'&&turn==='O')cpuTimer=setTimeout(doCpu,600);
@@ -267,7 +648,8 @@ function newRound(){
 
 function place(i){
   board[i]=turn;
-  const c=cells[i];c.innerHTML=MARK[turn];c.disabled=true;c.setAttribute('aria-label',turn==='X'?'Kruisje':'Rondje');
+  trekMark(i,turn);
+  const c=cells[i];c.disabled=true;c.setAttribute('aria-label',turn==='X'?'Kruisje':'Rondje');
   beep(turn==='X'?520:390,0.07);
   const w=winner(board);
   if(w)return endRound(w);
@@ -281,8 +663,7 @@ function endRound(w){
   for(const c of cells)c.disabled=true;
   const el=$('msg');
   if(w.who){
-    w.line.forEach(i=>cells[i].classList.add('win'));
-    cells.forEach((c,i)=>{if(board[i]&&!w.line.includes(i))c.classList.add('dim');});
+    trekWinst(w.line);
     score[w.who]++;
     el.className=w.who.toLowerCase();
     if(mode==='cpu'){
@@ -317,13 +698,16 @@ function start(){
   $('start').hidden=true;
   score={X:0,O:0,D:0};streak=0;starter='X';
   $('scx').textContent=0;$('sco').textContent=0;$('scd').textContent=0;
-  buildBoard();newRound();
+  board=null;winst=null;stopFx();buildBoard();trekRaster();newRound();
 }
 $('go').addEventListener('click',start);
 $('restart').addEventListener('click',()=>{clearTimeout(cpuTimer);state='start';$('start').hidden=false;$('go').focus();});
 
 setMode(mode);setLevel(level);setSize(size);buildBoard();
 board=Array(N*N).fill('');
+tekenHero();
+// letters kunnen de regels iets verschuiven zodra ze geladen zijn: dan opnieuw uitlijnen
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 </script>
 
 </body></html>
