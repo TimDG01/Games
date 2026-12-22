@@ -8,7 +8,7 @@
 <style>
 /* Layout: titel en tijd bovenaan, voortgang, speelveld in het midden, knoppen onderaan, panelen erover */
 :root{
-  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+  --bg:#141a2e; --pcb:#0c4636; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --off:#4b557a; --tile:#191f37; --tile-on:#222a49; --line:#232b4a;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
@@ -16,7 +16,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
+html,body{background:var(--pcb);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;color:inherit}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;
@@ -24,64 +24,71 @@ button{font-family:inherit;color:inherit}
 #wrap > *{width:100%;max-width:560px}
 .top{display:flex;align-items:center;gap:10px}
 .home,.sndbtn{flex:none}
-.home{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--panel);color:var(--fg);text-decoration:none}
+.home{width:44px;height:44px;display:grid;place-items:center;text-decoration:none}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
 .title{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}
 .title b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1;letter-spacing:.5px}
 .title span{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
-.clock{height:44px;padding:0 14px;border-radius:14px;background:var(--panel);display:flex;align-items:center;gap:8px;
+.clock{height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;
   font-family:var(--display);font-size:16px;font-variant-numeric:tabular-nums}
-.top .sndbtn{width:44px;height:44px;border-radius:14px;background:var(--panel)}
-.status{padding:12px 16px;border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:9px}
+.top .sndbtn{width:44px;height:44px}
+.status{padding:12px 16px;display:flex;flex-direction:column;gap:9px}
 .status .row{display:flex;align-items:baseline;justify-content:space-between}
 .status .row span{font-size:14px;font-weight:500;color:var(--muted)}
 .status .row b{font-family:var(--display);font-weight:400;font-size:18px}
 .status .row b i{font-style:normal;color:var(--accent)}
 .status .row b small{font-size:inherit;color:var(--muted)}
-.meter{height:8px;border-radius:99px;background:#10152a;overflow:hidden}
-.meter div{height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .25s}
-.stage{flex:1 1 0;min-height:0;display:grid;place-items:center}
-#board{display:grid;gap:3px;padding:10px;border-radius:20px;background:var(--bg-deep);border:1px solid var(--line);touch-action:none}
-/* een tegel: buis (draait), en eventueel een computer of de server erboven (draait niet mee) */
-.t{position:relative;width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:calc(var(--cell) * .22);
-  background:var(--tile);color:var(--off);cursor:pointer;transition:background .2s}
-.t:focus-visible{outline:3px solid var(--fg);outline-offset:1px;z-index:2}
-.t.on{background:var(--tile-on);color:var(--accent)}
-.t svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.t .p{transition:transform .14s ease-out}
-.t .p path{fill:none;stroke:currentColor;stroke-width:7}
-.t .p circle{fill:currentColor}
-.t.on .p{filter:drop-shadow(0 0 4px rgba(255,179,71,.6))}
-.mon{fill:var(--bg);stroke:currentColor;stroke-width:3}
-.scr{fill:#2b3352;transition:fill .2s}
-.t.on .scr{fill:var(--accent)}
-.srv{fill:var(--accent)}
-.srvl{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
-/* vastgezette tegel: rand en een slotje in de hoek */
-.t.lock{box-shadow:inset 0 0 0 2px #46507a}
-.t.lock::after{content:'';position:absolute;right:calc(var(--cell) * .08);top:calc(var(--cell) * .08);width:calc(var(--cell) * .14);height:calc(var(--cell) * .14);
-  border-radius:2px;background:var(--muted)}
-.t.on.lock::after{background:var(--accent)}
-/* door een hint vastgezet: rond blauw stipje, en even oplichten */
-.t.hint::after{border-radius:99px;background:#6cb6ff!important}
-.t.flash{animation:flash .8s ease-out}
-@keyframes flash{30%{background:#2d4a78}}
-.clock.plus{animation:plus .9s ease-out}
-@keyframes plus{30%{background:#5a2f3a}}
-.done .t.on{animation:glow .7s ease-out}
-@keyframes glow{50%{background:#3a3550}}
+.meter{height:8px;overflow:hidden}
+.meter div{height:100%;width:0;transition:width .25s}
 .bar{display:flex;align-items:center;gap:10px}
-.bar button{flex:1;min-width:0;height:56px;border:0;border-radius:16px;background:var(--panel);font-size:13px;font-weight:600;
+.bar button{flex:1;min-width:0;height:56px;border:0;font-size:13px;font-weight:600;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .bar button[hidden]{display:none}
 .bar button b{font-weight:600}
-#hint b i{font-style:normal;color:var(--accent)}
-.bar button:disabled{opacity:.45;cursor:default}
-.moves{flex:none;width:68px;height:56px;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hint b i{font-style:normal}
+.bar button:disabled{cursor:default}
+.moves{flex:none;width:68px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .moves b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1}
-.moves span{font-size:11px;color:var(--muted);margin-top:3px}
+.moves span{font-size:11px;margin-top:3px}
+/* Achter alles ligt één groene printplaat (#bg, één keer getekend). Kop, voortgang en knoppen zijn onderdelen op die plaat:
+   zwarte druktoetsen en donkere venstertjes van glas. Het speelveld is een metalen frame met draaischijfjes (canvas #cv),
+   de lopende lichtpulsen liggen in een eigen laag erboven (#fx). Licht komt overal van linksboven. */
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.title b,.title span{text-shadow:0 1px 2px #041a13,0 0 5px #062a1f}
+.title span{color:#d3e6da}
+.home,.top .sndbtn,.bar button{color:var(--fg);border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
+.top .sndbtn{border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
+.home:active,.top .sndbtn:active,.bar button:active:not(:disabled){transform:translateY(2px);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 0 1px #0a0f0e,0 1px 0 1px #080c0b}
+.clock,.status,.moves{border:0;background:linear-gradient(118deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 34%,transparent 34.5%),#08110f;
+  box-shadow:inset 0 2px 6px #000,0 0 0 2px #2b3532,0 0 0 3px #0a0f0e,-1px -1px 0 3px rgba(255,255,255,.16),3px 6px 9px 2px rgba(0,14,9,.55)}
+.clock,.moves{border-radius:7px}
+.status{border-radius:9px}
+.clock span,.moves b{color:#ffc877}
+.status .row span,.status .row b small,.moves span{color:#a9bdb2}
+.status .row b i{color:#ffc877}
+/* de voortgang is een rij ledjes */
+.meter{border-radius:2px;background:repeating-linear-gradient(90deg,#24322e 0 7px,transparent 7px 10px)}
+.meter div{border-radius:0;background:linear-gradient(rgba(255,255,255,.5),transparent 45%),repeating-linear-gradient(90deg,#ffb347 0 7px,transparent 7px 10px);
+  background-blend-mode:normal;-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
+.bar button:disabled{opacity:1;color:#8d9995}
+#hint b i{color:#ffc877}
+.bar button:disabled b i{color:inherit}
+.stage{flex:1 1 0;min-height:0;display:grid;place-items:center}
+#board{position:relative;display:grid;gap:3px;padding:10px;border:1px solid transparent;touch-action:none}
+#board canvas{position:absolute;pointer-events:none}
+/* een tegel is alleen de knop (aanraken, focus, voorlezen); buizen en apparaten tekent het canvas eronder */
+.t{position:relative;width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:calc(var(--cell) * .16);background:none;cursor:pointer}
+.t:focus-visible{outline:3px solid var(--fg);outline-offset:1px;z-index:2}
+@media (hover:hover){.t:hover{background:rgba(255,255,255,.07)}}
+.t.flash{animation:flash .9s ease-out}
+@keyframes flash{25%{background:rgba(90,175,255,.55);box-shadow:0 0 0 4px rgba(108,182,255,.7)}}
+.clock.plus{animation:plus .9s ease-out}
+@keyframes plus{30%{background-color:#7a2a1c}}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 
 .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(11,15,29,.7);max-width:none!important;overflow:auto}
@@ -91,7 +98,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .panel h1{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margin:0;letter-spacing:1px}
 .panel h2{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margin:0}
 .panel p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
-.logo{align-self:center;width:120px;height:120px}
+.logo{align-self:center;width:256px;height:auto;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .levels{display:flex;flex-direction:column;gap:8px}
 .levels button{min-height:58px;padding:8px 14px;border-radius:16px;border:2px solid transparent;background:var(--bg);
@@ -124,7 +131,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 /* past een paneel niet op het scherm, dan maakt squeeze() het compacter (.tight) en zo nodig nog compacter (.tighter);
    de games blokkeren scrollen, dus alles moet passen */
 .tight .panel{gap:10px;padding:18px 16px 16px}
-.tight .logo{width:64px;height:64px}
+.tight .logo{width:160px}
 .tight .panel h1{font-size:30px}
 .tight .panel h2{font-size:24px}
 .tight .panel p{font-size:14px;line-height:1.35}
@@ -135,6 +142,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .tight .check{width:48px;height:48px;border-radius:16px}
 .tight .stats div{padding:8px 4px}
 .tighter .logo,.tighter .check{display:none}
+@media (orientation:portrait) and (min-height:600px){.tighter .logo{display:block;width:100px}}
 .tighter .panel > button.link{padding:6px}
 @media (max-height:360px){
   .overlay.tighter{padding:10px}
@@ -168,6 +176,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 </style>
 </head><body>
 
+<canvas id="bg" aria-hidden="true"></canvas>
 <div id="wrap">
   <div class="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">
@@ -178,7 +187,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
       <span id="lvl">Expert</span>
     </button>
     <div class="clock" aria-label="Tijd">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9097b5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9bdb2" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
       <span id="time">0:00</span>
     </div>
     <button class="sndbtn" aria-label="Geluid aan of uit"></button>
@@ -209,21 +218,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 
   <div class="overlay" id="start">
     <div class="panel">
-      <svg class="logo" viewBox="0 0 176 176" aria-hidden="true">
-        <rect width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" width="56" height="56" rx="14" fill="#141a2e"/><rect x="120" width="56" height="56" rx="14" fill="#141a2e"/>
-        <rect y="60" width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" y="60" width="56" height="56" rx="14" fill="#222a49"/><rect x="120" y="60" width="56" height="56" rx="14" fill="#141a2e"/>
-        <rect y="120" width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" y="120" width="56" height="56" rx="14" fill="#141a2e"/><rect x="120" y="120" width="56" height="56" rx="14" fill="#141a2e"/>
-        <g stroke="#ffb347" stroke-width="9" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 6px rgba(255,179,71,.6))">
-          <path d="M88 88H28V28"/><path d="M88 88V148H148"/><path d="M88 88H148V28"/>
-        </g>
-        <path d="M28 148V120" stroke="#4b557a" stroke-width="9" stroke-linecap="round"/>
-        <rect x="72" y="72" width="32" height="32" rx="10" fill="#ffb347"/>
-        <path d="M80 82h16M80 88h16M80 94h16" stroke="#141a2e" stroke-width="2.8" stroke-linecap="round"/>
-        <g fill="#141a2e" stroke="#ffb347" stroke-width="3.5"><rect x="15" y="16" width="26" height="20" rx="5"/><rect x="135" y="16" width="26" height="20" rx="5"/><rect x="135" y="136" width="26" height="20" rx="5"/></g>
-        <g fill="#ffb347"><rect x="20" y="21" width="16" height="10" rx="2"/><rect x="140" y="21" width="16" height="10" rx="2"/><rect x="140" y="141" width="16" height="10" rx="2"/></g>
-        <rect x="15" y="136" width="26" height="20" rx="5" fill="#141a2e" stroke="#4b557a" stroke-width="3.5"/>
-        <rect x="20" y="141" width="16" height="10" rx="2" fill="#2b3352"/>
-      </svg>
+      <canvas class="logo" id="hero" aria-hidden="true"></canvas>
       <h1>NETWERK</h1>
       <p>Draai de buizen tot elke computer verbonden is met de server. Tik om een tegel te draaien, houd vast (of klik rechts) om hem vast te zetten. Een hint zet een tegel goed, maar kost 30 seconden.</p>
       <div class="levels" id="levels" role="radiogroup" aria-label="Moeilijkheid"></div>
@@ -249,7 +244,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=11.6"></script>
+<script src="../../version.js?v=11.7"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -340,16 +335,425 @@ function online(){
   return {on,total,lit,all:lit===total};
 }
 
-// de buis loopt net over de rand, zodat hij aansluit op de buurtegel over de tussenruimte heen
-const SEG=['M21 21V-1.6','M21 21H43.6','M21 21V43.6','M21 21H-1.6'];
-function tileHTML(i){
-  const v=sol[i];let d='';
-  for(let k=0;k<4;k++)if(v>>k&1)d+=SEG[k];
-  let h=`<svg class="p" viewBox="0 0 42 42" aria-hidden="true"><path d="${d}"/><circle cx="21" cy="21" r="3.5"/></svg>`;
-  if(i===server)h+='<svg viewBox="0 0 42 42" aria-hidden="true"><rect class="srv" x="7" y="7" width="28" height="28" rx="9"/><path class="srvl" d="M14 15.5h14M14 21h14M14 26.5h14"/></svg>';
-  else if(deg(v)===1)h+='<svg viewBox="0 0 42 42" aria-hidden="true"><rect class="mon" x="10" y="11" width="22" height="18" rx="4.5"/><rect class="scr" x="14.5" y="15.5" width="13" height="9" rx="2"/></svg>';
-  return h;
+/* ---------- tekenwerk ----------
+   Alles op het veld staat in eenheden van 1/42 tegel. Buizen, schermpjes en de server worden één keer per tegelmaat
+   als plaatje gemaakt; daarna is het alleen nog plaatjes leggen. Het veld wordt alleen hertekend als er iets verandert. */
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)');
+const TAU=Math.PI*2,M=16,GAP=3,BP=10;          // M: ruimte rond het veld voor schaduw en gloed
+const cv=document.createElement('canvas'),fx=document.createElement('canvas');
+cv.setAttribute('aria-hidden','true');fx.setAttribute('aria-hidden','true');
+let dpr=1,cell=40,S=1,art=null,artKey='',base=null,vis=[],flow=null,parts=[],raf=0,dirty=false,lastFx=0,wonAt=0;
+
+function canvas(w,h,f){const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);f(c.getContext('2d'));return c;}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function lin(g,x0,y0,x1,y1,...c){const l=g.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>l.addColorStop(i/(c.length-1),k));return l;}
+function rad(g,x,y,r,...c){const l=g.createRadialGradient(x,y,0,x,y,r);c.forEach((k,i)=>l.addColorStop(i/(c.length-1),k));return l;}
+function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
+function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* een bocht is een echte kromme buis; de andere vormen lopen recht door het midden */
+const END=[[21,-1.6],[43.6,21],[21,43.6],[-1.6,21]];
+const isBend=m=>m===3||m===6||m===12||m===9;
+function tube(g,m){
+  g.beginPath();
+  if(isBend(m)){
+    const [a,b]=[0,1,2,3].filter(d=>m>>d&1);
+    g.moveTo(...END[a]);g.quadraticCurveTo(21,21,...END[b]);
+  }else for(let d=0;d<4;d++)if(m>>d&1){g.moveTo(21,21);g.lineTo(...END[d]);}
 }
+function stroke(g,m,w,c,o=0){g.save();g.translate(o,o);tube(g,m);g.lineWidth=w;g.strokeStyle=c;g.stroke();g.restore();}
+// koperen koppelring aan elk open uiteinde; twee ringen tegen elkaar vormen samen één koppeling
+function collars(g,m,on){
+  for(let d=0;d<4;d++){
+    if(!(m>>d&1))continue;
+    const v=d%2===0,s=d===0||d===3?-1.7:39.7,c=on?['#7a3c12','#ffcf8a','#e08a3a','#8a4313']:['#54301a','#d59a6c','#a4633a','#4c2913'];
+    g.fillStyle=v?lin(g,15,0,27,0,...c):lin(g,0,15,0,27,...c);
+    v?g.fillRect(15.2,s,11.6,4):g.fillRect(s,15.2,4,11.6);
+    g.fillStyle='rgba(20,8,0,.45)';const e=d===0||d===3?2.3:39.1;
+    v?g.fillRect(15.2,e,11.6,.7):g.fillRect(e,15.2,.7,11.6);
+  }
+}
+function drawTube(g,m,on){
+  g.save();g.beginPath();g.rect(-1.6,-1.6,45.2,45.2);g.clip();
+  g.lineCap='butt';g.lineJoin='round';
+  if(!on)stroke(g,m,9.5,'rgba(0,0,0,.42)',1.7);
+  stroke(g,m,9.6,on?'#5e2706':'#0c1413');
+  if(on){
+    stroke(g,m,7.8,'#e8730f');stroke(g,m,6,'#ff9f2e');stroke(g,m,4,'#ffd061');stroke(g,m,2,'#fffbe6');
+  }else{
+    // dof glas: donkere kern, lichte wand
+    stroke(g,m,7.8,'#7d918c');stroke(g,m,5,'#93a7a1',-.7);stroke(g,m,3.4,'#5c6f6b',.5);
+  }
+  stroke(g,m,1.1,on?'rgba(255,255,255,.55)':'rgba(255,255,255,.75)',-2.5);
+  const n=deg(m);
+  if(n>2){       // knooppunt: messing huisje met een glazen dop
+    dot(g,21.9,22.2,7.2,'rgba(0,0,0,.45)');dot(g,21,21,7,'#2a170b');
+    dot(g,21,21,6.3,lin(g,16,16,26,26,'#f0bd86','#a4633a','#5a311a'));
+    dot(g,21,21,3.9,on?rad(g,20.4,20.4,4,'#fffdf0','#ffd061','#ff9f2e'):rad(g,19.8,19.8,5,'#a3b6b0','#5c6f6b','#36443f'));
+  }
+  collars(g,m,on);g.restore();
+}
+function drawGlow(g,m,k){
+  // één keer gemaakt met een zachte schaduw, daarna alleen nog neergelegd
+  g.lineCap='butt';g.shadowColor='rgba(255,140,30,.9)';
+  for(const b of[4,9]){g.shadowBlur=b*k;stroke(g,m,5,'rgba(255,150,40,.35)');}
+}
+function drawMon(g,on,v){
+  rr(g,9.8,10.8,25,21,3);g.fillStyle='rgba(0,0,0,.45)';g.fill();
+  rr(g,15,28.6,12,4,1.4);g.fillStyle=lin(g,0,28,0,33,'#4a5654','#aab6b2');g.fill();
+  rr(g,7.8,8.8,26.4,21.4,3.2);g.fillStyle='#0a0f0f';g.fill();
+  rr(g,8.6,9.6,24.8,19.8,2.6);g.fillStyle=lin(g,9,9,31,30,'#f1f3ec','#b9c1bb','#7b8582');g.fill();
+  g.save();rr(g,10.8,11.8,20.4,14.2,1.6);g.fillStyle=on?'#0a3a48':'#0b1213';g.fill();g.clip();
+  if(on){
+    g.fillStyle=lin(g,11,12,31,26,'#d8fdff','#7fe9f7','#38bfe0');g.fillRect(10,11,22,16);
+    g.strokeStyle=g.fillStyle='#073845';g.lineWidth=1.7;g.lineCap='round';g.lineJoin='round';g.beginPath();
+    if(v===0){g.moveTo(13.6,15.2);g.lineTo(24,15.2);g.moveTo(13.6,18.9);g.lineTo(28,18.9);g.moveTo(13.6,22.6);g.lineTo(21,22.6);g.stroke();}
+    else if(v===1){[4,7,5.4,9.4].forEach((h,i)=>g.fillRect(13.6+i*4,24-h,2.5,h));}
+    else if(v===2){g.moveTo(12.4,19);g.lineTo(16.4,19);g.lineTo(18.6,14.6);g.lineTo(21.6,23.4);g.lineTo(23.8,19);g.lineTo(29.6,19);g.stroke();}
+    else{dot(g,17.4,16.6,1.35,'#073845');dot(g,24.6,16.6,1.35,'#073845');g.beginPath();g.arc(21,18.4,4.3,.35,Math.PI-.35);g.stroke();}
+  }
+  g.fillStyle=on?'rgba(255,255,255,.22)':'rgba(190,225,225,.16)';g.beginPath();g.moveTo(10,11);g.lineTo(21,11);g.lineTo(14,27);g.lineTo(10,27);g.fill();
+  g.restore();
+  dot(g,29.6,27.8,.95,on?'#3ddc6e':'#5a2620');
+}
+const LED=[[13.2,13.4],[16.4,13.4],[13.2,21],[16.4,21],[13.2,28.6],[16.4,28.6]];
+function drawServer(g){
+  rr(g,7,7.6,31.5,31.5,3);g.fillStyle='rgba(0,0,0,.5)';g.fill();
+  rr(g,4.6,4.6,32.8,32.8,3.4);g.fillStyle='#140a02';g.fill();
+  rr(g,5.4,5.4,31.2,31.2,2.8);g.fillStyle=lin(g,6,6,36,36,'#ffe0a6','#f0a03a','#a55c12');g.fill();   // oranje kast: meteen te vinden
+  for(let k=0;k<3;k++){
+    const y=8+k*7.6+k*.4;rr(g,8,y,26,7,1);g.fillStyle=lin(g,0,y,0,y+7,'#3a4342','#1b2221','#0f1514');g.fill();
+    g.fillStyle='rgba(255,255,255,.3)';g.fillRect(8.6,y+.4,24.8,.6);
+    LED.slice(k*2,k*2+2).forEach(([x,q],i)=>dot(g,x-1.4,q-1.9+k*.2,1.15,i?'#2f8a4d':'#a8691c'));
+    g.fillStyle='#8b9894';for(let q=0;q<5;q++)g.fillRect(19.5+q*2.7,y+1.9,1.2,3.2);
+  }
+}
+function drawRim(g,on,hint){  g.lineWidth=1.5;g.strokeStyle=hint?'#6cb6ff':on?'#ffc877':'#c3cfca';rr(g,1,1,40,40,6);g.stroke();}
+function drawLock(g,hint){   // het slotje of het blauwe hintlampje, bovenop alles
+  if(hint){dot(g,35.6,7,4.9,'#04121f');dot(g,35,6.4,4.4,rad(g,33.8,5,5.4,'#e9f6ff','#6cb6ff','#1c6fc2'));return;}
+  // hangslotje
+  g.lineWidth=3.6;g.strokeStyle='#0a0f0f';g.beginPath();g.arc(34.8,5.4,2.5,Math.PI,0);g.stroke();
+  g.lineWidth=1.7;g.strokeStyle='#e8eeea';g.beginPath();g.moveTo(32.3,7);g.arc(34.8,5.4,2.5,Math.PI,0);g.lineTo(37.3,7);g.stroke();
+  rr(g,30,5.8,9.6,8,1.8);g.fillStyle='#0a0f0f';g.fill();
+  rr(g,30.7,6.5,8.2,6.6,1.3);g.fillStyle=lin(g,31,6,39,13,'#ffe9a8','#e0a93c','#8f5f14');g.fill();
+  dot(g,34.8,9.3,1.1,'#2a1703');g.fillRect(34.4,9.4,.8,2.2);
+}
+
+const PAD=9;   // rand rond elk plaatje, in 1/42 tegel
+function makeArt(px){
+  const k=px/42,size=(42+2*PAD)*k,un=f=>canvas(size,size,g=>{g.scale(k,k);g.translate(PAD,PAD);f(g,k);});
+  const A={px,size,off:[],on:[],glow:[]};
+  for(let m=1;m<16;m++){A.off[m]=un(g=>drawTube(g,m,false));A.on[m]=un(g=>drawTube(g,m,true));A.glow[m]=un(g=>drawGlow(g,m,k));}
+  A.mon=un(g=>drawMon(g,false,0));A.monOn=[0,1,2,3].map(v=>un(g=>drawMon(g,true,v)));
+  A.server=un(drawServer);
+  A.locks=[un(g=>drawLock(g,false)),un(g=>drawLock(g,true))];
+  A.rims=[un(g=>drawRim(g,false)),un(g=>drawRim(g,true)),un(g=>drawRim(g,true,true))];
+  A.warm=un(g=>{g.fillStyle=rad(g,21,21,24,'rgba(255,160,60,.34)','rgba(255,130,30,.16)','rgba(255,120,20,0)');g.fillRect(-3,-3,48,48);});
+  A.cool=un(g=>{g.fillStyle=rad(g,21,19,27,'rgba(150,240,255,.75)','rgba(80,200,235,.22)','rgba(60,190,230,0)');g.fillRect(-9,-9,60,60);});
+  A.pulse=un(g=>{g.fillStyle=rad(g,21,21,10,'#fff','rgba(255,240,190,.95)','rgba(255,190,90,.35)','rgba(255,150,40,0)');g.fillRect(9,9,24,24);});
+  return A;
+}
+/* het vaste deel van het veld: frame, bodem en de draaischijfjes */
+function drawTile(g,x,y,s){
+  const k=s/42;g.save();g.translate(x,y);g.scale(k,k);
+  rr(g,-.4,-.4,42.8,42.8,7);g.fillStyle=lin(g,0,0,42,42,'#030706','#26332f');g.fill();
+  rr(g,.6,.6,40.8,40.8,6.2);g.fillStyle=lin(g,0,0,42,42,'#1b2927','#131d1c');g.fill();
+  // gedraaid metalen schijfje
+  dot(g,21.7,22,18.4,'rgba(0,0,0,.5)');
+  dot(g,21,21,18.2,lin(g,8,8,34,34,'#5b6d69','#26332f','#121a19'));
+  dot(g,21,21,17.3,lin(g,8,8,34,34,'#2c3b38','#1e2a28','#182321'));
+  g.lineWidth=.5;
+  for(const [r,a] of[[15.4,.07],[12.8,.05],[10.2,.05]]){g.strokeStyle='rgba(210,240,230,'+a+')';g.beginPath();g.arc(21,21,r,0,TAU);g.stroke();}
+  g.restore();
+}
+function screw(g,x,y,r,a){
+  dot(g,x+r*.2,y+r*.3,r*1.12,'rgba(0,0,0,.55)');dot(g,x,y,r,lin(g,x-r,y-r,x+r,y+r,'#f2f5f1','#9aa5a1','#4c5653'));
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#1c2321';g.fillRect(-r*.68,-r*.16,r*1.36,r*.32);g.fillRect(-r*.16,-r*.68,r*.32,r*1.36);g.restore();
+}
+function makeBase(){
+  const w=cols*(cell+GAP)-GAP+2*BP,h=rows*(cell+GAP)-GAP+2*BP;
+  return canvas((w+2*M)*dpr,(h+2*M)*dpr,g=>{
+    g.scale(dpr,dpr);g.translate(M,M);
+    g.save();g.shadowColor='rgba(0,14,9,.75)';g.shadowBlur=12*dpr;g.shadowOffsetX=3*dpr;g.shadowOffsetY=6*dpr;
+    rr(g,-1,-1,w+2,h+2,11);g.fillStyle='#1a211f';g.fill();g.restore();
+    rr(g,-1,-1,w+2,h+2,11);g.fillStyle=lin(g,0,0,w,h,'#8b9793','#4b5653','#343e3b','#5a6562');g.fill();
+    // borstelstreepjes in het frame
+    g.save();g.clip();const R=seeded(7);
+    for(let i=0;i<h*1.2;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.09)';g.fillRect(R()*w-60,R()*h,60+R()*160,.6);}
+    g.restore();
+    rr(g,-.5,-.5,w+1,h+1,10.5);g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.25)';g.stroke();
+    rr(g,6,6,w-12,h-12,7);g.fillStyle='#050908';g.fill();
+    rr(g,6.5,6.5,w-12,h-12,7);g.strokeStyle='rgba(255,255,255,.28)';g.stroke();
+    rr(g,6,6,w-12,h-12,7);g.fillStyle='#070d0c';g.fill();
+    for(const [x,y,a] of[[5.2,5.2,.3],[w-5.2,5.2,1],[5.2,h-5.2,.7],[w-5.2,h-5.2,.1]])screw(g,x,y,3.3,a);
+    // expert: de randen lopen door, dus zit er bij elke rij en kolom een koperen poortje in het frame
+    if(wrap){
+      const port=(x,y,v)=>{const a=v?3:9,b=v?9:3;g.fillStyle='#0a0f0e';g.fillRect(x-a/2-1,y-b/2-1,a+2,b+2);g.fillStyle=lin(g,x-a/2,y-b/2,x+a/2,y+b/2,'#ffd2a0','#c27a45','#6d3c1c');g.fillRect(x-a/2,y-b/2,a,b);};
+      for(let c=0;c<cols;c++){const x=BP+c*(cell+GAP)+cell/2;port(x,3.2,0);port(x,h-3.2,0);}
+      for(let r=0;r<rows;r++){const y=BP+r*(cell+GAP)+cell/2;port(3.2,y,1);port(w-3.2,y,1);}
+    }
+    for(let i=0;i<cols*rows;i++)drawTile(g,BP+(i%cols)*(cell+GAP),BP+Math.floor(i/cols)*(cell+GAP),cell);
+  });
+}
+const cx=i=>M+BP+(i%cols)*(cell+GAP)+cell/2, cy=i=>M+BP+Math.floor(i/cols)*(cell+GAP)+cell/2;
+
+/* maat gewijzigd of nieuwe puzzel: plaatjes en vaste laag opnieuw */
+function layoutArt(size){
+  cell=size;S=cell/42;dpr=Math.min(devicePixelRatio||1,2);
+  const key=[cell,dpr,cols,rows,wrap].join();
+  if(key!==artKey){
+    if(!art||art.px!==cell*dpr)art=makeArt(cell*dpr);
+    artKey=key;base=makeBase();
+    for(const c of[cv,fx]){c.width=base.width;c.height=base.height;c.style.cssText=`left:${-M}px;top:${-M}px;width:${base.width/dpr}px;height:${base.height/dpr}px`;}
+  }
+  dirty=true;kick();drawBg();
+}
+
+/* stroomrichting vanaf de server: diepte en de kant waar het licht binnenkomt */
+function trace(){
+  const depth=new Array(sol.length).fill(-1),from=new Array(sol.length).fill(-1),kids=new Array(sol.length).fill(0),q=[server];depth[server]=0;
+  for(let h=0;h<q.length;h++){
+    const i=q[h],m=mask(i);
+    for(let d=0;d<4;d++){
+      const j=m>>d&1?nbr(i,d):-1;
+      if(j>=0&&depth[j]<0&&mask(j)>>(d+2)%4&1){depth[j]=depth[i]+1;from[j]=(d+2)%4;kids[i]|=1<<d;q.push(j);}
+    }
+  }
+  return {depth,from,kids};
+}
+/* nieuwe stand: draaiing en licht lopen vanzelf naar hun doel; nieuw licht kruipt van de server af het net in */
+function show(on,fresh){
+  const now=performance.now(),old=flow;flow=trace();
+  if(fresh)vis=sol.map((v,i)=>({ang:rot[i],to:rot[i],a0:rot[i],ta:-1e9,lum:0,l0:0,want:0,tl:-1e9}));
+  let near=1e9;vis.forEach((v,i)=>{if(on[i]&&!v.want)near=Math.min(near,flow.depth[i]);});
+  vis.forEach((v,i)=>{
+    if(v.to!==rot[i]){v.a0=v.ang;v.to=rot[i];v.ta=now;}
+    const w=on[i]?1:0;
+    if(w!==v.want){
+      v.want=w;v.l0=v.lum;v.tl=now+(w?Math.min((flow.depth[i]-near)*32,480)+(fresh?0:90):0);
+      if(w&&!fresh&&i!==server&&deg(sol[i])===1)burst(i,v.tl+60,5);
+    }
+  });
+  dirty=true;kick();
+}
+const calm=()=>REDUCE.matches;
+function step(now){
+  let busy=false;
+  for(const v of vis){
+    if(v.ang!==v.to){
+      const p=calm()?1:Math.min(1,(now-v.ta)/190),q=p-1;
+      v.ang=p<1?v.a0+(v.to-v.a0)*(1+2.2*q*q*q+1.2*q*q):v.to;   // klikt met een klein beetje doorschot vast
+      busy=true;
+    }
+    if(v.lum!==v.want){
+      const p=calm()?1:Math.max(0,Math.min(1,(now-v.tl)/(v.want?150:200)));
+      v.lum=p<1?v.l0+(v.want-v.l0)*p:v.want;busy=true;
+    }
+  }
+  return busy;
+}
+function paint(){
+  const g=cv.getContext('2d'),n=art.size,h=n/2;
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);
+  const at=(img,i,a=1)=>{if(a>0){g.globalAlpha=a;g.drawImage(img,Math.round(cx(i)*dpr-h),Math.round(cy(i)*dpr-h));}};
+  const spun=(img,i,v,a)=>{
+    if(v.ang===v.to)return at(img,i,a);
+    if(a<=0)return;
+    g.globalAlpha=a;g.setTransform(1,0,0,1,cx(i)*dpr,cy(i)*dpr);g.rotate((v.ang-v.to)*Math.PI/2);g.drawImage(img,-h,-h);g.setTransform(1,0,0,1,0,0);
+  };
+  vis.forEach((v,i)=>{at(art.warm,i,v.lum);if(locked[i])at(art.rims[hinted[i]?2:v.lum>.5?1:0],i);});
+  vis.forEach((v,i)=>{if(v.lum<1)spun(art.off[mask(i)],i,v,1);});
+  g.globalCompositeOperation='lighter';
+  vis.forEach((v,i)=>spun(art.glow[mask(i)],i,v,v.lum*.8));
+  g.globalCompositeOperation='source-over';
+  vis.forEach((v,i)=>spun(art.on[mask(i)],i,v,v.lum));
+  vis.forEach((v,i)=>{
+    if(i===server)at(art.server,i);
+    else if(deg(sol[i])===1){at(art.cool,i,v.lum*.55);at(art.mon,i);at(art.monOn[(i*7+(i>>2))%4],i,v.lum);}
+    if(locked[i])at(art.locks[hinted[i]?1:0],i);
+  });
+  g.globalAlpha=1;
+}
+/* vonkjes als een computer aangaat of alles online is */
+function burst(i,t,n){
+  if(calm()||parts.length>400)return;
+  parts.push({ring:1,x:cx(i),y:cy(i),t,life:420});
+  for(let k=0;k<n;k++){const a=Math.random()*TAU,s=(.7+Math.random())*cell*.0024;
+    parts.push({x:cx(i),y:cy(i),vx:Math.cos(a)*s,vy:Math.sin(a)*s-.03,t,life:350+Math.random()*300,c:k%2?'#bff6ff':'#ffd98a'});}
+}
+function spot(i,a,b,u){   // plek van een puls: a = kant van binnenkomst, b = uitgang, u van 0 tot 1
+  const A=END[a],B=END[b];
+  if(isBend(mask(i))){const w=1-u;return[w*w*A[0]+2*w*u*21+u*u*B[0],w*w*A[1]+2*w*u*21+u*u*B[1]];}
+  const [E,k]=u<.5?[A,1-2*u]:[B,2*u-1];
+  return[21+(E[0]-21)*k,21+(E[1]-21)*k];
+}
+function effects(now){
+  const g=fx.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,fx.width,fx.height);
+  if(calm()||!flow)return;
+  g.globalCompositeOperation='lighter';
+  const n=art.size,h=n/2,period=wonAt?3:5,head=now*(wonAt?.0085:.0052);
+  const pulse=(i,x,y,a)=>{g.globalAlpha=a;g.drawImage(art.pulse,(cx(i)-cell/2+x*S)*dpr-h,(cy(i)-cell/2+y*S)*dpr-h);};
+  vis.forEach((v,i)=>{
+    if(v.lum<.9||flow.depth[i]<0||v.ang!==v.to)return;
+    const dead=deg(sol[i])===1&&i!==server;
+    for(let k=0;k<4;k++){                               // kop en staart
+      const u=(((head-flow.depth[i]-k*.14)%period)+period)%period;
+      if(dead&&!k&&u>.3&&u<1.5){g.globalAlpha=.4*(1.5-u)/1.2;g.drawImage(art.cool,cx(i)*dpr-h,cy(i)*dpr-h);}
+      if(u>=1)continue;
+      const a=[1,.6,.35,.16][k];
+      if(i===server){if(u>.86)for(let d=0;d<4;d++)if(flow.kids[i]>>d&1)pulse(i,...spot(i,(d+2)%4,d,u),a);}
+      else if(dead){if(u<.2)pulse(i,...spot(i,flow.from[i],(flow.from[i]+2)%4,u),a);}
+      else{
+        const out=[0,1,2,3].filter(d=>flow.kids[i]>>d&1);
+        if(!out.length||u<.5&&!isBend(mask(i)))pulse(i,...spot(i,flow.from[i],out.length?out[0]:(flow.from[i]+2)%4,Math.min(u,.5)),out.length||u<.5?a:a*(2-2*u));
+        else for(const d of out)pulse(i,...spot(i,flow.from[i],d,u),a);
+      }
+    }
+  });
+  // knipperende ledjes op de server
+  const tik=Math.floor(now/170),sx=cx(server)-cell/2,sy=cy(server)-cell/2;g.globalAlpha=1;
+  g.scale(dpr,dpr);
+  LED.forEach(([x,y],k)=>{if((tik*7+k*k*5+(tik>>2)*k)%5<3)dot(g,sx+(x-1.4)*S,sy+(y-1.9+(k>>1)*.2)*S,1.5*S,k%2?'#4dff8b':'#ffc14d');});
+  parts=parts.filter(p=>now<p.t+p.life);
+  for(const p of parts){
+    const t=now-p.t;if(t<0)continue;
+    const q=t/p.life;g.globalAlpha=1-q;
+    if(p.ring){g.strokeStyle='#a8f2ff';g.lineWidth=2.5*(1-q)+.4;g.beginPath();g.arc(p.x,p.y,cell*(.42+.5*Math.sqrt(q)),0,TAU);g.stroke();}
+    else dot(g,p.x+p.vx*t,p.y+p.vy*t+t*t*.00012,1.9*(1-q*.6),p.c);
+  }
+  g.globalCompositeOperation='source-over';
+}
+function frame(){
+  raf=0;const now=performance.now(),busy=step(now);
+  if(busy||dirty){dirty=false;paint();}
+  // pulsen lopen alleen als je het veld ziet, en op halve snelheid van het scherm: dat scheelt accu
+  const live=!calm()&&$('start').hidden;
+  if(now-lastFx>30||!live){lastFx=now;effects(now);}
+  if(busy||live)kick();
+}
+function kick(){if(!raf&&art)raf=requestAnimationFrame(frame);}
+REDUCE.addEventListener&&REDUCE.addEventListener('change',kick);
+
+/* ---------- de printplaat achter alles ---------- */
+let bgKey='';
+function drawBg(){
+  const W=innerWidth,H=innerHeight,c=$('bg');
+  const box=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]};
+  const B=box($('board')),solid=[...document.querySelectorAll('.home,.title,.clock,.top .sndbtn,.status,.bar > *:not([hidden])')].map(box).filter(r=>r[2]);
+  const key=[W,H,dpr,...B,...solid.flat()].map(Math.round).join();
+  if(key===bgKey)return;bgKey=key;
+  c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d'),R=seeded(31);g.scale(dpr,dpr);
+  g.fillStyle='#0c4636';g.fillRect(0,0,W,H);
+  // koperen banen onder de groene lak: bundels die vanaf het frame naar de rand lopen, met knikken van 45 graden
+  const wire=(pts,w)=>{
+    g.lineJoin='round';g.lineCap='round';g.lineWidth=w;
+    const go=(o,s)=>{g.strokeStyle=s;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x+o,y+o):g.moveTo(x+o,y+o));g.stroke();};
+    go(.8,'rgba(0,26,18,.55)');go(0,'#1b6a50');go(-.35,'rgba(120,215,170,.13)');
+  };
+  const via=(x,y,r=2.6)=>{dot(g,x+.5,y+.7,r+.5,'rgba(0,20,14,.6)');dot(g,x,y,r,lin(g,x-r,y-r,x+r,y+r,'#f6d89a','#b98a3c'));dot(g,x,y,r*.45,'#03150f');};
+  const vias=[];
+  const bundle=(x,y,dx,dy,n)=>{       // n banen naast elkaar, dx/dy is de looprichting
+    const len=Math.max(W,H),a=14+R()*50,j=(20+R()*70)*(R()<.5?-1:1),stop=R()<.4?30+R()*120:0;
+    for(let k=0;k<n;k++){
+      const o=(k-(n-1)/2)*6,px=x+(dy?o:0),py=y+(dx?o:0),s=a+Math.sign(j)*-o*.42+ (n*3),J=Math.abs(j);
+      const p=[[px,py],[px+dx*s,py+dy*s],[px+dx*(s+J)+(dy?j:0),py+dy*(s+J)+(dx?j:0)]],e=p[2],L=stop?stop+k*9:len;
+      p.push([e[0]+dx*L,e[1]+dy*L]);wire(p,2.2);if(stop)vias.push(p[3]);
+    }
+  };
+  const [bx,by,bw,bh]=B;
+  for(let i=0;i<Math.max(3,bw/75);i++){const x=bx+20+R()*(bw-40);bundle(x,by+4,0,-1,3+Math.floor(R()*4));bundle(bx+20+R()*(bw-40),by+bh-4,0,1,3+Math.floor(R()*4));}
+  for(let i=0;i<Math.max(3,bh/75);i++){bundle(bx+4,by+20+R()*(bh-40),-1,0,3+Math.floor(R()*4));bundle(bx+bw-4,by+20+R()*(bh-40),1,0,3+Math.floor(R()*4));}
+  vias.forEach(p=>via(...p));
+  // glasvezelweefsel en korrel in de plaat
+  const T=96*dpr;
+  g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=g.createPattern(canvas(T,T,q=>{
+    for(let y=0;y<48;y++)for(let x=0;x<48;x++){q.fillStyle=(x+y)%2?'rgba(190,255,220,'+R()*.055+')':'rgba(0,16,10,'+R()*.13+')';q.fillRect(x*2*dpr,y*2*dpr,2*dpr,2*dpr);}
+  }),'repeat');g.fillRect(0,0,c.width,c.height);g.restore();
+
+  // onderdelen op de vrije plekken; niets raakt een knop of het veld
+  const taken=[B,...solid],free=(x,y,w,h)=>taken.every(t=>x>t[0]+t[2]+9||x+w<t[0]-9||y>t[1]+t[3]+9||y+h<t[1]-9);
+  const silk='rgba(232,244,236,.62)',ink=(s,x,y,z=7)=>{g.fillStyle=silk;g.font='600 '+z+'px Outfit,sans-serif';g.fillText(s,x,y);};
+  const shade=(x,y,w,h,r,d=3)=>{for(let k=3;k>0;k--){rr(g,x+d*k*.45,y+d*k*.7,w,h,r);g.fillStyle='rgba(0,18,12,.24)';g.fill();}};
+  const silver=(x,y,w,h)=>{g.fillStyle=w>h?lin(g,0,y,0,y+h,'#eef2ee','#9ba6a1'):lin(g,x,0,x+w,0,'#eef2ee','#9ba6a1');g.fillRect(x,y,w,h);};
+  let nr=0;
+  const PARTS={
+    chip:[78,52,(x,y,w,h)=>{
+      g.strokeStyle=silk;g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);
+      shade(x+8,y+8,w-16,h-16,2,5);
+      for(let k=x+12;k<x+w-14;k+=7){silver(k,y+3,3.2,6);silver(k,y+h-9,3.2,6);}
+      rr(g,x+8,y+8,w-16,h-16,2);g.fillStyle=lin(g,x,y,x+w,y+h,'#454d4b','#222827','#151a19');g.fill();
+      g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x+9,y+h-9);g.lineTo(x+9,y+9);g.lineTo(x+w-9,y+9);g.stroke();
+      dot(g,x+14,y+h-14,2,'#0b0e0d');g.fillStyle='#a3aea9';g.font='600 8px Outfit,sans-serif';g.fillText('NET '+(4800+nr*16),x+17,y+h/2+1);g.font='500 6px Outfit,sans-serif';g.fillText('SWITCH',x+20,y+h/2+9);}],
+    qfp:[64,64,(x,y,w,h)=>{
+      shade(x+9,y+9,w-18,h-18,2,5);
+      for(let k=11;k<w-12;k+=5){silver(x+k,y+3,2.4,7);silver(x+k,y+h-10,2.4,7);silver(x+3,y+k,7,2.4);silver(x+w-10,y+k,7,2.4);}
+      rr(g,x+9,y+9,w-18,h-18,2);g.fillStyle=lin(g,x,y,x+w,y+h,'#454d4b','#222827','#151a19');g.fill();
+      rr(g,x+15,y+15,w-30,h-30,2);g.fillStyle=lin(g,x+15,y+15,x+w-15,y+h-15,'#f4f6f2','#b4bdb8','#7f8a86');g.fill();
+      g.fillStyle='#39423f';g.font='600 8px Outfit,sans-serif';g.textAlign='center';g.fillText('CORE',x+w/2,y+h/2+3);g.textAlign='left';}],
+    elco:[36,40,(x,y)=>{
+      const r=13.5,a=x+16,b=y+16;g.strokeStyle=silk;g.lineWidth=1;g.beginPath();g.arc(a,b,16,0,TAU);g.stroke();
+      for(let k=4;k>0;k--)dot(g,a+k*1.5,b+k*2.2,r,'rgba(0,18,12,.24)');
+      dot(g,a,b,r,lin(g,a-r,b-r,a+r,b+r,'#35538a','#1b2c50','#0c1530'));
+      dot(g,a,b,r-1.8,lin(g,a-r,b-r,a+r,b+r,'#fbfcfa','#bcc5c1','#828d89'));
+      g.save();g.beginPath();g.arc(a,b,r-1.8,0,TAU);g.clip();g.fillStyle='#1b2c50';g.fillRect(a+5.5,b-r,r,2*r);g.restore();
+      g.strokeStyle='rgba(50,60,58,.6)';g.beginPath();g.moveTo(a-6,b-6);g.lineTo(a+4,b+6);g.moveTo(a+4,b-6);g.lineTo(a-6,b+6);g.stroke();ink('C'+(nr+4),x+22,y+40);}],
+    spoel:[38,38,(x,y,w)=>{
+      shade(x+2,y+2,w-6,w-6,4,4);rr(g,x+2,y+2,w-6,w-6,4);g.fillStyle=lin(g,x,y,x+w,y+w,'#59625f','#2c3432','#1a201f');g.fill();
+      const a=x+w/2-1,b=y+w/2-1;dot(g,a,b,13,'#0d1110');
+      for(let r=12;r>5;r-=2){g.lineWidth=1.7;g.strokeStyle=lin(g,a-r,b-r,a+r,b+r,'#ffcf9c','#c07239','#5f3015');g.beginPath();g.arc(a,b,r,0,TAU);g.stroke();}
+      dot(g,a,b,5,lin(g,a-5,b-5,a+5,b+5,'#6b7572','#2a312f'));}],
+    kristal:[46,24,(x,y,w,h)=>{
+      shade(x+2,y+2,w-6,h-8,8,4);rr(g,x+2,y+2,w-6,h-8,8);g.fillStyle=lin(g,x,y,x+w*.4,y+h,'#ffffff','#c3cbc7','#7f8a86');g.fill();
+      rr(g,x+4,y+4,w-10,h-12,6);g.strokeStyle='rgba(60,70,66,.45)';g.lineWidth=.8;g.stroke();
+      g.fillStyle='#4a5451';g.font='600 7px Outfit,sans-serif';g.fillText('25.000',x+10,y+12.5);}],
+    rij:[52,20,(x,y)=>{for(let k=0;k<4;k++){
+      const a=x+k*13,v=k%2;shade(a,y,8,14,1,2);rr(g,a,y,8,14,1);g.fillStyle=v?lin(g,a,y,a+8,y+14,'#d9b98a','#a07b4a'):lin(g,a,y,a+8,y+14,'#4a5250','#171c1b');g.fill();silver(a,y,8,3);silver(a,y+11,8,3);}
+      ink('R'+(nr+12),x,y+23);}],
+    led:[22,14,(x,y)=>{shade(x,y,14,8,1,2);silver(x,y,3,8);silver(x+11,y,3,8);g.fillStyle=lin(g,x,y,x+12,y+8,'#e4ffe9','#4fd07b');g.fillRect(x+3,y,8,8);g.fillStyle=rad(g,x+7,y+4,20,'rgba(110,255,160,.4)','rgba(110,255,160,0)');g.fillRect(x-13,y-16,40,40);}],
+    koel:[104,84,(x,y,w,h)=>{
+      shade(x+2,y+2,w-8,h-8,3,8);rr(g,x+2,y+2,w-8,h-8,3);g.fillStyle='#1c2422';g.fill();
+      for(let k=x+5;k<x+w-9;k+=8){g.fillStyle=lin(g,k,0,k+5,0,'#e6ece8','#8d9893','#56605c');g.fillRect(k,y+4,5,h-12);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(k,y+4,5,1);}
+      g.fillStyle='rgba(20,28,26,.8)';g.fillRect(x+4,y+h/2-6,w-12,5);}],
+    pennen:[76,24,(x,y,w)=>{shade(x+1,y+1,w-6,18,2,3);rr(g,x+1,y+1,w-6,18,2);g.fillStyle=lin(g,0,y,0,y+18,'#3b4341','#161b1a');g.fill();
+      for(let k=0;k<8;k++)for(let r=0;r<2;r++){const a=x+4+k*8.4,b=y+4+r*8;g.fillStyle='#070a09';g.fillRect(a-.6,b-.6,5.2,5.2);g.fillStyle=lin(g,a,b,a+4,b+4,'#ffeeb8','#c4902f');g.fillRect(a,b,4,4);}}],
+  };
+  const gat=(x,y)=>{if(!free(x-9,y-9,18,18))return;taken.push([x-10,y-10,20,20]);dot(g,x+.5,y+1,10.5,'rgba(0,20,14,.5)');dot(g,x,y,10,lin(g,x-9,y-9,x+9,y+9,'#ffe9b4','#c6973f','#8a6120'));screw(g,x,y,6.6,.5);};
+  gat(18,H-18);gat(W-18,H-18);gat(18,18);gat(W-18,18);
+  const order=['koel','qfp','chip','elco','elco','pennen','spoel','chip','elco','kristal','rij','rij','led','rij','elco','spoel','led'];
+  // op een groot scherm grotere onderdelen, netjes op een raster
+  const Z=Math.min(W,H)>600?1.6:1,many=Math.min(9,Math.ceil(W*H/90000/Z/Z)),snap=v=>Z>1?Math.round(v/20)*20:Math.round(v);
+  for(let ro=0;ro<many;ro++)for(const id of order){
+    const [w0,h0,f]=PARTS[id],w=w0*Z,h=h0*Z;
+    if(ro>1&&id==='koel'||ro&&id==='led'&&ro%3)continue;
+    for(let t=0;t<60;t++){
+      const x=snap(10+R()*(W-w-20)),y=snap(10+R()*(H-h-20));
+      if(!free(x,y,w,h))continue;
+      // eerst een rustig stukje lak onder het onderdeel, met soldeereilandjes
+      g.fillStyle='rgba(12,70,54,.75)';rr(g,x-3,y-3,w+4,h+4,4);g.fill();
+      g.save();g.translate(x,y);g.scale(Z,Z);f(0,0,w0,h0);g.restore();taken.push([x,y,w,h]);nr++;break;
+    }
+  }
+  // één lichtbron linksboven
+  g.fillStyle=rad(g,W*.1,0,Math.hypot(W,H)*.8,'rgba(215,255,225,.17)','rgba(150,230,190,.03)','rgba(0,14,10,.36)');g.fillRect(0,0,W,H);
+}
+
+/* de illustratie boven de titel: een stukje van het net, met dezelfde tekeningen als in het spel */
+function drawHero(){
+  const c=$('hero'),C=60,w=300,h=124,k=C/42,g=c.getContext('2d');c.width=w*2;c.height=h*2;g.scale(2,2);
+  const T=[[2,10,14,12,4],[2,10,9,3,5]],lit=[[1,1,1,1,0],[1,1,1,1,0]];   // uitgangen per tegel, en of hij licht geeft
+  g.save();rr(g,0,0,w,h,8);g.clip();g.fillStyle='#050908';g.fillRect(0,0,w,h);
+  for(const pass of[0,1,2,3])T.forEach((r,y)=>r.forEach((m,x)=>{
+    const X=x*C+.7,Y=y*(C+2)+1,on=lit[y][x];
+    if(!pass)return drawTile(g,X,Y,C-1.4);
+    g.save();g.translate(X,Y);g.scale((C-1.4)/42,(C-1.4)/42);
+    if(pass===1&&on){g.globalCompositeOperation='lighter';drawGlow(g,m,k*2);}
+    if(pass===2)drawTube(g,m,!!on);
+    if(pass===3){if(x===2&&y===0)drawServer(g);else if(deg(m)===1)drawMon(g,!!on,(x+y)%4);}
+    g.restore();
+  }));
+  g.restore();rr(g,1,1,w-2,h-2,7);g.lineWidth=2;g.strokeStyle='#7d8a86';g.stroke();
+}
+
 const kind=i=>i===server?'Server':deg(sol[i])===1?'Computer':'Buis';
 
 function fit(){
@@ -359,6 +763,7 @@ function fit(){
   const size=Math.floor(Math.min((availW-(cols-1)*gap)/cols,(availH-(rows-1)*gap)/rows,72));
   document.documentElement.style.setProperty('--cell',Math.max(22,size)+'px');
   $('board').style.gridTemplateColumns=`repeat(${cols},var(--cell))`;
+  layoutArt(Math.max(22,size));
 }
 addEventListener('resize',()=>{fit();squeeze();});
 
@@ -368,31 +773,31 @@ function squeeze(){
     // niet scrollHeight: een gecentreerd paneel dat te hoog is steekt ook boven uit, en dat telt daar niet mee
     const cs=getComputedStyle(o),room=()=>o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     o.classList.remove('tight','tighter');
-    for(const c of['tight','tighter'])if(o.querySelector('.panel').offsetHeight>room())o.classList.add(c);
+    // eerst krimpen we al als het paneel de knoppen bovenaan zou raken
+    for(const c of['tight','tighter'])if(o.querySelector('.panel').offsetHeight>room()-(c==='tight'&&innerHeight>innerWidth?90:0))o.classList.add(c);
   });
 }
-try{document.fonts.ready.then(squeeze)}catch(e){}
+try{document.fonts.ready.then(()=>{fit();squeeze();})}catch(e){}
 
 function reset(){
   [cols,rows]=dims();wrap=LEVELS[level].wrap;
   clearTimeout(overTimer);clearInterval(timer);timer=null;elapsed=0;moves=0;history=[];state='ready';
   generate();locked=sol.map(()=>false);hinted=sol.map(()=>false);
   hintsLeft=LEVELS[level].hints;hintsUsed=0;$('hint').hidden=!hintsLeft;
-  const b=$('board');b.innerHTML='';b.classList.remove('done');cells=[];
+  const b=$('board');b.innerHTML='';b.append(cv,fx);cells=[];wonAt=0;parts=[];
   for(let i=0;i<sol.length;i++){
     const t=document.createElement('button');t.type='button';t.className='t';t.dataset.i=i;t.setAttribute('role','gridcell');
-    t.innerHTML=tileHTML(i);b.appendChild(t);cells.push(t);
+    b.appendChild(t);cells.push(t);
   }
   $('lvl').textContent=LEVELS[level].name+' · '+cols+' × '+rows;
   $('time').textContent='0:00';
-  fit();draw();
+  draw(true);fit();
 }
 
-function draw(){
+function draw(fresh){
   const o=online();
   cells.forEach((t,i)=>{
     t.classList.toggle('on',o.on[i]);t.classList.toggle('lock',locked[i]);t.classList.toggle('hint',hinted[i]);
-    t.querySelector('.p').style.transform=`rotate(${rot[i]*90}deg)`;
     t.setAttribute('aria-label',kind(i)+', rij '+(Math.floor(i/cols)+1)+' kolom '+(i%cols+1)+(o.on[i]?', verbonden':'')+(hinted[i]?', vast door hint':locked[i]?', vast':''));
   });
   $('lit').textContent=o.lit;$('total').textContent=o.total;
@@ -401,6 +806,7 @@ function draw(){
   $('undo').disabled=!history.length||state!=='play';
   $('hintn').textContent=hintsLeft;$('hint').disabled=!hintsLeft||state==='over';
   $('hint').setAttribute('aria-label','Hint, nog '+hintsLeft+', kost '+PENALTY+' seconden');
+  show(o.on,fresh);
   return o;
 }
 
@@ -456,7 +862,10 @@ function hint(){
 
 function win(){
   state='over';clearInterval(timer);timer=null;tick();
-  $('board').classList.add('done');$('undo').disabled=true;
+  $('undo').disabled=true;
+  // feest: snellere pulsen en vonken die van de server af over het bord trekken
+  wonAt=performance.now();
+  sol.forEach((v,i)=>{if(i===server||deg(v)===1)burst(i,wonAt+180+flow.depth[i]*30,i===server?14:7);});
   [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),k*110));
   const score=total(),rec=!best||score<best;
   if(rec){best=score;try{localStorage.setItem(bestKey(level),best)}catch(e){}}
@@ -540,11 +949,11 @@ $('hint').addEventListener('click',hint);
 $('restart').addEventListener('click',()=>{$('over').hidden=true;best=readBest(level);reset();});
 $('menu').addEventListener('click',openMenu);
 $('go').addEventListener('click',start);
-$('resume').addEventListener('click',()=>{$('start').hidden=true;if(state==='play')run();});
+$('resume').addEventListener('click',()=>{$('start').hidden=true;kick();if(state==='play')run();});
 $('again').addEventListener('click',()=>{picked=level;start();});
 $('change').addEventListener('click',openMenu);
 
-best=readBest(level);drawLevels();reset();squeeze();
+best=readBest(level);drawLevels();drawHero();reset();squeeze();
 </script>
 
 </body></html>

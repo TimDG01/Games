@@ -216,7 +216,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=11.6"></script>
+<script src="../../version.js?v=11.7"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -253,6 +253,41 @@ function beep(f,d=0.09,type='triangle',v=0.12){
     g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d);
     o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
 }
+
+/* treffer: een bom die inslaat. Een scherpe knal, een dreun die wegzakt en daarna gerommel en vallend puin.
+   De knal en het gerommel zitten ook in de middentonen, want een telefoonluidspreker laat diepe bassen weg. */
+let ruis=null;
+function bombSound(c,t,v=1,far=false){
+  if(!ruis||ruis.sampleRate!==c.sampleRate){
+    ruis=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ruis.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  const uit=c.createDynamicsCompressor(),vol=c.createGain();
+  uit.threshold.value=-14;uit.ratio.value=8;uit.attack.value=.001;uit.release.value=.2;
+  vol.gain.value=.55*v;uit.connect(vol).connect(c.destination);
+  const env=(g,top,d,wait=0)=>{g.gain.setValueAtTime(.0001,t+wait);g.gain.exponentialRampToValueAtTime(top,t+wait+.006);g.gain.exponentialRampToValueAtTime(top*.06,t+wait+d*.85);g.gain.linearRampToValueAtTime(0,t+wait+d);};
+  const noise=(type,f0,f1,top,d,wait=0,q=.7)=>{
+    const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=ruis;n.loop=true;f.type=type;f.Q.value=q;
+    f.frequency.setValueAtTime(f0,t+wait);f.frequency.exponentialRampToValueAtTime(f1,t+wait+d);env(g,top,d,wait);
+    n.connect(f).connect(g).connect(uit);n.start(t+wait,Math.random());n.stop(t+wait+d);
+  };
+  const thud=(type,f0,f1,top,d)=>{
+    const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);
+    env(g,top,d);o.connect(g).connect(uit);o.start(t);o.stop(t+d);
+  };
+  if(!far)noise('highpass',1800,900,.7,.07);        // de knal
+  noise('lowpass',far?1300:3600,160,1.6,.95);      // de vuurbal
+  thud('sine',150,34,1.2,.6);                      // de dreun
+  thud('triangle',300,70,.5,.22);                  // de klap op het staal
+  noise('bandpass',520,190,1.3,1.6,.1);          // gerommel
+  if(!far)for(let k=0;k<4;k++)noise('bandpass',1500+Math.random()*1800,700,.3,.08,.4+k*.13+Math.random()*.07,3); // puin
+}
+function bomb(v=1,far=false,wait=0){
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;
+  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+    bombSound(ac,ac.currentTime+wait,v,far);}catch(e){}
+}
+const bombs=(n,far)=>{for(let k=0;k<n;k++)bomb(k?.45:1,far,k*.17);}; // een schip dat zinkt: meerdere ontploffingen
 
 const rnd=n=>Math.floor(Math.random()*n);
 function around(i,diag){ // de buren van een vakje, met of zonder de schuine
@@ -681,8 +716,8 @@ function shoot(i){
   if(state!=='play'||turn!=='me')return;
   const r=fire(foe,i);if(!r)return;
   shots++;muzzle();impact(eCells,i,r);
-  if(r.sunk){say('Gezonken: het '+r.sunk.name+'!','good');[523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,0.1),k*90));}
-  else if(r.hit){say('Raak!','good');beep(660,0.1);}
+  if(r.sunk){say('Gezonken: het '+r.sunk.name+'!','good');bombs(3);[523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,0.1),750+k*90));}
+  else if(r.hit){say('Raak!','good');bomb();}
   else{say('Mis.');beep(200,0.12,'sine',0.1);}
   if(!left(foe))return finish(true);
   turn='cpu';draw();
@@ -691,8 +726,8 @@ function shoot(i){
 function cpuTurn(){
   if(state!=='play')return;
   const i=cpuPick(), r=fire(me,i);impact(oCells,i,r);
-  if(r.sunk){say('De computer brengt je '+r.sunk.name+' tot zinken. Jouw beurt.','bad');[330,262,196].forEach((f,k)=>setTimeout(()=>beep(f,0.12,'sawtooth',0.06),k*110));}
-  else if(r.hit){say('De computer raakt je op '+coord(i)+'. Jouw beurt.','bad');beep(240,0.12,'sawtooth',0.06);}
+  if(r.sunk){say('De computer brengt je '+r.sunk.name+' tot zinken. Jouw beurt.','bad');bombs(3,true);[330,262,196].forEach((f,k)=>setTimeout(()=>beep(f,0.12,'sawtooth',0.06),750+k*110));}
+  else if(r.hit){say('De computer raakt je op '+coord(i)+'. Jouw beurt.','bad');bomb(.8,true);}
   else say('De computer mist op '+coord(i)+'. Jouw beurt.');
   if(!left(me))return finish(false);
   turn='me';draw();
@@ -704,7 +739,7 @@ function finish(won){
   const rec=won&&(!best||shots<best);
   if(rec){best=shots;try{localStorage.setItem(bestKey(level),best)}catch(e){}showBest();}
   if(won)flares();
-  if(won)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),350+k*110));
+  if(won)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),1150+k*110));
   else say('Je hele vloot is gezonken.','bad');
   $('overtitle').textContent=won?'Gewonnen!':'Verloren';
   $('final').hidden=!won;$('final').textContent=shots;
