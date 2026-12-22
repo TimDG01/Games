@@ -130,7 +130,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
     <svg viewBox="0 0 42 42"><path d="M21 37C-8 18 9-1 21 11 33-1 50 18 21 37z" fill="#e34f7d"/></svg>
     <div>Een verkeerde grootte of twee getallen in één perk kost een hartje.</div>
     <svg viewBox="0 0 42 42"><path d="M4 32c0-14 8-22 18-21s16 10 16 21z" fill="#a9b0ad"/><path d="M12 22c2-5 6-7 10-7" stroke="#dfe4e1" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-    <div>Later komen er keien, pijlen (alleen die kant op groeien) en bordjes met een ?.</div>
+    <div>Later komen er keien, pijlen (alleen die kant op groeien), loopbanden (duwen je perk één vakje verder) en bordjes met een ?.</div>
   </div>
   <button class="go" id="helpok">Begrepen</button>
 </div></div>
@@ -150,7 +150,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=9.9"></script>
+<script src="../../version.js?v=10.0"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -161,24 +161,40 @@ const store={get(k,d){try{const v=localStorage.getItem('bloemperk-'+k);return v=
 /* ---------- levels maken: elke tuin heeft precies één oplossing ---------- */
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // maat, grootste perk, keien, pijlen, vraagtekens
+// eerlijk husselen, op elke telefoon hetzelfde (sort met toeval verschilt per browser)
+const mix=(a,R)=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function config(n){
   const s=[[1,4,4,4],[2,4,5,5],[4,5,5,6],[7,5,6,6],[10,6,6,6],[16,6,7,8],[24,7,7,8],[34,7,8,9],[46,7,9,10],[60,8,9,10],[78,8,10,12],[100,8,11,12]].filter(a=>n>=a[0]).pop();
   return{W:s[1],H:s[2],max:s[3],corner:n<7,
     rocks:n<10?0:n%3===0?0:Math.min(6,2+(n/18|0)),arrows:n<20?0:n%4===1?0:Math.min(6,2+(n/25|0)),
-    unknown:n<35?0:n%5===2?0:Math.min(5,1+(n/30|0))};
+    belts:n<28||n%4===3?0:Math.min(5,2+(n/40|0)),unknown:n<35?0:n%5===2?0:Math.min(5,1+(n/30|0))};
 }
 const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
 const same=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
 // mag dit perk bij dit getal? (grootte en pijlen)
 function dirsOf(c,r){return(r.x<c.x?1:0)|(r.x+r.w-1>c.x?2:0)|(r.y<c.y?4:0)|(r.y+r.h-1>c.y?8:0)}
 const fits=(c,r)=>(c.q||r.w*r.h===c.n)&&!(c.dirs&&(dirsOf(c,r)&~c.dirs));
+// loopbanden: raakt een perk een band, dan hoort het vakje waar de pijl heen wijst er ook bij. null = daar is geen vakje
+const DX=[0,-1,1,0,0],DY=[0,0,0,-1,1];
+function pushed(r,belt,W,H){
+  for(let again=true;again;){again=false;
+    for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
+      const d=belt[y*W+x];if(!d)continue;
+      const u=x+DX[d],v=y+DY[d];if(inR(r,u,v))continue;
+      if(u<0||v<0||u>=W||v>=H)return null;
+      const a=Math.min(r.x,u),b=Math.min(r.y,v);
+      r={x:a,y:b,w:Math.max(r.x+r.w,u+1)-a,h:Math.max(r.y+r.h,v+1)-b};again=true;
+    }}
+  return r;
+}
 // zoekt hoogstens twee oplossingen; null als het zoeken te lang duurt
-function solve(W,H,clues,rock){
+function solve(W,H,clues,rock,belt){
   const at=new Int16Array(W*H).fill(-1);clues.forEach((c,i)=>at[c.y*W+c.x]=i);
   const cands=[];
   clues.forEach((c,i)=>{
     for(let x0=c.x;x0>=0;x0--)for(let x1=c.x;x1<W;x1++)for(let y0=c.y;y0>=0;y0--)for(let y1=c.y;y1<H;y1++){
       const r={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};if(!fits(c,r))continue;
+      const q=pushed(r,belt,W,H);if(!q||!same(q,r))continue;
       const cells=[];let ok=true;
       for(let y=y0;y<=y1&&ok;y++)for(let x=x0;x<=x1;x++){const k=y*W+x;if(rock[k]||(at[k]>=0&&at[k]!==i)){ok=false;break}cells.push(k)}
       if(ok)cands.push({i,r,cells});
@@ -223,16 +239,24 @@ function makeLevel(cf,seed){
   const R=rng(seed),{W,H}=cf;
   for(let t=0;;t++){
     const p=partition(cf,R);if(!p)continue;
-    const place=r=>cf.corner?{x:r.x+(R()<.5?0:r.w-1),y:r.y+(R()<.5?0:r.h-1)}:{x:r.x+(R()*r.w|0),y:r.y+(R()*r.h|0)};
+    const belt=new Uint8Array(W*H);
+    const spot=r=>cf.corner?{x:r.x+(R()<.5?0:r.w-1),y:r.y+(R()<.5?0:r.h-1)}:{x:r.x+(R()*r.w|0),y:r.y+(R()*r.h|0)};
+    const place=r=>{let c;do c=spot(r);while(belt[c.y*W+c.x]);return c};
     const clues=p.rects.map(r=>({...place(r),n:r.w*r.h,q:false,dirs:0}));
-    const big=clues.map((c,i)=>i).filter(i=>clues[i].n>1).sort(()=>R()-.5);
+    const big=mix(clues.map((c,i)=>i).filter(i=>clues[i].n>1),R);
     for(const i of big.slice(0,cf.arrows))clues[i].dirs=-1;
     for(const i of big.slice(cf.arrows,cf.arrows+cf.unknown))clues[i].q=true;
+    // hoogstens één loopband per perk, en nooit op een getal
+    if(cf.belts)for(const i of mix(big.filter(i=>clues[i].n>2),R).slice(0,cf.belts)){
+      const a=p.rects[i],o=[];
+      for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++)if(x!==clues[i].x||y!==clues[i].y)for(let d=1;d<5;d++)if(inR(a,x+DX[d],y+DY[d]))o.push([y*W+x,d]);
+      const[k,d]=o[R()*o.length|0];belt[k]=d;
+    }
     const fixDirs=()=>clues.forEach((c,i)=>{if(c.dirs)c.dirs=dirsOf(c,p.rects[i])});
     for(let k=0;k<40;k++){
       fixDirs();
-      const s=solve(W,H,clues,p.rock);if(!s)break;
-      if(s.length===1)return{W,H,rock:p.rock,clues,sol:p.rects};
+      const s=solve(W,H,clues,p.rock,belt);if(!s)break;
+      if(s.length===1)return{W,H,rock:p.rock,belt,clues,sol:p.rects};
       // twee oplossingen: verschuif een getal dat in de andere oplossing een ander perk heeft
       const other=s.find(a=>a.some((r,i)=>!same(r,p.rects[i])));
       const diff=p.rects.map((r,i)=>i).filter(i=>!same(other[i],p.rects[i]));
@@ -295,7 +319,7 @@ function colours(){
 }
 function begin(n,isDaily=false){
   daily=isDaily;no=n;
-  L=daily?makeLevel({W:7,H:9,max:10,rocks:3,arrows:3,unknown:2},n):makeLevel(config(n),n*7919+17);
+  L=daily?makeLevel({W:7,H:9,max:10,rocks:3,belts:2,arrows:3,unknown:2},n):makeLevel(config(n),n*7919+17);
   colours();restart();hide();
 }
 function restart(){
@@ -306,7 +330,7 @@ function restart(){
 }
 const TIPS={1:'Sleep vanaf een getal tot het perk zoveel vakjes telt.',2:'Een 4 kan een rij van 4 zijn, of een vierkant van 2 × 2.',3:'Niet goed? Tik op een perk om het weg te halen.',
   7:'Staat een getal in het midden? Begin dan in een hoek van het perk.',10:'Keien blijven liggen: bouw je perken eromheen.',
-  20:'Pijlen: dit perk groeit alleen die kant op.',35:'Een ? kan elke grootte hebben. Reken uit wat er past.'};
+  20:'Pijlen: dit perk groeit alleen die kant op.',28:'Een loopband duwt je perk één vakje verder, de pijl achterna.',35:'Een ? kan elke grootte hebben. Reken uit wat er past.'};
 function hud(){
   $('hearts').innerHTML=[0,1,2].map(i=>`<svg class="${i<hearts?'':'off'}" viewBox="0 0 24 24"><path d="M12 21C-5 10 5-1 12 6c7-7 17 4 0 15z"/></svg>`).join('');
   $('hearts').setAttribute('aria-label',hearts+' van 3 hartjes');
@@ -343,7 +367,9 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const p=cellAt(e);p.x=Math.max(0,Math.min(L.W-1,p.x));p.y=Math.max(0,Math.min(L.H-1,p.y));
-  const r=span(drag.a,p);if(same(r,drag.r))return;
+  const r=pushed(span(drag.a,p),L.belt,L.W,L.H);
+  if(!r){$('tip').textContent='De loopband duwt je perk van het bord af.';return}
+  if(same(r,drag.r))return;
   if(blocked(r,drag.on))return;            // keien en andere perken houden je tegen
   if(!drag.go){drag.go=true;if(drag.on>=0){beds[drag.on]=null;drag.on=-1;hud()}}
   drag.r=r;tone(300+r.w*r.h*32,.05,.05,'triangle');
@@ -431,6 +457,16 @@ function rockAt(x,y){
   ctx.fillStyle='#b9c2bd';ctx.beginPath();ctx.moveTo(-29,10);ctx.bezierCurveTo(-30,-12,-12,-24,4,-23);ctx.bezierCurveTo(18,-21,20,-8,4,-3);ctx.bezierCurveTo(-10,0,-18,4,-29,10);ctx.fill();
   dot(ctx,-24,24,8,'#6aa85a');dot(ctx,-13,27,6,'#84bd6c');ctx.restore();
 }
+function beltAt(x,y,d,now){
+  const s=cell/100;ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(s,s);ctx.rotate([0,Math.PI,0,-Math.PI/2,Math.PI/2][d]);
+  box(-46,-40,92,80,12,'#33453f');box(-46,-28,92,56,4,'#55695f');
+  for(let i=-1;i<2;i++){dot(ctx,i*32,-34,4,'#b9c2bd');dot(ctx,i*32,34,4,'#b9c2bd')}
+  ctx.beginPath();ctx.rect(-46,-28,92,56);ctx.clip();
+  ctx.strokeStyle='#ffd23e';ctx.lineWidth=11;ctx.lineCap=ctx.lineJoin='round';
+  const m=calm?0:now/28%38;
+  for(let i=-2;i<2;i++){const u=i*38+m+8;ctx.beginPath();ctx.moveTo(u-8,-16);ctx.lineTo(u+8,0);ctx.lineTo(u-8,16);ctx.stroke()}
+  ctx.restore();
+}
 function bed(b,k,now){
   const x=ox+b.x*cell,y=oy+b.y*cell,w=b.w*cell,h=b.h*cell,K=KINDS[k],p=Math.min(1,(now-b.t)/180),r=cell*.2;
   const sx=b.wob&&now-b.wob<300?Math.sin((now-b.wob)/20)*2:0;
@@ -481,6 +517,7 @@ function frame(now){
     ctx.fillStyle='#7c5030';const a=(x*37+y*61)%10/10;
     for(const[u,v]of[[.2+a*.15,.24],[.75-a*.2,.7],[.28,.78-a*.12]]){ctx.beginPath();ctx.ellipse(px+u*cell,py+v*cell,cell*.045,cell*.028,0,0,7);ctx.fill()}
     if(L.rock[y*L.W+x])rockAt(px,py);
+    if(L.belt[y*L.W+x])beltAt(px,py,L.belt[y*L.W+x],now);
   }
   beds.forEach((b,i)=>{if(b&&!(drag&&drag.on===i&&drag.go))bed(b,L.clues[i].k,now)});
   let label=null;
