@@ -178,7 +178,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.5"></script>
+<script src="../../version.js?v=13.6"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1127,7 +1127,7 @@ function verwerk(ev){
     else if(e.e==='nieuw')b.v[e.j]={...wezen(e.s),nw:t+180};
     else if(e.e==='schelp'){const p=b?waar(b,e.j,t):{x:W/2,y:H/2};if(b)b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:650,x0:p.x,y0:p.y,m0:F,op:1});toon(900,1800,.25,'triangle',.12);}
     else if(e.e==='kwijt'){if(b){const p=waar(b,e.j,t);b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:1100,x0:p.x,y0:p.y,m0:F,zinkt:1});}toon(500,160,.35,'triangle',.1,.1);meld(`Je bent een ${FIGUREN[figuur()][0]} kwijt! Tik erop voor de bel leeg is.`);}
-    else if(e.e==='vol'){const f=laatste(e.k);f.eind=Math.max(...f.aan)+(rustig.matches?60:kommen[e.k].fasen.length>2?230:520);const na=f.eind-420-t;setTimeout(()=>{ROEP[B.dier]();glinster(komIn(e.k),18);},Math.max(0,na));}
+    else if(e.e==='vol'){const f=laatste(e.k);f.duur=rustig.matches?0:kommen[e.k].fasen.length>2?230:640;f.eind=Math.max(...f.aan)+(f.duur?f.duur+90:60);const na=f.eind-420-t;setTimeout(()=>{ROEP[B.dier]();glinster(komIn(e.k),18);},Math.max(0,na));}
     else if(e.e==='bestel'){const f=laatste(e.k);const st=f.eind===Infinity?t:f.eind;if(f.eind===Infinity)f.eind=t;kommen[e.k].fasen.push({s:e.s,start:st,aan:[],dieren:[],eind:Infinity});}
     else if(e.e==='uitrij'){const p=plekIn(e.i);rij.splice(e.i,1);naarKom(e.k,e.s,{...p,m:Z.sw},laatste(e.k).start+60);}
     else if(e.e==='pof'){if(b){pofs.push({t:t+90,x:b.x,y:b.y,r:b.r});bellen.delete(e.b);setTimeout(()=>{toon(500,160,.12,'sine',.18);toon(1500,2600,.07,'sine',.05);},90);}}
@@ -1362,22 +1362,58 @@ function tekenBel(g,b,m,t){
   if(sl){g.save();g.translate(b.x+dx,b.y);g.fillStyle='rgba(8,16,44,.34)';ei(g,0,0,b.r*.97);g.fill();ketting(g,b.r);g.restore();hangslot(g,b.x+dx,b.y,F*.3);}
 }
 function plusje(g,x,y,s){g.lineCap='round';for(const[k,w]of[['#0d5a22',.42],['#4be06a',.28]]){g.strokeStyle=k;g.lineWidth=s*w;g.beginPath();g.moveTo(x-s*.38,y);g.lineTo(x+s*.38,y);g.moveTo(x,y-s*.38);g.lineTo(x,y+s*.38);g.stroke();}}
+/* De potten: 3D-modellen die vooraf in beeldjes zijn getekend (potten/<naam>.webp), per beeldje een achterkant en een voorkant.
+   De dieren komen daartussen. Eerst RUST beeldjes waarin de pot wiegt, dan AKTIE beeldjes voor als hij vol is.
+   Terug naar een getekende kom (komAchter/komVoor)? Haal dan de regel van dat dier hier weg. */
+const POTTEN={
+  vissen:{naam:'bokaal',maat:.37,vis:[[-11.4,12.2],[11.9,10.6],[0,-1.7]]},
+  katten:{naam:'doos',maat:.35,vis:[[-13.7,1.6],[13.7,1.6],[0,-7.5]],dicht:.5,diep:.3},
+  honden:{naam:'kar',maat:.35,vis:[[-14.5,0],[14.5,0],[0,-6.6]],rijdt:6},
+  konijnen:{naam:'hoed',maat:.35,vis:[[-12.4,-1.7],[12.4,-1.7],[0,-7.5]],dicht:.56,diep:.27},
+  vogels:{naam:'nest',maat:.35,vis:[[-14.1,1.6],[14.1,1.6],[0,-4.6]],zweeft:1},
+  vlinders:{naam:'bloem',maat:.39,vis:[[-14.5,5.7],[14.5,5.7],[0,-6.6]],dicht:.54,diep:.1}
+},RUST=9,AKTIE=14,potBeeld={};
+function pot3d(){ // de pot van dit dier, of niets zolang het plaatje er nog niet is
+  const P=POTTEN[B.dier];if(!P)return null;let im=potBeeld[P.naam];
+  if(!im){im=potBeeld[P.naam]=new Image();im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{delete potBeeld[P.naam];},5000);};im.src='potten/'+P.naam+'.webp';}
+  return im.klaar?P:null;
+}
+/* u = hoe ver de pot aan het sluiten is (0 tot 1), weg = hoe ver hij al vertrokken is, in_ = hoe ver hij is aangekomen */
+function tekenPot(g,P,k,f,t,{u=0,weg=0,in_=1}={}){
+  const bw=Z.bw,S=bw*1.15,rijdt=P.rijdt,stil=rustig.matches,wieg=stil||u?0:Math.sin(t*.0011+k*1.3),im=potBeeld[P.naam];
+  const nr=rijdt&&(weg>0||in_<1)?RUST+AKTIE-rijdt+Math.floor(t/38)%rijdt:u?RUST+Math.round(u*(AKTIE-1)):Math.round((wieg+1)/2*(RUST-1));
+  const laag=s=>{const i=nr*2+s;g.drawImage(im,i%8*280+.5,Math.floor(i/8)*280+.5,279,279,-S/2,-S/2,S,S);};
+  let dx=0,dy=0,sx=1,sy=1;
+  if(in_<1){const q=1-(1-in_)*(1-in_);if(rijdt)dx=-(1-q)*bw*.5;else sx=sy=.5+.5*q+Math.sin(in_*Math.PI)*.08;g.globalAlpha*=Math.min(1,in_*2);}
+  if(weg){if(rijdt)dx=weg*weg*bw*1.1;else dy=-weg*weg*bw*(P.zweeft?1.1:.9);g.globalAlpha*=Math.min(1,(1-weg)*2);}
+  else for(const a of f.aan){const q=(t-a)/240;if(q>0&&q<1&&!stil){sy-=Math.sin(q*Math.PI)*.05;sx+=Math.sin(q*Math.PI)*.04;}}
+  g.translate(Z.k[k].x+dx,Z.k[k].y+bw*.84+dy);g.scale(sx,sy);g.translate(0,-S*.483);laag(0);
+  const toe=P.dicht?Math.min(1,Math.max(0,(u-.12)/.42)):0,z=toe*toe*(3-2*toe),m=S*P.maat*(1-z*.6)/MAAT[B.dier];
+  if(!P.dicht||u<=P.dicht)f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const val=stil?1:Math.min(1,(t-f.aan[i])/200),[x,y]=P.vis[i];
+    tekenDier(g,a,(x*(1-z*.4)/100+wieg*.02*(i-1))*S,(y/100+z*(P.diep||0))*S-(1-val)*(1-val)*bw*.2,m,t);});
+  laag(1);
+}
 function tekenKop(g,t){
   const T=S.T,bw=Z.bw,y=Z.k[0].y,pb=bw*dpr;
   // plank
   const px=Z.kx-(Z.lig?0:4),pw=Z.kb+(Z.lig?0:8),py=y+bw*.83,ph=Math.max(9,bw*.12);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(px+3,py+ph,pw-6,5);
   g.save();g.translate(px,py);g.scale(pw,pw);hout(g,0,0,1,ph/pw,'#d99a5a',rng(5));g.restore();
-  const achter=spul('kom1',pb,g=>{g.translate(-50,-50);g.scale(100,100);komAchter(g,B.dier);}),voor=spul('kom2',pb,g=>{g.translate(-50,-50);g.scale(100,100);komVoor(g,B.dier);}),glas=glazen(B.dier);
+  const achter=spul('kom1',pb,g=>{g.translate(-50,-50);g.scale(100,100);komAchter(g,B.dier);}),voor=spul('kom2',pb,g=>{g.translate(-50,-50);g.scale(100,100);komVoor(g,B.dier);}),glas=glazen(B.dier),P=pot3d();
   Z.k.forEach((p,k)=>{
     const x=p.x-bw/2,K=kommen[k];
-    if(!K){g.save();g.globalAlpha=.75;g.drawImage(achter,x,y,bw,bw);g.drawImage(voor,x,y,bw,bw);g.restore();plusje(g,p.x,y+bw*.47,bw*.36);return;}
-    while(K.fasen.length>1&&t>=K.fasen[0].eind)K.fasen.shift();const f=K.fasen[0],in_=Math.min(1,Math.max(0,(t-f.start)/220)),rest=f.eind-t;
+    if(!K){g.save();g.globalAlpha=.75;if(P)tekenPot(g,P,k,{aan:[],dieren:[]},0);else{g.drawImage(achter,x,y,bw,bw);g.drawImage(voor,x,y,bw,bw);}g.restore();plusje(g,p.x,y+bw*.47,bw*.36);return;}
+    while(K.fasen.length>1&&t>=K.fasen[0].eind)K.weg=K.fasen.shift();const f=K.fasen[0],in_=Math.min(1,Math.max(0,(t-f.start)/220)),rest=f.eind-t;
     let sp=0,al=1;if(rest<420){const q=1-rest/420;sp=Math.sin(q*Math.PI)*.12;al=Math.min(1,rest/160);}
+    if(P){
+      if(rest<420)gloed(g,p.x,y+bw*.4,bw*.8,'#fff0a0',.6*Math.min(1,(420-rest)/200));
+      const w=K.weg,start=f.eind-(f.duur||0);g.save();tekenPot(g,P,k,f,t,{in_:rustig.matches?1:in_,u:f.duur?Math.min(1,Math.max(0,(t-start)/f.duur)):0});g.restore();
+      if(w&&w.dieren.length&&!rustig.matches){const q=(t-w.eind)/420;if(q>=0&&q<1){g.save();tekenPot(g,P,k,w,t,{u:1,weg:Math.max(.001,q)});g.restore();}else K.weg=null;}
+    }else{
     g.save();g.translate(p.x,y+bw*.85);g.scale(1+sp*.6,1+sp);g.translate(-p.x,-y-bw*.85);
     if(rest<420){gloed(g,p.x,y+bw*.48,bw*.75,'#fff0a0',.7);}
     g.drawImage(achter,x,y,bw,bw);g.save();g.globalAlpha=al;
     f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const[qx,qy]=glas?[[-.2,.6],[.2,.62],[0,.38]][i]:[[-.2,.42],[.2,.42],[0,.26]][i];const val=Math.min(1,(t-f.aan[i])/200),dv=(1-val)*(1-val)*bw*.2;tekenDier(g,a,p.x+qx*bw,y+qy*bw-dv,bw*(glas?.47:.5),t);});
-    g.restore();g.drawImage(voor,x,y,bw,bw);g.restore();
+    g.restore();g.drawImage(voor,x,y,bw,bw);g.restore();}
     if(f.s!==null){ // het kaartje: welke soort en hoeveel al
       const kw=bw*.96,kh=bw*.46,ky=y+bw*1.09,n=f.aan.filter(a=>a<=t).length;g.save();g.translate(p.x,ky);g.scale(in_,in_);
       g.strokeStyle='#b8d8ec';g.lineWidth=2;g.beginPath();g.moveTo(0,-kh*.75);g.lineTo(0,-kh*.4);g.stroke();
