@@ -39,6 +39,11 @@ en koppelt elk `<button class="sndbtn">` (het luidsprekertje rechtsboven) zodat 
 De toets M wisselt ook. De keuze geldt voor alle games. Laat een nieuwe game in zijn geluidsfunctie eerst
 `if(window.SITE_SOUND&&!SITE_SOUND.on)return;` doen.
 
+`version.js` vervangt in de games ook `AudioContext` door een doorgeefluik. iPhones laten het geluid soms dood achter na het
+wisselen van app; bij de eerste tik na het terugkomen (en bij het aanzetten van het geluid) komt er dan vanzelf een nieuwe
+`AudioContext` onder. Een game mag zijn `ac` dus gewoon bewaren, maar maak geluidsknopen (`createGain` enz.) per geluid
+opnieuw: bewaarde knopen horen bij de oude.
+
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.

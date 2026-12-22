@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.1';
+const SITE_VERSION = '13.2';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 (function(){
@@ -80,12 +80,61 @@ const SITE_VERSION = '13.1';
   }catch(e){}
 })();
 
+// Geluid dat blijft werken na het wisselen van app. iPhones zetten het geluid van een pagina stil zodra je naar een andere
+// app gaat, en krijgen het daarna soms niet meer aan de praat: de AudioContext blijft 'interrupted', of zegt 'running' terwijl
+// er niets klinkt (WebKit-bugs 263627, 276016 en 291892). Alleen een nieuwe AudioContext helpt dan. Een game bewaart de zijne,
+// daarom krijgt hij hier een doorgeefluik dat altijd naar de actuele wijst. Die vervangen we bij de eerste aanraking na het
+// terugkomen, en ook als hij vastzit. Games hoeven zelf niets te doen, zolang ze geen geluidsknopen (nodes) bewaren.
+const SITE_AUDIO=(function(){
+  const Real=window.AudioContext||window.webkitAudioContext;
+  const none={renew(){}};
+  if(!Real||!window.Proxy||!/\/games\//.test(location.pathname))return none;
+  let real=null, born=0, stale=false, check=0;
+  const make=()=>{real=new Real();born=performance.now();stale=false;};
+  const resume=()=>{try{const p=real.resume();if(p)p.catch(()=>{});}catch(e){}};
+  function renew(){
+    if(!real)return;
+    const old=real;
+    try{make();}catch(e){return;}
+    try{const p=old.close();if(p)p.catch(()=>{});}catch(e){}
+    resume();
+  }
+  const facade=new Proxy({},{
+    get(_,k){const v=real[k];return typeof v==='function'?v.bind(real):v;},
+    set(_,k,v){real[k]=v;return true;}
+  });
+  const Shared=function(){if(!real)make();return facade;};
+  window.AudioContext=window.webkitAudioContext=Shared;
+
+  const left=()=>{stale=true;};
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)left();
+    else if(real&&real.state!=='running')resume();
+  });
+  addEventListener('pagehide',left);
+  // vinger neer: alvast een verse, zodat het geluid van deze tik er al in terechtkomt
+  addEventListener('pointerdown',()=>{if(real&&stale)renew();},true);
+  // pas het loslaten (of een toets) geldt op een iPhone als toestemming om geluid te starten
+  const gesture=()=>{
+    if(!real)return;
+    // stond hij al langer stil, dan zitten er oude geluiden in de wachtrij die anders allemaal tegelijk klinken
+    if(stale||(real.state!=='running'&&performance.now()-born>400))renew();
+    else if(real.state!=='running')resume();
+    // loopt de klok niet door, dan zit hij vast: bij de volgende tik een nieuwe
+    clearTimeout(check);
+    const ctx=real,t=ctx.currentTime;
+    check=setTimeout(()=>{if(ctx===real&&!document.hidden&&ctx.currentTime===t)stale=true;},700);
+  };
+  for(const ev of['pointerup','touchend','click','keydown'])addEventListener(ev,gesture,true);
+  return {renew};
+})();
+
 // Geluid aan/uit, gedeeld door alle games. Elke game vraagt SITE_SOUND.on voor hij een geluid maakt.
 // Op het start- en eindscherm van elke game komt een knop, en een luidsprekertje (.sndbtn) bovenaan werkt ook
 // tijdens het spelen. Op de computer werkt ook de toets M.
 window.SITE_SOUND=(function(){
   let on=true;try{on=localStorage.getItem('geluid')!=='uit'}catch(e){}
-  const api={get on(){return on},set(v){on=v;try{localStorage.setItem('geluid',v?'aan':'uit')}catch(e){}refresh();}};
+  const api={get on(){return on},set(v){on=v;if(v)SITE_AUDIO.renew();try{localStorage.setItem('geluid',v?'aan':'uit')}catch(e){}refresh();}};
   const label=()=>on?'\u{1F50A} Geluid aan':'\u{1F507} Geluid uit';
   function refresh(){
     document.querySelectorAll('.snd').forEach(b=>{b.textContent=label();b.setAttribute('aria-pressed',on);});
