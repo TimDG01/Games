@@ -97,7 +97,7 @@ button.link:active{transform:none}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Kevervanger</h1>
-      <p class="small">Het ruimtestation zit vol insecten! Schiet vanuit je schip een muur naar twee kanten. Raakt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld en sterven de kevers erin. Raakt een kever de muur voor hij af is, dan ben je een leven kwijt.</p>
+      <p class="small">Het ruimtestation zit vol insecten! Schiet vanuit je schip een muur naar twee kanten. Raakt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld en sterven de kevers erin. Raakt een kever de muur voor hij af is, dan ben je een leven kwijt. Je schip zelf kunnen ze niet raken.</p>
       <p class="small">Haal het doelpercentage om door te gaan. Vang power-ups, en pas op voor de wachters op de rand: die schieten op je muur.</p>
       <p class="small"><span class="touch"><b>Besturing:</b> sleep om te vliegen, tik op het veld om te schieten en druk op Draai om de lijn liggend of staand te zetten.</span><span class="mouse"><b>Besturing:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</span></p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
@@ -143,7 +143,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=11.2"></script>
+<script src="../../version.js?v=11.3"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -357,7 +357,7 @@ function startLevel(n){
   // schip in het midden, of het dichtstbijzijnde open plekje
   const s=nearest(cols>>1,rows>>1,(x,y)=>!boxAny(x+.5,y+.5,.9,v=>v!==0));
   ship={x:s.x+.5,y:s.y+.5,r:.75};
-  wall=null;inv=2;effects={};mouseAim=null;
+  wall=null;inv=0;effects={};mouseAim=null;
   shots=[];items=[];booms=[];sparks=[];floats=[];flash=null;flashT=0;shake=0;
   bugs=[];
   const add=(type,count)=>{for(let k=0;k<count;k++)bugs.push(makeBug(type,ship))};
@@ -586,7 +586,7 @@ function usePower(type){
 
 function loseLife(text){
   if(state!=='play')return;
-  lives--;shake=1;inv=2;
+  lives--;shake=1;inv=1.2;   // het schip knippert even
   floats.push({x:ship.x,y:ship.y-1,text,t:1.2,color:'#ff7a8a'});
   beep(200,0.5,'sawtooth',0.1,0.3);
   hud();
@@ -726,10 +726,7 @@ function update(dt){
         boxAny(b.x,b.y,b.r,(v,cx,cy)=>{if(v===2){hit=[cx,cy];return true}return false});
         if(hit){hitWallCell(hit[0],hit[1]);if(state!=='play')return;}
       }
-      // raakt hij het schip?
-      if(inv<=0&&Math.abs(ship.x-b.x)<b.r+ship.r*.8&&Math.abs(ship.y-b.y)<b.r+ship.r*.8){
-        loseLife('Au!');if(state!=='play')return;
-      }
+      // het schip zelf is niet te raken, alleen de muur in aanbouw
     }
     b.ph+=dt*b.sp;
   }
@@ -765,7 +762,6 @@ function update(dt){
       const cx=Math.floor(sh.x),cy=Math.floor(sh.y),v=at(cx,cy);
       if(v===2){sh.gone=true;hitWallCell(cx,cy);}
       else if(solid(v)&&sh.age>0.15)sh.gone=true;
-      else if(inv<=0&&Math.hypot(sh.x-ship.x,sh.y-ship.y)<ship.r+.2){sh.gone=true;loseLife('Geraakt!');}
       if(sh.x<0||sh.y<0||sh.x>cols||sh.y>rows)sh.gone=true;
       if(state!=='play')return;
     }
