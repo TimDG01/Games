@@ -167,7 +167,7 @@ if(!licht)document.documentElement.className='mooi';
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.68"></script>
+<script src="../../version.js?v=13.69"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -327,7 +327,9 @@ function blaadjes(g,n,d,rx,ry,kl,diep,draai,hart){
 }
 function vilt(g,k){
   const[,,kl,diep,hart,vorm]=LAPPEN[k];
-  g.save();g.shadowColor='#2a0d1e80';g.shadowBlur=g.getTransform().a*5;g.shadowOffsetY=g.getTransform().a*3;
+  // oude browsers kennen getTransform niet: schat de schaal dan uit het doek (een vierkant doek = één bloem)
+  const d=g.canvas,schaal=g.getTransform?g.getTransform().a:d.width===d.height?d.width/104:2;
+  g.save();g.shadowColor='#2a0d1e80';g.shadowBlur=schaal*5;g.shadowOffsetY=schaal*3;
   // eerst een effen onderlaag voor de schaduw, zodat die niet tussen de blaadjes valt
   g.fillStyle=diep;g.beginPath();g.arc(0,0,25,0,7);g.fill();g.restore();
   g.save();
@@ -542,6 +544,8 @@ function bed(b,k,now){
   }
   ctx.restore();
 }
+// hoe ver een getal onder het midden moet staan; browsers van voor Chrome 77 meten de hoogte niet
+const zak=(m,maat)=>m.actualBoundingBoxAscent===undefined?maat*.36:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
 function sign(c,done){
   const x=ox+(c.x+.5)*cell,y=oy+(c.y+.5)*cell,r=cell*(c.dirs&&!done?.3:.34),col=KINDS[c.k].f==='madelief'?'#6fa548':KINDS[c.k].c;
   ctx.fillStyle='#3b221033';ctx.beginPath();ctx.arc(x,y+cell*.045,r+1,0,7);ctx.fill();
@@ -550,9 +554,9 @@ function sign(c,done){
     ctx.lineJoin='round';ctx.strokeStyle='#fffaf0';ctx.lineWidth=cell*.09;ctx.stroke();ctx.fillStyle=col;ctx.fill();ctx.restore();
   }
   dot(ctx,x,y,r,col);dot(ctx,x,y,r-Math.max(2.5,cell*.055),'#fffaf0');
-  ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(c.n>9&&!c.q?.34:.4)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#24432f';const maat=cell*(c.n>9&&!c.q?.34:.4);ctx.font=`800 ${maat}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
   const t=c.q&&!done?'?':String(c.q?done.w*done.h:c.n),m=ctx.measureText(t);
-  ctx.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+  ctx.fillText(t,x,y+zak(m,maat));
 }
 function bak(W,H){
   // houten bak
@@ -678,8 +682,8 @@ function knoop(c,done){   // emaillen speldje met het getal
   dot(ctx,x,y,r,done?'#fff3d6':kl);dot(ctx,x,y,r-Math.max(1.5,cell*.03),done?kl:'#fff3d6');dot(ctx,x,y,r-Math.max(3,cell*.075),'#fff8e6');
   ctx.strokeStyle='#ffffffb0';ctx.lineWidth=Math.max(1.2,cell*.028);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r-cell*.035,3.5,4.9);ctx.stroke();
   const t=c.q&&!done?'?':String(c.q?done.w*done.h:c.n);
-  ctx.fillStyle='#3d1d3a';ctx.font=`${cell*(t.length>1?.36:.44)}px "Bagel Fat One","Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  const m=ctx.measureText(t);ctx.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+  ctx.fillStyle='#3d1d3a';const maat=cell*(t.length>1?.36:.44);ctx.font=`${maat}px "Bagel Fat One","Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const m=ctx.measureText(t);ctx.fillText(t,x,y+zak(m,maat));
 }
 
 let last=0;
