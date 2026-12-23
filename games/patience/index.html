@@ -290,7 +290,7 @@ button.slot{background:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.83"></script>
+<script src="../../version.js?v=13.84"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#winkel,#winst,#shop,[data-winkel]').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -1185,11 +1185,17 @@ function bouwRek(){
   const m=new Date().getMonth(), kerst=m===11||m===0;   // in december en januari staan de kerstkaarten bovenaan
   $('rek').innerHTML=(kerst?['kerst','gewoon','feest']:['gewoon','feest','kerst']).map(q=>`<h3>${GROEP[q]}</h3><div class="tegels">`+
     STIJLEN.filter(s=>s.groep===q).map(s=>`<button class="tegel" data-st="${s.id}"><i></i><span>${s.naam}</span><span class="pr"></span></button>`).join('')+'</div>').join('');
-  // de ruggen verschijnen van boven naar onder, één per beeld; allemaal samen stond de winkel een seconde stil
+  // de ruggen worden één voor één getekend: vooraf op rustige momenten, of één per beeld als de winkel al openstaat
   const rij=[...$('rek').querySelectorAll('.tegel')];
-  (function volgende(){const t=rij.shift();if(!t)return;
-    rug(stijlVan(t.dataset.st),80,112,2).then(cv=>{t.firstChild.appendChild(cv);}).catch(()=>{}).then(()=>requestAnimationFrame(volgende));})();
+  (function volgende(){
+    const open=!$('shop').hidden;
+    if(!open&&performance.now()-laatsteTik<700){setTimeout(volgende,250);return;}   // eerst het spel
+    const t=rij.shift();if(!t){if(!open)toonProef(stijl);return;}
+    rug(stijlVan(t.dataset.st),80,112,2).then(cv=>{t.firstChild.appendChild(cv);}).catch(()=>{}).then(()=>$('shop').hidden?setTimeout(volgende,40):requestAnimationFrame(volgende));})();
 }
+let laatsteTik=0;
+for(const n of['pointerdown','pointermove','pointerup','keydown'])addEventListener(n,()=>{laatsteTik=performance.now();},{capture:true,passive:true});
+setTimeout(()=>{if(!$('rek').firstChild)bouwRek();},900);
 function toonProef(st){
   proef=st;$('pnaam').textContent=st.naam;if($('proef')._st!==st)drawFan($('proef'),st,[-1,0,24,45,38]);
   const k=$('koop'), mijn=heeft(st), nog=st.prijs-centjes;
