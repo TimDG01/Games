@@ -58,11 +58,13 @@ De schakelaar "Klassieke modus" op de landingspagina is voor tragere toestellen 
 
 **Nieuwe games: één spel met twee lay-outs.** Maak geen aparte `klassiek.html`. Lees `games-modus` in de game zelf en hou alleen het tekenen
 dubbel: mooi en licht (vlakke kleuren, geen schaduwen of texturen, hoogstens 2 beeldpunten per pixel, niet tekenen als er niets verandert).
-De regels staan er dan maar één keer in. `games/bloemperk/index.html` doet het zo (`licht`).
+De regels staan er dan maar één keer in. `games/bloemperk/index.html` (`licht`) en `games/vier-op-een-rij/index.html`
+(`beeld`: het spel roept enkele functies aan, en elke lay-out vult die op zijn manier in) doen het zo. Hou ook hier `?.`, `??` en `inset:` eruit.
 Zet de game dan bij `LICHT` in `index.html`, anders staat hij niet op de klassieke pagina.
 
-De games van voor 13.39 hebben nog een aparte `klassiek.html`, met hun tegel in `KLASSIEK` in `index.html`. Verander je een regel in zo een game, doe het dan
-in beide bestanden, of bouw de game meteen om naar één spel met twee lay-outs. Beestenboel heeft geen klassieke versie en staat niet op de klassieke pagina.
+De meeste games van voor 13.39 hebben nog een aparte `klassiek.html`, met hun tegel in `KLASSIEK` in `index.html`. Verander je een regel in zo een game, doe het dan
+in beide bestanden, of bouw de game meteen om naar één spel met twee lay-outs. Na het ombouwen blijft de oude tegel in `KLASSIEK` staan,
+zet je de game bij `LICHT` en stuurt `klassiek.html` alleen nog oude links door. Beestenboel heeft geen klassieke versie en staat niet op de klassieke pagina.
 Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
 
 De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.
@@ -77,7 +79,7 @@ De plaatjes staan in `games/<naam>/handleiding/` en worden uit de game zelf gekn
 
 ```
 node tools/handleiding-platen.js <naam>
-node tools/handleiding-platen.js --klassiek <naam>   # voor klassiek.html, in handleiding/klassiek/
+node tools/handleiding-platen.js --klassiek <naam>   # voor de klassieke modus, in handleiding/klassiek/
 ```
 
 ## Reservebestand

@@ -5,11 +5,17 @@
 <title>Vier op een Rij</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+document.documentElement.className=licht?'licht':'mooi';
+</script>
 <style>
-/* Layout: stand bovenaan, het rek in het midden, panelen erover. De huiskamer, de tafel en het rek staan op canvassen erachter */
+/* Layout: stand bovenaan, het rek in het midden, panelen erover. Eerst wat beide lay-outs delen, daarna .mooi en .licht apart.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
 :root{
-  --bg:#1b2c26; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
-  --p1:#ffe066; --p2:#ff9a92; --room:#efe6d2;
+  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+  --p1:#ffe066; --p2:#ff7a7a; --bij:var(--muted);
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
   --cell:44px; --gap:6px;
@@ -18,44 +24,31 @@
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
 .top{width:100%;max-width:520px;height:44px;flex:none;display:grid;grid-template-columns:40px 1fr 1fr 1fr 40px 40px;align-items:center;gap:6px}
 .stat{text-align:center;line-height:1}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--room);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
-.stat,#best,#msg{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.stat span{font-size:11px;color:var(--bij);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 #s1 b{color:var(--p1)} #s2 b{color:var(--p2)}
-#best{flex:none;margin-top:8px;font-size:13px;color:var(--room);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#best{flex:none;margin-top:8px;font-size:13px;color:var(--bij);letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
 #msg{flex:none;font-family:var(--display);font-size:20px;height:24px;line-height:24px;text-align:center;white-space:nowrap}
 #msg.p1{color:var(--p1)} #msg.p2{color:var(--p2)}
-/* het raster geeft alleen de plaatsen aan; rek en schijven staan op de canvassen erachter */
 #board{flex:none;position:relative;display:grid;grid-template-columns:repeat(7,var(--cell));gap:var(--gap);padding:var(--gap)}
 .cell{width:var(--cell);height:var(--cell)}
-.laag{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1}
-#fx{z-index:2}
 /* over elke kolom ligt een onzichtbare knop */
-.cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.cols{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(7,1fr)}
 .cols button{border:0;padding:0;background:transparent;cursor:pointer}
 .cols button:disabled{cursor:default}
 .cols button:focus-visible{outline:3px solid var(--fg);outline-offset:-3px}
-#next{flex:none;font-family:var(--display);font-size:18px;color:#24140a;border:0;border-radius:6px;padding:10px 18px;cursor:pointer;visibility:hidden;
-  background:linear-gradient(#ffd08a,#ffb347 22%,#f29a2e);
-  box-shadow:inset 0 1px 0 rgba(255,246,220,.85),inset 0 -2px 0 rgba(130,65,8,.3),0 5px 0 #a35c12,4px 11px 12px rgba(0,0,0,.5)}
+#next{flex:none;font-family:var(--display);font-size:18px;border:0;padding:10px 18px;cursor:pointer;visibility:hidden}
 #next.show{visibility:visible}
-#next:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,246,220,.85),0 1px 0 #a35c12,1px 3px 4px rgba(0,0,0,.5)}
-/* knoppen van hetzelfde blauwe kunststof als het rek */
-.home,.restart,.top .sndbtn{width:40px;height:40px;display:grid;place-items:center;border:0;padding:0;border-radius:8px;color:var(--fg);
-  text-decoration:none;font-size:20px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6);
-  background:radial-gradient(circle at 25% 12%,rgba(255,240,205,.28),transparent 60%),linear-gradient(145deg,#2a66c4,#1a489a 55%,#12357a);
-  box-shadow:inset 1px 1px 0 rgba(175,210,255,.6),inset -1px -2px 0 rgba(4,14,48,.5),2px 4px 6px rgba(0,0,0,.5)}
-.top .sndbtn{font-size:17px}
-.restart:active,.top .sndbtn:active{transform:translateY(1px)}
+.home,.restart{width:40px;height:40px;display:grid;place-items:center;border:0;padding:0;color:var(--fg);text-decoration:none;font-size:20px;cursor:pointer}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
-.overlay{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -70,15 +63,49 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
 .levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
 .levels[hidden]{display:none}
+
+/* ---- mooi: de huiskamer, de tafel en het rek staan op canvassen; het raster geeft alleen de plaatsen aan ---- */
+.mooi{--bg:#1b2c26;--p2:#ff9a92;--bij:#efe6d2}
+.mooi .stat,.mooi #best,.mooi #msg{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.laag{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#fx{z-index:2}
+.mooi #next{color:#24140a;border-radius:6px;
+  background:linear-gradient(#ffd08a,#ffb347 22%,#f29a2e);
+  box-shadow:inset 0 1px 0 rgba(255,246,220,.85),inset 0 -2px 0 rgba(130,65,8,.3),0 5px 0 #a35c12,4px 11px 12px rgba(0,0,0,.5)}
+.mooi #next:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,246,220,.85),0 1px 0 #a35c12,1px 3px 4px rgba(0,0,0,.5)}
+/* knoppen van hetzelfde blauwe kunststof als het rek */
+.mooi .home,.mooi .restart,.mooi .top .sndbtn{border-radius:8px;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  background:radial-gradient(circle at 25% 12%,rgba(255,240,205,.28),transparent 60%),linear-gradient(145deg,#2a66c4,#1a489a 55%,#12357a);
+  box-shadow:inset 1px 1px 0 rgba(175,210,255,.6),inset -1px -2px 0 rgba(4,14,48,.5),2px 4px 6px rgba(0,0,0,.5)}
+.mooi .restart:active,.mooi .top .sndbtn:active{transform:translateY(1px)}
 #hero{display:block;width:240px;height:100px;margin:-8px auto 0;border-radius:5px}
-@media (max-height:700px){.panel{padding:18px 22px;gap:11px}#hero{width:180px;height:75px;margin-top:-4px}}
+@media (max-height:700px){.mooi .panel{padding:18px 22px;gap:11px}#hero{width:180px;height:75px;margin-top:-4px}}
+
+/* ---- licht: vlakke kleuren, het rek en de schijven zijn gewone vakjes en er wordt niets op een canvas getekend ---- */
+.licht .laag,.licht #hero{display:none}
+.licht #board{background:#2a3358;border-radius:calc(var(--cell) * .28);box-shadow:inset 0 -5px 0 #1d2440, inset 0 2px 0 #36406a;overflow:hidden}
+.licht .cell{border-radius:50%;background:#10162a;box-shadow:inset 0 3px 0 #0b0f1d}
+.disc{width:100%;height:100%;border-radius:50%;background:var(--p1);
+  box-shadow:inset 0 calc(var(--cell) * -.09) 0 rgba(11,15,29,.25), inset 0 0 0 calc(var(--cell) * .14) rgba(255,255,255,.14);
+  animation:drop calc(.07s * var(--r) + .16s) cubic-bezier(.45,0,.9,.55) backwards}
+.disc.p2{background:var(--p2)}
+@keyframes drop{from{transform:translateY(calc((var(--r) + 1) * -1 * (var(--cell) + var(--gap))))}}
+.disc.win{box-shadow:0 0 0 calc(var(--cell) * .09) var(--fg) inset;animation:pulse .7s ease-in-out 3}
+.dim .disc:not(.win){opacity:.35}
+@keyframes pulse{50%{transform:scale(.86)}}
+@media (hover:hover){.licht .cols button:not(:disabled):hover{background:rgba(244,240,230,.07)}}
+.licht #next{color:var(--bg-deep);background:var(--accent);border-radius:4px;box-shadow:0 5px 0 #b86e14}
+.licht #next:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+.licht .home,.licht .restart{border-radius:4px;background:rgba(29,36,64,.7)}
+
 /* laag scherm (telefoon op zijn kant): minder lucht, compacter paneel */
 @media (max-height:520px){
   #best,#hero{display:none}
   .stage{gap:6px}
   #msg{font-size:16px;height:20px;line-height:20px}
-  #next{font-size:15px;padding:7px 14px;box-shadow:0 4px 0 #b86e14}
-  .panel{padding:14px 18px;gap:8px;max-width:440px}
+  #next{font-size:15px;padding:7px 14px}
+  .mooi #next,.licht #next{box-shadow:0 4px 0 #b86e14}
+  .mooi .panel,.licht .panel{padding:14px 18px;gap:8px;max-width:440px}
   .panel h1{font-size:22px}
   .panel p{font-size:14px;line-height:1.3}
   .panel > button{padding:10px 18px;font-size:18px}
@@ -126,7 +153,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.39"></script>
+<script src="../../version.js?v=13.40"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -188,11 +215,11 @@ function fit(){
   const gap=W<340?4:6;
   const cell=Math.floor(Math.min((W-gap*(C+1))/C,(H-gap*(R+1))/R,84));
   const s=document.documentElement.style;
-  // ruimte over? dan hangt de tekst hoger, zodat een schijf vrij boven de gleuf past
-  $('msg').style.marginBottom=Math.max(0,Math.min(cell*.8,(H-(cell+gap)*R-gap)*.4))+'px';
+  // ruimte over? dan hangt de tekst in de mooie lay-out hoger, zodat een schijf vrij boven de gleuf past
+  if(!licht)$('msg').style.marginBottom=Math.max(0,Math.min(cell*.8,(H-(cell+gap)*R-gap)*.4))+'px';
   s.setProperty('--gap',gap+'px');s.setProperty('--cell',Math.max(16,cell)+'px');
 }
-addEventListener('resize',()=>{fit();bouwWereld();});
+addEventListener('resize',()=>{fit();beeld.maat();});
 
 function buildBoard(){
   const el=$('board');el.innerHTML='';cells=[];cols=[];
@@ -275,6 +302,26 @@ function cpuMove(){
   return pick;
 }
 
+/* ---------- het beeld ----------
+   De regels hierboven en hieronder zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Het spel kent enkel dit:
+   maat()       de maat van het rek is bekend of veranderd
+   leeg()       een nieuwe ronde: haal de schijven weg (b is nog de oude stand)
+   klaar()      het rek is leeg (b is de nieuwe stand)
+   val(i,p)     de schijf van speler p valt in vakje i
+   valt()       is er nog een schijf onderweg?
+   wint(w,f)    vier op een rij in de vakjes w; f = feestelijk */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+function lichtBeeld(){ // vakjes en schijven zijn gewone elementen; de browser laat ze vallen (zie .licht in de stijl)
+  return {
+    maat(){},klaar(){},valt:()=>false,
+    leeg(){for(const c of cells)c.innerHTML='';$('board').classList.remove('dim');},
+    val(i,p){cells[i].innerHTML=`<div class="disc p${p}" style="--r:${Math.floor(i/C)}"></div>`;},
+    wint(w){setTimeout(()=>{if(state!=='over')return;w.forEach(i=>cells[i].firstChild&&cells[i].firstChild.classList.add('win'));$('board').classList.add('dim');},350);},
+  };
+}
+
+function mooiBeeld(){
 /* ---------- de wereld: een rek van blauw kunststof op een houten tafel, 's avonds in de huiskamer ----------
    #scene: kamer, tafel, schaduw en achterplaat (stilstaand) · #tafel: de voorraad schijven · #rek: schijven met de voorplaat ervoor
    #fx: snippers bij winst. Alles staat stil tenzij er iets beweegt. Het licht komt van linksboven. */
@@ -620,6 +667,23 @@ function tekenHeld(){ // illustratie op het startscherm: een hoekje van het rek 
   x.setTransform(s,0,0,s,0,0);blok(x,1,1,W-2,H-2,4);x.lineWidth=2;x.strokeStyle='#0b0f1d';x.stroke();
 }
 
+// de schijf in je hand hangt boven de kolom waar je wijst
+const wijs=e=>{
+  const x=e.target.closest&&e.target.closest('.cols button'),mag=x&&!x.disabled&&state==='play'&&!(mode==='cpu'&&turn!==1);
+  const k=mag?+x.dataset.c:-1;if(k!==hover){hover=k;wek();}
+};
+$('board').addEventListener('pointermove',wijs);
+$('board').addEventListener('pointerdown',wijs);
+for(const ev of ['pointerleave','pointercancel'])$('board').addEventListener(ev,()=>{if(hover>=0){hover=-1;wek();}});
+
+tekenHeld();
+return {
+  maat:bouwWereld,leeg:leegRek,val:valIn,valt:()=>vallers.length>0,
+  klaar(){tekenTafel();wek();},
+  wint(w,feest){win={w,t:performance.now()+(RM.matches?200:480),feest};wek();},
+};
+}
+
 const NAME=p=>mode==='cpu'?(p===1?'Jij':'Computer'):(p===1?'Geel':'Rood');
 function showTurn(){
   const el=$('msg');el.className='p'+turn;
@@ -630,9 +694,9 @@ function showTurn(){
 
 function newRound(){
   clearTimeout(cpuTimer);
-  leegRek();
+  beeld.leeg();
   b.fill(0);h.fill(0);moves=0;turn=starter;state='play';
-  tekenTafel();wek();
+  beeld.klaar();
   $('next').classList.remove('show');
   showTurn();
   if(mode==='cpu'&&turn===2)cpuTimer=setTimeout(doCpu,600);
@@ -641,7 +705,7 @@ function newRound(){
 function play(c){
   if(h[c]>=R)return;
   const i=put(c,turn);
-  valIn(i,turn);
+  beeld.val(i,turn);
   beep(turn===1?520:390,0.07);
   const w=wonAt(i);
   if(w||moves===C*R)return endRound(w);
@@ -650,7 +714,7 @@ function play(c){
 }
 function doCpu(){
   if(state!=='play')return;
-  if(vallers.length){cpuTimer=setTimeout(doCpu,30);return;}   // eerst landen, dan pas rekenen: anders hapert de val
+  if(beeld.valt()){cpuTimer=setTimeout(doCpu,30);return;}   // eerst landen, dan pas rekenen: anders hapert de val
   play(cpuMove());
 }
 
@@ -660,7 +724,7 @@ function endRound(w){
   const el=$('msg');
   if(w){
     const who=b[w[0]];
-    win={w,t:performance.now()+(RM.matches?200:480),feest:mode==='duo'||who===1};wek();
+    beeld.wint(w,mode==='duo'||who===1);
     score[who]++;el.className='p'+who;
     if(mode==='cpu'){
       if(who===1){
@@ -686,14 +750,6 @@ $('board').addEventListener('click',e=>{
   if(state!=='play'||(mode==='cpu'&&turn!==1))return;
   x.blur();play(+x.dataset.c);
 });
-// de schijf in je hand hangt boven de kolom waar je wijst
-const wijs=e=>{
-  const x=e.target.closest&&e.target.closest('.cols button'),mag=x&&!x.disabled&&state==='play'&&!(mode==='cpu'&&turn!==1);
-  const k=mag?+x.dataset.c:-1;if(k!==hover){hover=k;wek();}
-};
-$('board').addEventListener('pointermove',wijs);
-$('board').addEventListener('pointerdown',wijs);
-for(const ev of ['pointerleave','pointercancel'])$('board').addEventListener(ev,()=>{if(hover>=0){hover=-1;wek();}});
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||!$('start').hidden||!/^[1-7]$/.test(e.key))return;
   if(state!=='play'||(mode==='cpu'&&turn!==1))return;
@@ -705,19 +761,19 @@ function start(){
   $('start').hidden=true;
   score={1:0,2:0,D:0};streak=0;starter=1;
   $('sc1').textContent=0;$('sc2').textContent=0;$('scd').textContent=0;
-  fit();bouwWereld();newRound();
+  fit();beeld.maat();newRound();
 }
 $('go').addEventListener('click',start);
 $('restart').addEventListener('click',()=>{clearTimeout(cpuTimer);state='start';cols.forEach(x=>x.disabled=true);$('start').hidden=false;$('go').focus();});
 
 setMode(mode);setLevel(level);buildBoard();cols.forEach(x=>x.disabled=true);
-bouwWereld();tekenHeld();
+beeld.maat();
 // het lettertype kan de knop en dus het rek nog iets verschuiven
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();bouwWereld();});
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js vier-op-een-rij
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();beeld.maat();});
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js vier-op-een-rij, en met --klassiek voor licht
 SITE_HELP([
   ['De bedoeling'],
-  ['vier','Vier op een rij','Tik op een kolom om je schijf te laten vallen. Ze valt altijd zo ver mogelijk naar beneden. Een rij mag liggend, staand of schuin zijn.','breed'],
+  [licht?'klassiek/vier':'vier','Vier op een rij','Tik op een kolom om je schijf te laten vallen. Ze valt altijd zo ver mogelijk naar beneden. Een rij mag liggend, staand of schuin zijn.','breed'],
   ['','Samen of alleen','Speel tegen de computer op drie niveaus, of met z\'n tweeën op één toestel. Jullie beginnen om de beurt.'],
   ['','Record','Zoveel keer heb je na elkaar van de computer gewonnen.'],
   ['Tips'],

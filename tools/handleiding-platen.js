@@ -1,7 +1,7 @@
 // Maakt de plaatjes van de handleidingen: speelt per game een voorbeeld na en knipt daar stukjes uit.
 //   node tools/handleiding-platen.js              alle games
 //   node tools/handleiding-platen.js snake 2048   alleen deze
-//   node tools/handleiding-platen.js --klassiek snake   hetzelfde voor klassiek.html, in handleiding/klassiek/
+//   node tools/handleiding-platen.js --klassiek snake   hetzelfde voor de klassieke modus, in handleiding/klassiek/
 // Heeft Playwright nodig. Verandert het uiterlijk van een game, draai dit dan opnieuw en kijk de plaatjes na.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js'),KLASSIEK=require('./handleiding-klassiek.js');
@@ -14,8 +14,11 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
   await new Promise(k=>server.once('listening',k));
   const basis=`http://127.0.0.1:${server.address().port}/games/`,browser=await chromium.launch(),klassiek=process.argv.includes('--klassiek'),namen=process.argv.slice(2).filter(a=>a!=='--klassiek');
   for(const naam of namen.length?namen:Object.keys(RECEPTEN)){
-    if(klassiek&&!fs.existsSync(path.join(ROOT,'games',naam,'klassiek.html')))continue;
+    // één spel met twee lay-outs leest 'games-modus' zelf, de andere hebben een klassiek.html
+    const zelf=fs.readFileSync(path.join(ROOT,'games',naam,'index.html'),'utf8').includes('games-modus');
+    if(klassiek&&!fs.existsSync(path.join(ROOT,'games',naam,'handleiding/klassiek')))continue;
     const c=await browser.newContext({viewport:{width:390,height:780},deviceScaleFactor:3,hasTouch:true}),p=await c.newPage();
+    if(klassiek)await p.addInitScript(()=>localStorage.setItem('games-modus','klassiek'));
     p.on('pageerror',e=>console.log(naam,'FOUT',e.message));
     await p.clock.setFixedTime(new Date('2026-09-15T12:00:00'));   // geen feestdag
     // toeval ligt vast, zodat je telkens dezelfde plaatjes krijgt
@@ -23,7 +26,7 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
     const map=path.join(ROOT,'games',naam,'handleiding',klassiek?'klassiek':'');fs.mkdirSync(map,{recursive:true});
     const bewaar=async(plaat,data)=>fs.writeFileSync(path.join(map,plaat+'.webp'),Buffer.from(data.split(',')[1],'base64'));
     const h={
-      p,open:async(ms=700)=>{await p.goto(basis+naam+(klassiek?'/klassiek.html':'/'));if(klassiek&&KLASSIEK[naam])await p.addScriptTag({content:KLASSIEK[naam]});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(ms);},
+      p,open:async(ms=700)=>{await p.goto(basis+naam+(klassiek&&!zelf?'/klassiek.html':'/'));if(klassiek&&KLASSIEK[naam])await p.addScriptTag({content:KLASSIEK[naam]});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(ms);},
       // knip een rechthoek uit het scherm; breedte = breedte van het plaatje in pixels
       knip:async(plaat,x,y,b,hg,breedte=b/hg>1.2?840:216)=>{
         const s=(await p.screenshot({clip:{x,y,width:b,height:hg}})).toString('base64');
