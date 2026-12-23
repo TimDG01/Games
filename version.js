@@ -34,6 +34,22 @@ const SITE_VERSION = '13.12';
   }catch(e){}
 })();
 
+// Is er op de landingspagina een reservebestand teruggezet terwijl deze game nog openstond? Dan zou de game met zijn oude
+// stand verder spelen en die er weer overheen bewaren. Daarom bewaart hij niets meer en laadt hij opnieuw.
+(function(){
+  if(!/\/games\//.test(location.pathname))return;
+  const mark=()=>{try{return localStorage.getItem('games-teruggezet')}catch(e){return null}};
+  const start=mark();
+  const check=()=>{
+    if(document.hidden||mark()===start)return;
+    Storage.prototype.setItem=Storage.prototype.removeItem=()=>{};
+    location.reload();
+  };
+  document.addEventListener('visibilitychange',check);
+  addEventListener('pageshow',check);
+  addEventListener('storage',check);
+})();
+
 // Geen zoom bij dubbel tikken. iPhones negeren user-scalable=no, en touch-action: manipulation is niet altijd genoeg.
 // Daarom: komt er snel een tweede korte tik, dan annuleren we Safari's zoom en sturen we zelf de klik door,
 // zodat de tik gewoon blijft tellen. Vegen en scrollen tellen niet als tik.

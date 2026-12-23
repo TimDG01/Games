@@ -51,6 +51,31 @@ h1 span{color:var(--accent)}
   .body{padding:10px 12px 12px;gap:3px}
 }
 
+/* reservebestand: bewaren en terugzetten */
+.top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+#spullen{flex:none;display:flex;align-items:center;gap:7px;font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);
+  background:var(--panel);border:2px solid #2f3860;border-radius:99px;padding:9px 14px;cursor:pointer}
+#spullen svg{width:18px;height:18px;color:var(--accent)}
+#spullen:focus-visible,dialog button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+dialog{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px 20px 20px;color:var(--fg);background:var(--panel);
+  border:2px solid #2f3860;border-radius:8px;box-shadow:6px 6px 0 var(--bg-deep)}
+dialog::backdrop{background:rgba(6,9,20,.75)}
+dialog h2{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;margin:0 0 10px}
+dialog p{margin:0 0 14px;color:#c3c8de;font-size:15px;line-height:1.45}
+dialog p.klein{font-size:13px;color:var(--muted);margin:8px 0 18px}
+dialog p.melding{color:var(--accent);font-weight:600;margin:0 0 14px}
+dialog p:empty{display:none}
+dialog button{display:block;width:100%;font-family:var(--body);font-weight:600;font-size:16px;border-radius:6px;padding:13px 14px;cursor:pointer;
+  color:var(--fg);background:transparent;border:2px solid #46507e}
+dialog button.hoofd{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
+dialog button.stil{border-color:transparent;color:var(--muted);margin-top:8px;padding:10px}
+dialog button:disabled{opacity:.5}
+.verschil{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.verschil div{background:var(--bg);border-radius:6px;padding:11px 12px;font-size:14px;line-height:1.5}
+.verschil b{display:block;color:var(--accent);font-weight:600}
+.verschil span{display:block}
+.verschil .spel{color:var(--muted);font-size:13px;margin-top:5px}
+
 footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-size:13px;letter-spacing:.08em}
 
 </style>
@@ -58,13 +83,36 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 <body>
 <main>
   <header>
-    <h1>Games<span>.</span></h1>
+    <div class="top">
+      <h1>Games<span>.</span></h1>
+      <button type="button" id="spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></svg>Mijn spullen</button>
+    </div>
     <p class="intro">Kleine spelletjes voor tussendoor. Werken op je telefoon en op de computer, zonder installatie.</p>
   </header>
 
   <div class="filters" id="filters" role="group" aria-label="Soort game"></div>
   <ul class="grid" id="games"></ul>
 </main>
+<dialog id="reserve" aria-labelledby="reserve-titel">
+  <div id="reserve-start">
+    <h2 id="reserve-titel">Mijn spullen</h2>
+    <p class="melding" id="reserve-melding" role="status"></p>
+    <p>Bewaar je munten, aankopen, levels en records van alle games in één bestand. Kies op je iPhone "Bewaar in Bestanden" en dan iCloud Drive.</p>
+    <button type="button" class="hoofd" id="bewaar">Bewaar mijn spullen</button>
+    <p class="klein" id="laatst"></p>
+    <p>Iets kwijt, of een ander toestel? Kies dan het bestand dat je bewaard hebt.</p>
+    <button type="button" id="terug">Zet mijn spullen terug</button>
+    <button type="button" class="stil" data-sluit>Sluiten</button>
+  </div>
+  <div id="reserve-zeker" hidden>
+    <h2>Zeker weten?</h2>
+    <p>Alles van alle games op dit toestel wordt vervangen door wat in het bestand zit.</p>
+    <div class="verschil"><div id="van-nu"></div><div id="van-bestand"></div></div>
+    <button type="button" class="hoofd" id="vervang">Ja, zet terug</button>
+    <button type="button" class="stil" id="toch-niet">Nee, laat alles zoals het is</button>
+  </div>
+  <input type="file" id="reserve-bestand" hidden aria-label="Reservebestand">
+</dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
 <script src="version.js?v=13.12"></script>
@@ -375,6 +423,149 @@ for (const t of ['', ...tags]) {
 }
 let saved = ''; try { saved = localStorage.getItem('games-filter') || '' } catch(e) {}
 show(saved);
+
+/*
+  Reservebestand: alles wat de games in localStorage bewaren, in één bestand. Nieuwe games gaan vanzelf mee.
+  Het bestand is versleuteld (AES-GCM): je kunt het niet lezen, en na elke wijziging wordt het geweigerd. De sleutel staat
+  noodgedwongen hier in de code, dus dit houdt knoeien tegen maar geen handige programmeur.
+  Verander SLEUTEL en KOP niet, anders werken bestanden die al bewaard zijn niet meer.
+*/
+(function(){
+  const SLEUTEL = 'games-reservebestand-1:kf7Qm2vXz9TbLr4W', KOP = 'GAMES001';
+  // hoort bij dit toestel en gaat dus niet mee
+  const EIGEN = ['games-bewaard', 'games-teruggezet'];
+  const $ = id => document.getElementById(id);
+  const dlg = $('reserve');
+  if (!dlg.showModal) { $('spullen').hidden = true; return; }
+
+  function lees(){
+    const d = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!EIGEN.includes(k)) d[k] = localStorage.getItem(k);
+    }
+    return d;
+  }
+  function schrijf(d){
+    for (const k of Object.keys(lees())) localStorage.removeItem(k);
+    for (const k in d) localStorage.setItem(k, d[k]);
+  }
+  async function sleutel(){
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SLEUTEL));
+    return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  async function pakIn(){
+    const nu = new Date(), iv = crypto.getRandomValues(new Uint8Array(12));
+    const tekst = new TextEncoder().encode(JSON.stringify({ op: nu.getTime(), data: lees() }));
+    const dicht = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sleutel(), tekst);
+    const t = n => String(n).padStart(2, '0');
+    const naam = `mijn-games-${nu.getFullYear()}-${t(nu.getMonth() + 1)}-${t(nu.getDate())}-${t(nu.getHours())}u${t(nu.getMinutes())}.games`;
+    return new File([KOP, iv, dicht], naam, { type: 'application/octet-stream' });
+  }
+  async function pakUit(bestand){
+    const b = new Uint8Array(await bestand.arrayBuffer());
+    if (new TextDecoder().decode(b.slice(0, 8)) !== KOP) throw new Error('geen reservebestand');
+    const open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(8, 20) }, await sleutel(), b.slice(20));
+    const o = JSON.parse(new TextDecoder().decode(open));
+    if (!o || !o.data || Object.values(o.data).some(v => typeof v !== 'string')) throw new Error('onbekende inhoud');
+    return o;
+  }
+
+  const wanneer = t => new Date(t).toLocaleString('nl-BE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  function samenvatting(el, titel, d){
+    let b = {}; try { b = JSON.parse(d['beestenboel-spel']) || {} } catch(e) {}
+    const regels = [
+      ['Beestenboel', 'spel'],
+      ['level ' + (b.level || 1)],
+      [(b.munten ?? 100) + ' munten'],
+      ['Patience', 'spel'],
+      [(d['patience-centjes'] ?? 50) + ' centjes'],
+    ];
+    el.replaceChildren();
+    const kop = document.createElement('b'); kop.textContent = titel; el.append(kop);
+    for (const [r, soort] of regels) { const s = document.createElement('span'); s.textContent = r; s.className = soort || ''; el.append(s); }
+  }
+
+  const meld = t => { $('reserve-melding').textContent = t; };
+  function toonLaatst(){
+    const t = +localStorage.getItem('games-bewaard');
+    $('laatst').textContent = t ? 'Laatst bewaard: ' + wanneer(t) + '. Wat je daarna verdient, zit er pas in als je opnieuw bewaart.'
+      : 'Wat je daarna nog verdient, zit er pas in als je opnieuw bewaart.';
+  }
+  function stap(zeker){ $('reserve-start').hidden = zeker; $('reserve-zeker').hidden = !zeker; dlg.scrollTop = 0; }
+
+  // Het bestand ligt al klaar voor je tikt: een iPhone opent het deelscherm alleen meteen na een tik.
+  let klaar = null;
+  async function maakKlaar(){
+    klaar = null; $('bewaar').disabled = true;
+    try { klaar = await pakIn(); $('bewaar').disabled = false; }
+    catch(e) { meld('Bewaren lukt niet in deze browser.'); }
+  }
+  function open(tekst){
+    meld(tekst || ''); stap(false);
+    try { toonLaatst() } catch(e) {}
+    if (!dlg.open) dlg.showModal();
+    maakKlaar();
+  }
+  $('spullen').addEventListener('click', () => open());
+  dlg.querySelector('[data-sluit]').addEventListener('click', () => dlg.close());
+
+  $('bewaar').addEventListener('click', async () => {
+    const f = klaar;
+    if (!f) return;
+    meld('');
+    const aanraak = matchMedia('(pointer:coarse)').matches;
+    try {
+      if (aanraak && navigator.canShare && navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f] });
+        meld('Klaar! Je spullen zitten in het bestand.');
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(f); a.download = f.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        meld('Klaar! Het bestand staat bij je downloads.');
+      }
+      localStorage.setItem('games-bewaard', Date.now());
+      toonLaatst();
+    } catch(e) {
+      meld(e.name === 'AbortError' ? 'Niet bewaard.' : 'Bewaren is niet gelukt. Probeer het nog eens.');
+    }
+  });
+
+  let gekozen = null;
+  const invoer = $('reserve-bestand');
+  $('terug').addEventListener('click', () => { meld(''); invoer.value = ''; invoer.click(); });
+  invoer.addEventListener('change', async () => {
+    const f = invoer.files[0];
+    if (!f) return;
+    try { gekozen = await pakUit(f); }
+    catch(e) { gekozen = null; meld('Dit is geen geldig reservebestand, of het is beschadigd of aangepast. Er is niets veranderd.'); return; }
+    samenvatting($('van-nu'), 'Nu op dit toestel', lees());
+    samenvatting($('van-bestand'), 'Bestand van ' + wanneer(gekozen.op), gekozen.data);
+    stap(true);
+  });
+  $('toch-niet').addEventListener('click', () => { gekozen = null; stap(false); });
+  dlg.addEventListener('close', () => { gekozen = null; });
+  $('vervang').addEventListener('click', () => {
+    if (!gekozen) return;
+    const oud = lees();
+    try {
+      schrijf(gekozen.data);
+      // games die nog openstaan zien hieraan dat ze opnieuw moeten laden (zie version.js)
+      localStorage.setItem('games-teruggezet', Date.now());
+    } catch(e) {
+      try { schrijf(oud) } catch(e2) {}
+      stap(false); meld('Terugzetten is niet gelukt. Alles staat nog zoals het was.');
+      return;
+    }
+    try { sessionStorage.setItem('games-klaar', '1') } catch(e) {}
+    location.reload();
+  });
+
+  let net = false; try { net = sessionStorage.getItem('games-klaar'); sessionStorage.removeItem('games-klaar') } catch(e) {}
+  if (net) open('Gelukt! Al je spullen staan terug.');
+})();
 </script>
 </body>
 </html>

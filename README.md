@@ -45,6 +45,13 @@ wisselen van app; bij de eerste tik na het terugkomen (en bij het aanzetten van 
 `AudioContext` onder. Een game mag zijn `ac` dus gewoon bewaren, maar maak geluidsknopen (`createGain` enz.) per geluid
 opnieuw: bewaarde knopen horen bij de oude.
 
+## Reservebestand
+
+De knop "Mijn spullen" op de landingspagina bewaart alles wat in `localStorage` staat in één versleuteld bestand
+(`mijn-games-….games`) en zet het ook weer terug. Een nieuwe game gaat vanzelf mee, zolang die in `localStorage` bewaart.
+Oude bestanden moeten blijven werken: verander `SLEUTEL` en `KOP` in `index.html` niet, en laat een game die zijn
+opslag verandert ook de vorige vorm nog inlezen. De sleutel staat in de openbare code, dus het houdt alleen knoeien tegen.
+
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
