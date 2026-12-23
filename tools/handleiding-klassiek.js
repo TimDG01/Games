@@ -9,5 +9,4 @@ module.exports={
   blokken:`window.wake=()=>{};`,
   kevervanger:`window.paintItem=(g,k,x,y,r)=>{const p=POWERS[k];g.fillStyle=p.color;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#0b0f1d';g.font='600 '+r*1.2+'px Outfit, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(p.letter,x,y+r*.08);};`,
   raketschild:PIL+`window.slotKey=k=>pil(BONUS[k][0],BONUS[k][1]);`,
-  snake:`window.FRUITS=[''];`,
 };

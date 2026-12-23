@@ -217,7 +217,7 @@ module.exports={
   },
 
   snake:async({p,open,wacht,knip})=>{
-    await open();await p.evaluate(()=>{$('go').click();state='pause';snake=[];for(let x=9;x>=3;x--)snake.push({x,y:8});for(let y=9;y<=11;y++)snake.push({x:3,y});tailWas={x:3,y:12};food={x:13,y:8,type:FRUITS[0]};});await wacht(300);
+    await open();await p.evaluate(()=>{$('go').click();state='pause';snake=[];for(let x=9;x>=3;x--)snake.push({x,y:8});for(let y=9;y<=11;y++)snake.push({x:3,y});tailWas={x:3,y:12};food={x:13,y:8,type:'sinaasappel'};});await wacht(300);
     const r=await p.evaluate(()=>{const s=Math.min(innerWidth,innerHeight);return[innerWidth,innerHeight]});await p.screenshot({path:'/tmp/w/snake-test.png'});
     await knip('eten',30,r[1]/2-20,330,170);
   },
