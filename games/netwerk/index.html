@@ -5,21 +5,20 @@
 <title>Netwerk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
-/* Layout: titel en tijd bovenaan, voortgang, speelveld in het midden, knoppen onderaan, panelen erover */
-:root{
-  --bg:#141a2e; --pcb:#0c4636; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
-  --off:#4b557a; --tile:#191f37; --tile-on:#222a49; --line:#232b4a;
-  --display:'Bungee', Impact, 'Arial Black', sans-serif;
-  --body:'Outfit', system-ui, -apple-system, sans-serif;
-  --cell:40px;
-  color-scheme:dark;
-}
+/* Layout: titel en tijd bovenaan, voortgang, speelveld in het midden, knoppen onderaan, panelen erover.
+   Eerst wat beide lay-outs delen, daarna stijl-mooi en stijl-licht; de andere van de twee gaat er meteen uit.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
+:root{--bg:#141a2e;--bg-deep:#0b0f1d;--fg:#f4f0e6;--muted:#9097b5;--accent:#ffb347;--panel:#1d2440;--off:#4b557a;--tile:#191f37;--tile-on:#222a49;--line:#232b4a;
+  --display:'Bungee', Impact, 'Arial Black', sans-serif;--body:'Outfit', system-ui, -apple-system, sans-serif;--cell:40px;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{background:var(--pcb);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit;color:inherit}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;gap:12px;
   padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
 #wrap > *{width:100%;max-width:560px}
 .top{display:flex;align-items:center;gap:10px}
@@ -31,8 +30,7 @@ button{font-family:inherit;color:inherit}
 .title{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}
 .title b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1;letter-spacing:.5px}
 .title span{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
-.clock{height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;
-  font-family:var(--display);font-size:16px;font-variant-numeric:tabular-nums}
+.clock{height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:16px;font-variant-numeric:tabular-nums}
 .top .sndbtn{width:44px;height:44px}
 .status{padding:12px 16px;display:flex;flex-direction:column;gap:9px}
 .status .row{display:flex;align-items:baseline;justify-content:space-between}
@@ -43,8 +41,7 @@ button{font-family:inherit;color:inherit}
 .meter{height:8px;overflow:hidden}
 .meter div{height:100%;width:0;transition:width .25s}
 .bar{display:flex;align-items:center;gap:10px}
-.bar button{flex:1;min-width:0;height:56px;border:0;font-size:13px;font-weight:600;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.bar button{flex:1;min-width:0;height:56px;border:0;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .bar button[hidden]{display:none}
 .bar button b{font-weight:600}
 #hint b i{font-style:normal}
@@ -52,57 +49,23 @@ button{font-family:inherit;color:inherit}
 .moves{flex:none;width:68px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .moves b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1}
 .moves span{font-size:11px;margin-top:3px}
-/* Achter alles ligt één groene printplaat (#bg, één keer getekend). Kop, voortgang en knoppen zijn onderdelen op die plaat:
-   zwarte druktoetsen en donkere venstertjes van glas. Het speelveld is een metalen frame met draaischijfjes (canvas #cv),
-   de lopende lichtpulsen liggen in een eigen laag erboven (#fx). Licht komt overal van linksboven. */
-#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.title b,.title span{text-shadow:0 1px 2px #041a13,0 0 5px #062a1f}
-.title span{color:#d3e6da}
-.home,.top .sndbtn,.bar button{color:var(--fg);border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
-  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
-.top .sndbtn{border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
-  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
-.home:active,.top .sndbtn:active,.bar button:active:not(:disabled){transform:translateY(2px);
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 0 1px #0a0f0e,0 1px 0 1px #080c0b}
-.clock,.status,.moves{border:0;background:linear-gradient(118deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 34%,transparent 34.5%),#08110f;
-  box-shadow:inset 0 2px 6px #000,0 0 0 2px #2b3532,0 0 0 3px #0a0f0e,-1px -1px 0 3px rgba(255,255,255,.16),3px 6px 9px 2px rgba(0,14,9,.55)}
-.clock,.moves{border-radius:7px}
-.status{border-radius:9px}
-.clock span,.moves b{color:#ffc877}
-.status .row span,.status .row b small,.moves span{color:#a9bdb2}
-.status .row b i{color:#ffc877}
-/* de voortgang is een rij ledjes */
-.meter{border-radius:2px;background:repeating-linear-gradient(90deg,#24322e 0 7px,transparent 7px 10px)}
-.meter div{border-radius:0;background:linear-gradient(rgba(255,255,255,.5),transparent 45%),repeating-linear-gradient(90deg,#ffb347 0 7px,transparent 7px 10px);
-  background-blend-mode:normal;-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
-.bar button:disabled{opacity:1;color:#8d9995}
-#hint b i{color:#ffc877}
-.bar button:disabled b i{color:inherit}
 .stage{flex:1 1 0;min-height:0;display:grid;place-items:center}
-#board{position:relative;display:grid;gap:3px;padding:10px;border:1px solid transparent;touch-action:none}
-#board canvas{position:absolute;pointer-events:none}
-/* een tegel is alleen de knop (aanraken, focus, voorlezen); buizen en apparaten tekent het canvas eronder */
-.t{position:relative;width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:calc(var(--cell) * .16);background:none;cursor:pointer}
+#board{display:grid;gap:3px;padding:10px;touch-action:none}
+.t{position:relative;width:var(--cell);height:var(--cell);padding:0;border:0;cursor:pointer}
 .t:focus-visible{outline:3px solid var(--fg);outline-offset:1px;z-index:2}
-@media (hover:hover){.t:hover{background:rgba(255,255,255,.07)}}
-.t.flash{animation:flash .9s ease-out}
-@keyframes flash{25%{background:rgba(90,175,255,.55);box-shadow:0 0 0 4px rgba(108,182,255,.7)}}
 .clock.plus{animation:plus .9s ease-out}
-@keyframes plus{30%{background-color:#7a2a1c}}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-
-.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(11,15,29,.7);max-width:none!important;overflow:auto}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding:16px;background:rgba(11,15,29,.7);max-width:none!important;overflow:auto}
 .overlay[hidden]{display:none}
-.panel{background:var(--panel);border-radius:28px;padding:24px 20px 20px;max-width:380px;width:100%;
-  display:flex;flex-direction:column;align-items:stretch;gap:14px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.panel{background:var(--panel);border-radius:28px;padding:24px 20px 20px;max-width:380px;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:14px;
+  text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .panel h1{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margin:0;letter-spacing:1px}
 .panel h2{font-family:var(--display);font-weight:400;font-size:28px;line-height:1;margin:0}
 .panel p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
-.logo{align-self:center;width:256px;height:auto;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.logo{align-self:center}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .levels{display:flex;flex-direction:column;gap:8px}
-.levels button{min-height:58px;padding:8px 14px;border-radius:16px;border:2px solid transparent;background:var(--bg);
-  display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
+.levels button{min-height:58px;padding:8px 14px;border-radius:16px;border:2px solid transparent;background:var(--bg);display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
 .levels .dot{width:18px;height:18px;flex:none;border-radius:99px;border:2px solid var(--off);display:grid;place-items:center}
 .levels .dot::after{content:'';width:8px;height:8px;border-radius:99px}
 .levels .nm{flex:1;display:flex;flex-direction:column;gap:1px}
@@ -114,8 +77,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .levels button[aria-checked="true"]{border-color:var(--accent);background:var(--tile-on)}
 .levels button[aria-checked="true"] .dot{border-color:var(--accent)}
 .levels button[aria-checked="true"] .dot::after{background:var(--accent)}
-.go{font-family:var(--display);font-size:20px;letter-spacing:1px;color:var(--bg);background:var(--accent);border:0;border-radius:18px;
-  height:58px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
+.go{font-family:var(--display);font-size:20px;letter-spacing:1px;color:var(--bg);background:var(--accent);border:0;border-radius:18px;height:58px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 .panel > button.link{font-size:15px;font-weight:600;background:none;border:0;padding:10px;cursor:pointer}
 .panel > button.link[hidden]{display:none}
@@ -127,11 +89,9 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .stats b{font-family:var(--display);font-weight:400;font-size:18px}
 .stats .new{border-color:var(--accent)}
 .stats .new span{color:var(--accent);font-weight:600}
-
 /* past een paneel niet op het scherm, dan maakt squeeze() het compacter (.tight) en zo nodig nog compacter (.tighter);
    de games blokkeren scrollen, dus alles moet passen */
 .tight .panel{gap:10px;padding:18px 16px 16px}
-.tight .logo{width:160px}
 .tight .panel h1{font-size:30px}
 .tight .panel h2{font-size:24px}
 .tight .panel p{font-size:14px;line-height:1.35}
@@ -142,7 +102,6 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .tight .check{width:48px;height:48px;border-radius:16px}
 .tight .stats div{padding:8px 4px}
 .tighter .logo,.tighter .check{display:none}
-@media (orientation:portrait) and (min-height:600px){.tighter .logo{display:block;width:100px}}
 .tighter .panel > button.link{padding:6px}
 @media (max-height:360px){
   .overlay.tighter{padding:10px}
@@ -174,6 +133,99 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   #start .levels{grid-column:2;grid-row:1 / span 7;align-self:center}
 }
 </style>
+<style id="stijl-mooi">
+/* ---- mooi: een groene printplaat met glazen buizen, schermpjes en een server ---- */
+:root{--pcb:#0c4636}
+html,body{background:var(--pcb)}
+/* Achter alles ligt één groene printplaat (#bg, één keer getekend). Kop, voortgang en knoppen zijn onderdelen op die plaat:
+   zwarte druktoetsen en donkere venstertjes van glas. Het speelveld is een metalen frame met draaischijfjes (canvas #cv),
+   de lopende lichtpulsen liggen in een eigen laag erboven (#fx). Licht komt overal van linksboven. */
+#bg{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+.title b,.title span{text-shadow:0 1px 2px #041a13,0 0 5px #062a1f}
+.title span{color:#d3e6da}
+.home,.top .sndbtn,.bar button{color:var(--fg);border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
+.top .sndbtn{border-radius:9px;background:linear-gradient(150deg,#39423f,#1a201f 60%,#121716);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0a0f0e,1px 3px 0 1px #080c0b,3px 7px 9px rgba(0,14,9,.6)}
+.home:active,.top .sndbtn:active,.bar button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 0 1px #0a0f0e,0 1px 0 1px #080c0b}
+.clock,.status,.moves{border:0;background:linear-gradient(118deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 34%,transparent 34.5%),#08110f;
+  box-shadow:inset 0 2px 6px #000,0 0 0 2px #2b3532,0 0 0 3px #0a0f0e,-1px -1px 0 3px rgba(255,255,255,.16),3px 6px 9px 2px rgba(0,14,9,.55)}
+.clock,.moves{border-radius:7px}
+.status{border-radius:9px}
+.clock span,.moves b{color:#ffc877}
+.status .row span,.status .row b small,.moves span{color:#a9bdb2}
+.status .row b i{color:#ffc877}
+/* de voortgang is een rij ledjes */
+.meter{border-radius:2px;background:repeating-linear-gradient(90deg,#24322e 0 7px,transparent 7px 10px)}
+.meter div{border-radius:0;background:linear-gradient(rgba(255,255,255,.5),transparent 45%),repeating-linear-gradient(90deg,#ffb347 0 7px,transparent 7px 10px);
+  background-blend-mode:normal;-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);
+  mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
+.bar button:disabled{opacity:1;color:#8d9995}
+#hint b i{color:#ffc877}
+.bar button:disabled b i{color:inherit}
+#board{position:relative;border:1px solid transparent}
+#board canvas{position:absolute;pointer-events:none}
+/* een tegel is alleen de knop (aanraken, focus, voorlezen); buizen en apparaten tekent het canvas eronder */
+.t{border-radius:calc(var(--cell) * .16);background:none}
+@media (hover:hover){
+  .t:hover{background:rgba(255,255,255,.07)}
+}
+.t.flash{animation:flash .9s ease-out}
+@keyframes flash{25%{background:rgba(90,175,255,.55);box-shadow:0 0 0 4px rgba(108,182,255,.7)}}
+@keyframes plus{30%{background-color:#7a2a1c}}
+.logo{width:256px;height:auto;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.tight .logo{width:160px}
+@media (orientation:portrait) and (min-height:600px){
+  .tighter .logo{display:block;width:100px}
+}
+</style>
+<style id="stijl-licht">
+/* ---- licht: vlakke kleuren, elke tegel is een klein svg-plaatje en er wordt niets op een canvas getekend ---- */
+html,body{background:var(--bg)}
+.home{border-radius:14px;background:var(--panel);color:var(--fg)}
+.clock svg{stroke:#9097b5}
+.clock{border-radius:14px;background:var(--panel)}
+.top .sndbtn{border-radius:14px;background:var(--panel)}
+.status{border-radius:16px;background:var(--panel)}
+.meter{border-radius:99px;background:#10152a}
+.meter div{border-radius:99px;background:var(--accent)}
+.bar button{border-radius:16px;background:var(--panel)}
+#hint b i{color:var(--accent)}
+.bar button:disabled{opacity:.45}
+.moves{border-radius:16px;border:1px solid var(--line)}
+.moves span{color:var(--muted)}
+#board{border-radius:20px;background:var(--bg-deep);border:1px solid var(--line)}
+.t{border-radius:calc(var(--cell) * .22);background:var(--tile);color:var(--off);transition:background .2s}
+.t.flash{animation:flash .8s ease-out}
+.logo{width:120px;height:120px}
+.tight .logo{width:64px;height:64px}
+.t.on{background:var(--tile-on);color:var(--accent)}
+.t svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.t .p{transition:transform .14s ease-out}
+.t .p path{fill:none;stroke:currentColor;stroke-width:7}
+.t .p circle{fill:currentColor}
+.t.on .p{filter:drop-shadow(0 0 4px rgba(255,179,71,.6))}
+.mon{fill:var(--bg);stroke:currentColor;stroke-width:3}
+.scr{fill:#2b3352;transition:fill .2s}
+.t.on .scr{fill:var(--accent)}
+.srv{fill:var(--accent)}
+.srvl{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+/* vastgezette tegel: rand en een slotje in de hoek */
+.t.lock{box-shadow:inset 0 0 0 2px #46507a}
+.t.lock::after{content:'';position:absolute;right:calc(var(--cell) * .08);top:calc(var(--cell) * .08);width:calc(var(--cell) * .14);height:calc(var(--cell) * .14);
+  border-radius:2px;background:var(--muted)}
+.t.on.lock::after{background:var(--accent)}
+/* door een hint vastgezet: rond blauw stipje, en even oplichten */
+.t.hint::after{border-radius:99px;background:#6cb6ff!important}
+@keyframes flash{30%{background:#2d4a78}}
+@keyframes plus{30%{background:#5a2f3a}}
+.done .t.on{animation:glow .7s ease-out}
+@keyframes glow{50%{background:#3a3550}}
+@media (max-height:600px) and (orientation:portrait){
+  #start .panel{padding-top:12px;padding-bottom:10px}
+}
+</style>
+<script>document.getElementById(licht?'stijl-mooi':'stijl-licht').remove();</script>
 </head><body>
 
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -219,6 +271,21 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <div class="overlay" id="start">
     <div class="panel">
       <canvas class="logo" id="hero" aria-hidden="true"></canvas>
+      <svg class="logo" id="logo" viewBox="0 0 176 176" aria-hidden="true">
+        <rect width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" width="56" height="56" rx="14" fill="#141a2e"/><rect x="120" width="56" height="56" rx="14" fill="#141a2e"/>
+        <rect y="60" width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" y="60" width="56" height="56" rx="14" fill="#222a49"/><rect x="120" y="60" width="56" height="56" rx="14" fill="#141a2e"/>
+        <rect y="120" width="56" height="56" rx="14" fill="#141a2e"/><rect x="60" y="120" width="56" height="56" rx="14" fill="#141a2e"/><rect x="120" y="120" width="56" height="56" rx="14" fill="#141a2e"/>
+        <g stroke="#ffb347" stroke-width="9" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 6px rgba(255,179,71,.6))">
+          <path d="M88 88H28V28"/><path d="M88 88V148H148"/><path d="M88 88H148V28"/>
+        </g>
+        <path d="M28 148V120" stroke="#4b557a" stroke-width="9" stroke-linecap="round"/>
+        <rect x="72" y="72" width="32" height="32" rx="10" fill="#ffb347"/>
+        <path d="M80 82h16M80 88h16M80 94h16" stroke="#141a2e" stroke-width="2.8" stroke-linecap="round"/>
+        <g fill="#141a2e" stroke="#ffb347" stroke-width="3.5"><rect x="15" y="16" width="26" height="20" rx="5"/><rect x="135" y="16" width="26" height="20" rx="5"/><rect x="135" y="136" width="26" height="20" rx="5"/></g>
+        <g fill="#ffb347"><rect x="20" y="21" width="16" height="10" rx="2"/><rect x="140" y="21" width="16" height="10" rx="2"/><rect x="140" y="141" width="16" height="10" rx="2"/></g>
+        <rect x="15" y="136" width="26" height="20" rx="5" fill="#141a2e" stroke="#4b557a" stroke-width="3.5"/>
+        <rect x="20" y="141" width="16" height="10" rx="2" fill="#2b3352"/>
+      </svg>
       <h1>NETWERK</h1>
       <p>Draai de buizen tot elke computer verbonden is met de server.</p>
       <div class="levels" id="levels" role="radiogroup" aria-label="Moeilijkheid"></div>
@@ -244,9 +311,11 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.66"></script>
+<script src="../../version.js?v=13.67"></script>
 <script>
 const $=id=>document.getElementById(id);
+if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
+else $('logo').remove();
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 /* moeilijkheid: kolommen × rijen (staand scherm); bij expert lopen de randen door naar de overkant */
@@ -335,14 +404,244 @@ function online(){
   return {on,total,lit,all:lit===total};
 }
 
+const kind=i=>i===server?'Server':deg(sol[i])===1?'Computer':'Buis';
+
+function fit(){
+  if(!cols)return;
+  const st=$('stage'),gap=3,pad=22;
+  const availW=Math.min(st.clientWidth,620)-pad, availH=st.clientHeight-pad;
+  const size=Math.floor(Math.min((availW-(cols-1)*gap)/cols,(availH-(rows-1)*gap)/rows,72));
+  document.documentElement.style.setProperty('--cell',Math.max(22,size)+'px');
+  $('board').style.gridTemplateColumns=`repeat(${cols},var(--cell))`;
+  beeld.maat(Math.max(22,size));
+}
+addEventListener('resize',()=>{fit();squeeze();});
+
+// een open paneel dat niet past wordt stap voor stap compacter
+function squeeze(){
+  document.querySelectorAll('.overlay:not([hidden])').forEach(o=>{
+    // niet scrollHeight: een gecentreerd paneel dat te hoog is steekt ook boven uit, en dat telt daar niet mee
+    const cs=getComputedStyle(o),room=()=>o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    o.classList.remove('tight','tighter');
+    // eerst krimpen we al als het paneel de knoppen bovenaan zou raken
+    for(const c of['tight','tighter'])if(o.querySelector('.panel').offsetHeight>room()-(!licht&&c==='tight'&&innerHeight>innerWidth?90:0))o.classList.add(c);
+  });
+}
+try{document.fonts.ready.then(()=>{fit();squeeze();})}catch(e){}
+
+function reset(){
+  [cols,rows]=dims();wrap=LEVELS[level].wrap;
+  clearTimeout(overTimer);clearInterval(timer);timer=null;elapsed=0;moves=0;history=[];state='ready';
+  generate();locked=sol.map(()=>false);hinted=sol.map(()=>false);
+  hintsLeft=LEVELS[level].hints;hintsUsed=0;$('hint').hidden=!hintsLeft;
+  const b=$('board');b.innerHTML='';b.classList.remove('done');cells=[];beeld.nieuw();
+  for(let i=0;i<sol.length;i++){
+    const t=document.createElement('button');t.type='button';t.className='t';t.dataset.i=i;t.setAttribute('role','gridcell');
+    beeld.tegel(t,i);b.appendChild(t);cells.push(t);
+  }
+  $('lvl').textContent=LEVELS[level].name+' · '+cols+' × '+rows;
+  $('time').textContent='0:00';
+  draw(true);fit();
+}
+
+function draw(fresh){
+  const o=online();
+  cells.forEach((t,i)=>{
+    t.classList.toggle('on',o.on[i]);t.classList.toggle('lock',locked[i]);t.classList.toggle('hint',hinted[i]);
+    t.setAttribute('aria-label',kind(i)+', rij '+(Math.floor(i/cols)+1)+' kolom '+(i%cols+1)+(o.on[i]?', verbonden':'')+(hinted[i]?', vast door hint':locked[i]?', vast':''));
+  });
+  $('lit').textContent=o.lit;$('total').textContent=o.total;
+  $('meter').style.width=(o.total?o.lit/o.total*100:0)+'%';
+  $('moves').textContent=moves;
+  $('undo').disabled=!history.length||state!=='play';
+  $('hintn').textContent=hintsLeft;$('hint').disabled=!hintsLeft||state==='over';
+  $('hint').setAttribute('aria-label','Hint, nog '+hintsLeft+', kost '+PENALTY+' seconden');
+  beeld.stand(o.on,fresh);
+  return o;
+}
+
+// de getoonde tijd is de speeltijd plus de straf voor hints
+const total=()=>elapsed+hintsUsed*PENALTY;
+function tick(){elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=fmt(total());}
+function run(){t0=performance.now()-elapsed*1000;clearInterval(timer);timer=setInterval(tick,250);}
+
+function spin(i){
+  if(state!=='ready'&&state!=='play')return;
+  if(locked[i]){beep(180,0.06,'square',0.05);return;}
+  if(state==='ready'){state='play';run();}
+  rot[i]++;moves++;history.push(i);
+  const before=+$('lit').textContent,o=draw();
+  beep(o.lit>before?660:420,0.04);
+  if(o.all)win();
+}
+
+function toggleLock(i){
+  if(state!=='ready'&&state!=='play')return;
+  if(hinted[i]){beep(180,0.06,'square',0.05);return;}
+  locked[i]=!locked[i];draw();beep(locked[i]?760:380,0.05);
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+}
+
+function undo(){
+  if(state!=='play'||!history.length)return;
+  const i=history.pop();rot[i]--;moves--;draw();beep(340,0.04);
+}
+
+// hint: eerst een tegel die je zelf verkeerd hebt vastgezet, dan een verkeerde tegel waar het verlichte deel naartoe wijst,
+// anders een willekeurige verkeerde tegel. Die draait in de stand van de oplossing en blijft vast staan.
+function hint(){
+  if((state!=='ready'&&state!=='play')||!hintsLeft)return;
+  const wrong=[],on=online().on;
+  sol.forEach((v,i)=>{if(mask(i)!==v)wrong.push(i)});
+  const near=wrong.filter(i=>[0,1,2,3].some(d=>sol[i]>>d&1&&on[nbr(i,d)]));
+  // het best: het verlichte deel wijst al naar deze tegel, dus goed draaien laat meteen meer oplichten
+  const grows=near.filter(i=>[0,1,2,3].some(d=>{const j=nbr(i,d);return sol[i]>>d&1&&on[j]&&mask(j)>>(d+2)%4&1}));
+  const pool=[wrong.filter(i=>locked[i]),wrong.filter(i=>i===server),grows,near,wrong].find(a=>a.length);
+  if(!pool)return;
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  while(mask(i)!==sol[i])rot[i]++;
+  locked[i]=hinted[i]=true;history=history.filter(j=>j!==i);
+  hintsLeft--;hintsUsed++;
+  if(state==='ready'){state='play';run();}
+  tick();
+  const c=$('time').parentNode;c.classList.remove('plus');void c.offsetWidth;c.classList.add('plus');
+  cells[i].classList.remove('flash');void cells[i].offsetWidth;cells[i].classList.add('flash');
+  beep(880,0.08);
+  if(draw().all)win();
+}
+
+function win(){
+  state='over';clearInterval(timer);timer=null;tick();
+  $('undo').disabled=true;
+  beeld.feest();
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),k*110));
+  const score=total(),rec=!best||score<best;
+  if(rec){best=score;try{localStorage.setItem(bestKey(level),best)}catch(e){}}
+  $('overmsg').textContent=$('total').textContent+' computers verbonden met de server · '+LEVELS[level].name+
+    (hintsUsed?' · '+hintsUsed+(hintsUsed===1?' hint':' hints')+' (+'+hintsUsed*PENALTY+' s)':'');
+  $('ftime').textContent=fmt(score);$('fmoves').textContent=moves;
+  $('frecbox').classList.toggle('new',rec);
+  $('freclabel').textContent=rec?'Nieuw record':'Record';
+  $('frec').textContent=fmt(best);
+  overTimer=setTimeout(()=>{$('over').hidden=false;squeeze();$('again').focus();},900);
+}
+
+// keuzelijst met moeilijkheden en hun record
+function drawLevels(){
+  const box=$('levels');box.innerHTML='';
+  for(const [id,L] of Object.entries(LEVELS)){
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',id===picked);
+    const r=readBest(id);
+    b.innerHTML=`<span class="dot"></span><span class="nm"><b></b><span></span></span><span class="rec"><span>Record</span><b>${r?fmt(r):'–'}</b></span>`;
+    b.querySelector('.nm b').textContent=L.name;b.querySelector('.nm span').textContent=L.info+' · '+(L.hints?L.hints+' hints':'geen hints');
+    b.addEventListener('click',()=>{picked=id;drawLevels();});
+    box.appendChild(b);
+  }
+}
+
+function openMenu(){
+  if(state==='play'){clearInterval(timer);timer=null;tick();}
+  picked=level;drawLevels();
+  $('resume').hidden=state!=='play';
+  $('over').hidden=true;$('start').hidden=false;squeeze();$('go').focus();
+}
+function start(){
+  level=picked;try{localStorage.setItem('netwerk-level',level)}catch(e){}
+  best=readBest(level);
+  $('start').hidden=true;$('over').hidden=true;reset();
+}
+
+// tikken en lang indrukken
+let press=null;
+const board=$('board');
+// Safari zelf niets laten doen met aanrakingen op het veld (geen zoom bij dubbel tikken, geen menu bij lang drukken).
+// Het spel gebruikt pointer-events, die blijven gewoon werken.
+board.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+board.addEventListener('dblclick',e=>e.preventDefault());
+board.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.t');if(!t||e.button===2)return;
+  const i=+t.dataset.i;
+  press={i,x:e.clientX,y:e.clientY,long:false,
+    t:setTimeout(()=>{if(press&&press.i===i){press.long=true;toggleLock(i);}},380)};
+});
+board.addEventListener('pointermove',e=>{
+  if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){clearTimeout(press.t);press=null;}
+});
+board.addEventListener('pointerup',()=>{
+  if(!press)return;clearTimeout(press.t);
+  const p=press;press=null;
+  if(!p.long)spin(p.i);
+});
+board.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.t);press=null;}});
+board.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const t=e.target.closest('.t');
+  if(t&&e.pointerType!=='touch'&&!(press&&press.long))toggleLock(+t.dataset.i);
+});
+// toetsenbord: Enter of spatie draait, L zet vast, pijltjes verplaatsen de focus
+board.addEventListener('keydown',e=>{
+  const t=e.target.closest('.t');if(!t)return;
+  const i=+t.dataset.i;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();spin(i);}
+  else if(e.key==='l'||e.key==='L'){e.preventDefault();toggleLock(i);}
+  else{
+    const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+    if(d===undefined)return;
+    e.preventDefault();const j=nbr(i,d);if(j>=0)cells[j].focus();
+  }
+});
+
+$('undo').addEventListener('click',undo);
+$('hint').addEventListener('click',hint);
+$('restart').addEventListener('click',()=>{$('over').hidden=true;best=readBest(level);reset();});
+$('menu').addEventListener('click',openMenu);
+$('go').addEventListener('click',start);
+$('resume').addEventListener('click',()=>{$('start').hidden=true;beeld.wek();if(state==='play')run();});
+$('again').addEventListener('click',()=>{picked=level;start();});
+$('change').addEventListener('click',openMenu);
+
+/* ---------- het beeld ----------
+   De regels zijn voor beide lay-outs dezelfde; het spel kent alleen dit:
+   nieuw()          er komt een nieuwe puzzel (het veld is leeg)
+   tegel(t,i)       vul de knop t van tegel i
+   maat(size)       de maat van een tegel is bekend of veranderd
+   stand(on,fresh)  er is gedraaid of vastgezet; on = welke tegels verbonden zijn, fresh = nieuwe puzzel
+   feest()          alles is verbonden
+   wek()            het startscherm gaat weg */
+const beeld=licht?lichtBeeld():mooiBeeld();
+best=readBest(level);drawLevels();reset();squeeze();
+
+function lichtBeeld(){
+  const niets=()=>{};
+  // de buis loopt net over de rand, zodat hij aansluit op de buurtegel over de tussenruimte heen
+  const SEG=['M21 21V-1.6','M21 21H43.6','M21 21V43.6','M21 21H-1.6'];
+  function tileHTML(i){
+    const v=sol[i];let d='';
+    for(let k=0;k<4;k++)if(v>>k&1)d+=SEG[k];
+    let h=`<svg class="p" viewBox="0 0 42 42" aria-hidden="true"><path d="${d}"/><circle cx="21" cy="21" r="3.5"/></svg>`;
+    if(i===server)h+='<svg viewBox="0 0 42 42" aria-hidden="true"><rect class="srv" x="7" y="7" width="28" height="28" rx="9"/><path class="srvl" d="M14 15.5h14M14 21h14M14 26.5h14"/></svg>';
+    else if(deg(v)===1)h+='<svg viewBox="0 0 42 42" aria-hidden="true"><rect class="mon" x="10" y="11" width="22" height="18" rx="4.5"/><rect class="scr" x="14.5" y="15.5" width="13" height="9" rx="2"/></svg>';
+    return h;
+  }
+  return {
+    nieuw:niets,maat:niets,wek:niets,
+    tegel(t,i){t.innerHTML=tileHTML(i);},
+    stand(){cells.forEach((t,i)=>{t.querySelector('.p').style.transform=`rotate(${rot[i]*90}deg)`;});},
+    feest(){$('board').classList.add('done');},
+  };
+}
+
+function mooiBeeld(){
 /* ---------- tekenwerk ----------
    Alles op het veld staat in eenheden van 1/42 tegel. Buizen, schermpjes en de server worden één keer per tegelmaat
-   als plaatje gemaakt; daarna is het alleen nog plaatjes leggen. Het veld wordt alleen hertekend als er iets verandert. */
+   als plaatje gemaakt; daarna is het alleen nog plaatjes leggen. Alleen de tegels waar iets verandert worden hertekend. */
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)');
 const TAU=Math.PI*2,M=16,GAP=3,BP=10;          // M: ruimte rond het veld voor schaduw en gloed
 const cv=document.createElement('canvas'),fx=document.createElement('canvas');
 cv.setAttribute('aria-hidden','true');fx.setAttribute('aria-hidden','true');
 let dpr=1,cell=40,S=1,art=null,artKey='',base=null,vis=[],flow=null,parts=[],raf=0,dirty=false,lastFx=0,wonAt=0;
+let was=[],vol=true,vuil=[];   // was: hoe elke tegel er nu bij staat; vol: alles hertekenen; vuil: waar de effecten van het vorige beeld staan
 
 function canvas(w,h,f){const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);f(c.getContext('2d'));return c;}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
@@ -442,15 +741,18 @@ function drawLock(g,hint){   // het slotje of het blauwe hintlampje, bovenop all
 const PAD=9;   // rand rond elk plaatje, in 1/42 tegel
 function makeArt(px){
   const k=px/42,size=(42+2*PAD)*k,un=f=>canvas(size,size,g=>{g.scale(k,k);g.translate(PAD,PAD);f(g,k);});
-  const A={px,size,off:[],on:[],glow:[]};
-  for(let m=1;m<16;m++){A.off[m]=un(g=>drawTube(g,m,false));A.on[m]=un(g=>drawTube(g,m,true));A.glow[m]=un(g=>drawGlow(g,m,k));}
+  // een buisvorm wordt pas getekend als hij op het veld ligt
+  const per=f=>{const c=[];return m=>c[m]||(c[m]=un((g,k)=>f(g,m,k)));};
+  const A={px,size,off:per((g,m)=>drawTube(g,m,false)),on:per((g,m)=>drawTube(g,m,true)),glow:per(drawGlow)};
   A.mon=un(g=>drawMon(g,false,0));A.monOn=[0,1,2,3].map(v=>un(g=>drawMon(g,true,v)));
   A.server=un(drawServer);
   A.locks=[un(g=>drawLock(g,false)),un(g=>drawLock(g,true))];
   A.rims=[un(g=>drawRim(g,false)),un(g=>drawRim(g,true)),un(g=>drawRim(g,true,true))];
   A.warm=un(g=>{g.fillStyle=rad(g,21,21,24,'rgba(255,160,60,.34)','rgba(255,130,30,.16)','rgba(255,120,20,0)');g.fillRect(-3,-3,48,48);});
   A.cool=un(g=>{g.fillStyle=rad(g,21,19,27,'rgba(150,240,255,.75)','rgba(80,200,235,.22)','rgba(60,190,230,0)');g.fillRect(-9,-9,60,60);});
-  A.pulse=un(g=>{g.fillStyle=rad(g,21,21,10,'#fff','rgba(255,240,190,.95)','rgba(255,190,90,.35)','rgba(255,150,40,0)');g.fillRect(9,9,24,24);});
+  // de puls is klein en beweegt veel: zonder de lege rand
+  A.po=Math.floor((PAD+9)*k)-1;A.pn=Math.ceil(24*k)+4;
+  A.pulse=canvas(A.pn,A.pn,g=>{g.translate(-A.po,-A.po);g.scale(k,k);g.translate(PAD,PAD);g.fillStyle=rad(g,21,21,10,'#fff','rgba(255,240,190,.95)','rgba(255,190,90,.35)','rgba(255,150,40,0)');g.fillRect(9,9,24,24);});
   return A;
 }
 /* het vaste deel van het veld: frame, bodem en de draaischijfjes */
@@ -505,8 +807,9 @@ function layoutArt(size){
     if(!art||art.px!==cell*dpr)art=makeArt(cell*dpr);
     artKey=key;base=makeBase();
     for(const c of[cv,fx]){c.width=base.width;c.height=base.height;c.style.cssText=`left:${-M}px;top:${-M}px;width:${base.width/dpr}px;height:${base.height/dpr}px`;}
+    vuil=[];
   }
-  dirty=true;kick();drawBg();
+  dirty=vol=true;kick();drawBg();
 }
 
 /* stroomrichting vanaf de server: diepte en de kant waar het licht binnenkomt */
@@ -524,6 +827,7 @@ function trace(){
 /* nieuwe stand: draaiing en licht lopen vanzelf naar hun doel; nieuw licht kruipt van de server af het net in */
 function show(on,fresh){
   const now=performance.now(),old=flow;flow=trace();
+  if(fresh)vol=true;
   if(fresh)vis=sol.map((v,i)=>({ang:rot[i],to:rot[i],a0:rot[i],ta:-1e9,lum:0,l0:0,want:0,tl:-1e9}));
   let near=1e9;vis.forEach((v,i)=>{if(on[i]&&!v.want)near=Math.min(near,flow.depth[i]);});
   vis.forEach((v,i)=>{
@@ -554,25 +858,38 @@ function step(now){
 }
 function paint(){
   const g=cv.getContext('2d'),n=art.size,h=n/2;
-  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);
+  // welke tegels zien er anders uit dan bij het vorige beeld? Een draaiend plaatje steekt met zijn hoeken verder uit
+  const vak=[],nu=vis.map((v,i)=>[v.ang,v.lum,rot[i],locked[i],hinted[i]].join());
+  if(!vol)vis.forEach((v,i)=>{if(nu[i]!==was[i]){const r=Math.ceil(h*1.42)+2;vak.push([Math.round(cx(i)*dpr)-r,Math.round(cy(i)*dpr)-r,2*r]);}});
+  if(!vol&&!vak.length)return;
+  const alles=vol||vak.length>vis.length/3;was=nu;vol=false;
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.save();
+  let lijst=vis.map((v,i)=>i);
+  if(!alles){
+    g.beginPath();vak.forEach(([x,y,b])=>g.rect(x,y,b,b));g.clip();
+    const r=Math.ceil(h*1.42)+2;
+    lijst=lijst.filter(i=>{const x=cx(i)*dpr,y=cy(i)*dpr;return vak.some(k=>x+r>k[0]&&x-r<k[0]+k[2]&&y+r>k[1]&&y-r<k[1]+k[2]);});
+  }
+  const elk=f=>lijst.forEach(i=>f(vis[i],i));
+  g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);
   const at=(img,i,a=1)=>{if(a>0){g.globalAlpha=a;g.drawImage(img,Math.round(cx(i)*dpr-h),Math.round(cy(i)*dpr-h));}};
   const spun=(img,i,v,a)=>{
     if(v.ang===v.to)return at(img,i,a);
     if(a<=0)return;
     g.globalAlpha=a;g.setTransform(1,0,0,1,cx(i)*dpr,cy(i)*dpr);g.rotate((v.ang-v.to)*Math.PI/2);g.drawImage(img,-h,-h);g.setTransform(1,0,0,1,0,0);
   };
-  vis.forEach((v,i)=>{at(art.warm,i,v.lum);if(locked[i])at(art.rims[hinted[i]?2:v.lum>.5?1:0],i);});
-  vis.forEach((v,i)=>{if(v.lum<1)spun(art.off[mask(i)],i,v,1);});
+  elk((v,i)=>{at(art.warm,i,v.lum);if(locked[i])at(art.rims[hinted[i]?2:v.lum>.5?1:0],i);});
+  elk((v,i)=>{if(v.lum<1)spun(art.off(mask(i)),i,v,1);});
   g.globalCompositeOperation='lighter';
-  vis.forEach((v,i)=>spun(art.glow[mask(i)],i,v,v.lum*.8));
+  elk((v,i)=>{if(v.lum>0)spun(art.glow(mask(i)),i,v,v.lum*.8);});
   g.globalCompositeOperation='source-over';
-  vis.forEach((v,i)=>spun(art.on[mask(i)],i,v,v.lum));
-  vis.forEach((v,i)=>{
+  elk((v,i)=>{if(v.lum>0)spun(art.on(mask(i)),i,v,v.lum);});
+  elk((v,i)=>{
     if(i===server)at(art.server,i);
     else if(deg(sol[i])===1){at(art.cool,i,v.lum*.55);at(art.mon,i);at(art.monOn[(i*7+(i>>2))%4],i,v.lum);}
     if(locked[i])at(art.locks[hinted[i]?1:0],i);
   });
-  g.globalAlpha=1;
+  g.restore();
 }
 /* vonkjes als een computer aangaat of alles online is */
 function burst(i,t,n){
@@ -588,17 +905,21 @@ function spot(i,a,b,u){   // plek van een puls: a = kant van binnenkomst, b = ui
   return[21+(E[0]-21)*k,21+(E[1]-21)*k];
 }
 function effects(now){
-  const g=fx.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,fx.width,fx.height);
+  const g=fx.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  // alleen wissen waar bij het vorige beeld iets stond
+  vuil.forEach(v=>g.clearRect(v[0],v[1],v[2],v[2]));vuil=[];
+  const plek=(x,y,b)=>vuil.push([Math.floor(x)-1,Math.floor(y)-1,Math.ceil(b)+3]);
   if(calm()||!flow)return;
   g.globalCompositeOperation='lighter';
   const n=art.size,h=n/2,period=wonAt?3:5,head=now*(wonAt?.0085:.0052);
-  const pulse=(i,x,y,a)=>{g.globalAlpha=a;g.drawImage(art.pulse,(cx(i)-cell/2+x*S)*dpr-h,(cy(i)-cell/2+y*S)*dpr-h);};
+  const leg=(img,x,y,a)=>{g.globalAlpha=a;g.drawImage(img,x,y);plek(x,y,img.width);};
+  const pulse=(i,x,y,a)=>leg(art.pulse,(cx(i)-cell/2+x*S)*dpr-h+art.po,(cy(i)-cell/2+y*S)*dpr-h+art.po,a);
   vis.forEach((v,i)=>{
     if(v.lum<.9||flow.depth[i]<0||v.ang!==v.to)return;
     const dead=deg(sol[i])===1&&i!==server;
     for(let k=0;k<4;k++){                               // kop en staart
       const u=(((head-flow.depth[i]-k*.14)%period)+period)%period;
-      if(dead&&!k&&u>.3&&u<1.5){g.globalAlpha=.4*(1.5-u)/1.2;g.drawImage(art.cool,cx(i)*dpr-h,cy(i)*dpr-h);}
+      if(dead&&!k&&u>.3&&u<1.5)leg(art.cool,cx(i)*dpr-h,cy(i)*dpr-h,.4*(1.5-u)/1.2);
       if(u>=1)continue;
       const a=[1,.6,.35,.16][k];
       if(i===server){if(u>.86)for(let d=0;d<4;d++)if(flow.kids[i]>>d&1)pulse(i,...spot(i,(d+2)%4,d,u),a);}
@@ -612,14 +933,15 @@ function effects(now){
   });
   // knipperende ledjes op de server
   const tik=Math.floor(now/170),sx=cx(server)-cell/2,sy=cy(server)-cell/2;g.globalAlpha=1;
-  g.scale(dpr,dpr);
+  g.scale(dpr,dpr);plek(sx*dpr,sy*dpr,cell*dpr);
   LED.forEach(([x,y],k)=>{if((tik*7+k*k*5+(tik>>2)*k)%5<3)dot(g,sx+(x-1.4)*S,sy+(y-1.9+(k>>1)*.2)*S,1.5*S,k%2?'#4dff8b':'#ffc14d');});
   parts=parts.filter(p=>now<p.t+p.life);
   for(const p of parts){
     const t=now-p.t;if(t<0)continue;
     const q=t/p.life;g.globalAlpha=1-q;
+    const r=p.ring?cell*.92+3:3,x=p.ring?p.x:p.x+p.vx*t,y=p.ring?p.y:p.y+p.vy*t+t*t*.00012;plek((x-r)*dpr,(y-r)*dpr,2*r*dpr);
     if(p.ring){g.strokeStyle='#a8f2ff';g.lineWidth=2.5*(1-q)+.4;g.beginPath();g.arc(p.x,p.y,cell*(.42+.5*Math.sqrt(q)),0,TAU);g.stroke();}
-    else dot(g,p.x+p.vx*t,p.y+p.vy*t+t*t*.00012,1.9*(1-q*.6),p.c);
+    else dot(g,x,y,1.9*(1-q*.6),p.c);
   }
   g.globalCompositeOperation='source-over';
 }
@@ -640,7 +962,7 @@ function drawBg(){
   const W=innerWidth,H=innerHeight,c=$('bg');
   const box=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]};
   const B=box($('board')),solid=[...document.querySelectorAll('.home,.title,.clock,.top .sndbtn,.status,.bar > *:not([hidden])')].map(box).filter(r=>r[2]);
-  const key=[W,H,dpr,...B,...solid.flat()].map(Math.round).join();
+  const key=[W,H,dpr,...B,...[].concat(...solid)].map(Math.round).join();
   if(key===bgKey)return;bgKey=key;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d'),R=seeded(31);g.scale(dpr,dpr);
   g.fillStyle='#0c4636';g.fillRect(0,0,W,H);
@@ -754,216 +1076,26 @@ function drawHero(){
   g.restore();rr(g,1,1,w-2,h-2,7);g.lineWidth=2;g.strokeStyle='#7d8a86';g.stroke();
 }
 
-const kind=i=>i===server?'Server':deg(sol[i])===1?'Computer':'Buis';
-
-function fit(){
-  if(!cols)return;
-  const st=$('stage'),gap=3,pad=22;
-  const availW=Math.min(st.clientWidth,620)-pad, availH=st.clientHeight-pad;
-  const size=Math.floor(Math.min((availW-(cols-1)*gap)/cols,(availH-(rows-1)*gap)/rows,72));
-  document.documentElement.style.setProperty('--cell',Math.max(22,size)+'px');
-  $('board').style.gridTemplateColumns=`repeat(${cols},var(--cell))`;
-  layoutArt(Math.max(22,size));
-}
-addEventListener('resize',()=>{fit();squeeze();});
-
-// een open paneel dat niet past wordt stap voor stap compacter
-function squeeze(){
-  document.querySelectorAll('.overlay:not([hidden])').forEach(o=>{
-    // niet scrollHeight: een gecentreerd paneel dat te hoog is steekt ook boven uit, en dat telt daar niet mee
-    const cs=getComputedStyle(o),room=()=>o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-    o.classList.remove('tight','tighter');
-    // eerst krimpen we al als het paneel de knoppen bovenaan zou raken
-    for(const c of['tight','tighter'])if(o.querySelector('.panel').offsetHeight>room()-(c==='tight'&&innerHeight>innerWidth?90:0))o.classList.add(c);
-  });
-}
-try{document.fonts.ready.then(()=>{fit();squeeze();})}catch(e){}
-
-function reset(){
-  [cols,rows]=dims();wrap=LEVELS[level].wrap;
-  clearTimeout(overTimer);clearInterval(timer);timer=null;elapsed=0;moves=0;history=[];state='ready';
-  generate();locked=sol.map(()=>false);hinted=sol.map(()=>false);
-  hintsLeft=LEVELS[level].hints;hintsUsed=0;$('hint').hidden=!hintsLeft;
-  const b=$('board');b.innerHTML='';b.append(cv,fx);cells=[];wonAt=0;parts=[];
-  for(let i=0;i<sol.length;i++){
-    const t=document.createElement('button');t.type='button';t.className='t';t.dataset.i=i;t.setAttribute('role','gridcell');
-    b.appendChild(t);cells.push(t);
-  }
-  $('lvl').textContent=LEVELS[level].name+' · '+cols+' × '+rows;
-  $('time').textContent='0:00';
-  draw(true);fit();
-}
-
-function draw(fresh){
-  const o=online();
-  cells.forEach((t,i)=>{
-    t.classList.toggle('on',o.on[i]);t.classList.toggle('lock',locked[i]);t.classList.toggle('hint',hinted[i]);
-    t.setAttribute('aria-label',kind(i)+', rij '+(Math.floor(i/cols)+1)+' kolom '+(i%cols+1)+(o.on[i]?', verbonden':'')+(hinted[i]?', vast door hint':locked[i]?', vast':''));
-  });
-  $('lit').textContent=o.lit;$('total').textContent=o.total;
-  $('meter').style.width=(o.total?o.lit/o.total*100:0)+'%';
-  $('moves').textContent=moves;
-  $('undo').disabled=!history.length||state!=='play';
-  $('hintn').textContent=hintsLeft;$('hint').disabled=!hintsLeft||state==='over';
-  $('hint').setAttribute('aria-label','Hint, nog '+hintsLeft+', kost '+PENALTY+' seconden');
-  show(o.on,fresh);
-  return o;
-}
-
-// de getoonde tijd is de speeltijd plus de straf voor hints
-const total=()=>elapsed+hintsUsed*PENALTY;
-function tick(){elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=fmt(total());}
-function run(){t0=performance.now()-elapsed*1000;clearInterval(timer);timer=setInterval(tick,250);}
-
-function spin(i){
-  if(state!=='ready'&&state!=='play')return;
-  if(locked[i]){beep(180,0.06,'square',0.05);return;}
-  if(state==='ready'){state='play';run();}
-  rot[i]++;moves++;history.push(i);
-  const before=+$('lit').textContent,o=draw();
-  beep(o.lit>before?660:420,0.04);
-  if(o.all)win();
-}
-
-function toggleLock(i){
-  if(state!=='ready'&&state!=='play')return;
-  if(hinted[i]){beep(180,0.06,'square',0.05);return;}
-  locked[i]=!locked[i];draw();beep(locked[i]?760:380,0.05);
-  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
-}
-
-function undo(){
-  if(state!=='play'||!history.length)return;
-  const i=history.pop();rot[i]--;moves--;draw();beep(340,0.04);
-}
-
-// hint: eerst een tegel die je zelf verkeerd hebt vastgezet, dan een verkeerde tegel waar het verlichte deel naartoe wijst,
-// anders een willekeurige verkeerde tegel. Die draait in de stand van de oplossing en blijft vast staan.
-function hint(){
-  if((state!=='ready'&&state!=='play')||!hintsLeft)return;
-  const wrong=[],on=online().on;
-  sol.forEach((v,i)=>{if(mask(i)!==v)wrong.push(i)});
-  const near=wrong.filter(i=>[0,1,2,3].some(d=>sol[i]>>d&1&&on[nbr(i,d)]));
-  // het best: het verlichte deel wijst al naar deze tegel, dus goed draaien laat meteen meer oplichten
-  const grows=near.filter(i=>[0,1,2,3].some(d=>{const j=nbr(i,d);return sol[i]>>d&1&&on[j]&&mask(j)>>(d+2)%4&1}));
-  const pool=[wrong.filter(i=>locked[i]),wrong.filter(i=>i===server),grows,near,wrong].find(a=>a.length);
-  if(!pool)return;
-  const i=pool[Math.floor(Math.random()*pool.length)];
-  while(mask(i)!==sol[i])rot[i]++;
-  locked[i]=hinted[i]=true;history=history.filter(j=>j!==i);
-  hintsLeft--;hintsUsed++;
-  if(state==='ready'){state='play';run();}
-  tick();
-  const c=$('time').parentNode;c.classList.remove('plus');void c.offsetWidth;c.classList.add('plus');
-  cells[i].classList.remove('flash');void cells[i].offsetWidth;cells[i].classList.add('flash');
-  beep(880,0.08);
-  if(draw().all)win();
-}
-
-function win(){
-  state='over';clearInterval(timer);timer=null;tick();
-  $('undo').disabled=true;
-  // feest: snellere pulsen en vonken die van de server af over het bord trekken
+// feest: snellere pulsen en vonken die van de server af over het bord trekken
+function feest(){
   wonAt=performance.now();
   sol.forEach((v,i)=>{if(i===server||deg(v)===1)burst(i,wonAt+180+flow.depth[i]*30,i===server?14:7);});
-  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),k*110));
-  const score=total(),rec=!best||score<best;
-  if(rec){best=score;try{localStorage.setItem(bestKey(level),best)}catch(e){}}
-  $('overmsg').textContent=$('total').textContent+' computers verbonden met de server · '+LEVELS[level].name+
-    (hintsUsed?' · '+hintsUsed+(hintsUsed===1?' hint':' hints')+' (+'+hintsUsed*PENALTY+' s)':'');
-  $('ftime').textContent=fmt(score);$('fmoves').textContent=moves;
-  $('frecbox').classList.toggle('new',rec);
-  $('freclabel').textContent=rec?'Nieuw record':'Record';
-  $('frec').textContent=fmt(best);
-  overTimer=setTimeout(()=>{$('over').hidden=false;squeeze();$('again').focus();},900);
+}
+drawHero();
+return {nieuw(){$('board').append(cv,fx);wonAt=0;parts=[];},tegel(){},maat:layoutArt,stand:show,feest,wek:kick};
 }
 
-// keuzelijst met moeilijkheden en hun record
-function drawLevels(){
-  const box=$('levels');box.innerHTML='';
-  for(const [id,L] of Object.entries(LEVELS)){
-    const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
-    b.setAttribute('aria-checked',id===picked);
-    const r=readBest(id);
-    b.innerHTML=`<span class="dot"></span><span class="nm"><b></b><span></span></span><span class="rec"><span>Record</span><b>${r?fmt(r):'–'}</b></span>`;
-    b.querySelector('.nm b').textContent=L.name;b.querySelector('.nm span').textContent=L.info+' · '+(L.hints?L.hints+' hints':'geen hints');
-    b.addEventListener('click',()=>{picked=id;drawLevels();});
-    box.appendChild(b);
-  }
-}
-
-function openMenu(){
-  if(state==='play'){clearInterval(timer);timer=null;tick();}
-  picked=level;drawLevels();
-  $('resume').hidden=state!=='play';
-  $('over').hidden=true;$('start').hidden=false;squeeze();$('go').focus();
-}
-function start(){
-  level=picked;try{localStorage.setItem('netwerk-level',level)}catch(e){}
-  best=readBest(level);
-  $('start').hidden=true;$('over').hidden=true;reset();
-}
-
-// tikken en lang indrukken
-let press=null;
-const board=$('board');
-// Safari zelf niets laten doen met aanrakingen op het veld (geen zoom bij dubbel tikken, geen menu bij lang drukken).
-// Het spel gebruikt pointer-events, die blijven gewoon werken.
-board.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-board.addEventListener('dblclick',e=>e.preventDefault());
-board.addEventListener('pointerdown',e=>{
-  const t=e.target.closest('.t');if(!t||e.button===2)return;
-  const i=+t.dataset.i;
-  press={i,x:e.clientX,y:e.clientY,long:false,
-    t:setTimeout(()=>{if(press&&press.i===i){press.long=true;toggleLock(i);}},380)};
-});
-board.addEventListener('pointermove',e=>{
-  if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){clearTimeout(press.t);press=null;}
-});
-board.addEventListener('pointerup',()=>{
-  if(!press)return;clearTimeout(press.t);
-  const p=press;press=null;
-  if(!p.long)spin(p.i);
-});
-board.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.t);press=null;}});
-board.addEventListener('contextmenu',e=>{
-  e.preventDefault();
-  const t=e.target.closest('.t');
-  if(t&&e.pointerType!=='touch'&&!(press&&press.long))toggleLock(+t.dataset.i);
-});
-// toetsenbord: Enter of spatie draait, L zet vast, pijltjes verplaatsen de focus
-board.addEventListener('keydown',e=>{
-  const t=e.target.closest('.t');if(!t)return;
-  const i=+t.dataset.i;
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();spin(i);}
-  else if(e.key==='l'||e.key==='L'){e.preventDefault();toggleLock(i);}
-  else{
-    const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
-    if(d===undefined)return;
-    e.preventDefault();const j=nbr(i,d);if(j>=0)cells[j].focus();
-  }
-});
-
-$('undo').addEventListener('click',undo);
-$('hint').addEventListener('click',hint);
-$('restart').addEventListener('click',()=>{$('over').hidden=true;best=readBest(level);reset();});
-$('menu').addEventListener('click',openMenu);
-$('go').addEventListener('click',start);
-$('resume').addEventListener('click',()=>{$('start').hidden=true;kick();if(state==='play')run();});
-$('again').addEventListener('click',()=>{picked=level;start();});
-$('change').addEventListener('click',openMenu);
-
-best=readBest(level);drawLevels();drawHero();reset();squeeze();
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js netwerk
+const plaat=naam=>(licht?'klassiek/':'')+naam;
 SITE_HELP([
   ['De bedoeling'],
-  ['aan','Laat alles branden','Tik op een tegel om hem te draaien. Wat verbonden is met de server licht op. Branden alle computers, dan ben je klaar.','breed'],
-  ['vast','Zet een tegel vast','Zeker van een tegel? Houd hem ingedrukt. Er komt een slotje op, zodat je hem niet per ongeluk draait. Nog eens lang drukken maakt hem los.'],
+  [plaat('aan'),'Laat alles branden','Tik op een tegel om hem te draaien. Wat verbonden is met de server licht op. Branden alle computers, dan ben je klaar.','breed'],
+  [plaat('vast'),'Zet een tegel vast','Zeker van een tegel? Houd hem ingedrukt. Er komt een slotje op, zodat je hem niet per ongeluk draait. Nog eens lang drukken maakt hem los.'],
   ['Hulp'],
-  ['hint','Hint','Zet één tegel goed, maar er komen 30 seconden bij je tijd.'],
-  ['terug','Ongedaan','Neemt je laatste zet terug. Zo vaak je wilt.'],
+  [plaat('hint'),'Hint','Zet één tegel goed, maar er komen 30 seconden bij je tijd.'],
+  [plaat('terug'),'Ongedaan','Neemt je laatste zet terug. Zo vaak je wilt.'],
   ['Moeilijkheid'],
-  ['randen','Expert: door de rand heen','Hier loopt een buis links door de rand en komt ze rechts weer binnen. Boven en onder ook. Je hebt er geen hints.','breed'],
+  [plaat('randen'),'Expert: door de rand heen','Hier loopt een buis links door de rand en komt ze rechts weer binnen. Boven en onder ook. Je hebt er geen hints.','breed'],
   ['','Tip','Begin aan de randen. Bij de gewone niveaus kan een buis daar nooit naar buiten wijzen.'],
   ['','Op de computer','Rechtsklik zet een tegel vast.'],
 ]);
