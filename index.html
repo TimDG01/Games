@@ -69,6 +69,7 @@ dialog{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overfl
   border:2px solid #2f3860;border-radius:8px;box-shadow:6px 6px 0 var(--bg-deep)}
 dialog::backdrop{background:rgba(6,9,20,.75)}
 dialog h2{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;margin:0 0 10px}
+dialog h2:focus{outline:none}
 dialog p{margin:0 0 14px;color:#c3c8de;font-size:15px;line-height:1.45}
 dialog p.klein{font-size:13px;color:var(--muted);margin:8px 0 18px}
 dialog p.melding{color:var(--accent);font-weight:600;margin:0 0 14px}
@@ -91,6 +92,7 @@ dialog button:disabled{opacity:.5}
 #records-uitleg{margin-bottom:12px}
 #records-lijst{list-style:none;margin:0;padding:2px 14px 6px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #records-lijst a{display:block;color:inherit;text-decoration:none;background:var(--bg);border:2px solid transparent;border-radius:6px;padding:10px;margin-bottom:10px}
+#records-lijst a:focus-visible{outline-offset:-3px}
 #records-lijst a:hover{border-color:var(--accent)}
 #records .kop{display:flex;align-items:center;gap:11px}
 #records .kop svg{flex:none;width:64px;height:36px;border-radius:4px}
@@ -127,14 +129,14 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
   <ul class="grid" id="games"></ul>
 </main>
 <dialog id="records" aria-labelledby="records-titel">
-  <h2 id="records-titel">Mijn records</h2>
+  <h2 id="records-titel" tabindex="-1">Mijn records</h2>
   <p id="records-uitleg"></p>
   <ul id="records-lijst"></ul>
   <button type="button" id="records-sluit">Sluiten</button>
 </dialog>
 <dialog id="reserve" aria-labelledby="reserve-titel">
   <div id="reserve-start">
-    <h2 id="reserve-titel">Mijn spullen</h2>
+    <h2 id="reserve-titel" tabindex="-1">Mijn spullen</h2>
     <p class="melding" id="reserve-melding" role="status"></p>
     <p>Bewaar je munten, aankopen, levels en records van alle games in één bestand. Kies op je iPhone "Bewaar in Bestanden" en dan iCloud Drive. Staat er al een bestand? Kies dan "Vervang".</p>
     <button type="button" class="hoofd" id="bewaar">Bewaar mijn spullen</button>
@@ -154,7 +156,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=13.16"></script>
+<script src="version.js?v=13.17"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -513,6 +515,17 @@ for (const t of ['', ...tags]) {
 let saved = ''; try { saved = localStorage.getItem('games-filter') || '' } catch(e) {}
 show(saved);
 
+// Een venster zet de focus op het eerste wat je kunt aantikken, en een iPhone tekent daar een witte rand omheen.
+// Daarom gaat de focus naar de titel, en na het sluiten met een tik niet terug naar de knop. Met het toetsenbord wel.
+let getikt = false;
+addEventListener('pointerdown', () => { getikt = true; }, true);
+addEventListener('keydown', () => { getikt = false; }, true);
+function toonVenster(dlg){
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('h2').focus({ preventScroll: true });
+}
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (getikt && document.activeElement) document.activeElement.blur(); });
+
 // Mijn records: alle records van alle games samen, per niveau. Games met een record staan bovenaan.
 (function(){
   const dlg = document.getElementById('records'), knop = document.getElementById('records-knop');
@@ -554,7 +567,7 @@ show(saved);
       : 'Je hebt een record in ' + met.length + ' van de ' + (met.length + zonder.length) + ' games.';
     lijst.replaceChildren(...met);
     if (zonder.length) lijst.append(maak('li', 'Nog geen record', 'tussen'), ...zonder);
-    dlg.showModal();
+    toonVenster(dlg);
     lijst.scrollTop = 0;
   }
   knop.addEventListener('click', open);
@@ -671,7 +684,7 @@ show(saved);
   function open(tekst){
     meld(tekst || ''); stap(false);
     try { toonLaatst() } catch(e) {}
-    if (!dlg.open) dlg.showModal();
+    toonVenster(dlg);
     maakKlaar();
   }
   $('spullen').addEventListener('click', () => open());
