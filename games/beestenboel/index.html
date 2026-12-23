@@ -79,10 +79,6 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 .panel p[hidden]{display:none}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:38px;line-height:1;color:var(--accent);display:flex;justify-content:center;gap:8px 20px;flex-wrap:wrap}.big > span{white-space:nowrap}.big > span[hidden]{display:none}#winstp{color:#e9defa}
-#keuze{display:grid;grid-template-columns:1fr 1fr;gap:10px}#keuze[hidden]{display:none}
-#keuze button{font-family:var(--display);font-size:17px;line-height:1.15;border:0;border-radius:10px;padding:14px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;color:#3a1c02;background:linear-gradient(#ffe7a6,#ffc04a 55%,#ee9a22);box-shadow:0 5px 0 #8f4f0a}
-#keuze button + button{color:#2c2350;background:linear-gradient(#fbf6ff,#d9cdf2 55%,#b3a3da);box-shadow:0 5px 0 #6a5c98}
-#keuze button:active{transform:translateY(3px);box-shadow:none}#keuze i{width:34px;height:34px;margin:0}
 .panel > button,.rij button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
 .panel > button:active,.rij button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 .panel > button[hidden]{display:none}
@@ -185,7 +181,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <h1 id="overkop">Level klaar!</h1>
   <div class="big"><span><i class="munt"></i>+<span id="winst">0</span></span><span id="winstp"><i class="parel"></i>+<span id="winstparel">0</span></span></div>
   <p id="overtekst"></p>
-  <div id="keuze" hidden><button data-keus="munt"></button><button data-keus="parel"></button></div>
   <button id="next">Volgend level</button><button class="tweede" id="terug" hidden></button>
   <div class="rij"><button data-kaart>Levels</button><button data-winkel="dieren">Winkel</button></div>
 </div></div>
@@ -211,7 +206,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.36"></script>
+<script src="../../version.js?v=13.37"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1186,10 +1181,10 @@ const showTijd=()=>{const f=showNu();return!f?800:f===vuurpijlen?4100:3000;};
 function vier(){const f=showNu();vuur=[];deel=[];nacht=nu();f();}
 /* ---------- wat bewaard blijft ---------- */
 /* Twee soorten geld. Munten zijn om te spelen: een level geeft er 30 tot 60 (figuurtjes meegeteld), dus een hulpje kost een stuk of tien levels.
-   Parels zijn voor het mooi (dieren, potten en plekken): je krijgt ze voor een nieuw level, zo'n 11 per level. Voor
-   figuurtjes kies je zelf. Het eerste dier kost dan 17 tot 27 levels sparen, en alles samen 750 tot 1200. De ene soort is niet te ruilen voor de andere. */
+   Parels zijn voor het mooi (dieren, potten en plekken): je krijgt ze voor een nieuw level, zo'n 11 per level. Met
+   de figuurtjes erbij zijn het er zo'n 14: het eerste dier kost dan een twintigtal levels sparen, en alles samen een kleine duizend. De ene soort is niet te ruilen voor de andere. */
 const PARELS=[10,20,30];   // voor een gewoon, een lastig en een heel lastig level
-const FIGUUR={munt:5,parel:2};   // wat elk figuurtje opbrengt als je ze allemaal hebt: de speler kiest. Van elk is dat ruim een derde van wat een level geeft
+const FIGUUR={munt:5,parel:1};   // wat elk figuurtje opbrengt als je ze allemaal hebt
 const HULP={
   net:{naam:'Net',tekst:'Vangt de dieren die één kom nog nodig heeft. Die is meteen vol en er komt een nieuwe.',prijs:450,svg:'<ellipse cx="13" cy="11.500" rx="9.500" ry="8.500" fill="#d8f4ff" stroke="#e8404a" stroke-width="3.200"/><path d="M7 7l12 9M6 13l8 6M12 4l9 7M19 6.500l-11 10M21 11l-7 8M13 4l-8 8" stroke="#4a90b8" stroke-width="1.100"/><path d="M20 18l8.500 9.500" stroke="#7a3c04" stroke-width="5.500" stroke-linecap="round"/><path d="M20.500 18.500l8 9" stroke="#e8b060" stroke-width="2.600" stroke-linecap="round"/>'},
   veeg:{naam:'Vegen',tekst:'Schuift alle dieren uit de wachtrij op een stapeltje. Vraagt een kom erom, dan gaan ze er vanzelf naartoe.',prijs:400,svg:'<path d="M27 4 17 15" stroke="#7a3c04" stroke-width="5.500" stroke-linecap="round"/><path d="M27 4 17 15" stroke="#e8b060" stroke-width="2.600" stroke-linecap="round"/><path d="M12 12l8.500 8-3 3-8.500-8z" fill="#e8404a" stroke="#7a3c04" stroke-width="1.600" stroke-linejoin="round"/><path d="M9 15l8.500 8C15 28 9 30 3 28c1-1 2-2 2-3-1 .5-2 .5-3 0 4-1 5-5 7-10z" fill="#fff6d8" stroke="#7a3c04" stroke-width="1.600" stroke-linejoin="round"/>'},
@@ -1207,7 +1202,7 @@ const WINKELSVG='<path d="M5 13h22v14H5z" fill="#fff3d6" stroke="#7a3c04" stroke
 const svg=s=>`<svg viewBox="0 0 32 32" aria-hidden="true">${s}</svg>`;
 const KEY='beestenboel-spel';
 let parelGift=0;
-let B={v:2,munten:100,parels:0,keus:'munt',level:1,net:2,veeg:2,hussel:2,gekocht:[],pot:{},dier:'vissen',plek:'rif',dag:'',reeks:0,stand:null};
+let B={v:2,munten:100,parels:0,level:1,net:2,veeg:2,hussel:2,gekocht:[],pot:{},dier:'vissen',plek:'rif',dag:'',reeks:0,stand:null};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===2)B={...B,...o};
   else if(o){for(const k of['munten','gekocht','dier','plek','dag','reeks'])if(k in o)B[k]=o[k];localStorage.removeItem('beestenboel-level');}   // van het vorige spel blijven munten en aankopen
   // van voor de parels (ook uit een ouder reservebestand): 12 parels per 100 munten, zo kun je alles nog kopen waar je al genoeg munten voor had. De munten blijven.
@@ -1219,7 +1214,7 @@ if(!B.pot||typeof B.pot!=='object')B.pot={};
 B.gekocht=B.gekocht.map(k=>k==='pot:konijnen-wolmand'?'pot:konijnen-wortelmand':k);if(!B.potv){B.potv=1;if(B.gekocht.includes('dier:honden'))B.gekocht.push('pot:honden-kar');}   // de bolderkar was eerst gratis: wie de honden al had, houdt hem
 if(B.pot.konijnen==='wolmand')B.pot.konijnen='wortelmand';   // de mand met wol is voor konijnen een mand met wortels geworden
 if(!DIEREN[B.dier]||!heeft('dier:'+B.dier,DIEREN[B.dier].prijs))B.dier='vissen';if(!PLEKKEN[B.plek]||!heeft('plek:'+B.plek,PLEKKEN[B.plek].prijs))B.plek='rif';
-if(B.bonus&&!(B.bonus.van===B.level&&Array.isArray(B.bonus.al)))B.bonus=null;
+delete B.keus;if(B.bonus&&!(B.bonus.van===B.level&&Array.isArray(B.bonus.al)))B.bonus=null;
 const bonusTelt=n=>!!B.bonus&&!B.bonus.af&&n>=BONUSVAN&&n<B.bonus.van&&!B.bonus.al.includes(n);
 const magBonus=()=>S.n===B.level&&S.n>BONUSVAN+10&&!B.net&&!B.veeg&&!B.hussel&&B.munten<GOEDKOOPST;
 function bonusLevel(){const u=[];for(let n=BONUSVAN;n<Math.min(B.bonus.van,75);n++)if(n%10&&bonusTelt(n))u.push(n);return u.length?u[Math.floor(Math.random()*u.length)]:B.bonus.van;}
@@ -1278,7 +1273,7 @@ function begin(n,stand){
   rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=krimp=gezien=0;
   meet();T.bel.forEach((b,i)=>belErin(b,i));if(rustig.matches)for(let i=0;i<500;i++)natuur();
   toonHulp();const R=recept(n);
-  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':n===1?'Tik op een dier dat een kom wil hebben.':n===8?`Tik ook op de ${doel()} ${figuren()}, voor hun bel leeg is! Dat geeft extra munten of parels.`:n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:NIEUWTJE[n]||'',6500);
+  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':n===1?'Tik op een dier dat een kom wil hebben.':n===8?`Tik ook op de ${doel()} ${figuren()}, voor hun bel leeg is! Dat geeft extra munten en parels.`:n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:NIEUWTJE[n]||'',6500);
   toonGraad(n);if(!stand&&graad(n))kondigAan(n);else $('lastig').hidden=true;
   if(T.dood)setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},600);
   bewaar();
@@ -1440,35 +1435,25 @@ function feest(){
   if(rustig.matches)return;if(showNu()){vier();return;}const t=nu();for(let q=0;q<90;q++)snipper.push({t:t+Math.random()*300,x:W*Math.random(),y:Z.lig?0:Z.ry,vx:(Math.random()-.5)*.25,vy:-.1-Math.random()*.25,k:['#ffd84a','#ff6a7a','#5ad0ff','#7ae06a','#ffffff','#c890ff'][q%6],r:5+Math.random()*5,d:1500+Math.random()*900,f:Math.random()*7});
 }
 let beloning=null,bonusNu=false;
-/* alle figuurtjes gevonden: munten of parels. Je krijgt meteen wat je de vorige keer koos; tik je op de andere knop, dan wordt er gewisseld */
-let keus=0;   // aantal figuurtjes waarvoor er nog te kiezen valt
-function geefKeus(n,w=1){if(B.keus==='parel')B.parels+=w*n*FIGUUR.parel;else B.munten+=w*n*FIGUUR.munt;if(w>0)keus=n;}
-function kies(k){if(k===B.keus)return;const n=keus;geefKeus(n,-1);B.keus=k;geefKeus(n);}
-function toonKeus(open){
-  $('keuze').hidden=!open;$('next').hidden=open;if(!keus)return;
-  $('overtekst').hidden=false;$('overtekst').textContent=(beloond?beloond+' ':'')+`Alle ${keus} ${figuren()} gevonden! `+(open?'Kies wat je erbij wilt en speel verder:':`Je kreeg er ${keus*FIGUUR[B.keus]} ${B.keus==='munt'?'munten':'parels'} voor.`);
-  for(const e of $('keuze').children){const k=e.dataset.keus;e.innerHTML=`<i class="${k}"></i>${keus*FIGUUR[k]} ${k==='munt'?'munten':'parels'}`;e.classList.toggle('vorig',k===B.keus);}
-}
-let beloond='';
 function uitbetalen(){
-  keus=0;
   const R=recept(S.n),nieuw=S.n===B.level,x=[];let m=1;
   let p=0;if(nieuw){m=(10+Math.round(S.T.totaal/5))*(R.zwaar?2:1);p=PARELS[graad(S.n)];B.level++;
     if(R.zwaar){const k=['net','veeg','hussel'][S.n/10%3];B[k]++;x.push(`In de schatkist zat ook een hulpje: ${HULP[k].naam}.`);}
   }else if(bonusTelt(S.n)){
-    m=BONUS;B.bonus.al.push(S.n);const te=GOEDKOOPST-B.munten-m;
+    m=BONUS;p=1;B.bonus.al.push(S.n);const te=GOEDKOOPST-B.munten-m;
     if(te>0)x.push(`Extra munten! Nog ${te} munten tot je een hulpje kunt kopen.`);
     else{x.push(`Je hebt nu genoeg munten voor een hulpje. Terug naar level ${B.bonus.van}!`);B.bonus.af=1;}
-  }else x.push('Dit level had je al eens gespeeld, daarom maar 1 munt.');
-  if(nieuw&&doel()&&S.T.schelp>=doel())geefKeus(doel());
+  }else if(S.n>=BONUSVAN){p=1;x.push('Dit level had je al eens gespeeld, daarom maar 1 munt en 1 parel.');}   // de heel korte eerste niet, anders loont het om die te blijven herhalen
+  else x.push('Dit level had je al eens gespeeld, daarom maar 1 munt.');
+  if(nieuw&&doel()&&S.T.schelp>=doel()){const a=FIGUUR.munt*doel(),b=FIGUUR.parel*doel();m+=a;p+=b;x.unshift(`Alle ${doel()} ${figuren()} gevonden: ${a} munten en ${b} parels extra.`);}
   B.munten+=m;B.parels+=p;beloning={m,p,extra:x.join(' '),n:S.n};
 }
 function wint(){
   if(!beloning||S.state!=='gewonnen')return;const b=beloning;beloning=null;
-  $('overkop').textContent=`Level ${b.n} klaar!`;$('winst').textContent=b.m;$('winstparel').textContent=b.p;$('winstp').hidden=!b.p;$('overtekst').textContent=beloond=b.extra;$('overtekst').hidden=!b.extra;toonKeus(!!keus);
+  $('overkop').textContent=`Level ${b.n} klaar!`;$('winst').textContent=b.m;$('winstparel').textContent=b.p;$('winstp').hidden=!b.p;$('overtekst').textContent=b.extra;$('overtekst').hidden=!b.extra;
   bonusNu=!!B.bonus&&!B.bonus.af;$('terug').hidden=!bonusNu;$('terug').textContent='Terug naar level '+B.level;
   $('next').textContent=bonusNu?`Nog een level: +${BONUS}`:B.bonus?'Terug naar level '+B.level:b.n<B.level-1?'Verder met level '+B.level:'Volgend level';
-  [523,659,784,1047].forEach((f,i)=>toon(f,f,.3,'triangle',.12,i*.1));toonMunten();S.state='over';$('over').hidden=false;(keus?$('keuze').querySelector('.vorig'):$('next')).focus({preventScroll:true});
+  [523,659,784,1047].forEach((f,i)=>toon(f,f,.3,'triangle',.12,i*.1));toonMunten();S.state='over';$('over').hidden=false;$('next').focus({preventScroll:true});
 }
 
 /* ---------- hulpjes ---------- */
@@ -1552,7 +1537,7 @@ $('koopnee').addEventListener('click',()=>{$('koop').hidden=true;});
 
 /* ---------- winkel ---------- */
 let tab='dieren';
-function openWinkel(t){if(!$('over').hidden&&keus){toonKeus(false);keus=0;}tab=t||tab;$('winkel').hidden=false;toonWinkel();$('waren').scrollTop=0;$('winkel').focus({preventScroll:true});}
+function openWinkel(t){tab=t||tab;$('winkel').hidden=false;toonWinkel();$('waren').scrollTop=0;$('winkel').focus({preventScroll:true});}
 const proefjes={};
 function proef(c,soort,id){
   const g=c.getContext('2d');let p=proefjes[soort+id];
@@ -1846,7 +1831,6 @@ function lus(){
 $('bord').addEventListener('pointerdown',e=>tik(e.clientX,e.clientY));
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['koop','winkel','kaart','vast'])if(!$(id).hidden){$(id).hidden=true;return;}});
 $('restart').addEventListener('click',()=>{if($('start').hidden&&$('winkel').hidden)opnieuw();$('restart').blur();});
-$('keuze').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!keus)return;kies(b.dataset.keus);keus=0;kassa();toonHulp();$('over').hidden=true;begin(B.level);});
 $('next').addEventListener('click',()=>{$('over').hidden=true;begin(bonusNu&&B.bonus?bonusLevel():B.level);});$('terug').addEventListener('click',()=>{$('over').hidden=true;begin(B.level);});
 $('go').addEventListener('click',()=>{$('start').hidden=true;$('gift').hidden=true;document.querySelector('.intro').hidden=false;if(B.stand&&B.stand.T)begin(B.stand.n,B.stand);else begin(B.level);});
 const vandaag=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -1882,7 +1866,7 @@ SITE_HELP([
   ['veeg','Vegen','Maakt de rij leeg. De dieren gaan op een stapeltje rechts en springen vanzelf in een kom die erom vraagt.'],
   ['hussel','Hussel','Gooit alle dieren in de bellen door elkaar. Daarna zie je weer dieren die de kommen vragen.'],
   ['Bijzondere bellen'],
-  ['schelp','Figuurtjes',`Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan kies je na het level zelf: ${FIGUUR.munt} munten of ${FIGUUR.parel} parels per figuurtje. Rond een feestdag zien ze er anders uit.`],
+  ['schelp','Figuurtjes',`Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan krijg je per figuurtje ${FIGUUR.munt} munten en ${FIGUUR.parel} parel extra. Rond een feestdag zien ze er anders uit.`],
   ['vraag','Vraagteken','Je ziet pas welk dier het is als je erop tikt. Het gaat dan meteen naar een kom of naar de rij. Hou dus een plekje vrij.'],
   ['slot','Bel op slot','Deze dieren kun je nog niet pakken. Zoek de bel met de gouden sleutel.'],
   ['sleutel','Gouden sleutel','Maak deze bel leeg, dan gaat het slot van de andere bel open.'],
@@ -1895,7 +1879,7 @@ SITE_HELP([
   ['Levels, munten en parels'],
   ['lastig','Vlammetjes','Eén vlam is een lastig level: elk tiende level. Drie vlammen is heel lastig, daar heb je bijna altijd een hulpje nodig. Win je, dan krijg je dubbele munten, extra parels en een hulpje.'],
   ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level, en elke dag een cadeau op het startscherm. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
-  ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan kun je er nog extra kiezen. Parels en munten kun je niet ruilen.`],
+  ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
   ['winkel','Winkel','Hier koop je alles. Hulpjes betaal je met munten. Dieren, potten en plekken betaal je met parels; ze maken het spel niet moeilijker of makkelijker.'],
 ]);
 </script></body></html>
