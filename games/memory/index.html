@@ -123,7 +123,7 @@ html,body{background:#7d5230}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Memory</h1>
-      <p>Draai telkens twee kaarten om. Zijn ze hetzelfde, dan blijven ze open liggen. Vind alle paren in zo weinig mogelijk beurten.</p>
+      <p>Vind alle paren in zo weinig mogelijk beurten.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Makkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -145,7 +145,7 @@ html,body{background:#7d5230}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -730,6 +730,15 @@ $('restart').addEventListener('click',()=>{$('over').hidden=true;reset();deel();
 $('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidden=false;$('go').focus();});
 
 setLevel(level);reset();waaier();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js memory
+SITE_HELP([
+  ['De bedoeling'],
+  ['paar','Zoek twee dezelfde','Draai twee kaarten om. Zijn ze hetzelfde, dan blijven ze open liggen. Zo niet, dan draaien ze weer dicht. Onthoud dus goed waar ze lagen!','breed'],
+  ['','Sneller verder','Je hoeft niet te wachten tot twee foute kaarten terugdraaien. Tik gewoon al op de volgende.'],
+  ['Record'],
+  ['','Zo weinig mogelijk beurten','Twee kaarten omdraaien is één beurt. De tijd begint te lopen bij je eerste kaart.'],
+  ['','Hoeveel kaarten?','Makkelijk heeft 12 kaarten, Normaal 16 en Moeilijk 30.'],
+]);
 </script>
 
 </body></html>

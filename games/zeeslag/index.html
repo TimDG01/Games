@@ -194,7 +194,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Zeeslag</h1>
-      <p>Jij en de computer verstoppen elk vijf schepen. Schiet om de beurt op een vakje. Wie het eerst de hele vloot van de ander tot zinken brengt, wint.</p>
+      <p>Breng alle schepen van de computer tot zinken.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Makkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -216,7 +216,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -760,6 +760,20 @@ $('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidde
 setLevel(level);build();sizeFx();setup();hero();
 // de letters op de kaartrand opnieuw zodra het lettertype er is
 try{document.fonts.load('600 9px Outfit').then(()=>{for(const id of ['enemy','own'])$(id)._cell=0;paint();}).catch(()=>{});}catch(e){}
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js zeeslag
+SITE_HELP([
+  ['Voor je begint'],
+  ['vloot','Je vloot','Je hebt vijf schepen: van 5, 4, 3, 3 en 2 vakjes. Ze raken elkaar nooit, ook niet schuin.','breed'],
+  ['schud','Schud of vaar uit','Met Schud leg je alles op een andere plek. Ben je tevreden, kies dan Vaar uit.','breed'],
+  ['Schieten'],
+  ['schieten','Om de beurt','Tik op een vakje om te schieten. Daarna is de computer aan de beurt, ook als je raak schoot. Wie eerst alle schepen van de ander heeft, wint.','breed'],
+  ['mis','Mis','Een plons: hier ligt niets.'],
+  ['raak','Raak','Een ontploffing. De rest van het schip ligt ernaast, erboven of eronder.'],
+  ['gezonken','Gezonken','Rode kruisjes: het hele schip is weg. De stipjes errond zijn vakjes waar zeker niets ligt.'],
+  ['Goed om te weten'],
+  ['','Record','Het kleinste aantal schoten waarmee je won.'],
+  ['','Moeilijkheid','Hoe hoger het niveau, hoe slimmer de computer zoekt.'],
+]);
 </script>
 
 </body></html>

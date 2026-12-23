@@ -73,7 +73,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas class="hero" id="hero" aria-hidden="true"></canvas>
       <h1>Blokken</h1>
-      <p>Sleep de blokken op het veld. Een volle rij of kolom verdwijnt. Maak meerdere lijnen tegelijk of na elkaar voor combo-punten. Past er geen blok meer, dan is het gedaan.</p>
+      <p>Sleep de blokken op het veld en maak volle rijen en kolommen.</p>
       <button id="go">Nieuw spel</button>
       <button class="alt" id="resume" hidden>Verder spelen</button>
       <div class="ver">Versie <span id="ver"></span></div>
@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d'), bg=document.getElementById('bg');
 const $=id=>document.getElementById(id);
@@ -705,6 +705,18 @@ grid=new Array(N*N).fill(0);tray=[null,null,null];score=0;
 showStart();wake();
 // ook als je midden in een potje stopt, telt je score voor het record
 const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&['blokken-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js blokken
+SITE_HELP([
+  ['De bedoeling'],
+  ['lade','Drie blokken','Onderaan liggen drie blokken. Sleep ze een voor een op het veld. Draaien kan niet. Zijn ze alle drie gelegd, dan krijg je drie nieuwe.','breed'],
+  ['lijn','Maak een lijn vol','Een volle rij of een volle kolom verdwijnt. Ze lichten al op voor je loslaat. Hier verdwijnen er twee tegelijk.','breed'],
+  ['Punten'],
+  ['','Meer lijnen tegelijk','Voor elk vakje dat je legt, krijg je 1 punt. Eén lijn geeft 10 punten, twee lijnen tegelijk al 40 en drie lijnen 90.'],
+  ['','Combo','Maak je binnen 3 beurten weer een lijn, dan loopt je combo op en tellen de punten dubbel, driedubbel en meer.'],
+  ['','Alles leeg','Maak je het hele veld leeg, dan krijg je 300 punten extra.'],
+  ['Wanneer is het gedaan?'],
+  ['vol','Niets past meer','Een blok dat nergens past, wordt grijs. Past geen enkel blok meer, dan is het spel gedaan. Hou dus een groot stuk vrij.'],
+]);
 </script>
 
 </body></html>

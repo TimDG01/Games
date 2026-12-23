@@ -41,12 +41,10 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;color:var(--muted)}
 .panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
   padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
 .panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.legend .ico{display:inline-block;width:20px;height:20px;margin-right:6px;vertical-align:-5px}
 #pic{display:block;width:216px;height:92px;margin:-10px auto -4px}
 /* weinig hoogte (liggende telefoon): compacter, zodat de knoppen bereikbaar blijven */
 @media (max-height:700px){.panel{padding:18px 24px;gap:10px}#pic{width:155px;height:66px;margin:-4px auto -2px}}
@@ -69,11 +67,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="pic" aria-hidden="true"></canvas>
       <h1>Bubbels</h1>
-      <p>Richt met je vinger en laat los om te schieten. Drie of meer dezelfde kleur springen weg, en wat los hangt valt naar beneden. Mis je te vaak, dan zakt het plafond.</p>
-      <div class="legend">
-        <span><canvas class="ico" id="ireg"></canvas>Regenboog: past bij elke kleur</span>
-        <span><canvas class="ico" id="ibom"></canvas>Bom: blaast alles rondom weg</span>
-      </div>
+      <p>Schiet drie of meer bubbels van dezelfde kleur bij elkaar.</p>
       <p id="bestline">Record 0</p>
       <button id="go">Start</button>
       <div class="ver">Versie <span id="ver"></span></div>
@@ -90,7 +84,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -665,7 +659,6 @@ function makePictures(){
   put(spr.regenboog,34,72,0.72);g.drawImage(spr.glans,34-14.8,72-14.8,29.5,29.5);put(spr.bom,184,71,0.72);
   for(const [x,y,s] of [[132,52,8],[139,64,5],[66,78,6],[72,66,4],[158,80,5]])g.drawImage(spr.lucht,x-s/2,y-s/2,s,s);
   g.lineWidth=3;g.strokeStyle=grad(g,0,0,216,92,'#ffeeb0','#b98232','#6d4315','#e0b159');g.beginPath();g.roundRect(1.5,1.5,213,89,7);g.stroke();
-  for(const [id,s] of [['ireg','regenboog'],['ibom','bom']]){const c=$(id),q=c.getContext('2d');c.width=c.height=20*k;q.drawImage(spr[s],0,0,20*k,20*k);if(s==='regenboog')q.drawImage(spr.glans,0,0,20*k,20*k);}
 }
 
 /* ---------- beweging, alleen voor het oog ---------- */
@@ -829,6 +822,19 @@ addEventListener('resize',()=>{resize();clearTimeout(again);again=setTimeout(pai
 reset();state='start';paint();makePictures();requestAnimationFrame(loop);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['bubbels-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js bubbels
+SITE_HELP([
+  ['De bedoeling'],
+  ['spel','Richten en schieten','Richt met je vinger en laat los om te schieten. De stippellijn toont waar je bubbel naartoe gaat. Hij kaatst ook tegen de zijkanten.','breed'],
+  ['','Drie of meer','Raken er drie of meer dezelfde elkaar, dan springen ze weg: 10 punten per bubbel. Wat daarna nergens meer aan vasthangt, valt naar beneden en geeft er 20.'],
+  ['volgende','De volgende bubbel','Tik hierop om te wisselen met de bubbel in je kanon.'],
+  ['Pas op voor het plafond'],
+  ['plafond','De lampjes','Elk schot waarbij niets wegspringt, kost een lampje. Zijn ze op, dan zakt het plafond. Hoe verder je komt, hoe minder lampjes je krijgt.'],
+  ['','Wanneer is het gedaan?','Als de bubbels tot aan de lijn boven je kanon komen.'],
+  ['Bijzondere bubbels'],
+  ['regenboog','Regenboog','Past bij elke kleur.'],
+  ['bom','Bom','Blaast alles rondom weg. Je krijgt er een als je 6 of meer bubbels tegelijk laat vallen.'],
+]);
 </script>
 
 </body></html>

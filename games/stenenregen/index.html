@@ -66,14 +66,12 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .panel .pick button:disabled{opacity:.3;cursor:default}
 /* illustratie boven de titel, en krapper op kleine schermen zodat de startknop altijd bereikbaar blijft */
 .art{position:static;flex:none;display:block;width:216px;height:96px;margin:0 auto;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
-.uitleg{display:flex;flex-direction:column;gap:10px}
 #start .panel{padding:20px 22px;gap:11px;max-width:330px}
 #start .panel p{font-size:15px;line-height:1.38}
 @media (max-height:760px){
   #start .panel{padding:14px 18px;gap:8px}
   #start .panel h1{font-size:26px}
   #start .panel p{font-size:13.5px;line-height:1.32}
-  #start .uitleg{gap:6px}
   .art{width:144px;height:64px}
   #start #go{padding:10px 16px;font-size:18px}
   #start .pick button{width:44px;height:44px}
@@ -81,9 +79,15 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 @media (max-height:480px) and (min-width:600px){
   #start .panel{display:grid;grid-template-columns:1fr 1.15fr;max-width:640px;column-gap:24px;align-items:center}
   #start .panel>*{grid-column:1}
-  #start .uitleg{grid-column:2;grid-row:1/span 9}
-  #start .art{justify-self:end}
-  #start .snd{justify-self:center}
+  #start .art{grid-row:1/span 2;justify-self:center}
+  #start h1{grid-row:3}
+  #start .art~p{grid-row:4}
+  #start #bestline,#start .pick,#start #go,#start .knoprij,#start .ver{grid-column:2}
+  #start #bestline{grid-row:1}
+  #start .pick{grid-row:2}
+  #start #go{grid-row:3}
+  #start .knoprij{grid-row:4}
+  #start .ver{grid-row:5}
   #over .panel,#paused .panel{padding:14px 20px;gap:9px}
 }
 </style>
@@ -114,11 +118,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas class="art" id="art" aria-hidden="true"></canvas>
       <h1>Stenenregen</h1>
-      <div class="uitleg">
-      <p>Schuif en draai de vallende stenen. Een volle rij verdwijnt. Hoe meer rijen tegelijk, hoe meer punten. Elke 10 rijen gaat het sneller.</p>
-      <p>Tik op het veld om te draaien, veeg om te schuiven, veeg snel omlaag om te laten vallen. Of gebruik de knoppen.</p>
-      <p>Past een steen niet? Zet hem opzij met &#8644; (of tik op het vakje OPZIJ) en neem de volgende. Later kun je hem terugnemen.</p>
-      </div>
+      <p>Schuif en draai de vallende stenen en maak volle rijen.</p>
       <p id="bestline">Record 0</p>
       <div class="pick" hidden>
         <button class="dn" aria-label="Lager level">&lsaquo;</button><b>Level 1</b><button class="up" aria-label="Hoger level">&rsaquo;</button>
@@ -148,7 +148,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -932,6 +932,19 @@ resize();reset();state='start';requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{vuil=true;});
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['stenenregen-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js stenenregen
+SITE_HELP([
+  ['De bedoeling'],
+  ['rijen','Maak rijen vol','Een volle rij verdwijnt. De lichte omlijning toont waar je steen terechtkomt. Komen de stenen tot bovenaan, dan is het gedaan.','breed'],
+  ['','Meer tegelijk','1 rij geeft 100 punten, 2 rijen 300, 3 rijen 500 en 4 rijen 800. Dat telt nog eens maal je level. Bij elke 10 rijen ga je een level omhoog en valt alles sneller.'],
+  ['Besturing'],
+  ['','Met je vinger','<b>Veeg opzij</b> om te schuiven, <b>tik</b> om te draaien. Trek traag omlaag om sneller te zakken, of <b>veeg snel omlaag</b> om de steen te laten vallen.'],
+  ['knoppen','Of met de knoppen','Van links naar rechts: naar links, draaien, naar rechts, sneller zakken, laten vallen en opzij leggen.','breed'],
+  ['opzij','Opzij leggen','Past een steen niet? Tik op dit vakje of op de laatste knop en je krijgt de volgende. Later wissel je hem weer terug. Dat kan één keer per steen.'],
+  ['Goed om te weten'],
+  ['','Verder waar je was','Op het startscherm kun je beginnen bij elk level dat je al gehaald hebt.'],
+  ['','Op de computer','Pijltjes om te schuiven en te draaien, spatie om te laten vallen, C om opzij te leggen, P voor pauze.'],
+]);
 </script>
 
 </body></html>

@@ -53,6 +53,7 @@ Dan telt je score ook als je midden in een potje stopt.
 Elke game heeft op het startscherm (en op het pauzescherm, als die er is) een knop "Handleiding". Zet daarvoor onderaan de game
 `SITE_HELP([...])`: een lijst met `['Tussenkop']` en `[plaatje, titel, tekst]`, met `'breed'` erachter voor een plaatje over de volle breedte.
 `version.js` maakt de knop en het blad. Hou de tekst op het startscherm kort; de uitleg hoort in de handleiding. Verander je een regel, pas dan ook de handleiding aan.
+Een game met een eigen lettertype (zoals Bloemperk) zet `--gidskop`, `--gidstekst` en `--gidsdikte` op `:root`.
 De plaatjes staan in `games/<naam>/handleiding/` en worden uit de game zelf geknipt, volgens `tools/handleiding-recepten.js`:
 
 ```

@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="illo" width="528" height="232" aria-hidden="true"></canvas>
       <h1>Toren Stapelaar</h1>
-      <p>Tik ergens op het scherm om het schuivende blok te laten vallen. Wat over de rand hangt, valt eraf. Drie keer perfect op rij en je blok groeit weer aan.</p>
+      <p>Laat de blokken recht op elkaar vallen en bouw zo hoog mogelijk.</p>
       <button id="go">Start</button>
       <div class="ver">Versie <span id="ver"></span></div>
     </div>
@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -681,6 +681,17 @@ illustratie();
 reset();requestAnimationFrame(frame);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['stapel-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js toren-stapelaar
+SITE_HELP([
+  ['De bedoeling'],
+  ['rand','Tik op het juiste moment','Het blok schuift heen en weer. Tik ergens op het scherm om het te laten vallen. Wat over de rand hangt, valt eraf. Je toren wordt dus smaller.','breed'],
+  ['','Punten','Elke verdieping is 1 punt. Hoe hoger je komt, hoe sneller het blok schuift.'],
+  ['','Wanneer is het gedaan?','Als je blok helemaal naast de toren valt.'],
+  ['Perfect'],
+  ['perfect','Er helemaal recht op','Leg je het blok er precies op, dan valt er niets af.','breed'],
+  ['combo','Drie keer op rij','Vanaf drie keer perfect na elkaar wordt je blok weer breder. Zo herstel je een smalle toren.','breed'],
+  ['','Op de computer','Klik, of druk op de spatiebalk.'],
+]);
 </script>
 
 </body></html>

@@ -70,8 +70,8 @@ html,body{background:#1a2322;color:var(--fg);margin:0;overflow:hidden;font-famil
 /* het antwoord: groen lampje = juiste kleur op de juiste plek, wit lampje = juiste kleur op een andere plek */
 .fb{display:grid;grid-template-columns:repeat(var(--fc),calc(var(--peg) * .36));gap:3px;margin-left:4px;flex:none}
 .fb i{width:calc(var(--peg) * .36);height:calc(var(--peg) * .36);border-radius:50%;position:relative}
-.fb i.x::before,.fb i.o::before,.legend i::before{content:'';position:absolute;inset:-60%;background:var(--lx) center/100% 100% no-repeat}
-.fb i.o::before,.legend i.o::before{background-image:var(--lo)}
+.fb i.x::before,.fb i.o::before{content:'';position:absolute;inset:-60%;background:var(--lx) center/100% 100% no-repeat}
+.fb i.o::before{background-image:var(--lo)}
 .controls{flex:none;display:flex;flex-direction:column;gap:10px;align-items:center}
 #palette{display:flex;gap:6px;justify-content:center}
 .key .peg{transition:transform .12s}
@@ -103,9 +103,6 @@ html,body{background:#1a2322;color:var(--fg);margin:0;overflow:hidden;font-famil
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
 .panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
-.legend{display:flex;flex-direction:column;gap:5px;align-items:flex-start;align-self:center;font-size:14px;color:var(--muted);text-align:left}
-.legend span{display:flex;align-items:center;gap:8px}
-.legend i{width:13px;height:13px;flex:none;position:relative}
 .hero{display:block;width:240px;height:92px;max-width:100%;margin:-6px auto -4px}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
@@ -134,7 +131,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .panel{padding:14px 18px;gap:8px;max-width:440px}
   .panel h1{font-size:24px}
   .panel p{font-size:14px;line-height:1.3}
-  .legend,.intro,.hero,#start .ver{display:none}
+  .intro,.hero,#start .ver{display:none}
   .levels button{padding:7px 2px}
   #leveltext{font-size:13px}
   .big{font-size:36px}
@@ -194,11 +191,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas class="hero" id="hero" aria-hidden="true"></canvas>
       <h1>Codekraker</h1>
-      <p class="intro">De computer verstopt een kleurcode. Raad ze in zo weinig mogelijk pogingen. Na elke poging krijg je een aanwijzing:</p>
-      <div class="legend">
-        <span><i></i>juiste kleur op de juiste plek</span>
-        <span><i class="o"></i>juiste kleur, maar op een andere plek</span>
-      </div>
+      <p class="intro">Raad de verborgen kleurcode in zo weinig mogelijk pogingen.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Makkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -226,7 +219,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -724,6 +717,18 @@ texturen();plaatjes();tekenHero();
 try{Promise.all([document.fonts.load('14px Bungee'),document.fonts.load('600 14px Outfit')]).then(()=>{sleutel='';fit();tekenHero();}).catch(()=>{});}catch(e){}
 
 setLevel(level);reset();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js codekraker
+SITE_HELP([
+  ['De bedoeling'],
+  ['kleuren','Kies je kleuren','De computer verstopt een kleurcode. Tik op kleuren om een rij te vullen. Elke kleur heeft ook haar eigen vorm, zodat je ze goed uit elkaar houdt.','breed'],
+  ['controleer','Controleer','Is je rij vol, tik dan hier. Je ziet meteen hoe goed ze was. Fout gelegd? Tik op een vakje om het leeg te maken.','breed'],
+  ['De lampjes'],
+  ['rijen','Groen en wit','<b>Groen</b>: een juiste kleur op de juiste plek. <b>Wit</b>: een juiste kleur, maar op een andere plek. Blijft een lampje uit, dan zit er een kleur niet in de code.','breed'],
+  ['','Let op','De lampjes staan niet in volgorde. Je weet dus hoeveel er juist zijn, maar niet welke.'],
+  ['Moeilijkheid'],
+  ['','Drie niveaus','Makkelijk: 4 plekken en 6 kleuren. Normaal: 4 plekken en 8 kleuren. Moeilijk: 5 plekken, 8 kleuren en 12 pogingen in plaats van 10.'],
+  ['','Dubbel mag','Dan kan een kleur meer dan één keer in de code zitten. Dat is een stuk lastiger.'],
+]);
 </script>
 
 </body></html>

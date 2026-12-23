@@ -46,9 +46,6 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-.legend{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:5px 6px;font-size:12px;white-space:nowrap;color:var(--muted);text-align:left}
-.legend i{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:7px;margin-right:5px;vertical-align:-2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 2px rgba(0,8,20,.3)}
-.legend svg{fill:#0b0f1d}
 #hero{display:block;width:280px;max-width:100%;margin:0 auto;border-radius:4px;box-shadow:0 3px 9px rgba(0,0,0,.5)}
 #start .panel{padding:18px 20px;gap:10px}
 #start .panel p{font-size:15px;line-height:1.38}
@@ -61,16 +58,15 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .panel{padding:18px 18px;gap:9px;margin:8px 0}
   .panel h1{font-size:26px}
   .panel p{font-size:15px;line-height:1.35}
-  .legend{gap:3px 6px;font-size:12px}
   #hero{width:190px}
   #start .panel{padding:12px 14px;gap:7px}
   #start .panel p{font-size:14px;line-height:1.3}
   .levels button{padding:8px 2px}
   .panel > button#go,.panel > button#again{padding:11px 18px}
 }
-/* liggende telefoon: uitleg links, keuzes en startknop rechts */
+/* liggende telefoon: plaatje en titel links, keuzes en startknop rechts */
 @media (max-height:480px) and (min-width:600px){
-  #hero{display:none}
+  #hero{width:240px;max-width:100%}
   #start .panel{display:block;columns:2;column-gap:20px;max-width:680px;padding:14px 18px;margin:8px 0}
   #start .panel > *{break-inside:avoid;margin-bottom:8px}
   #start .panel .levels{break-before:column}
@@ -99,9 +95,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Raketschild</h1>
-      <p>Tik waar je de vallende raketten wilt opvangen: je raket ontploft daar. Mik een beetje vóór ze uit.</p>
-      <p>Schiet de capsules kapot; de bonus komt onderaan, tik erop wanneer jij wilt. Computer: klik of pijltjes en spatie, 1–8 voor bonussen, P pauzeert.</p>
-      <div class="legend" id="legend"></div>
+      <p>Vang de raketten op voor ze je steden raken.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Gemakkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -137,7 +131,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -181,11 +175,6 @@ const BONUS={
 };
 // kans per soort (samen 1)
 const BONUS_KANS=[['schild',.16],['bom',.16],['mega',.14],['snel',.12],['ijs',.12],['vul',.12],['flits',.10],['stad',.08]];
-(function(){
-  const el=$('legend');
-  for(const k in BONUS){const [col,ch,,txt]=BONUS[k];
-    const s=document.createElement('span'),i=document.createElement('i');i.style.background=col;i.textContent=ch;s.append(i,txt);el.append(s);}
-})();
 
 /* moeilijkheid: 'moeilijk' is het spel zoals het altijd was
    sp: snelheid van de raketten, n: aantal per golf, air: extra tegelijk in de lucht, gap: tijd tussen groepjes,
@@ -565,7 +554,6 @@ const ICON={schild:'M12 2l9 3.2v6.3c0 5.4-3.8 8.7-9 10.7-5.2-2-9-5.3-9-10.7V5.2z
 })();
 const ICONP={};for(const k in ICON)ICONP[k]=new Path2D(ICON[k]);
 function icon(g,k,x,y,s,col){g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.fillStyle=col;g.fill(ICONP[k]);g.restore();}
-document.querySelectorAll('#legend i').forEach((el,i)=>{el.innerHTML='<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="'+ICON[Object.keys(BONUS)[i]]+'"/></svg>';});
 
 /* een gevel met maanlicht van links, dakrand en ramen */
 function tower(g,x,y,w,h,c,r,o={}){
@@ -960,6 +948,28 @@ function loop(t){
 resize();reset();state='start';requestAnimationFrame(loop);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(level),score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js raketschild
+SITE_HELP([
+  ['De bedoeling'],
+  ['spel','Tik voor de raket','Tik waar jouw raket moet ontploffen. Ze heeft tijd nodig om er te komen, dus mik een beetje vóór de vallende raket. Een ontploffing kan er meer tegelijk pakken.','breed'],
+  ['basis','Je drie bases','Elke basis heeft 10 raketten per golf (8 op Hell). De dichtste basis die er nog heeft, schiet. Schiet dus niet zomaar in het rond.'],
+  ['','Wanneer is het gedaan?','Als al je steden weg zijn. Voor elke stad en elke raket die je overhoudt, krijg je extra punten. Bij elke 10.000 punten krijg je een stad terug.'],
+  ['','Het wordt lastiger','Later komen er raketten die zich splitsen, vliegtuigen en slimme raketten die ontwijken.'],
+  ['Bonussen'],
+  ['capsule','Schiet de capsule','Aan een parachute hangt een bonus. Schiet ze kapot en je hebt hem.'],
+  ['vakjes','Gebruik hem wanneer jij wilt','Je bonussen staan onderaan. Tik erop als je ze nodig hebt. Het cijfer zegt hoeveel je er hebt.','breed'],
+  ['b-schild','Schild','Elke stad kan één treffer hebben.'],
+  ['koepel','Twee schilden: de grote koepel','Gebruik je een tweede schild terwijl het eerste er nog is, dan komt er een koepel over alles heen. Het getal bovenaan zegt hoeveel treffers die nog kan hebben.','breed'],
+  ['b-bom','Grote bom','Je volgende schot ontploft heel groot.'],
+  ['b-mega','Mega-knal','Al je ontploffingen zijn 10 seconden groter.'],
+  ['b-snel','Snelle raketten','Je raketten vliegen 10 seconden sneller.'],
+  ['b-ijs','Bevriezen','Alles staat 5 seconden stil.'],
+  ['b-vul','Bijvullen','Al je bases zijn weer vol en heel.'],
+  ['b-stad','Stad herbouwen','Je krijgt een stad terug. Staan ze allemaal nog, dan bewaar je hem.'],
+  ['b-flits','Flits','Alles in de lucht ontploft.'],
+  ['Op de computer'],
+  ['','Toetsen','Klik om te schieten, of gebruik pijltjes en spatie. 1 tot 8 voor de bonussen, P voor pauze.'],
+]);
 </script>
 
 </body></html>

@@ -185,7 +185,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="fan" aria-hidden="true"></canvas>
       <h1>Patience</h1>
-      <p class="intro">Leg alle kaarten per soort op de vier stapels linksboven, van aas tot koning. Op het veld leg je kaarten aflopend, om en om rood en zwart. Tik op een kaart of sleep ze.</p>
+      <p class="intro">Leg alle kaarten per soort op de vier stapels, van aas tot koning.</p>
       <div class="levels" role="group" aria-label="Kaarten per keer omdraaien">
         <button data-draw="1">1 kaart</button>
         <button data-draw="3">3 kaarten</button>
@@ -216,7 +216,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1150,6 +1150,21 @@ if(saved){setDraw(saved.draw===3?3:1);restore(saved);moves=saved.moves|0;elapsed
   $('cont').hidden=false;$('go').className='second';}
 else{setDraw(draw);deal();}
 layout();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js patience
+SITE_HELP([
+  ['De bedoeling'],
+  ['eind','De vier stapels','Linksboven komt elke soort op haar eigen stapel. Je begint met de aas (A), dan 2, 3, en zo tot de koning (K). Liggen alle kaarten daar, dan heb je gewonnen.','breed'],
+  ['Zo leg je kaarten'],
+  ['veld','Op het veld','Leg kaarten van hoog naar laag, om en om rood en zwart. Op een zwarte 10 komt dus een rode 9. Op een lege plek mag alleen een koning.','breed'],
+  ['','Tik of sleep','Tik op een kaart, dan gaat ze vanzelf naar een goede plek. Of sleep ze zelf, met alles wat erop ligt.'],
+  ['pot','De trekstapel','Tik rechtsboven voor nieuwe kaarten. Is de stapel op, dan draai je hem gewoon weer om. Je kiest vooraf of je 1 of 3 kaarten tegelijk draait. Met 3 is het moeilijker.','breed'],
+  ['terug','Zet terug','Neem je zetten terug, zo ver als je wilt.','breed'],
+  ['','Vanzelf klaar','Ligt alles open, dan legt het spel de rest voor je weg.'],
+  ['Kaarten kiezen'],
+  ['winkel','Muntjes en winkel','Je verdient een munt voor elke kaart op de vier stapels, en 50 extra als je wint. Met 3 kaarten tegelijk zijn dat er 100. Daarmee koop je andere kaarten.','breed'],
+  ['Tip'],
+  ['','Dichte kaarten eerst','Draai zo snel mogelijk de dichte kaarten op het veld om. Daar zitten de kaarten die je nodig hebt.'],
+]);
 </script>
 
 </body></html>

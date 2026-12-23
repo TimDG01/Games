@@ -11,7 +11,7 @@
    Liggende telefoon: tuin links, de rest rechts. */
 :root{
   --ink:#24432f; --soft:#4f6b56; --paper:#fffaf0; --leaf:#2f7d4a; --leaf-deep:#1d5a33; --pink:#e34f7d; --wood:#b9783f; --wood-deep:#85512a;
-  --f:'Grandstander','Trebuchet MS',system-ui,sans-serif; color-scheme:light;
+  --f:'Grandstander','Trebuchet MS',system-ui,sans-serif; --gidskop:var(--f); --gidstekst:var(--f); --gidsdikte:800; color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--f);font-weight:600;background:#bfe6ea;
@@ -57,6 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .two{display:flex;gap:10px}
 .alt{flex:1;min-height:50px;border-radius:16px;background:#e3efd3;font-size:16px;box-shadow:0 3px 0 #bfd4a6;padding:4px 10px}
 .overlay .panel button.snd{color:var(--soft);border-color:#d9d0bb;border-radius:14px;font-weight:600}
+.overlay .panel button.hlp{color:var(--ink);border-color:var(--pink)}
 .ver{font-size:12px;color:var(--soft)}
 .blooms{display:flex;justify-content:center;gap:8px}
 .blooms canvas{width:62px;height:62px}
@@ -69,9 +70,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .pager{display:flex;align-items:center;justify-content:space-between}
 .pager button{width:48px;height:44px;border-radius:14px;background:#e3efd3;font-size:20px;font-weight:800}
 .pager button:disabled{opacity:.35}
-.rules{display:grid;grid-template-columns:42px 1fr;gap:10px 12px;align-items:center;text-align:left;font-size:15px;line-height:1.3}
-.rules svg{width:42px;height:42px}
-@media (max-height:640px) and (orientation:portrait){.art{height:56px;width:112px}.overlay{padding:64px 12px 8px}.panel{gap:8px;padding:14px 16px 10px}.panel h1{font-size:36px}.panel h2{font-size:27px}.panel p{font-size:15px}.go{height:50px}.alt{min-height:42px}.rules{font-size:14px}.grid button{height:44px}}
+@media (max-height:640px) and (orientation:portrait){.art{height:56px;width:112px}.overlay{padding:64px 12px 8px}.panel{gap:8px;padding:14px 16px 10px}.panel h1{font-size:36px}.panel h2{font-size:27px}.panel p{font-size:15px}.go{height:50px}.alt{min-height:42px}.grid button{height:44px}}
 @media (orientation:landscape) and (max-height:560px){
   #wrap{grid-template:auto 1fr auto/minmax(0,1fr) 270px;column-gap:16px;padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
   #wrap>*{max-width:none}
@@ -82,7 +81,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   .panel{max-width:520px;gap:7px;padding:12px 18px 10px}.panel h1{font-size:34px}.panel h2{font-size:25px}.panel p{font-size:14px}
   .art{height:46px;width:92px}.go{height:46px;flex:none}.alt{min-height:40px}.blooms canvas{width:46px;height:46px}
   .grid{grid-template-columns:repeat(10,1fr);gap:6px}.grid button{height:44px}
-  .rules{grid-template-columns:32px 1fr 32px 1fr;font-size:13px;gap:8px}.rules svg{width:32px;height:32px}
   .overlay .panel .snd{padding:4px 12px;font-size:13px}
 }
 </style></head><body>
@@ -114,26 +112,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <div class="overlay" id="start"><div class="panel">
   <canvas class="art" id="art"></canvas>
   <h1>Bloemperk</h1>
-  <p>Laat elk getal groeien over precies zoveel vakjes. Klopt het, dan is het weg. Maak de hele tuin leeg!</p>
+  <p>Laat elk getal bloeien over precies zoveel vakjes.</p>
   <button class="go" id="play"></button>
   <div class="two"><button class="alt" id="daily"></button><button class="alt" id="s-levels">Levels</button></div>
-  <button class="alt" id="s-help" style="flex:none">Uitleg</button>
   <div class="ver">Versie <span id="ver"></span></div>
-</div></div>
-
-<div class="overlay" id="help" hidden><div class="panel">
-  <h2>Zo werkt het</h2>
-  <div class="rules">
-    <svg viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="9" fill="#f9b9cd"/><circle cx="21" cy="21" r="13" fill="#fffaf0"/><text x="21" y="28" text-anchor="middle" font-size="19" font-weight="800" fill="#24432f">6</text></svg>
-    <div>Sleep vanaf een getal over lege vakjes tot een rechthoek. Bij een 6 vul je er 6, het getal telt mee: 1 × 6 of 2 × 3.</div>
-    <svg viewBox="0 0 42 42"><rect x="2" y="12" width="38" height="18" rx="6" fill="#ffd98a"/><path d="M8 21h25m-6-6 6 6-6 6" fill="none" stroke="#24432f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div>Klopt het, dan verdwijnt het en komen de vakjes vrij voor andere getallen. Kies dus een slimme volgorde.</div>
-    <svg viewBox="0 0 42 42"><path d="M21 37C-8 18 9-1 21 11 33-1 50 18 21 37z" fill="#e34f7d"/></svg>
-    <div>Laat je los bij een verkeerd aantal? Dat kost een hartje. Terug op het getal loslaten mag altijd.</div>
-    <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" fill="#c9d1da"/><text x="21" y="29" text-anchor="middle" font-size="23" font-weight="800" fill="#24432f">?</text></svg>
-    <div>Een ? toont zijn getal als er iets naast bloeit. Later komen er ook keien, pijlen en loopbanden.</div>
-  </div>
-  <button class="go" id="helpok">Begrepen</button>
 </div></div>
 
 <div class="overlay" id="levels" hidden><div class="panel">
@@ -151,7 +133,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -565,7 +547,6 @@ function drawLevels(){
 $('prev').onclick=()=>{page--;drawLevels()};$('next').onclick=()=>{page++;drawLevels()};
 $('lclose').onclick=()=>show(from);
 $('s-levels').onclick=()=>openLevels('start');$('olevels').onclick=()=>openLevels('over');$('tolevels').onclick=()=>openLevels('');
-$('s-help').onclick=()=>show('help');$('helpok').onclick=()=>show('start');
 $('play').textContent=best?`Speel level ${best+1}`:'Spelen';$('play').onclick=()=>{audio();begin(best+1)};
 $('daily').textContent=store.get('dag',0)===today()?'Dagperk ✓':'Perk van de dag';$('daily').onclick=()=>{audio();begin(today(),true)};
 paint($('art'),230,115,g=>{
@@ -578,5 +559,22 @@ paint($('art'),230,115,g=>{
 new ResizeObserver(layout).observe($('stage'));
 begin(best+1);show('start');state='play';
 requestAnimationFrame(frame);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js bloemperk
+SITE_HELP([
+  ['De bedoeling'],
+  ['sleep','Laat een getal groeien','Sleep vanaf een getal over de lege vakjes ernaast. Je maakt altijd een rechthoek. Bij een <b>3</b> hoort een perk van precies 3 vakjes, en het getal zelf telt mee.','breed'],
+  ['','Weg is weg','Klopt het, dan bloeit het perk en verdwijnt het. Zo komt er plaats vrij voor de andere getallen. Maak de hele tuin leeg!'],
+  ['fout','Rood is fout','Laat je los met te weinig vakjes, dan kost dat een hartje. Toch niet zeker? Sleep terug naar het getal en laat daar los. Dat kost niets.','breed'],
+  ['hartjes','Hartjes','Je hebt er 3. Hoeveel je overhoudt, zoveel sterren krijg je. Zijn ze op, dan begin je het level opnieuw.','breed'],
+  ['gieter','Gieter','Zie je het niet meer? De gieter laat één perk voor je bloeien. Bij elke 3 nieuwe levels krijg je er een bij.','breed'],
+  ['','Je zit nooit vast','Er is altijd minstens één getal dat kan groeien.'],
+  ['Bijzondere vakjes'],
+  ['kei','Kei','Vanaf level 9. Hier kun je niet overheen.'],
+  ['pijl','Pijlen','Vanaf level 12. Dit getal groeit alleen in de richting van de pijlen.'],
+  ['vraag','Vraagteken','Vanaf level 18. Het getal komt tevoorschijn als er vlak naast iets gebloeid heeft.'],
+  ['band','Loopband','Vanaf level 26. Groeit je perk over de band, dan schuift het nog een vakje verder.'],
+  ['Elke dag iets nieuws'],
+  ['','Perk van de dag','Elke dag staat er een nieuwe tuin klaar, voor iedereen dezelfde.'],
+]);
 </script>
 </body></html>

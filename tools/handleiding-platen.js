@@ -16,6 +16,8 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
     const c=await browser.newContext({viewport:{width:390,height:780},deviceScaleFactor:3,hasTouch:true}),p=await c.newPage();
     p.on('pageerror',e=>console.log(naam,'FOUT',e.message));
     await p.clock.setFixedTime(new Date('2026-09-15T12:00:00'));   // geen feestdag
+    // toeval ligt vast, zodat je telkens dezelfde plaatjes krijgt
+    await p.addInitScript(()=>{let s=20260915;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};});
     const map=path.join(ROOT,'games',naam,'handleiding');fs.mkdirSync(map,{recursive:true});
     const bewaar=async(plaat,data)=>fs.writeFileSync(path.join(map,plaat+'.webp'),Buffer.from(data.split(',')[1],'base64'));
     const h={
@@ -29,6 +31,11 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
       // een vierkant (of rechthoek) rond het midden van een element
       rond:async(plaat,sel,b,hg=b,dx=0,dy=0)=>{const r=await p.evaluate(s=>{const e=typeof s==='string'?document.querySelector(s):null,q=e.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2];},sel);
         await h.knip(plaat,Math.max(0,Math.min(390-b,r[0]-b/2+dx)),Math.max(0,r[1]-hg/2+dy),b,hg);},
+      // een stuk van het speelveld van een actiegame, in de eenheden van de game (fx, fy en S)
+      veld:async(plaat,x,y,b,hg,breedte)=>{const[a,c,s]=await p.evaluate(()=>[fx,fy,S]);await h.knip(plaat,a+x*s,c+y*s,b*s,hg*s,breedte);},
+      // startscherm weg zonder te starten
+      weg:()=>p.evaluate(()=>{for(const e of document.querySelectorAll('.overlay'))e.hidden=true;}),
+      wacht:ms=>p.waitForTimeout(ms),
       // een plaatje dat de game zelf op een canvas tekent
       teken:async(plaat,f,arg)=>bewaar(plaat,await p.evaluate(f,arg)),
     };

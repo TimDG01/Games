@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Snake</h1>
-      <p>Veeg over het scherm of gebruik de pijltjestoetsen. Eet het fruit om te groeien. Raak de muur of je eigen staart niet.</p>
+      <p>Eet het fruit en word zo lang mogelijk.</p>
       <div class="levels" role="group" aria-label="Snelheid">
         <button data-level="traag">Traag</button>
         <button data-level="normaal">Normaal</button>
@@ -86,7 +86,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -526,6 +526,16 @@ function frame(t){
 reset();requestAnimationFrame(frame);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&[LEVELS[level].key,score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js snake
+SITE_HELP([
+  ['De bedoeling'],
+  ['eten','Eet en groei','Veeg in de richting waar de slang heen moet. Elk stuk fruit geeft 1 punt en maakt je langer. Je gaat ook telkens een beetje sneller.','breed'],
+  ['','Wanneer is het gedaan?','Als je de muur raakt of je eigen staart.'],
+  ['','Traag, Normaal of Snel','Je kiest zelf hoe snel je begint. Elke snelheid heeft haar eigen record.'],
+  ['Tip'],
+  ['','Hou ruimte over','Word je lang, ga dan heen en weer in nette banen. Zo sluit je jezelf niet op.'],
+  ['','Op de computer','Speel met de pijltjestoetsen.'],
+]);
 </script>
 
 </body></html>

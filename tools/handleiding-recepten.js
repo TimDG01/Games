@@ -37,4 +37,202 @@ module.exports={
     await rond('munten','.top [data-winkel]',68);
     await rond('winkel','#bar [data-winkel]',92,92,0,-2);
   },
+
+  '2048':async({p,open,weg,wacht,rond,knip})=>{
+    await open();await p.evaluate(()=>{newGame();restore({tiles:[[0,0,2],[0,1,2],[1,0,4],[1,1,8],[1,2,16],[1,3,32],[2,0,512],[2,1,256],[2,2,128],[2,3,64],[3,0,2048],[3,1,1024]],score:9000,won:true});$('undo').disabled=false;});
+    await wacht(700);const b=await p.evaluate(()=>{const r=board.getBoundingClientRect();return[r.left,r.top,r.width,pos(0),cell]});
+    await knip('gelijk',b[0]+b[3]-4,b[1]+b[3]-4,b[4]*2+18,b[4]+8,840);
+    await p.evaluate(()=>restore({tiles:[[0,0,4]],score:0}));await wacht(500);
+    await knip('samen',b[0]+2,b[1]+2,b[4]+16,b[4]+16);
+    await p.evaluate(()=>restore({tiles:[[3,0,2048],[3,1,512],[3,2,128],[3,3,32],[2,3,16],[2,2,8],[2,1,4],[1,3,2]],score:0}));await wacht(500);
+    await knip('hoek',b[0],b[1]+b[2]/2,b[2],b[2]/2);await knip('goud',b[0]+2,b[1]+b[2]-b[4]-18,b[4]+16,b[4]+16);
+    await rond('terug','#undo',150,60);
+  },
+
+  'alien-invasie':async({p,open,weg,wacht,veld,teken})=>{
+    await open();await p.evaluate(()=>{start();banner=0;player.x=170;});await wacht(700);
+    await p.evaluate(()=>{state='paused';banner=0;aliens.forEach(a=>{if(a.r===4&&a.c>1&&a.c<4)a.alive=false;a.y+=90;});shots=[{x:170,y:420,vx:0},{x:170,y:330,vx:0}];bombs=[{x:250,y:400,t:.2}];});
+    await wacht(200);await veld('spel',0,270,400,310,840);
+    await veld('schuilen',40,440,140,140);
+    const los=(naam,k,col)=>teken(naam,([k,col])=>{const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d');const q=g.createLinearGradient(0,0,0,216);q.addColorStop(0,'#1b2650');q.addColorStop(1,'#0a0f22');g.fillStyle=q;g.fillRect(0,0,216,216);
+      const f=col===undefined?capSheet(k,6):figure(k,col,0,6),z=Math.min(190/f.width,190/f.height);g.drawImage(f,108-f.width*z/2,108-f.height*z/2,f.width*z,f.height*z);return c.toDataURL('image/webp',.88);},[k,col]);
+    await los('rood','inktvis','#ff6b68');await los('paars','krab','#a97bff');await los('blauw','octopus','#4f9dff');await los('ufo','ufo',0);
+    for(const k of['drie','snel','door','schild','ijs','bom','herstel','leven'])await los('c-'+k,k);
+  },
+
+  blokken:async({p,open,wacht,knip})=>{
+    await open();await p.evaluate(()=>{newGame();const c=COLORS;grid.fill(0);
+      for(let x=0;x<8;x++)if(x<3||x>4){grid[6*8+x]=c[(x*3)%8];}for(let x=0;x<8;x++)if(x!==3)grid[7*8+x]=c[(x*5+1)%8];
+      const s=q=>SHAPES.find(s=>JSON.stringify(s.cells)===JSON.stringify(q));
+      tray=[{sh:s([[0,0],[1,0],[0,1]]),col:c[5]},{sh:s([[0,0],[1,0],[2,0]]),col:c[3]},{sh:s([[0,0],[1,0],[0,1],[1,1]]),col:c[1]}];fresh=1;
+      const sh=tray[0].sh;drag={k:0,lift:0,x:bx+(3+sh.W/2)*cs,y:by+(6+sh.H/2)*cs,id:99,t:1};wake();});
+    await wacht(400);const g=await p.evaluate(()=>[bx,by,cs,trayY,slotW]);
+    await knip('lijn',g[0]-8,g[1]+g[2]*4.6,g[2]*8+16,g[2]*3.6);
+    await p.evaluate(()=>{drag=null;wake();});await wacht(200);await knip('lade',12,g[3]-g[2]*1.5,366,g[2]*3);
+    await p.evaluate(()=>{grid=grid.map((v,i)=>(i%8+(i>>3))%2?COLORS[i%7]:0);tray=[tray[2],null,null];wake();});await wacht(200);await knip('vol',g[0]+g[2]*2,g[1]+g[2]*2,g[2]*4,g[2]*4);
+  },
+
+  'boter-kaas-eieren':async({p,open,wacht,rond})=>{
+    await open();await p.evaluate(()=>{setMode('duo');setSize(3);$('go').click();});await wacht(500);
+    for(const i of[0,1,4,2,8]){await p.evaluate(i=>place(i),i);await wacht(500);}await wacht(1200);await rond('drie','#board',372,372);
+    await p.evaluate(()=>{state='start';$('start').hidden=false;});await wacht(200);await rond('grootte','#sizes',300,90);
+  },
+
+  breakout:async({p,open,wacht,veld})=>{
+    await open();await p.evaluate(()=>{start(1);launch();banner=0;});await wacht(300);
+    await p.evaluate(()=>{state='paused';banner=0;bricks.forEach((b,i)=>{if(b.y>120&&i%3===0)b.alive=false;});paddle.x=200;balls=[{x:230,y:250,vx:200,vy:-200,r:6,trail:[]}];});await wacht(900);
+    await veld('spel',0,60,400,220);await p.evaluate(()=>{balls=[{x:212,y:540,vx:200,vy:-200,r:6,trail:[]}];paddle.x=200;});await wacht(100);await veld('plankje',100,500,200,100);
+    await p.evaluate(()=>{balls=[];drops=['breed','multi','snel','laser','leven'].map((type,i)=>({x:40+i*80,y:400,type}));});await wacht(150);
+    for(const[i,k]of['breed','multi','snel','laser','leven'].entries())await veld('c-'+k,18+i*80,378,44,44);
+    await p.evaluate(()=>{drops=[];const b=bricks[0];bricks=[1,2,3,4].map((hp,i)=>({...b,x:20+i*44,y:300,hp,max:hp,steel:false,alive:true,hue:i*70})).concat([{...b,x:300,y:300,steel:true,hp:1,max:1,alive:true}]);sprites={};});await wacht(900);
+    await veld('sterk',108,275,90,66);await veld('staal',285,275,66,66);
+  },
+
+  bubbels:async({p,open,wacht,veld})=>{
+    await open();await p.evaluate(()=>{$('go').click();});await wacht(2300);
+    await p.evaluate(()=>{banner=0;cur=makeBall('gewoon');const c=[...grid.values()].find(b=>b.r===5&&b.c===7);cur.col=c?c.col:cur.col;aim.x=330;aim.y=330;});await wacht(300);
+    await veld('spel',0,165,400,425,840);
+    await veld('volgende',400/2+70-45,await p.evaluate(()=>SHOOT_Y+10-40),90,90);await veld('plafond',400/2-74-55,await p.evaluate(()=>SHOOT_Y+14-52),110,90,264);
+    const bal=async(n,t)=>{await p.evaluate(t=>{cur={type:t,col:cur.col};},t);await wacht(150);await veld(n,200-27,await p.evaluate(()=>SHOOT_Y-27),54,54);};await bal('regenboog','regenboog');await bal('bom','bom');
+  },
+
+  bloemperk:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{begin(3);moved=true;});await wacht(300);
+    const klem=v=>Math.max(0,v);
+    const sleep=goed=>p.evaluate(goed=>{const free=freeCells(L,tiles);for(const c of tiles.slice().sort((a,b)=>b.n-a.n)){if(c.q)continue;const m=moves(L,free,c,goed?c.n:c.n-1,false).filter(r=>r.w*r.h>1);const z=goed?moves(L,free,c,c.n,true):(()=>{const k=c.n;c.n=0;const u=moves(L,free,c,k-1,false).filter(r=>r.w*r.h>1);c.n=k;return u})();if(z.length){drag={id:99,c,r:z[0]};const r=$('board').getBoundingClientRect();return{x:r.left+ox+z[0].x*cell,y:r.top+oy+z[0].y*cell,w:z[0].w*cell,h:z[0].h*cell,n:c.n,m:z[0].w*z[0].h}}}},goed);
+    const kader=async(naam,r)=>{const w=300,h=180;await knip(naam,klem(Math.min(390-w,r.x+r.w/2-w/2)),r.y+r.h/2-h/2-14,w,h);};
+    let r=await sleep(true);await wacht(150);await kader('sleep',r);
+    await p.evaluate(()=>{begin(7);moved=true;});await wacht(200);r=await sleep(false);await wacht(150);await kader('fout',r);
+    await rond('hartjes','#hearts',110,60);await rond('gieter','#hint',116,64);
+    const vind=async(naam,n,f)=>{for(let k=n;k<n+20;k++){const r=await p.evaluate(([k,f])=>{begin(k);moved=true;const i=(0,eval)(f)();if(!i)return null;const b=$('board').getBoundingClientRect();return[b.left+ox+(i[0]+.5)*cell,b.top+oy+(i[1]+.5)*cell,cell]},[k,'('+f+')']);
+      if(r){await wacht(200);const s=r[2]*1.25;return knip(naam,klem(r[0]-s/2),r[1]-s/2,s,s);}}console.log('niet gevonden',naam);};
+    await vind('kei',9,"()=>{const i=L.rock.findIndex(Boolean);return i<0?null:[i%L.W,i/L.W|0]}");
+    await vind('pijl',12,"()=>{const c=tiles.find(c=>c.dirs&&!c.q);return c&&[c.x,c.y]}");
+    await vind('vraag',18,"()=>{const c=tiles.find(c=>c.q);return c&&[c.x,c.y]}");
+    await vind('band',26,"()=>{const i=L.belt.findIndex(Boolean);return i<0?null:[i%L.W,i/L.W|0]}");
+  },
+
+  codekraker:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(500);
+    await p.evaluate(()=>{code=[0,1,2,3];for(const k of[0,2,5,6])place(k);check();});await wacht(1200);
+    await p.evaluate(()=>{for(const k of[0,1,3,4])place(k);check();});await wacht(1300);await p.evaluate(()=>{for(const k of[0,1])place(k);});await wacht(400);
+    const b=await p.evaluate(()=>{const r=$('board').getBoundingClientRect();return[r.left,r.top,r.width,r.height/rows.length]});
+    const rij=await p.evaluate(()=>{const e=$('board').children,a=e[0].getBoundingClientRect(),b=e[2].getBoundingClientRect();return[a.left,a.top,a.width,b.bottom-a.top]});
+    await knip('rijen',rij[0]-4,rij[1]-4,rij[2]+8,rij[3]+8);await rond('kleuren','#palette',380,60);await rond('controleer','#check',240,70);
+  },
+
+  kevervanger:async({p,open,wacht,knip,teken,rond})=>{
+    await open();await p.evaluate(()=>{startLevel(1);setOrient('v');});await wacht(300);
+    const deel=async(naam,x,y,b,h,w)=>{const[a,c,s]=await p.evaluate(()=>[fx,fy,cell]);await knip(naam,a+x*s,c+y*s,b*s,h*s,w);};
+    await p.evaluate(()=>{ship={...ship,x:cols*.4,y:rows*.4};bugs.forEach((b,i)=>{b.x=cols*(i?.75:.62);b.y=rows*(i?.2:.45);b.vx=b.vy=.0001;b.sp=.0001;});shoot('v');});await wacht(350);
+    await p.evaluate(()=>{state='pause'});await wacht(100);const v=await p.evaluate(()=>[cols,rows]);await deel('muur',0,v[1]*.15,v[0],v[1]*.5);
+    await p.evaluate(()=>{state='play'});await wacht(2600);await p.evaluate(()=>{state='pause'});await wacht(900);await deel('gevuld',0,v[1]*.15,v[0],v[1]*.5);
+    await rond('draai','#shoot',330,76);await rond('doel','#pct',130,66);
+    for(const k of['kever','wesp','jager','reus']){await p.evaluate(k=>{startLevel(1);bugs=[makeBug(k,{x:0,y:0})];bugs[0].x=cols/2;bugs[0].y=rows/2;ship.x=2;ship.y=2;floats=[];state='pause';},k);await wacht(150);const m=await p.evaluate(()=>bugs[0].r*4.6+1.5);await deel(k,v[0]/2-m/2,v[1]/2-m/2,m,m);}
+    await p.evaluate(()=>{startLevel(8);state='pause';});await wacht(200);const s=await p.evaluate(()=>[guards[0].x+.5,guards[0].y+.5]);await deel('wachter',Math.max(0,s[0]-3.5),Math.max(-1,s[1]-3.5),7,7);
+    for(const k of['raket','bom','snel','sterk','hart','traag','wild'])await teken('p-'+k,k=>{const c=document.createElement('canvas');document.body.append(c);const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#141b3a';g.fillRect(0,0,216,216);g.save();g.translate(108,108);g.scale(5.4,5.4);paintItem(g,k,0,0,14);g.restore();c.remove();return o.toDataURL('image/webp',.88);},k);
+  },
+
+  'maak-de-som':async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{setMode('easy');newGame();document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);state='play';grid.fill(null);const z=(r,c,v)=>grid[r*9+c]=v;
+      z(2,3,3);z(2,4,7);z(2,5,3);for(const[r,c,v]of[[1,2,5],[1,3,8],[1,4,1],[1,5,6],[1,6,4],[2,2,9],[2,6,2],[5,3,4],[5,4,2],[5,2,7],[6,3,8],[6,4,5],[6,2,1],[7,3,6]])if(r!==2||c<2||c>6)z(r,c,v);
+      cur=3;left=41;buildBoard();render();});await wacht(700);
+    await p.evaluate(()=>choose(3*9+4));await wacht(400);const r=await p.evaluate(()=>{const a=cells[0].getBoundingClientRect(),b=cells[1].getBoundingClientRect();return[a.left,a.top,b.left-a.left]});
+    await knip('som',r[0]+r[2]*1.5,r[1]+r[2]*.9,r[2]*6,r[2]*3.3);await rond('cijfer','#cur',84);
+    for(const k of['mix','bomb','weg','undo','hint','mark']){await p.evaluate(k=>{$(k).disabled=false;},k);await rond('j-'+k,'#'+k,66);}
+  },
+
+  memory:async({p,open,wacht,knip})=>{
+    await open();await p.evaluate(()=>{setLevel('makkelijk');$('go').click();});await wacht(500);
+    const kaart=i=>p.evaluate(i=>{const r=cards[i].getBoundingClientRect();return[r.left,r.top,r.width,r.height]},i);
+    // de tweede van het paar komt naast de eerste te liggen
+    await p.evaluate(()=>{const k=deck.indexOf(deck[0],1);pick(0);pick(k);if(k!==1){const a=document.createElement('i'),b=document.createElement('i');cards[1].before(a);cards[k].before(b);a.replaceWith(cards[k]);b.replaceWith(cards[1]);}const g=[...cards[0].parentNode.children].indexOf(cards[0]);window._k=[...cards].indexOf(cards[0].parentNode.children[g+2]);});
+    await wacht(1500);const a=await kaart(0),c=await kaart(await p.evaluate(()=>_k));await knip('paar',a[0]-8,a[1]-8,c[0]+c[2]-a[0]+16,a[3]+16);
+  },
+
+  mijnenveger:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{setLevel('makkelijk');$('go').click();});await wacht(400);
+    await p.evaluate(()=>{const M=[2+9*3,5+9*4,4+9*1,7+9*2,1+9*6,6+9*7];state='play';t0=performance.now();mines=M.length;for(const m of M)grid[m].mine=true;grid.forEach((g,i)=>g.n=nb(i).filter(j=>grid[j].mine).length);open(0);toggleFlag(M[0]);});await wacht(1600);
+    const r=await p.evaluate(()=>{const a=cells[0].getBoundingClientRect();return[a.left,a.top,cells[1].getBoundingClientRect().left-a.left]});
+    await knip('veld',r[0],r[1]+r[2],r[2]*8,r[2]*4);
+    await p.evaluate(()=>{const f=[];grid.forEach((g,i)=>{if(g.flag)f.push(i)});});await knip('vlag',r[0]+r[2]*1.5,r[1]+r[2]*2.5,r[2]*2,r[2]*2);
+    await rond('knoppen','.mode',330,64);
+  },
+
+  netwerk:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{picked='makkelijk';start();});await wacht(600);
+    const h=await p.evaluate(()=>{let n=0;sol.forEach((v,i)=>{for(let k=0;k<4&&mask(i)!==v&&n<9;k++)rot[i]++;if(mask(i)===v)n++;});draw(true);const r=$('board').getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await wacht(900);
+    await knip('aan',h[0],h[1],h[2],h[3]*.62);const c=h[2]/5;
+    await p.evaluate(()=>toggleLock(6));await wacht(400);await knip('vast',h[0]+c*.85,h[1]+c*.85,c*1.3,c*1.3);
+    await rond('hint','#hint',88);await rond('terug','#undo',88);
+    await p.evaluate(()=>{picked='expert';start();});await wacht(900);const e=await p.evaluate(()=>{const r=$('board').getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await knip('randen',e[0]-8,e[1]+e[3]*.3,e[2]*.55,e[2]*.42);
+  },
+
+  patience:async({p,open,wacht,knip,rond})=>{
+    await open(1200);await p.evaluate(()=>{newGame();const k=(s,w)=>s*13+w;   // schoppen, harten, klaveren, ruiten; aas = 0
+      const gebruikt=new Set(),pak=(...a)=>{a.forEach(c=>gebruikt.add(c));return a;};up.fill(0);
+      found=[pak(k(0,0),k(0,1)),pak(k(1,0)),[],pak(k(3,0),k(3,1),k(3,2))];
+      tab=[pak(k(0,12),k(1,11)),pak(k(2,9),k(1,8),k(0,7)),pak(k(1,6)),[],pak(k(3,5),k(2,4)),pak(k(0,9),k(3,8)),pak(k(1,3))];tab.flat().concat(found.flat()).forEach(c=>up[c]=1);
+      const rest=[...Array(52).keys()].filter(c=>!gebruikt.has(c));waste=rest.splice(0,3);waste.forEach(c=>up[c]=1);tab[1].unshift(rest.pop(),rest.pop());tab[5].unshift(rest.pop());tab[6].unshift(rest.pop(),rest.pop());stock=rest;layout();});
+    await wacht(1500);const b=await p.evaluate(()=>{const r=$('board').getBoundingClientRect();return[r.left,r.top,cw,ch,cw+gx,ch+gy]});
+    await knip('eind',b[0]-5,b[1]-6,b[4]*4+4,b[3]+12);await knip('pot',b[0]+b[4]*4.6,b[1]-6,b[4]*2.4+4,b[3]+12,420);
+    await knip('veld',b[0]-5,b[1]+b[5]-6,b[4]*7+6,b[3]*2.1);await rond('terug','#undo',160,60);await rond('winkel','#winkel',160,60);
+  },
+
+  raketschild:async({p,open,wacht,veld,teken})=>{
+    await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();banner=0;});await wacht(400);
+    await p.evaluate(()=>{banner=0;enemies=[];launchEnemy(90,0);launchEnemy(300,0);launchEnemy(210,0);enemies.forEach((e,i)=>{const q=[.62,.5,.72][i];e.x=e.sx+(e.tx-e.sx)*q;e.y=e.sy+(e.ty-e.sy)*q;});const e=enemies[0];fire(e.x+4,e.y+16);});await wacht(620);await p.evaluate(()=>{state='paused'});await wacht(200);
+    const G=await p.evaluate(()=>GROUND);await veld('spel',0,G-300,400,306);
+    await p.evaluate(()=>{enemies=[];blasts=[];missiles=[];parts=[];inv={schild:1,bom:2,ijs:1,vul:1};});await wacht(200);await veld('vakjes',60,G-40,280,96);
+    await p.evaluate(()=>{caps=[{x:200,y:300,type:'ijs',vx:0,vy:0,t:0}];});await wacht(200);await veld('capsule',200-34,300-46,68,68);await veld('basis',200-45,G-62,90,90);
+    await p.evaluate(()=>{caps=[];dome=10;});await wacht(200);await veld('koepel',0,G-170,400,200);
+    for(const k of['schild','bom','mega','snel','ijs','vul','stad','flits'])await teken('b-'+k,k=>{const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#0f1730';g.fillRect(0,0,216,216);const c=slotKey(k),z=180/c.width;g.drawImage(c,18,108-c.height*z/2,180,c.height*z);return o.toDataURL('image/webp',.88);},k);
+  },
+
+  snake:async({p,open,wacht,knip})=>{
+    await open();await p.evaluate(()=>{$('go').click();state='pause';snake=[];for(let x=9;x>=3;x--)snake.push({x,y:8});for(let y=9;y<=11;y++)snake.push({x:3,y});tailWas={x:3,y:12};food={x:13,y:8,type:FRUITS[0]};});await wacht(300);
+    const r=await p.evaluate(()=>{const s=Math.min(innerWidth,innerHeight);return[innerWidth,innerHeight]});await p.screenshot({path:'/tmp/w/snake-test.png'});
+    await knip('eten',30,r[1]/2-20,330,170);
+  },
+
+  stenenregen:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{start(1);board=Array.from({length:ROWS},()=>Array(COLS).fill(null));});await wacht(100);
+    await p.evaluate(()=>{const vorm=Object.keys(SHAPES);for(let r=ROWS-4;r<ROWS;r++)for(let c=0;c<COLS;c++)if(c!==6&&!(r===ROWS-4&&c<4))board[r][c]={k:vorm[((r>>1)*3+(c>>1)*2)%vorm.length],r:0,c:0,n:0,s:c%3};
+      spawn('I');turn(1);while(cur.x+cur.m[0].findIndex((_,i)=>cur.m.some(q=>q[i]))<6&&move(1));cur.y=ROWS-7;banner=0;hold_=0;held='T';vuil=true;state='paused';});await wacht(400);
+    const g=await p.evaluate(()=>{const r=cv.getBoundingClientRect(),h=holdBox();return[r.left+bx,r.top+by,cell,r.left+h.x,r.top+h.y,h.w,h.h]});
+    await knip('rijen',g[0],g[1]+g[2]*(await p.evaluate(()=>ROWS-8)),g[2]*10,g[2]*8,840);await knip('opzij',g[3]-4,g[4]-g[2]*.7,g[5]+8,g[5]+8);await rond('knoppen','#pad',388,64);
+  },
+
+  sudoku:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{setLevel('makkelijk');$('go').click();});await wacht(700);
+    const r=await p.evaluate(()=>{const q=$('board').getBoundingClientRect();return[q.left,q.top,q.width]});
+    await p.evaluate(()=>{const i=[...Array(27).keys()].find(i=>!G.vals[i]);sel=i;G.notes[i]=0;const v=[...Array(27).keys()].filter(j=>!G.vals[j]&&j!==i);const w=v[2],mag=d=>!G.vals.some((x,j)=>x===d&&((j/9|0)===(w/9|0)||j%9===w%9||((j/27|0)===(w/27|0)&&(j%9/3|0)===(w%9/3|0))));G.notes[w]=[1,2,3,4,5,6,7,8,9].filter(mag).reduce((a,d)=>a|1<<d,0);render();});await wacht(900);
+    await knip('veld',r[0]-3,r[1]-3,r[2]+6,r[2]/3+8);
+    const n=await p.evaluate(()=>{const i=G.notes.findIndex(Boolean),q=cells[i].getBoundingClientRect();return[q.left,q.top,q.width]});await knip('notitie',n[0]-6,n[1]-6,n[2]+12,n[2]+12);
+    for(const k of['notes','check','hint','erase'])await rond('k-'+k,'#'+k,66);
+  },
+
+  'toren-stapelaar':async({p,open,wacht,knip})=>{
+    await open();await p.evaluate(()=>{$('go').click();});await wacht(300);
+    for(const d of[0,12,0]){await p.evaluate(d=>{cur.x=stack[stack.length-1].x+d;drop();},d);await wacht(500);}
+    await wacht(1300);await p.evaluate(()=>{state='pause';cur.x=stack[stack.length-1].x+46;});await wacht(250);await p.screenshot({path:'/tmp/w/toren-test.png'});
+    const y=await p.evaluate(()=>yOf(stack.length)-cam);await knip('rand',40,y-60,310,210);
+    await p.evaluate(()=>{state='play';cur.x=stack[stack.length-1].x;drop();});await wacht(160);const t=await p.evaluate(()=>yOf(stack.length-1)-cam);await knip('perfect',40,t-50,310,170);
+    await wacht(200);await knip('combo',95,80,200,100);
+  },
+
+  'vier-op-een-rij':async({p,open,wacht,knip})=>{
+    await open();await p.evaluate(()=>{setMode('duo');$('go').click();});await wacht(500);
+    for(const c of[3,3,2,3,4,2,1,5,5]){await p.evaluate(c=>state==='play'&&play(c),c);await wacht(750);}await wacht(900);
+    const r=await p.evaluate(()=>{const q=$('board').getBoundingClientRect();return[q.left,q.top,q.width,q.height]});await knip('vier',Math.max(0,r[0]-4),r[1]+r[3]*.42,Math.min(390,r[2]+8),r[3]*.6);
+  },
+
+  zeeslag:async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(1500);
+    const own=await p.evaluate(()=>{const q=$('own').getBoundingClientRect();return[q.left,q.top,q.width]});await knip('vloot',own[0]-8,own[1]+own[2]*.42,own[2]+16,own[2]*.58);await rond('schud','.setupbar',380,64);
+    await p.evaluate(()=>{$('ready').click();const s=foe.ships[2],w=[...Array(100).keys()].filter(i=>foe.grid[i]<0);for(const i of s.cells)fire(foe,i);const g=foe.ships[1];fire(foe,g.cells[1]);fire(foe,g.cells[2]);for(const i of[3,27,55,71,88])if(foe.grid[i]<0)fire(foe,i);turn='me';draw();window._z=[s.cells,g.cells,w.filter(i=>foe.shot[i]===1&&i>19&&i<80&&i%10>0&&i%10<9)];});await wacht(1200);
+    const vak=async(n,cel,b)=>{const q=await p.evaluate(c=>c.map(i=>{const r=eCells[i].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}),cel);const x=q.reduce((a,v)=>a+v[0],0)/q.length,y=q.reduce((a,v)=>a+v[1],0)/q.length,s=q[0][2]*b;await knip(n,Math.max(0,Math.min(390-s,x-s/2)),y-s/2,s,s);};
+    const z=await p.evaluate(()=>_z);await vak('gezonken',z[0],5);await vak('raak',[z[1][1],z[1][2]],4);await vak('mis',[z[2][0]],3);
+    const e=await p.evaluate(()=>{const q=$('enemy').getBoundingClientRect();return[q.left,q.top,q.width]});await knip('schieten',e[0]-6,e[1],e[2]+12,e[2]*.6);
+  },
 };

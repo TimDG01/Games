@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Boter, Kaas en Eieren</h1>
-      <p>Zet om de beurt een kruisje of een rondje. Wie het eerst <span id="rule">drie</span> op een rij heeft, wint: horizontaal, verticaal of schuin.</p>
+      <p>Maak als eerste <span id="rule">drie</span> op een rij.</p>
       <div class="levels" role="group" aria-label="Tegenstander">
         <button data-mode="cpu">Computer</button>
         <button data-mode="duo">Met z'n 2en</button>
@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -708,6 +708,16 @@ board=Array(N*N).fill('');
 tekenHero();
 // letters kunnen de regels iets verschuiven zodra ze geladen zijn: dan opnieuw uitlijnen
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js boter-kaas-eieren
+SITE_HELP([
+  ['De bedoeling'],
+  ['drie','Op een rij','Zet om de beurt een kruisje of een rondje. Een rij mag liggend, staand of schuin zijn.'],
+  ['','Gelijkspel','Is het bord vol en heeft niemand een rij, dan wint niemand.'],
+  ['Samen of alleen'],
+  ['','Tegen de computer','Je kiest hoe goed de computer speelt. Je record is hoeveel keer je na elkaar wint.'],
+  ['grootte','Met z\'n tweeën','Speel samen op één toestel. Op 3 × 3 heb je er 3 op een rij nodig, op 5 × 5 heb je er 4 nodig en op 7 × 7 zelfs 5.','breed'],
+  ['','Wie begint?','Jullie beginnen om de beurt.'],
+]);
 </script>
 
 </body></html>

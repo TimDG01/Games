@@ -42,8 +42,6 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:13px;color:var(--muted)}
-.legend i{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:7px;margin-right:4px;font-style:normal;font-size:10px;font-weight:600;color:#081316;vertical-align:-2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -2px 2px rgba(0,0,0,.3)}
 button{font-family:var(--display);font-size:20px;color:#2b1704;background:linear-gradient(#ffe3a0,#e9b85c 45%,#c98d35);border:0;border-radius:4px;
   padding:14px 18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 var(--brass-lo)}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--brass-lo)}
@@ -75,14 +73,7 @@ button[hidden]{display:none}
   <div class="overlay" id="start">
     <div class="panel">
       <h1>Breakout</h1>
-      <p>Schuif met je vinger of muis om het plankje te bewegen en tik om de bal te lanceren. Breek alle stenen. Elk level is nieuw en een beetje moeilijker. P of de knop rechtsboven pauzeert.</p>
-      <div class="legend">
-        <span><i style="background:#7bd88f">&#8596;</i>Breed</span>
-        <span><i style="background:#6cb6ff">3</i>Ballen</span>
-        <span><i style="background:#b48cff">&#187;</i>Snel</span>
-        <span><i style="background:#ffe066">&#8673;</i>Laser</span>
-        <span><i style="background:#ff7a7a">&#9829;</i>Leven</span>
-      </div>
+      <p>Kaats de bal met je plankje en breek alle stenen.</p>
       <p id="bestline">Record 0</p>
       <div class="pick" hidden>
         <button class="dn" aria-label="Lager level">&lsaquo;</button><b>Level 1</b><button class="up" aria-label="Hoger level">&rsaquo;</button>
@@ -112,7 +103,7 @@ button[hidden]{display:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -640,6 +631,25 @@ function frame(t){
 reset();state='start';requestAnimationFrame(frame);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['breakout-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js breakout
+SITE_HELP([
+  ['De bedoeling'],
+  ['spel','Breek alle stenen','Schuif met je vinger om het plankje te bewegen en tik om de bal te lanceren. Zijn alle stenen weg, dan ga je naar het volgende level.','breed'],
+  ['plankje','Mikken','Raakt de bal het midden van het plankje, dan gaat hij recht omhoog. Hoe dichter bij de rand, hoe schuiner hij wegvliegt.','breed'],
+  ['','Je levens','Je begint met 3 levens. Valt je laatste bal naar beneden, dan ben je er een kwijt.'],
+  ['Stenen'],
+  ['sterk','Sterke stenen','De bolletjes tonen hoeveel keer je de steen nog moet raken. Ze komen erbij vanaf level 2.','breed'],
+  ['staal','Staal','Deze gaat nooit stuk. Dat hoeft ook niet om het level te halen.'],
+  ['Capsules'],
+  ['c-breed','Breed','Je plankje is 12 seconden breder.'],
+  ['c-multi','Ballen','Je speelt met drie ballen tegelijk. Je verliest pas een leven als ze allemaal weg zijn.'],
+  ['c-snel','Snel','De bal gaat 8 seconden lang sneller. Opletten dus!'],
+  ['c-laser','Laser','Je plankje schiet 6 seconden lang op de stenen.'],
+  ['c-leven','Leven','Een leven erbij, tot je er 6 hebt.'],
+  ['Goed om te weten'],
+  ['','Verder waar je was','Op het startscherm kun je beginnen bij elk level dat je al gehaald hebt. Vanaf level 7 wordt je plankje stilaan kleiner.'],
+  ['','Op de computer','Beweeg met de muis en klik om te lanceren. P is pauze.'],
+]);
 </script>
 
 </body></html>

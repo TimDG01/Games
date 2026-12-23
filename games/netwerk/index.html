@@ -220,7 +220,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas class="logo" id="hero" aria-hidden="true"></canvas>
       <h1>NETWERK</h1>
-      <p>Draai de buizen tot elke computer verbonden is met de server. Tik om een tegel te draaien, houd vast (of klik rechts) om hem vast te zetten. Een hint zet een tegel goed, maar kost 30 seconden.</p>
+      <p>Draai de buizen tot elke computer verbonden is met de server.</p>
       <div class="levels" id="levels" role="radiogroup" aria-label="Moeilijkheid"></div>
       <button class="go" id="go">SPEEL</button>
       <button class="link" id="resume" hidden>Verder spelen</button>
@@ -244,7 +244,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -954,6 +954,19 @@ $('again').addEventListener('click',()=>{picked=level;start();});
 $('change').addEventListener('click',openMenu);
 
 best=readBest(level);drawLevels();drawHero();reset();squeeze();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js netwerk
+SITE_HELP([
+  ['De bedoeling'],
+  ['aan','Laat alles branden','Tik op een tegel om hem te draaien. Wat verbonden is met de server licht op. Branden alle computers, dan ben je klaar.','breed'],
+  ['vast','Zet een tegel vast','Zeker van een tegel? Houd hem ingedrukt. Er komt een slotje op, zodat je hem niet per ongeluk draait. Nog eens lang drukken maakt hem los.'],
+  ['Hulp'],
+  ['hint','Hint','Zet één tegel goed, maar er komen 30 seconden bij je tijd.'],
+  ['terug','Ongedaan','Neemt je laatste zet terug. Zo vaak je wilt.'],
+  ['Moeilijkheid'],
+  ['randen','Expert: door de rand heen','Hier loopt een buis links door de rand en komt ze rechts weer binnen. Boven en onder ook. Je hebt er geen hints.','breed'],
+  ['','Tip','Begin aan de randen. Bij de gewone niveaus kan een buis daar nooit naar buiten wijzen.'],
+  ['','Op de computer','Rechtsklik zet een tegel vast.'],
+]);
 </script>
 
 </body></html>

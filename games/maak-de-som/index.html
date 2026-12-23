@@ -45,9 +45,9 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
   font-family:var(--display);font-size:calc(var(--cell) * .6);line-height:1;color:#1d130b;position:relative;z-index:0}
 .cell.open{background:var(--vak) 0 0/100% 100%;cursor:pointer}
 /* tegels: het bakeliet met zijn slagschaduw is een voorgetekend plaatje (zie sprite), het cijfer is erin gegraveerd */
-.tile::before,.ex::before,#cur::before,.bombghost::before{content:'';position:absolute;inset:-11.54%;background-size:100% 100%;z-index:-1}
-.cell.tile,.ex,#cur{padding-bottom:calc(var(--cell) * .1);text-shadow:0 1px 0 rgba(255,255,255,.42),0 -1px 0 rgba(0,0,0,.25)}
-.cell.light,.ex.light,#cur.light{color:#fdf8ea;text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.16)}
+.tile::before,#cur::before,.bombghost::before{content:'';position:absolute;inset:-11.54%;background-size:100% 100%;z-index:-1}
+.cell.tile,#cur{padding-bottom:calc(var(--cell) * .1);text-shadow:0 1px 0 rgba(255,255,255,.42),0 -1px 0 rgba(0,0,0,.25)}
+.cell.light,#cur.light{color:#fdf8ea;text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.16)}
 .cell.ghost{color:#fffbe9;background:var(--vak) 0 0/100% 100%;box-shadow:inset 0 0 0 2px #f1d58d;text-shadow:0 1px 2px #05140d}
 .cell.bombghost{font-size:0}
 .cell.hint::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(circle at 45% 40%,#ffe9a6,#f0a732 75%,#c77a16);
@@ -118,8 +118,6 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .levels button small{display:block;font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted)}
 .levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
 .levels button[aria-pressed="true"] small{color:var(--bg-deep)}
-.example{display:flex;justify-content:center;gap:4px}
-.ex{--cell:32px;width:32px;height:32px;display:grid;place-items:center;font-family:var(--display);font-size:18px;line-height:1;color:#1d130b;position:relative;z-index:0}
 @media (max-width:380px){.tools button{font-size:12px}}
 /* kleine telefoons: alles op het startscherm moet zonder schuiven passen */
 @media (max-height:700px) and (orientation:portrait){
@@ -180,12 +178,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="plaat" aria-hidden="true"></canvas>
       <h1>Maak de Som</h1>
-      <p>Leg jouw cijfer naast de tegels. Eindigt de som van de tegels eromheen (ook schuin) op <b>jouw cijfer</b>, dan verdwijnen ze.</p>
-      <div class="example" aria-hidden="true">
-        <span class="ex t3a">3</span><span class="ex light t7b">7</span><span class="ex t3a">3</span>
-      </div>
-      <p>3 + 7 + 3 = 1<b>3</b>: een <b>3</b> eronder ruimt ze op. Anders blijft je cijfer liggen. Je hebt <b>50 cijfers</b>.</p>
-      <p><b>Tik</b> om te kijken, <b>druk lang</b> om te leggen. Elke joker mag één keer. Lang drukken op <b>markeer</b> of op het <b>record</b> wist het.</p>
+      <p>Ruim tegels op door jouw cijfer op de juiste plek te leggen.</p>
       <div class="levels" role="group" aria-label="Modus">
         <button data-mode="easy">Easy<small>met de som</small></button>
         <button data-mode="normaal">Normaal<small>zelf rekenen</small></button>
@@ -209,7 +202,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -834,6 +827,26 @@ newGame();state='start';render();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawScene();drawPlate();});
 // ook als je midden in een potje stopt, telt je score voor het record
 const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(mode),score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js maak-de-som
+SITE_HELP([
+  ['De bedoeling'],
+  ['cijfer','Jouw cijfer','Je krijgt telkens één cijfer. Dat leg je op een leeg vakje dat een tegel raakt. In totaal krijg je er 50.'],
+  ['som','Maak de som','Tel alle tegels rond het vakje op, ook de schuine. Eindigt de som op jouw cijfer, dan verdwijnen ze. Hier is het 3 + 7 + 3 = 1<b>3</b>, dus een <b>3</b> ruimt ze op.','breed'],
+  ['','Klopt het niet?','Dan blijft je cijfer gewoon liggen en wordt het veld voller.'],
+  ['','Tikken en lang drukken','<b>Tik</b> op een vakje om te kijken. <b>Druk lang</b> om je cijfer te leggen.'],
+  ['','Easy of Normaal','Bij Easy zie je de som staan. Bij Normaal reken je zelf.'],
+  ['Punten'],
+  ['','Hoe meer, hoe beter','De eerste tegel geeft 10 punten, de tweede 20, de derde 30, enzovoort. Is het veld leeg, dan krijg je 500 extra en 100 voor elk cijfer dat je nog had.'],
+  ['Jokers, elk één keer'],
+  ['j-mix','Hussel','Gooit de tegels door elkaar.'],
+  ['j-bomb','Bom','Druk lang op een leeg vakje: alles eromheen verdwijnt.'],
+  ['j-weg','Weg','Jouw cijfer en alle tegels met datzelfde cijfer verdwijnen.'],
+  ['j-undo','Terug','Neemt je laatste zet terug.'],
+  ['j-hint','Hint','De goede vakjes knipperen even.'],
+  ['Handig'],
+  ['j-mark','Markeer','Zet een stip op vakjes die je wilt onthouden. Druk lang op de knop om alle stippen te wissen.'],
+  ['','Record wissen','Druk lang op het record.'],
+]);
 </script>
 
 </body></html>

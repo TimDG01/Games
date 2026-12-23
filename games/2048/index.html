@@ -101,7 +101,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas class="hero" id="hero" aria-hidden="true"></canvas>
       <h1>2048</h1>
-      <p>Veeg om alle tegels te laten schuiven. Twee gelijke tegels smelten samen tot één. Haal jij de tegel 2048?</p>
+      <p>Veeg de tegels tegen elkaar en maak er samen de tegel 2048 van.</p>
       <button id="go">Nieuw spel</button>
       <button class="alt" id="resume" hidden>Verder spelen</button>
       <div class="ver">Versie <span id="ver"></span></div>
@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -607,6 +607,20 @@ try{document.fonts.load('40px Bungee','0123456789').then(f=>{if(f.length){blokke
 const saved=loadSave();
 $('resume').hidden=!saved;
 if(saved)$('resume').textContent='Verder spelen · '+saved.score+' punten';
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js 2048
+SITE_HELP([
+  ['De bedoeling'],
+  ['gelijk','Twee gelijke tegels','Veeg naar links, rechts, boven of onder. Alle tegels schuiven die kant op. Botsen er twee gelijke tegels tegen elkaar, dan smelten ze samen.','breed'],
+  ['samen','Ze worden één','2 en 2 wordt 4, 4 en 4 wordt 8, enzovoort. Je krijgt zoveel punten als er op de nieuwe tegel staat.'],
+  ['goud','Tot 2048','Heb je de gouden tegel 2048, dan heb je gewonnen. Je mag daarna gewoon verder spelen voor een hogere score.'],
+  ['','Na elke beurt','Er komt telkens een nieuwe tegel bij: meestal een 2, soms een 4.'],
+  ['Wanneer is het gedaan?'],
+  ['','Het bord is vol','Een vol bord is nog niet erg zolang er twee gelijke tegels naast elkaar liggen. Pas als dat ook niet meer zo is, is het spel gedaan.'],
+  ['terug','Terug','Verkeerd geveegd? Hiermee neem je je laatste zet terug. Dat kan maar één zet ver.','breed'],
+  ['Tip'],
+  ['hoek','Hou de grootste in een hoek','Leg je hoogste tegel in een hoek en laat hem daar liggen. Bouw de andere er in volgorde naast.','breed'],
+  ['','Op de computer','Speel met de pijltjestoetsen.'],
+]);
 </script>
 
 </body></html>

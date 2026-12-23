@@ -148,7 +148,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
     <div class="panel">
       <canvas class="held" id="hero" aria-hidden="true"></canvas>
       <h1>Sudoku</h1>
-      <p>Vul het raster zo dat elke rij, elke kolom en elk blok van 3&times;3 de cijfers 1 tot 9 één keer bevat. Kies een vakje en tik een cijfer.</p>
+      <p>Vul het raster met de cijfers 1 tot 9.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Makkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -822,6 +822,21 @@ function showStart(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 
 setLevel(level);fit();held('hero');held('winhero',true);showStart();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js sudoku
+SITE_HELP([
+  ['De bedoeling'],
+  ['veld','Elk cijfer één keer','In elke rij, in elke kolom en in elk dik omlijnd blok van 3 × 3 komt elk cijfer van 1 tot 9 precies één keer.','breed'],
+  ['','Zo vul je in','Tik op een leeg vakje en dan op een cijfer onderaan. Het kleine getal bij dat cijfer zegt hoeveel je er nog moet zetten.'],
+  ['Knoppen'],
+  ['k-notes','Notities','Nog niet zeker? Zet deze knop aan en je schrijft kleine cijfers.'],
+  ['notitie','Kleine cijfers','Dit vakje wordt een van deze cijfers. Vul je er ergens een in, dan gaan de kleine cijfers die niet meer kunnen vanzelf weg.'],
+  ['k-check','Controle','Kleurt foute cijfers rood.'],
+  ['k-hint','Hint','Vult een vakje voor je in. Je tijd telt dan niet meer als record.'],
+  ['k-erase','Wissen','Maakt het gekozen vakje leeg.'],
+  ['','Fouten meteen tonen','Zet je dit aan op het startscherm, dan wordt een fout cijfer meteen rood.'],
+  ['Tip'],
+  ['','Begin waar al veel staat','Zoek een rij, kolom of blok waar nog maar een paar cijfers ontbreken.'],
+]);
 </script>
 
 </body></html>

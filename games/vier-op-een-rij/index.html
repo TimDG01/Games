@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Vier op een Rij</h1>
-      <p>Laat om de beurt een schijf in een kolom vallen. Wie het eerst vier op een rij heeft, wint: horizontaal, verticaal of schuin.</p>
+      <p>Laat schijven vallen en maak als eerste vier op een rij.</p>
       <div class="levels" role="group" aria-label="Tegenstander">
         <button data-mode="cpu">Computer</button>
         <button data-mode="duo">Met z'n 2en</button>
@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -714,6 +714,17 @@ setMode(mode);setLevel(level);buildBoard();cols.forEach(x=>x.disabled=true);
 bouwWereld();tekenHeld();
 // het lettertype kan de knop en dus het rek nog iets verschuiven
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();bouwWereld();});
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js vier-op-een-rij
+SITE_HELP([
+  ['De bedoeling'],
+  ['vier','Vier op een rij','Tik op een kolom om je schijf te laten vallen. Ze valt altijd zo ver mogelijk naar beneden. Een rij mag liggend, staand of schuin zijn.','breed'],
+  ['','Samen of alleen','Speel tegen de computer op drie niveaus, of met z\'n tweeën op één toestel. Jullie beginnen om de beurt.'],
+  ['','Record','Zoveel keer heb je na elkaar van de computer gewonnen.'],
+  ['Tips'],
+  ['','Begin in het midden','Daar kun je in de meeste richtingen een rij maken.'],
+  ['','Kijk ook wat erboven komt','Jouw schijf kan net het vakje openmaken dat de ander nodig heeft.'],
+  ['','Op de computer','Klik, of druk op 1 tot 7 voor de kolom.'],
+]);
 </script>
 
 </body></html>

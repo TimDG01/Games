@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.34';
+const SITE_VERSION = '13.35';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -227,18 +227,18 @@ function SITE_HELP(stukken){
   const maak=()=>{
     const st=document.createElement('style');
     st.textContent='#handleiding{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;'+
-        'background:linear-gradient(#1f2a55,#10172e);color:#f4f0e6;font-family:Outfit,system-ui,sans-serif;text-align:left;outline:none;cursor:default;'+
+        'background:linear-gradient(#1f2a55,#10172e);color:#f4f0e6;font-family:var(--gidstekst,Outfit,system-ui,sans-serif);font-weight:400;text-align:left;outline:none;cursor:default;'+
         'padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}'+
       '#handleiding[hidden]{display:none}#handleiding *{box-sizing:border-box}#handleiding>*{width:100%;max-width:560px}'+
       '#handleiding header{flex:none;display:flex;align-items:center;gap:12px;padding-bottom:10px}'+
-      '#handleiding h2{flex:1;margin:0;font:400 21px/1.15 Bungee,Impact,sans-serif;color:#f4f0e6;letter-spacing:0}'+
-      '#handleiding button{font-family:Bungee,Impact,sans-serif;border:0;cursor:pointer;margin:0}'+
+      '#handleiding h2{flex:1;margin:0;font:var(--gidsdikte,400) 21px/1.15 var(--gidskop,Bungee,Impact,sans-serif);color:#f4f0e6;letter-spacing:0}'+
+      '#handleiding button{font-family:var(--gidskop,Bungee,Impact,sans-serif);border:0;cursor:pointer;margin:0}'+
       '#handleiding button:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}'+
       '#handleiding .dicht{flex:none;width:44px;height:44px;padding:0;border-radius:8px;font-size:19px;line-height:1;color:#f4f0e6;background:#33407a;box-shadow:none}'+
       '#handleiding .rol{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 0 18px;'+
         'display:grid;gap:10px;align-content:start}'+
       '#handleiding .rol::-webkit-scrollbar{display:none}'+
-      '#handleiding h3{margin:14px 2px 0;font:400 17px/1.2 Bungee,Impact,sans-serif;color:#ffb347;letter-spacing:0}#handleiding h3:first-child{margin-top:0}'+
+      '#handleiding h3{margin:14px 2px 0;font:var(--gidsdikte,400) 17px/1.2 var(--gidskop,Bungee,Impact,sans-serif);color:#ffb347;letter-spacing:0}#handleiding h3:first-child{margin-top:0}'+
       '#handleiding section{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 14px 10px 10px}'+
       '#handleiding section.breed{flex-direction:column;align-items:stretch;gap:10px;padding:10px}'+
       '#handleiding section.kaal{padding-left:14px}'+

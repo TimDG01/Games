@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Mijnenveger</h1>
-      <p>Open alle vakjes zonder mijn. Een cijfer zegt hoeveel mijnen er rond dat vakje liggen. Houd een vakje ingedrukt of klik rechts voor een vlag.</p>
+      <p>Open alle vakjes waar geen mijn onder ligt.</p>
       <div class="levels" role="group" aria-label="Moeilijkheid">
         <button data-level="makkelijk">Makkelijk</button>
         <button data-level="normaal">Normaal</button>
@@ -131,7 +131,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -674,6 +674,19 @@ $('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidde
 weave();setLevel(level);reset();hero();
 // de cijfers in het plaatje pas goed zodra het lettertype er is
 try{document.fonts.load('25px Bungee','12').then(hero).catch(()=>{})}catch(e){}
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js mijnenveger
+SITE_HELP([
+  ['De bedoeling'],
+  ['veld','Wat zeggen de cijfers?','Een cijfer zegt hoeveel mijnen er rond dat vakje liggen, ook schuin. Een vakje zonder cijfer heeft geen mijnen rond zich.','breed'],
+  ['','Je eerste tik','Daar ligt nooit een mijn. Begin dus waar je wilt.'],
+  ['Vlaggen'],
+  ['vlag','Zet een vlag','Weet je waar een mijn ligt? Houd het vakje ingedrukt, dan komt er een vlag op. Zo open je het niet per ongeluk.'],
+  ['knoppen','Of gebruik de knop','Kies Vlag, dan zet elke tik een vlag. Met Graven open je weer vakjes.','breed'],
+  ['','Snel verder','Staan er genoeg vlaggen rond een cijfer? Tik op dat cijfer, dan gaan de andere vakjes errond open. Let op: staat een vlag verkeerd, dan ontploft er een mijn.'],
+  ['Tip'],
+  ['','Begin bij de rand van het open stuk','Raakt een 1 nog maar één dicht vakje, dan ligt de mijn daar. Van daaruit kun je de rest uitzoeken.'],
+  ['','Op de computer','Rechtsklik zet een vlag.'],
+]);
 </script>
 
 </body></html>

@@ -64,31 +64,24 @@ button.link:active{transform:none}
 .lvl button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
 .lvl button:disabled{opacity:.28;cursor:default}
 .lvl button.done{border-color:#4a7a5a}
-.small{font-size:13px;color:var(--muted);line-height:1.45}
-.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;text-align:left;font-size:13px;color:var(--muted);align-items:center}
 #hero{display:block;margin:0 auto;max-width:100%}
-@media (pointer:coarse){.mouse{display:none}}
-@media not all and (pointer:coarse){.touch{display:none}}
 /* te hoge panelen beginnen onder de knoppen bovenaan en zijn te scrollen */
-#start,#legend{place-items:start center;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
-#start .panel,#legend .panel{margin:auto 0}
+#start{place-items:start center;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+#start .panel{margin:auto 0}
 @media (max-height:700px){#start .panel{padding:12px 14px;gap:8px}#start .lvl{max-height:64px}}
 /* liggende telefoon: de knop Start meteen in beeld, links de uitleg en rechts de levels en de knoppen */
 @media (max-height:520px) and (min-width:560px){
-  #start,#legend{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
+  #start{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
   #start .panel{max-width:660px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:7px 16px;align-content:start}
-  #start #hero{display:none}
-  #start h1,#start p{grid-column:1}
-  #start h1{font-size:24px;grid-row:1}
-  #start p{font-size:12px;line-height:1.35}
-  #start .lvl,#start #go,#start #legendbtn,#start .snd,#start .ver{grid-column:2}
+  #start #hero,#start h1,#start p{grid-column:1}
+  #start #hero{grid-row:1/span 2;align-self:center}
+  #start h1{font-size:24px;grid-row:3;align-self:center}
+  #start p{grid-row:4;font-size:14px;line-height:1.35}
+  #start .lvl,#start #go,#start .knoprij,#start .ver{grid-column:2}
   #start .lvl{grid-row:1/span 2;max-height:92px}
   #start #go{grid-row:3;align-self:center;padding:11px 14px}
-  #start #legendbtn{grid-row:4}
-  #start .snd{grid-row:5;justify-self:center}
-  #start .ver{grid-row:6}
-  #legend .panel{max-width:660px;padding:12px 16px;gap:8px}
-  #legend .legend{grid-template-columns:auto 1fr auto 1fr}
+  #start .knoprij{grid-row:4;justify-self:center}
+  #start .ver{grid-row:5}
 }
 </style>
 </head><body>
@@ -114,23 +107,13 @@ button.link:active{transform:none}
     <div class="panel">
       <canvas id="hero" aria-hidden="true"></canvas>
       <h1>Kevervanger</h1>
-      <p class="small">Het ruimtestation zit vol insecten! Schiet vanuit je schip een muur naar twee kanten. Raakt hij aan beide kanten de wand, dan wordt het kleinste stuk gevuld en sterven de kevers erin. Raakt een kever de muur voor hij af is, dan ben je een leven kwijt. Je schip zelf kunnen ze niet raken.</p>
-      <p class="small">Haal het doelpercentage om door te gaan. Vang power-ups, en pas op voor de wachters op de rand: die schieten op je muur.</p>
-      <p class="small"><span class="touch"><b>Besturing:</b> sleep om te vliegen, tik op het veld om te schieten en druk op Draai om de lijn liggend of staand te zetten.</span><span class="mouse"><b>Besturing:</b> muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Of pijltjes en spatie.</span></p>
+      <p>Bouw muren en sluit de insecten in, tot het veld vol genoeg is.</p>
       <div class="lvl" id="lvlgrid" role="group" aria-label="Kies een level"></div>
       <button id="go">Start level 1</button>
-      <button class="link" id="legendbtn">Power-ups uitleg</button>
       <div class="ver">Versie <span id="ver"></span></div>
     </div>
   </div>
 
-  <div class="overlay" id="legend" hidden>
-    <div class="panel">
-      <h1>Power-ups</h1>
-      <div class="legend" id="legendlist"></div>
-      <button id="legendok">Terug</button>
-    </div>
-  </div>
 
   <div class="overlay" id="clear" hidden>
     <div class="panel">
@@ -160,7 +143,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.34"></script>
+<script src="../../version.js?v=13.35"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -387,7 +370,7 @@ function startLevel(n){
     guards.push({x:e.x,y:e.y,dx:side%2?0:1,dy:side%2?1:0,acc:0,fire:L.vuur*(0.5+Math.random()),ph:Math.random()*9});
   }
   hud(); fxHud(); dirty=true; state='play';
-  for(const id of ['start','clear','over','paused','legend'])$(id).hidden=true;
+  for(const id of ['start','clear','over','paused'])$(id).hidden=true;
   beep(520,0.08);beep(780,0.12);
 }
 
@@ -687,9 +670,6 @@ function buildLevels(){
   const sel=grid.children[chosen-1];
   if(sel)grid.scrollTop=Math.max(0,sel.offsetTop-grid.offsetTop-60);
 }
-$('legendlist').innerHTML=Object.entries(POWERS).map(([k,p])=>`<canvas data-type="${k}"></canvas><span><b style="color:var(--fg)">${p.name}</b>: ${p.desc}${p.good?'':' (pech!)'}</span>`).join('');
-$('legendbtn').addEventListener('click',()=>{$('start').hidden=true;$('legend').hidden=false;});
-$('legendok').addEventListener('click',()=>{$('legend').hidden=true;$('start').hidden=false;});
 function newRun(n){score=0;lives=3;startLevel(n);}
 $('go').addEventListener('click',()=>newRun(chosen));
 $('next').addEventListener('click',()=>startLevel(level+1));
@@ -1300,7 +1280,6 @@ picture($('hero'),250,62,c=>{
   paintShip(c,125,31,21,'h',false,0);
   paintBug(c,'kever',174,34,Math.PI+.3,17,.6);paintBug(c,'reus',222,30,Math.PI-.15,21,1.6);
 });
-document.querySelectorAll('#legendlist canvas').forEach(e=>picture(e,30,30,c=>paintItem(c,e.dataset.type,14,14,10.5)));
 
 // achtergrond voor het startscherm: een leeg veld met een paar kevers
 L=LEVELS[0];chooseGrid();resize();buildField();
@@ -1312,6 +1291,32 @@ setInterval(()=>{if(state==='menu'){for(const b of bugs){b.x+=b.vx*0.03;b.y+=b.v
   if(b.x<1+b.r||b.x>cols-1-b.r)b.vx=-b.vx;if(b.y<1+b.r||b.y>rows-1-b.r)b.vy=-b.vy;}}},30);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&state!=='menu'&&['kevervanger-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js kevervanger
+SITE_HELP([
+  ['De bedoeling'],
+  ['muur','Schiet een muur','Je schip schiet een muur naar twee kanten tegelijk. Raakt een kever de muur voor ze af is, dan ben je een leven kwijt. Je schip zelf kunnen ze niet raken.','breed'],
+  ['gevuld','Maak het veld kleiner','Raakt de muur aan beide kanten de wand, dan wordt het kleinste stuk gevuld. Kevers die daarin zitten, ben je kwijt.','breed'],
+  ['doel','Haal het doel','Is 85% van het veld gevuld, dan is het level klaar. Je krijgt meer punten als je meer vult of alle kevers vangt.'],
+  ['Besturing'],
+  ['','Met je vinger','Sleep om te vliegen en tik op het veld om te schieten.'],
+  ['draai','Draai','Hiermee zet je de muur liggend of staand.','breed'],
+  ['','Op de computer','Muis om te vliegen, klik om te schieten, rechtsklik of Q om te draaien. Pijltjes en spatie werken ook.'],
+  ['Wie zit er in het veld?'],
+  ['kever','Kever','Vliegt rechtdoor en botst tegen de wanden. 500 punten.'],
+  ['wesp','Wesp','Vanaf level 5. Draait zomaar een andere kant op.'],
+  ['wachter','Wachter','Vanaf level 8. Loopt over de rand en schiet op je muur.'],
+  ['jager','Jager','Vanaf level 15. Komt achter je schip aan.'],
+  ['reus','Reus','In elk vijfde level. Groot, en 1000 punten waard. Na zo een level krijg je ook een leven bij.'],
+  ['Power-ups'],
+  ['','Vlieg ertegen','Een gevangen kever laat soms iets achter. Je hebt 12 seconden om het te pakken.'],
+  ['p-raket','Raketten','Schieten de twee dichtstbijzijnde kevers kapot.'],
+  ['p-bom','Bom','Blaast alle vijanden rond je schip weg.'],
+  ['p-snel','Snelle muur','Je muren groeien 15 seconden dubbel zo snel.'],
+  ['p-sterk','Pantser','Niets kan je muur breken, 12 seconden lang.'],
+  ['p-hart','Hartje','Een leven erbij, tot je er 6 hebt.'],
+  ['p-traag','Trage muur (pech!)','Je muren groeien 12 seconden half zo snel. Rode randen betekenen: blijf eraf.'],
+  ['p-wild','Wilde kevers (pech!)','De kevers zijn 10 seconden extra snel.'],
+]);
 </script>
 
 </body></html>
