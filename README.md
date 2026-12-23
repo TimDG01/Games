@@ -48,6 +48,17 @@ opnieuw: bewaarde knopen horen bij de oude.
 Record: is een hogere score beter, zet dan onderaan de game `SITE_RECORD(()=>state!=='start'&&state!=='over'&&['<sleutel>',score]);`.
 Dan telt je score ook als je midden in een potje stopt.
 
+## Handleiding
+
+Elke game heeft op het startscherm (en op het pauzescherm, als die er is) een knop "Handleiding". Zet daarvoor onderaan de game
+`SITE_HELP([...])`: een lijst met `['Tussenkop']` en `[plaatje, titel, tekst]`, met `'breed'` erachter voor een plaatje over de volle breedte.
+`version.js` maakt de knop en het blad. Hou de tekst op het startscherm kort; de uitleg hoort in de handleiding. Verander je een regel, pas dan ook de handleiding aan.
+De plaatjes staan in `games/<naam>/handleiding/` en worden uit de game zelf geknipt, volgens `tools/handleiding-recepten.js`:
+
+```
+node tools/handleiding-platen.js <naam>
+```
+
 ## Reservebestand
 
 De knop "Mijn spullen" op de landingspagina bewaart alles wat in `localStorage` staat in één versleuteld bestand

@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.33';
+const SITE_VERSION = '13.34';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -188,7 +188,7 @@ window.SITE_SOUND=(function(){
   const api={get on(){return on},set(v){on=v;if(v)SITE_AUDIO.renew();try{localStorage.setItem('geluid',v?'aan':'uit')}catch(e){}refresh();}};
   const label=()=>on?'\u{1F50A} Geluid aan':'\u{1F507} Geluid uit';
   function refresh(){
-    document.querySelectorAll('.snd').forEach(b=>{b.textContent=label();b.setAttribute('aria-pressed',on);});
+    document.querySelectorAll('.snd:not(.hlp)').forEach(b=>{b.textContent=label();b.setAttribute('aria-pressed',on);});
     document.querySelectorAll('.sndbtn').forEach(b=>{b.textContent=on?'\u{1F50A}':'\u{1F507}';b.setAttribute('aria-pressed',on);b.title=on?'Geluid uitzetten':'Geluid aanzetten';});
   }
   if(/\/games\//.test(location.pathname)){
@@ -196,6 +196,8 @@ window.SITE_SOUND=(function(){
       const st=document.createElement('style');
       st.textContent='.panel .snd{font-family:inherit;font-size:14px;font-weight:600;color:#9097b5;background:transparent;border:2px solid #2f3860;'+
         'border-radius:4px;padding:8px 12px;box-shadow:none;align-self:center;cursor:pointer}.panel .snd:active{transform:none;box-shadow:none}'+
+        '.knoprij{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.panel .knoprij .hlp{color:#ffd591;border-color:#b87a2c}'+
+        '.panel .hlp:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}'+
         '.sndbtn{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);'+
         'border:0;padding:0;font-size:17px;line-height:1;cursor:pointer;z-index:5;box-shadow:none;color:#f4f0e6}'+
         '.sndbtn:active{transform:none;box-shadow:none}.sndbtn:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}';
@@ -204,7 +206,10 @@ window.SITE_SOUND=(function(){
       document.querySelectorAll('.overlay .panel').forEach(p=>{
         const b=document.createElement('button');b.type='button';b.className='snd';
         b.addEventListener('click',()=>api.set(!on));
-        const ver=p.querySelector('.ver');ver?p.insertBefore(b,ver):p.appendChild(b);
+        // op het start- en pauzescherm staat de handleiding ernaast
+        const rij=SITE_HELP.knop&&p.parentNode.matches('#start,#paused')?document.createElement('div'):b;
+        if(rij!==b){rij.className='knoprij';rij.append(SITE_HELP.knop(),b);}
+        const ver=p.querySelector('.ver');ver?p.insertBefore(rij,ver):p.appendChild(rij);
       });
       refresh();
     };
@@ -213,3 +218,83 @@ window.SITE_SOUND=(function(){
   }
   return api;
 })();
+
+// Handleiding. Een game roept onderaan SITE_HELP([...]) aan en krijgt dan een knop "Handleiding" op het start- en pauzescherm.
+// Elk stuk is ['Tussenkop'] of [plaatje, titel, tekst] met optioneel 'breed' voor een plaatje over de volle breedte.
+// Een plaatje is de naam van een bestand in handleiding/<naam>.webp naast de game (zie tools/handleiding-platen.js), of ''.
+function SITE_HELP(stukken){
+  let blad=null, terug=null, vinger=null;
+  const maak=()=>{
+    const st=document.createElement('style');
+    st.textContent='#handleiding{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;'+
+        'background:linear-gradient(#1f2a55,#10172e);color:#f4f0e6;font-family:Outfit,system-ui,sans-serif;text-align:left;outline:none;cursor:default;'+
+        'padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}'+
+      '#handleiding[hidden]{display:none}#handleiding *{box-sizing:border-box}#handleiding>*{width:100%;max-width:560px}'+
+      '#handleiding header{flex:none;display:flex;align-items:center;gap:12px;padding-bottom:10px}'+
+      '#handleiding h2{flex:1;margin:0;font:400 21px/1.15 Bungee,Impact,sans-serif;color:#f4f0e6;letter-spacing:0}'+
+      '#handleiding button{font-family:Bungee,Impact,sans-serif;border:0;cursor:pointer;margin:0}'+
+      '#handleiding button:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}'+
+      '#handleiding .dicht{flex:none;width:44px;height:44px;padding:0;border-radius:8px;font-size:19px;line-height:1;color:#f4f0e6;background:#33407a;box-shadow:none}'+
+      '#handleiding .rol{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 0 18px;'+
+        'display:grid;gap:10px;align-content:start}'+
+      '#handleiding .rol::-webkit-scrollbar{display:none}'+
+      '#handleiding h3{margin:14px 2px 0;font:400 17px/1.2 Bungee,Impact,sans-serif;color:#ffb347;letter-spacing:0}#handleiding h3:first-child{margin-top:0}'+
+      '#handleiding section{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 14px 10px 10px}'+
+      '#handleiding section.breed{flex-direction:column;align-items:stretch;gap:10px;padding:10px}'+
+      '#handleiding section.kaal{padding-left:14px}'+
+      '#handleiding img{flex:none;display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;background:rgba(0,0,0,.25)}'+
+      '#handleiding .breed img{width:100%;height:auto;max-height:44vh;object-fit:contain}#handleiding .breed div{padding:0 4px 2px}'+
+      '#handleiding b.kop{display:block;font-size:17px;line-height:1.25;font-weight:600;color:#fff;margin-bottom:3px}'+
+      '#handleiding p{margin:0;font-size:16px;line-height:1.4;color:#cfd6ee}#handleiding p b{color:#fff;font-weight:600}'+
+      '#handleiding footer{flex:none;padding-top:10px;display:flex;justify-content:center}'+
+      '#handleiding .ok{width:100%;max-width:340px;font-size:18px;padding:13px;border-radius:6px;color:#0b0f1d;background:#ffb347;box-shadow:0 4px 0 #b86e14}'+
+      '@media (max-height:520px) and (min-width:560px){#handleiding>*{max-width:940px}#handleiding .rol{grid-template-columns:1fr 1fr}'+
+        '#handleiding h3{grid-column:1/-1}#handleiding footer{display:none}#handleiding .breed img{max-height:150px}}';
+    document.head.appendChild(st);
+    blad=document.createElement('div');blad.id='handleiding';blad.hidden=true;blad.tabIndex=-1;
+    blad.setAttribute('role','dialog');blad.setAttribute('aria-modal','true');blad.setAttribute('aria-label','Handleiding');
+    blad.innerHTML='<header><h2>Zo werkt het</h2><button type="button" class="dicht" aria-label="Sluit de handleiding">\u2715</button></header><div class="rol">'+
+      stukken.map(([plaat,kop,tekst,soort])=>kop===undefined?'<h3>'+plaat+'</h3>':
+        '<section class="'+(plaat?soort||'':'kaal')+'">'+(plaat?'<img alt="" src="handleiding/'+plaat+'.webp?v='+SITE_VERSION+'">':'')+
+        '<div><b class="kop">'+kop+'</b><p>'+tekst+'</p></div></section>').join('')+
+      '</div><footer><button type="button" class="ok">Begrepen</button></footer>';
+    document.body.appendChild(blad);
+    blad.querySelector('.dicht').onclick=blad.querySelector('.ok').onclick=sluit;
+    // de game eronder merkt niets van aanrakingen op dit blad
+    for(const ev of['click','mousedown','mouseup','pointerup'])blad.addEventListener(ev,e=>e.stopPropagation());
+    // schuiven met de vinger doen we zelf, want hierboven houden we gewoon scrollen in de games tegen
+    const rol=blad.querySelector('.rol');
+    blad.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType!=='mouse')vinger={id:e.pointerId,y:e.clientY,t:e.timeStamp,v:0};});
+    blad.addEventListener('pointermove',e=>{
+      e.stopPropagation();if(!vinger||vinger.los||e.pointerId!==vinger.id)return;
+      const d=vinger.y-e.clientY,t=Math.max(1,e.timeStamp-vinger.t);
+      rol.scrollTop+=d;vinger.v=vinger.v*.6+d/t*.4;vinger.y=e.clientY;vinger.t=e.timeStamp;
+    });
+    const los=e=>{
+      if(!vinger||vinger.los||e.pointerId!==vinger.id)return;
+      const q=vinger;q.los=true;if(e.timeStamp-q.t>80)q.v=0;
+      let y=rol.scrollTop,l=performance.now();
+      (function glij(){
+        if(vinger!==q||blad.hidden)return;
+        const n=performance.now(),d=Math.min(40,n-l);l=n;y+=q.v*d;q.v*=Math.pow(.997,d);rol.scrollTop=y;
+        if(Math.abs(q.v)>.02)requestAnimationFrame(glij);
+      })();
+    };
+    blad.addEventListener('pointerup',los);blad.addEventListener('pointercancel',los);
+  };
+  function open(){if(!blad)maak();terug=document.activeElement;vinger=null;blad.hidden=false;blad.querySelector('.rol').scrollTop=0;blad.focus({preventScroll:true});}
+  function sluit(){blad.hidden=true;if(terug&&terug.focus)terug.focus({preventScroll:true});}
+  // toetsen gaan naar de handleiding en niet naar de game; version.js staat vóór de game, dus deze luistert het eerst
+  SITE_HELP.toets=e=>{
+    if(!blad||blad.hidden)return;
+    e.stopImmediatePropagation();
+    const stap={ArrowDown:70,ArrowUp:-70,PageDown:400,PageUp:-400}[e.key];
+    if(stap&&e.type==='keydown'){e.preventDefault();blad.querySelector('.rol').scrollTop+=stap;}
+    if(e.key==='Escape'&&e.type==='keydown'){e.preventDefault();sluit();}
+  };
+  SITE_HELP.knop=()=>{
+    const b=document.createElement('button');b.type='button';b.className='snd hlp';b.textContent='\u2753 Handleiding';
+    b.addEventListener('click',open);return b;
+  };
+}
+for(const ev of['keydown','keyup'])addEventListener(ev,e=>{if(SITE_HELP.toets)SITE_HELP.toets(e);},true);

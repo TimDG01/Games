@@ -166,7 +166,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 <div class="overlay" id="start"><div class="panel">
   <canvas id="prent" width="840" height="390" aria-hidden="true"></canvas>
   <h1>Beestenboel</h1>
-  <p class="intro">Sorteer alle dieren! Tik op een dier in een bel. Vraagt een kom erom, dan gaat het daarheen. Anders wacht het in de rij, en die mag niet vol raken.</p>
+  <p class="intro">Tik de dieren uit de bellen en sorteer ze in de kommen.</p>
   <button id="go">Spelen</button>
   <button class="geschenk" id="dag" hidden>Dagcadeau openen</button>
   <div class="rij"><button data-kaart>Levels</button><button data-winkel="dieren">Winkel</button></div>
@@ -202,7 +202,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.33"></script>
+<script src="../../version.js?v=13.34"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1837,4 +1837,34 @@ function tekenPrent(){
 $('go').textContent=B.stand?'Verder met level '+B.stand.n:B.level>1?'Speel level '+B.level:'Spelen';
 $('dag').hidden=B.dag===vandaag();
 $('level').textContent=B.stand?B.stand.n:B.level;toonGraad(B.stand?B.stand.n:B.level);toonHulp();meet();tekenPrent();requestAnimationFrame(lus);
+SITE_HELP([
+  ['De bedoeling'],
+  ['spel','Sorteer alle dieren','Tik op een dier in een bel. Vraagt een kom erom, dan gaat het daarheen. Vraagt geen kom erom, dan gaat het naar de rij. Links in beeld zie je hoeveel dieren al gesorteerd zijn. Heb je ze allemaal, dan is het level klaar.','breed'],
+  ['kom','De kommen','Op het kaartje onder de kom staat welk dier ze vraagt. Bij <b>3 dezelfde</b> is de kom vol en komt er een nieuwe. Vragen twee kommen hetzelfde dier, dan vult eerst de kom die er al het langst staat.'],
+  ['rij','De rij','Hier wachten dieren waar nog geen kom om vraagt. Komt er een kom voor hen, dan gaan ze er vanzelf naartoe. In de rij is plaats voor 5 dieren.','breed'],
+  ['erbij','Een kom of plek erbij',`Tik op de groene plus. Een extra kom kost ${ERBIJ.kom.prijs} munten, een extra plek in de rij ${ERBIJ.plek.prijs}. Je houdt ze tot het einde van het level.`],
+  ['Wanneer zit je vast?'],
+  ['vol','De rij is vol','Een volle rij is nog niet erg: een dier waar een kom om vraagt, kan altijd nog weg. Hier is dat de oranje vis. Je zit pas vast als de rij vol is en <b>geen enkel dier dat je ziet</b> nog in een kom past.','breed'],
+  ['','Half verstopte bellen','De bovenste bellen hangen half achter de rij. Een dier dat daar nog achter zit, kun je niet pakken. Reken er dus niet op dat het je nog redt.'],
+  ['','Toch vast?',`Gebruik Vegen, of speel verder voor ${DOOR} munten: de rij gaat dan op een stapeltje en je krijgt er een kom bij als dat nog kan. Opnieuw beginnen is gratis.`],
+  ['Hulpjes'],
+  ['net','Net','Maakt één kom meteen vol. Het kiest de kom die al het verst is. Handig als het dier dat je zoekt nergens te zien is.'],
+  ['veeg','Vegen','Maakt de rij leeg. De dieren gaan op een stapeltje rechts en springen vanzelf in een kom die erom vraagt.'],
+  ['hussel','Hussel','Gooit alle dieren in de bellen door elkaar. Daarna zie je weer dieren die de kommen vragen.'],
+  ['Bijzondere bellen'],
+  ['schelp','Figuurtjes','Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan krijg je extra munten: 5 per figuurtje. Rond een feestdag zien ze er anders uit.'],
+  ['vraag','Vraagteken','Je ziet pas welk dier het is als je erop tikt. Het gaat dan meteen naar een kom of naar de rij. Hou dus een plekje vrij.'],
+  ['slot','Bel op slot','Deze dieren kun je nog niet pakken. Zoek de bel met de gouden sleutel.'],
+  ['sleutel','Gouden sleutel','Maak deze bel leeg, dan gaat het slot van de andere bel open.'],
+  ['tape','Tape','Het getal zegt hoeveel kommen je nog moet vullen. Dan gaat de tape eraf.'],
+  ['glitter','Glitterbel','Gaat open als ze op de bodem ligt. Maak dus de bellen eronder leeg.'],
+  ['netje','Twee in een netje','Deze twee gaan altijd samen. Is er niet genoeg plaats voor allebei, dan is het gedaan. Kijk dus goed voor je tikt!'],
+  ['kooi','Kooitje','Het dier in het kooitje komt vrij als je genoeg houten sleutels hebt. Het getal zegt hoeveel nog.'],
+  ['houtsleutel','Houten sleutel','Sorteer het dier dat de sleutel draagt, dan telt hij mee voor het kooitje.'],
+  ['bal','Dichte bal','Vul een kom met het dier dat erop staat, dan gaat de bal open.'],
+  ['Levels en munten'],
+  ['lastig','Vlammetjes','Eén vlam is een lastig level: elk tiende level. Drie vlammen is heel lastig, daar heb je bijna altijd een hulpje nodig. Win je, dan krijg je dubbele munten en een hulpje.'],
+  ['munten','Munten verdienen',`Je krijgt munten voor elk nieuw level, en elke dag een cadeau op het startscherm. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
+  ['winkel','Winkel','Hier koop je hulpjes, en ook andere dieren, potten en plekken. Die laatste zijn voor het mooi: ze maken het spel niet moeilijker of makkelijker.'],
+]);
 </script></body></html>
