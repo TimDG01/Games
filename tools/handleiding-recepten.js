@@ -92,7 +92,7 @@ module.exports={
     await veld('spel',0,60,400,220);await p.evaluate(()=>{balls=[{x:212,y:540,vx:200,vy:-200,r:6,trail:[]}];paddle.x=200;});await wacht(100);await veld('plankje',100,500,200,100);
     await p.evaluate(()=>{balls=[];drops=['breed','multi','snel','laser','leven'].map((type,i)=>({x:40+i*80,y:400,type}));});await wacht(150);
     for(const[i,k]of['breed','multi','snel','laser','leven'].entries())await veld('c-'+k,18+i*80,378,44,44);
-    await p.evaluate(()=>{drops=[];const b=bricks[0];bricks=[1,2,3,4].map((hp,i)=>({...b,x:20+i*44,y:300,hp,max:hp,steel:false,alive:true,hue:i*70})).concat([{...b,x:300,y:300,steel:true,hp:1,max:1,alive:true}]);sprites={};});await wacht(900);
+    await p.evaluate(()=>{drops=[];const b=bricks[0];bricks=[1,2,3,4].map((hp,i)=>({...b,x:20+i*44,y:300,hp,max:hp,steel:false,alive:true,hue:i*70})).concat([{...b,x:300,y:300,steel:true,hp:1,max:1,alive:true}]);beeld.maat();});await wacht(900);
     await veld('sterk',108,275,90,66);await veld('staal',285,275,66,66);
   },
 
