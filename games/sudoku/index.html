@@ -145,7 +145,6 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 </style>
 <style id="stijl-licht">
 /* ---- licht: vlakke kleuren, de cijfers zijn gewone tekst en er wordt niets op een canvas getekend ---- */
-canvas,.tools svg{display:none}
 :root{--bg:#141a2e}
 .stat span{color:var(--muted)}
 #best{color:var(--muted)}
@@ -238,9 +237,10 @@ canvas,.tools svg{display:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.56"></script>
+<script src="../../version.js?v=13.57"></script>
 <script>
 const $=id=>document.getElementById(id);
+if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 /* moeilijkheid = hoeveel cijfers er al staan */
