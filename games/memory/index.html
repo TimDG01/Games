@@ -5,19 +5,21 @@
 <title>Memory</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
 /* Layout: tellers bovenaan, kaarten in het midden, panelen erover */
-:root{
-  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+:root{--bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
   --card:72px;
-  color-scheme:dark;
-}
+  color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .top{width:100%;max-width:520px;height:44px;display:grid;grid-template-columns:40px 1fr 1fr 40px 40px;align-items:center;gap:6px}
 .stat{text-align:center;line-height:1}
@@ -30,7 +32,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .card:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:8px}
 .inner{position:relative;width:100%;height:100%;transition:transform .35s cubic-bezier(.3,.7,.4,1);transform-style:preserve-3d}
 .card.up .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:8px;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .back{background:#2a3358;box-shadow:inset 0 -4px 0 #1d2440, inset 0 2px 0 #36406a}
 .back::after{content:'';width:34%;height:34%;border-radius:50%;border:3px solid #3a4574}
 .front{background:#f4f0e6;transform:rotateY(180deg);font-size:calc(var(--card) * .56);line-height:1;
@@ -44,7 +46,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .restart{width:40px;height:40px;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);border:0;font-size:20px;cursor:pointer;padding:0}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -61,9 +63,12 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
 .panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
 .panel > button.link:active{transform:none}
+</style>
+<!-- alleen voor de mooie lay-out -->
+<style id="stijl-mooi">
 /* ---------- de wereld: speldoos en kartonnen kaarten op een eikenhouten tafel ---------- */
 html,body{background:#7d5230}
-#tafel,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#tafel,#fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
 .stat b{color:#fbf3df;text-shadow:0 2px 0 rgba(4,22,26,.75)}
 .stat span,#best{color:#e6dcbf}
 .top .home,.top .sndbtn,.top .restart{color:#173f47;border-radius:7px;
@@ -74,18 +79,22 @@ html,body{background:#7d5230}
 .card.up:not(.done){z-index:2}
 .card:focus-visible{outline:3px solid #fffaf0;outline-offset:2px;border-radius:9%}
 .sch{position:absolute;inset:-3% -9% -11% -4%;background:var(--schaduw) 0 0/100% 100%;pointer-events:none}
-.til{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.til{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d;pointer-events:none}
 .inner{transition:transform .42s cubic-bezier(.45,.05,.3,1)}
 .face{border-radius:9%;box-shadow:0 1px 0 #cbb68c,0 2px 0 #a98f63,0 3px 0 #87703f}
 .back{background:#1d4f58 var(--rug) 0 0/100% 100%;transform:translateZ(2px)}
 .back::after{display:none}
 .front{background:#f1e5cd;transform:rotateY(180deg) translateZ(2px);font-size:0}
 .front canvas{width:100%;height:100%;border-radius:9%;display:block}
-/* zijkanten: zichtbaar als de kaart op zijn kant staat */
+/* wat niemand ziet, staat uit: dat scheelt een oude gsm tientallen lagen */
+.front{visibility:hidden;transition:visibility 0s .42s}
+.card.up .front{visibility:visible;transition-delay:0s}
+.card:not(.om) .inner::before,.card:not(.om) .inner::after{visibility:hidden}
+/* zijkanten: zichtbaar als de kaart op zijn kant staat; .om staat er zolang hij draait */
 .inner::before,.inner::after{content:'';position:absolute;top:5%;bottom:5%;left:-2px;width:4px;background:linear-gradient(90deg,#efe2c6,#b99f70 50%,#efe2c6);transform:rotateY(90deg)}
 .inner::after{left:auto;right:-2px}
 /* goed paar: groene rand en een stickertje met een vinkje; fout paar: rode rand en even schudden */
-.front::after{content:'';position:absolute;inset:0;border-radius:9%;opacity:0;transition:opacity .15s .3s}
+.front::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:9%;opacity:0;transition:opacity .15s .3s}
 .card.done .front{background:#f1e5cd;box-shadow:0 1px 0 #8fc79b,0 2px 0 #2f8f50,0 3px 0 #1f6638}
 .card.done .front::after{opacity:1;box-shadow:inset 0 0 0 max(3px,calc(var(--card)*.045)) #2f9e57,inset 0 0 0 max(4px,calc(var(--card)*.055)) rgba(255,255,255,.75)}
 .card.miss .front{box-shadow:0 1px 0 #cbb68c,0 2px 0 #a98f63,0 3px 0 #87703f}
@@ -96,13 +105,21 @@ html,body{background:#7d5230}
 .card.done{animation:pop .32s .32s ease-out}
 .card.miss{animation:schud .34s .4s ease-in-out}
 @keyframes schud{20%{transform:translateX(-4%)}45%{transform:translateX(4%)}70%{transform:translateX(-2.5%)}88%{transform:translateX(1.5%)}}
+#fx{display:none} /* staat enkel aan zolang er snippers vliegen */
 #hero{display:block;width:230px;height:112px;margin:-12px auto -4px}
 @media (max-width:379px){.levels button{font-size:12px}}
 @media (max-height:700px){.panel{padding:18px 22px;gap:11px}#hero{margin-top:-4px}}
-@media (max-height:480px){#hero{display:none}.panel{max-width:344px;padding:12px 18px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.35}
-  .levels button{font-size:12px}.panel > button{padding:9px 18px}.big{font-size:44px}}
+@media (max-height:480px){
+#hero{display:none}.panel{max-width:344px;padding:12px 18px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.35}
+  .levels button{font-size:12px}.panel > button{padding:9px 18px}.big{font-size:44px}
+}
 @media (prefers-reduced-motion:reduce){.inner{transition:none}.card.done,.card.miss{animation:none}.front::after,.card.done .front::before{transition:none}}
 </style>
+<!-- alleen voor de klassieke lay-out: vlakke kleuren, niets op canvas -->
+<style id="stijl-licht">
+#tafel,#fx,#hero{display:none}
+</style>
+<script>(function(s){s.parentNode.removeChild(s);})(document.getElementById(licht?'stijl-mooi':'stijl-licht'));</script>
 </head><body>
 
 <canvas id="tafel" aria-hidden="true"></canvas>
@@ -145,7 +162,7 @@ html,body{background:#7d5230}
   </div>
 </div>
 
-<script src="../../version.js?v=13.61"></script>
+<script src="../../version.js?v=13.62"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -161,6 +178,123 @@ const bestKey=l=>'memory-best-'+l;
 
 let level='makkelijk'; try{const l=localStorage.getItem('memory-level');if(LEVELS[l])level=l}catch(e){}
 let kaart=0,cols,rows,deck,cards,open=[],found,turns,state='start',t0=0,elapsed=0,timer=null,overTimer=null,missTimer=null,best=0;
+
+function readBest(l){try{return +localStorage.getItem(bestKey(l))||0}catch(e){return 0}}
+function showBest(){$('best').textContent='Record '+(best?best+' beurten':'–')+' · '+LEVELS[level].name;}
+function setLevel(l){
+  level=l;try{localStorage.setItem('memory-level',l)}catch(e){}
+  best=readBest(l);showBest();
+  document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===l));
+}
+document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{setLevel(b.dataset.level);reset();}));
+
+/* geluid: kleine piep, start pas na de eerste tik */
+let ac=null;
+function beep(f,d=0.09,type='triangle',v=0.12){
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;   // geluid uitgezet
+  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// op een breed scherm draaien we het veld een kwartslag
+function fit(){
+  const L=LEVELS[level], wide=innerWidth>innerHeight*1.1;
+  cols=wide?L.rows:L.cols; rows=wide?L.cols:L.rows;
+  const w=$('wrap'), gap=8;
+  const availW=Math.min(innerWidth-24,900), availH=innerHeight-w.querySelector('.top').offsetHeight-$('best').offsetHeight-60;
+  const size=Math.floor(Math.min((availW-gap*(cols-1))/cols,(availH-gap*(rows-1))/rows,120));
+  kaart=Math.max(40,size);
+  document.documentElement.style.setProperty('--card',kaart+'px');
+  $('board').style.gridTemplateColumns=`repeat(${cols},var(--card))`;
+}
+addEventListener('resize',()=>{fit();beeld.maat();});
+
+function reset(){
+  clearInterval(timer);clearTimeout(overTimer);clearTimeout(missTimer);timer=null;
+  const L=LEVELS[level], pairs=L.cols*L.rows/2;
+  const pics=shuffle(ANIMALS.slice()).slice(0,pairs);
+  deck=shuffle([...pics,...pics]);
+  open=[];found=0;turns=0;elapsed=0;state='ready';
+  $('turns').textContent=0;$('time').textContent=0;
+  const b=$('board');b.innerHTML='';
+  cards=deck.map((pic,i)=>{
+    const c=document.createElement('button');c.className='card';c.dataset.i=i;c.setAttribute('aria-label','Kaart '+(i+1));
+    beeld.kaart(c,pic);
+    b.appendChild(c);return c;
+  });
+  fit();beeld.leg();
+}
+
+function flipBack(){
+  clearTimeout(missTimer);missTimer=null;
+  for(const i of open){cards[i].classList.remove('up','miss');beeld.draai(i);}
+  open=[];
+}
+
+function pick(i){
+  if(state!=='ready'&&state!=='play')return;
+  const c=cards[i];
+  if(c.classList.contains('done'))return;
+  if(open.length===2)flipBack();        // derde tik: de twee foute meteen terugdraaien
+  if(open.includes(i))return;
+  if(state==='ready'){state='play';t0=performance.now();
+    timer=setInterval(()=>{elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=elapsed},250);}
+  c.classList.add('up');c.setAttribute('aria-label',deck[i]);open.push(i);beeld.draai(i);beep(420,0.05);
+  if(open.length<2)return;
+  turns++;$('turns').textContent=turns;
+  const [a,b]=open;
+  if(deck[a]===deck[b]){
+    for(const k of open){cards[k].classList.add('done');beeld.paar(cards[k]);}
+    open=[];found++;
+    setTimeout(()=>beep(660,0.08),120);setTimeout(()=>beep(880,0.1),220);
+    if(found===deck.length/2)win();
+  }else{
+    for(const k of open)cards[k].classList.add('miss');
+    missTimer=setTimeout(flipBack,900);
+  }
+}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)pick(+c.dataset.i);});
+
+function win(){
+  state='over';clearInterval(timer);timer=null;
+  elapsed=Math.max(1,Math.round((performance.now()-t0)/1000));$('time').textContent=elapsed;
+  const rec=!best||turns<best;
+  if(rec){best=turns;try{localStorage.setItem(bestKey(level),best)}catch(e){}showBest();}
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),300+k*110));
+  beeld.winst();
+  $('final').textContent=turns;
+  $('overmsg').textContent='beurten · '+elapsed+' s'+(rec?' · nieuw record!':'');
+  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},900);
+}
+
+function start(){$('start').hidden=true;$('over').hidden=true;reset();beeld.deel();}
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('restart').addEventListener('click',()=>{$('over').hidden=true;reset();beeld.deel();});
+$('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidden=false;$('go').focus();});
+
+/* ---------- het beeld ----------
+   De regels zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Het spel kent enkel dit:
+   kaart(c,pic)  vul het element van een kaart met een rug en een voorkant
+   leg()         alle kaarten liggen klaar en hebben hun maat; maat(): het scherm is veranderd
+   deel()        een nieuw spel begint
+   draai(i)      kaart i draait om, open of weer dicht
+   paar(c)       kaart c hoort bij een gevonden paar
+   winst()       alle paren zijn gevonden */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+function lichtBeeld(){ // de dieren zijn emoji, alles beweegt met css
+  return {
+    kaart(c,pic){c.innerHTML='<div class="inner"><div class="face back"></div><div class="face front"></div></div>';c.querySelector('.front').textContent=pic;},
+    leg(){},maat(){},deel(){},draai(){},paar(){},winst(){},
+  };
+}
+
+function mooiBeeld(){
 /* ---------- tekenhulpjes: alles op een vlak van 100 × 100, licht van linksboven ---------- */
 let g, zaad=1;
 const rnd=()=>{zaad=(zaad*16807)%2147483647;return zaad/2147483647;};
@@ -465,14 +599,25 @@ function plaat(px,fn){const c=doek(px);g=c.getContext('2d');g.scale(px/100,px/10
 let plaatMaat=0;const platen=new Map();
 const dpr=()=>Math.min(2,window.devicePixelRatio||1);
 function kaartPlaat(i,px){let c=platen.get(i);if(!c){c=plaat(px,()=>voorkant(i));platen.set(i,c);}return c;}
-// druk de kaarten op de maat van dit scherm
+/* Druk de kaarten op de maat van dit scherm. De ruggen meteen; de prenten liggen toch omgekeerd en komen één voor één als er
+   niets beweegt, zodat het uitdelen niet hapert. Wie sneller tikt, krijgt zijn prent op dat moment (zie druk in draai). */
 function drukKaarten(){
   const px=Math.round(kaart*dpr());
   if(px!==plaatMaat){plaatMaat=px;platen.clear();
     document.documentElement.style.setProperty('--rug','url('+plaat(px,rug).toDataURL()+')');}
-  cards.forEach((c,k)=>{const d=c.querySelector('canvas');if(d.width===px&&d.dataset.klaar)return;
-    d.width=d.height=px;d.getContext('2d').drawImage(kaartPlaat(ANIMALS.indexOf(deck[k]),px),0,0);d.dataset.klaar=1;});
+  drukLater(300);
 }
+function druk(k){
+  const d=cards[k].querySelector('canvas'),px=plaatMaat;
+  if(d.klaar===px)return false;
+  d.width=d.height=px;d.getContext('2d').drawImage(kaartPlaat(ANIMALS.indexOf(deck[k]),px),0,0);d.klaar=px;return true;
+}
+let drukTimer=0;
+function drukLater(ms){clearTimeout(drukTimer);drukTimer=setTimeout(()=>{
+  if(cards.some((c,k)=>druk(k))){drukLater(40);return;}
+  const i=ANIMALS.findIndex((a,k)=>!platen.has(k));                              // en dan de dieren voor een volgend spel
+  if(i>=0){kaartPlaat(i,plaatMaat);drukLater(60);}
+},ms);}
 // zachte slagschaduw: één keer getekend, daarna alleen nog verschoven
 document.documentElement.style.setProperty('--schaduw','url('+plaat(80,()=>{for(let i=0;i<14;i++)V(rondje(1+i,1+i,98-2*i,98-2*i,16-i*.5),'rgba(38,16,2,.075)');}).toDataURL()+')');
 
@@ -497,9 +642,12 @@ function maakHout(W,H){
   }
   q.putImageData(im,0,0);hout={W,H,c};return c;
 }
+let kaal=null;
 function tafel(){
   const W=innerWidth,H=innerHeight,r=dpr(),c=$('tafel');
-  c.width=Math.round(W*r);c.height=Math.round(H*r);g=c.getContext('2d');g.scale(r,r);
+  c.width=Math.round(W*r);c.height=Math.round(H*r);g=c.getContext('2d');
+  if(kaal&&kaal.width===c.width&&kaal.height===c.height){g.drawImage(kaal,0,0);g.scale(r,r);spullen(W,H);doos(W);return;}
+  g.scale(r,r);
   g.imageSmoothingQuality='high';g.drawImage(maakHout(W,H),0,0,W,H);
   // zonlicht door een raam, klein getekend en uitgerekt zodat de randen zacht zijn
   const m=16,l=doek(W/m+2,H/m+2),q=g;g=l.getContext('2d');g.scale(1/m,1/m);
@@ -516,6 +664,7 @@ function tafel(){
   g=q;g.drawImage(l,0,0,l.width*m,l.height*m);
   const lg=g.createRadialGradient(W*.25,H*.25,0,W*.25,H*.25,Math.hypot(W,H)*.85);
   lg.addColorStop(0,'rgba(255,226,160,.2)');lg.addColorStop(.45,'rgba(255,226,160,0)');lg.addColorStop(1,'rgba(40,14,2,.5)');g.fillStyle=lg;g.fillRect(0,0,W,H);
+  kaal=doek(c.width,c.height);kaal.getContext('2d').drawImage(c,0,0);             // zonder spullen: bij een ander veld liggen die elders
   spullen(W,H);doos(W);
 }
 const zacht=(x,y,a,b)=>{g.save();g.translate(x,y);g.scale(1,b/a);const v=g.createRadialGradient(0,0,a*.72,0,0,a);v.addColorStop(0,'rgba(34,13,2,.5)');v.addColorStop(1,'rgba(34,13,2,0)');V(ovaal(0,0,a),v);g.restore();};
@@ -588,12 +737,15 @@ const kalm=matchMedia('(prefers-reduced-motion:reduce)');
 const beweeg=(el,k,o)=>{if(!kalm.matches&&el.animate)el.animate(k,o);};
 // de kaart komt van tafel terwijl hij omdraait en landt weer
 function til(i){
+  druk(i);drukLater(600);
   const c=cards[i];
+  c.classList.add('om');clearTimeout(c.om);c.om=setTimeout(()=>c.classList.remove('om'),480);
   beweeg(c.querySelector('.til'),[{transform:'none'},{transform:'translate(-2%,-7%) scale(1.13)',offset:.45},{transform:'none',offset:.86},{transform:'scale(1.02)',offset:.93},{transform:'none'}],{duration:440,easing:'ease-in-out'});
   beweeg(c.querySelector('.sch'),[{transform:'none',opacity:1},{transform:'translate(9%,13%) scale(1.1)',opacity:.5,offset:.45},{transform:'none',opacity:1,offset:.86},{transform:'none',opacity:1}],{duration:440,easing:'ease-in-out'});
 }
 // kaarten schuiven uit de doos naar hun plek; tikken kan meteen
 function deel(){
+  drukLater(750);
   const n=cards.length;
   cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),dx=innerWidth/2-r.left-r.width/2,dy=20-r.top,o={duration:330,delay:i*260/n,easing:'cubic-bezier(.2,.75,.3,1)',fill:'backwards'};
     for(const el of[c.querySelector('.til'),c.querySelector('.sch')])beweeg(el,[{transform:`translate(${dx}px,${dy}px) rotate(${i%2?22:-18}deg)`,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],o);});
@@ -604,16 +756,26 @@ function strooi(x,y,n,kracht){
   if(kalm.matches)return;
   for(let i=0;i<n;i++){const h=Math.random()*6.28,v=kracht*(.35+Math.random()*.75);
     snippers.push({x:x+Math.cos(h)*kaart*.4,y:y+Math.sin(h)*kaart*.4,vx:Math.cos(h)*v,vy:Math.sin(h)*v-kracht*.55,d:Math.random()*6,vd:Math.random()*12-6,m:2+Math.random()*3.4,t:0,duur:.55+Math.random()*.5+(kracht>200?.7:0),c:KLEUREN[i%5]});}
-  if(!lus){const c=$('fx'),r=dpr();c.width=innerWidth*r;c.height=innerHeight*r;vorige=performance.now();lus=requestAnimationFrame(tekenSnippers);}
+  // het vel is niet groter dan de snippers kunnen vliegen
+  const ver=kaart*.4+kracht*1.3+8,W=innerWidth,H=innerHeight,
+    v={l:Math.max(0,Math.min(vel.l,x-ver)),t:Math.max(0,Math.min(vel.t,y-kaart*.4-kracht*kracht/380-8)),r:Math.min(W,Math.max(vel.r,x+ver)),b:Math.min(H,Math.max(vel.b,y+kaart*.4+kracht*(kracht>200?1:.6)+(kracht>200?H:300)))};
+  if(!lus||v.l!==vel.l||v.t!==vel.t||v.r!==vel.r||v.b!==vel.b){
+    const c=$('fx'),r=dpr();for(const k in v)v[k]=k==='l'||k==='t'?Math.floor(v[k]):Math.ceil(v[k]);
+    vel=v;c.width=(v.r-v.l)*r;c.height=(v.b-v.t)*r;
+    c.style.cssText=`display:block;left:${v.l}px;top:${v.t}px;width:${v.r-v.l}px;height:${v.b-v.t}px`;
+  }
+  if(!lus){vorige=performance.now();lus=requestAnimationFrame(tekenSnippers);}
 }
+const GEEN={l:1e5,t:1e5,r:0,b:0};let vel=GEEN;
+function geenSnippers(){if(lus)cancelAnimationFrame(lus);lus=0;snippers=[];vel=GEEN;$('fx').style.display='none';}
 function tekenSnippers(nu){
   const dt=Math.min(.04,(nu-vorige)/1000);vorige=nu;
   const c=$('fx'),q=c.getContext('2d'),r=dpr();q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);
   snippers=snippers.filter(s=>(s.t+=dt)<s.duur);
   for(const s of snippers){s.vy+=520*dt;s.vx*=1-1.4*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.d+=s.vd*dt;
-    q.setTransform(r,0,0,r,s.x*r,s.y*r);q.rotate(s.d);q.globalAlpha=Math.min(1,(s.duur-s.t)*4);
+    q.setTransform(r,0,0,r,(s.x-vel.l)*r,(s.y-vel.t)*r);q.rotate(s.d);q.globalAlpha=Math.min(1,(s.duur-s.t)*4);
     q.fillStyle=s.c;q.fillRect(-s.m,-s.m*.6*Math.cos(s.d*1.7),s.m*2,s.m*1.2*Math.cos(s.d*1.7)||.4);}
-  lus=snippers.length?requestAnimationFrame(tekenSnippers):0;
+  if(snippers.length)lus=requestAnimationFrame(tekenSnippers);else{lus=0;geenSnippers();}
 }
 const midden=c=>{const r=c.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
 function feest(){
@@ -622,38 +784,6 @@ function feest(){
   setTimeout(()=>{if(state!=='over')return;const r=$('board').getBoundingClientRect();for(let i=0;i<5;i++)strooi(r.left+r.width*(i+.5)/5,r.top+r.height*.35,20,330);},480);
 }
 
-function readBest(l){try{return +localStorage.getItem(bestKey(l))||0}catch(e){return 0}}
-function showBest(){$('best').textContent='Record '+(best?best+' beurten':'–')+' · '+LEVELS[level].name;}
-function setLevel(l){
-  level=l;try{localStorage.setItem('memory-level',l)}catch(e){}
-  best=readBest(l);showBest();
-  document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===l));
-}
-document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{setLevel(b.dataset.level);reset();}));
-
-/* geluid: kleine piep, start pas na de eerste tik */
-let ac=null;
-function beep(f,d=0.09,type='triangle',v=0.12){
-  if(window.SITE_SOUND&&!SITE_SOUND.on)return;   // geluid uitgezet
-  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
-    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
-    g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d);
-    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
-}
-
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-
-// op een breed scherm draaien we het veld een kwartslag
-function fit(){
-  const L=LEVELS[level], wide=innerWidth>innerHeight*1.1;
-  cols=wide?L.rows:L.cols; rows=wide?L.cols:L.rows;
-  const w=$('wrap'), gap=8;
-  const availW=Math.min(innerWidth-24,900), availH=innerHeight-w.querySelector('.top').offsetHeight-$('best').offsetHeight-60;
-  const size=Math.floor(Math.min((availW-gap*(cols-1))/cols,(availH-gap*(rows-1))/rows,120));
-  kaart=Math.max(40,size);
-  document.documentElement.style.setProperty('--card',kaart+'px');
-  $('board').style.gridTemplateColumns=`repeat(${cols},var(--card))`;
-}
 // kaarten en tafel opnieuw tekenen, maar pas als het schermformaat tot rust is
 let tekenTimer=null,tafelMaat='';
 function teken(){
@@ -661,79 +791,24 @@ function teken(){
   const m=[innerWidth,innerHeight,kaart,cols,dpr()].join();
   if(m!==tafelMaat){tafelMaat=m;tafel();}
 }
-addEventListener('resize',()=>{fit();clearTimeout(tekenTimer);tekenTimer=setTimeout(teken,140);
-  if(lus){cancelAnimationFrame(lus);lus=0;}snippers=[];$('fx').width=1;});
-
-function reset(){
-  clearInterval(timer);clearTimeout(overTimer);clearTimeout(missTimer);timer=null;
-  const L=LEVELS[level], pairs=L.cols*L.rows/2;
-  const pics=shuffle(ANIMALS.slice()).slice(0,pairs);
-  deck=shuffle([...pics,...pics]);
-  open=[];found=0;turns=0;elapsed=0;state='ready';
-  $('turns').textContent=0;$('time').textContent=0;
-  const b=$('board');b.innerHTML='';
-  cards=deck.map((pic,i)=>{
-    const c=document.createElement('button');c.className='card';c.dataset.i=i;c.setAttribute('aria-label','Kaart '+(i+1));
+waaier();
+return {
+  kaart(c){
     c.innerHTML='<div class="sch"></div><div class="til"><div class="inner"><div class="face back"></div><div class="face front"><canvas></canvas></div></div></div>';
     c.style.rotate=(Math.random()*2.2-1.1).toFixed(2)+'deg';                       // met de hand neergelegd
-    b.appendChild(c);return c;
-  });
-  snippers=[];fit();teken();
+  },
+  leg(){geenSnippers();teken();},
+  maat(){clearTimeout(tekenTimer);tekenTimer=setTimeout(teken,140);geenSnippers();},
+  deel,draai:til,winst:feest,
+  paar(c){setTimeout(()=>{if(c.isConnected)strooi(...midden(c),12,150);},340);},
+};
 }
 
-function flipBack(){
-  clearTimeout(missTimer);missTimer=null;
-  for(const i of open){cards[i].classList.remove('up','miss');til(i);}
-  open=[];
-}
-
-function pick(i){
-  if(state!=='ready'&&state!=='play')return;
-  const c=cards[i];
-  if(c.classList.contains('done'))return;
-  if(open.length===2)flipBack();        // derde tik: de twee foute meteen terugdraaien
-  if(open.includes(i))return;
-  if(state==='ready'){state='play';t0=performance.now();
-    timer=setInterval(()=>{elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=elapsed},250);}
-  c.classList.add('up');c.setAttribute('aria-label',deck[i]);open.push(i);til(i);beep(420,0.05);
-  if(open.length<2)return;
-  turns++;$('turns').textContent=turns;
-  const [a,b]=open;
-  if(deck[a]===deck[b]){
-    for(const k of open){const c=cards[k];c.classList.add('done');setTimeout(()=>{if(c.isConnected)strooi(...midden(c),12,150);},340);}
-    open=[];found++;
-    setTimeout(()=>beep(660,0.08),120);setTimeout(()=>beep(880,0.1),220);
-    if(found===deck.length/2)win();
-  }else{
-    for(const k of open)cards[k].classList.add('miss');
-    missTimer=setTimeout(flipBack,900);
-  }
-}
-$('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)pick(+c.dataset.i);});
-
-function win(){
-  state='over';clearInterval(timer);timer=null;
-  elapsed=Math.max(1,Math.round((performance.now()-t0)/1000));$('time').textContent=elapsed;
-  const rec=!best||turns<best;
-  if(rec){best=turns;try{localStorage.setItem(bestKey(level),best)}catch(e){}showBest();}
-  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),300+k*110));
-  feest();
-  $('final').textContent=turns;
-  $('overmsg').textContent='beurten · '+elapsed+' s'+(rec?' · nieuw record!':'');
-  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},900);
-}
-
-function start(){$('start').hidden=true;$('over').hidden=true;reset();deel();}
-$('go').addEventListener('click',start);
-$('again').addEventListener('click',start);
-$('restart').addEventListener('click',()=>{$('over').hidden=true;reset();deel();});
-$('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidden=false;$('go').focus();});
-
-setLevel(level);reset();waaier();
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js memory
+setLevel(level);reset();
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js memory, en met --klassiek voor licht
 SITE_HELP([
   ['De bedoeling'],
-  ['paar','Zoek twee dezelfde','Draai twee kaarten om. Zijn ze hetzelfde, dan blijven ze open liggen. Zo niet, dan draaien ze weer dicht. Onthoud dus goed waar ze lagen!','breed'],
+  [licht?'klassiek/paar':'paar','Zoek twee dezelfde','Draai twee kaarten om. Zijn ze hetzelfde, dan blijven ze open liggen. Zo niet, dan draaien ze weer dicht. Onthoud dus goed waar ze lagen!','breed'],
   ['','Sneller verder','Je hoeft niet te wachten tot twee foute kaarten terugdraaien. Tik gewoon al op de volgende.'],
   ['Record'],
   ['','Zo weinig mogelijk beurten','Twee kaarten omdraaien is één beurt. De tijd begint te lopen bij je eerste kaart.'],
