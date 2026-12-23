@@ -162,6 +162,11 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .overlay .panel>#go,.overlay .panel>#again{padding:9px 18px}
   #plaat{display:none}
 }
+@media (max-height:360px) and (orientation:landscape){
+  #over .panel{padding:7px 24px 5px;gap:5px}
+  #over .panel h1{font-size:21px;margin-bottom:2px}
+  #over .big{font-size:40px}
+}
 @media (prefers-reduced-motion:reduce){
   .cell.in,#cur.nieuw,.cell.hint::before{animation:none}
   .cell.out{animation:none;opacity:0}
@@ -285,7 +290,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out

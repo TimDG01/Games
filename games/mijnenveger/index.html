@@ -172,7 +172,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -231,19 +231,28 @@ function fit(){
   board.style.gridTemplateColumns=`repeat(${cols},var(--cell))`;
   beeld.maat();
 }
-addEventListener('resize',fit);
+// gedraaid tijdens een potje: het veld draait mee, met kolommen en rijen omgewisseld (de buren blijven dezelfde)
+addEventListener('resize',()=>{
+  if(dims(level)[0]!==cols){
+    const oud=grid,k=cols;[cols,rows]=[rows,cols];grid=oud.map((_,i)=>oud[i%cols*k+(i/cols|0)]);
+    if(press){clearTimeout(press.t);press=null;}
+    vakjes();fit();grid.forEach((g,i)=>beeld.vak(i));
+  }else fit();
+});
 
 function reset(){
   [cols,rows]=dims(level);mines=LEVELS[level].mines;
   grid=[];for(let i=0;i<cols*rows;i++)grid.push({mine:false,n:0,open:false,flag:false});
   clearTimeout(overTimer);opened=0;flags=0;elapsed=0;state='ready';clearInterval(timer);timer=null;
   $('time').textContent=0;$('left').textContent=mines;
+  vakjes();fit();
+}
+function vakjes(){
   board.innerHTML='';beeld.leeg();cells=[];
   for(let i=0;i<cols*rows;i++){
     const d=document.createElement('div');d.className='c';d.dataset.i=i;d.setAttribute('role','gridcell');
     board.appendChild(d);cells.push(d);
   }
-  fit();
 }
 
 const nb=i=>{const x=i%cols,y=(i-x)/cols,r=[];

@@ -238,7 +238,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -790,7 +790,7 @@ function tekenScene(){
   // rustplek van potlood en gum: onder het raster, of op het bureau naast de krant
   if(naast>=170&&!lig){rust(pen,x*.5-40,H*.23,1.12,1.1);rust(gum,x*.5-34,H*.52,-.4,1.05);}
   else if(!lig&&voet>46){const k=Math.min(1,q.width/400);rust(pen,q.left+q.width*.1,q.bottom+voet*.7,-.1,k);rust(gum,q.left+q.width*.8,q.bottom+voet*.52,.3,k*.95);}
-  else if(lig){const L=x+b,B=W-L;rust(pen,L+B*.1,205,-.42,Math.min(1,B/390));rust(gum,L+B*.49,214,.35,.95);}
+  else if(lig){const L=x+b,B=W-L,t=vk('.tools').top;rust(pen,L+B*.1,Math.min(205,t-10),-.42,Math.min(1,B/390));rust(gum,L+B*.49,Math.min(214,t-30),.35,.95);}
   else{rust(pen,q.right,q.bottom,.9,.8,1);rust(gum,q.right,q.bottom,.3,.8,1);}
 }
 

@@ -311,7 +311,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -439,7 +439,7 @@ function reset(){
     const t=document.createElement('button');t.type='button';t.className='t';t.dataset.i=i;t.setAttribute('role','gridcell');
     beeld.tegel(t,i);b.appendChild(t);cells.push(t);
   }
-  $('lvl').textContent=LEVELS[level].name+' · '+cols+' × '+rows;
+  $('lvl').textContent=LEVELS[level].name+' · '+cols+'\u00a0×\u00a0'+rows;
   $('time').textContent='0:00';
   draw(true);fit();
 }

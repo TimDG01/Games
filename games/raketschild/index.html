@@ -58,6 +58,13 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .panel > button#go,.panel > button#again{padding:11px 18px}
 }
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* liggende telefoon: de vier niveaus naast elkaar, anders is het eindscherm te hoog */
+@media (max-height:480px) and (orientation:landscape){
+  #over .panel{max-width:560px;padding:12px 18px;gap:8px;margin:4px 0}
+  #over .panel h1{font-size:20px}
+  #over .big{font-size:46px}
+  #over .levels{grid-template-columns:repeat(4,1fr)}
+}
 .levels button{font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;box-shadow:none}
 .levels button:active{transform:none;box-shadow:none}
 .levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
@@ -152,7 +159,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);

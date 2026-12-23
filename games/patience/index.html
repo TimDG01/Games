@@ -45,7 +45,9 @@ button.slot{padding:0;cursor:pointer}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
 .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
-.top{position:relative;z-index:2001}
+/* de knoppen blijven boven de pop-ups, de tellers niet: die staan enkel boven de kaarten */
+.top .stat{position:relative;z-index:1999}
+.top .home,.top .sndbtn,.top .restart{position:relative;z-index:2001}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:330px;width:100%;text-align:center;display:flex;
   flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -288,7 +290,7 @@ button.slot{background:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#winkel,#winst,#shop,[data-winkel]').forEach(e=>e.remove());   // die horen bij de mooie lay-out

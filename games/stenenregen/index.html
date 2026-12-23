@@ -171,7 +171,7 @@ svg .vol{fill:currentColor}
   </div>
 </div>
 
-<script src="../../version.js?v=13.79"></script>
+<script src="../../version.js?v=13.80"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
@@ -782,7 +782,7 @@ function decor(){
   if(vrij<=120&&tz>70){hamer(g,q.left+hb.x+hb.w*0.34,ty+4,tz);beitel(g,q.left+hb.x+hb.w*0.82,ty+8,tz*0.86);}
   // gruis op de dorpel
   if(onder>9)for(let i=0;i<26;i++){
-    const z=1+rnd()*2.6,gx=x-f+rnd()*(bw+2*f),gy=y+bh+onder+2-z*0.5;
+    const z=1+rnd()*2.6,gx=x-f+rnd()*(bw+2*f),gy=y+bh+onder-1.5-z-i%4*Math.min(2,onder*0.12);
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(gx+1,gy+1,z*1.6,z);g.fillStyle=['#b9aa8a','#8b8069','#6f7f92','#a5564a','#d8d2c4'][i%5];g.beginPath();g.moveTo(gx,gy+z);g.lineTo(gx+z*0.4,gy-z*0.3);g.lineTo(gx+z*1.5,gy+z*0.2);g.lineTo(gx+z*1.7,gy+z);g.fill();
   }
   if(boven>14){const s=Math.min(9,cell*0.34);
