@@ -45,6 +45,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .home{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);
   width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+/* liggende telefoon: alles compacter, want schuiven kan niet in de games */
+@media (max-height:520px){#hero{width:150px}.panel{padding:14px 20px;gap:8px;max-width:380px}.panel p{font-size:14px;line-height:1.35}.panel h1{font-size:24px}.panel button:not(.snd):not(.link){padding:10px 14px}.levels button{padding:7px 4px!important}}
 </style>
 </head><body>
 

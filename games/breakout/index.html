@@ -56,6 +56,8 @@ button[hidden]{display:none}
 .pick button{width:48px;height:48px;padding:0;font-size:24px;color:var(--fg);background:transparent;border:2px solid var(--accent);box-shadow:none}
 .pick button:active{transform:none;box-shadow:none;background:rgba(233,184,92,.18)}
 .pick button:disabled{opacity:.3;cursor:default}
+/* liggende telefoon: alles compacter, want schuiven kan niet in de games */
+@media (max-height:520px){.panel{padding:12px 20px;gap:7px;max-width:460px}.panel p{font-size:14px;line-height:1.35}.panel h1{font-size:24px}#start #go{padding:10px 14px}.pick button{width:40px;height:40px}}
 </style>
 </head><body>
 
