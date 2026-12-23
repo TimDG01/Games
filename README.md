@@ -70,6 +70,9 @@ achtergronden (`LICHTPLEK`) en kommen (`lichtKop`). Verandert er iets in beeld b
 Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
 Chrome voor 79 kent `max()`, `min()` en `clamp()` niet. `max(12px,env(...))` vangt `version.js` op (`SITE_ZONDERMAX`); zet bij de andere een gewone regel ervoor, of een `@supports not (width:max(1px,2px))`.
 
+In de mooie modus krijgt het speelveld op een gekantelde telefoon de hele hoogte, met de tellers links en de knoppen rechts (`dwars` in 2048, Alien Invasie, Blokken, Breakout, Bubbels, Snake en Stenenregen).
+De grens (liggend, hoogstens 480 hoog, minstens 560 breed) staat in de stijl én in het script: hou die gelijk. Raketschild doet bewust niet mee: daar bepaalt de lucht boven de stad hoeveel tijd je hebt.
+
 Past een paneel in de klassieke modus niet op een gekantelde gsm, dan maakt `version.js` het vanzelf compacter (`krap`, `krap2`, `krap3`). Een paneel dat past, blijft onaangeroerd.
 
 De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.

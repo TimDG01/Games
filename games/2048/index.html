@@ -90,6 +90,18 @@ html,body{background:#2c1a0e}
 .hint{color:var(--fg);text-shadow:0 1px 3px #000,0 0 6px #1a0d04}
 .hero{display:block;width:240px;height:92px;max-width:100%;margin:-6px auto -4px}
 @media (max-height:420px){.panel{padding:12px 20px;gap:7px}.hero{width:156px;height:60px;margin:0 auto}.panel:has(#resume:not([hidden])) .hero{display:none}}
+/* gekantelde telefoon: tellers links en knoppen rechts, zodat het speelveld de hele hoogte krijgt (zie ook dwars in het script) */
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  #wrap{padding:10px 12px 14px}
+  .top{position:absolute;top:12px;left:0;right:0;max-width:none;height:auto;padding:0 calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px);
+    grid-template-columns:40px 72px 1fr 40px;grid-auto-rows:44px;row-gap:12px}
+  .stat{grid-column:1/3}
+  .home{grid-area:1/1}
+  .top .sndbtn{grid-area:1/4}
+  .actions{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:132px;margin:0;flex-direction:column}
+  .actions button{flex:none}
+  .hint{position:absolute;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:118px;margin:0;text-align:center;line-height:1.4}
+}
 </style>
 <!-- alleen voor de klassieke lay-out: vlakke kleuren, niets op canvas -->
 <style id="stijl-licht">
@@ -161,7 +173,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -186,7 +198,8 @@ const board=$('board'), laag=licht?board:$('tiles');
 let cell=80,gap=10;
 function fit(alles){
   const w=$('wrap'), avH=innerHeight-w.querySelector('.top').offsetHeight-w.querySelector('.actions').offsetHeight-w.querySelector('.hint').offsetHeight-80;
-  const size=Math.min(Math.min(innerWidth,520)-24,avH,480);
+  const dwars=!licht&&innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;   // gekantelde telefoon: tellers en knoppen naast het bord
+  const size=dwars?Math.min(innerHeight-44,innerWidth-306):Math.min(Math.min(innerWidth,520)-24,avH,480);
   gap=Math.round(size*0.025);cell=Math.floor((size-gap*5)/N);
   document.documentElement.style.setProperty('--cell',cell+'px');
   document.documentElement.style.setProperty('--gap',gap+'px');
@@ -469,7 +482,13 @@ function tekenScene(){
     los(g,mx-q.width*.17,q.bottom+9+go*.7,-.13,k,potlood);
     los(g,mx+q.width*.27,q.bottom+9+go*.66,-.25,k,g=>krul(g,70,17,15,21));
     los(g,mx+q.width*.42,q.bottom+9+go*.4,.9,k*.7,g=>krul(g,44,13,11,33));}
-  if(zij>140){   // liggend of op een groot scherm: gereedschap naast de bak
+  if(W>H&&H<=480&&W>=560){   // gekantelde telefoon: tussen de tellers en de knoppen aan de zijkant
+    const k=H/420*.62,l=zij*.56,r=W-zij*.52;
+    zaagsel(g,r,H*.36,zij*.4,300,8);
+    los(g,l-6,H*.62,.06,k,winkelhaak);
+    los(g,r+26,H*.36,1.7,k*1.1,potlood);
+    los(g,r-36,H*.27,.7,k*1.1,g=>krul(g,60,17,14,52));los(g,r-34,H*.46,-.4,k*1.15,g=>krul(g,84,20,18,45));
+  }else if(zij>140){   // liggend of op een groot scherm: gereedschap naast de bak
     const k=Math.min(1.7,H/420,zij/190),l=zij*.5,r=W-zij*.5,y=H*.5;
     if(naast&&go>50)los(g,r-8*k,y+150*k,-.03,k*.62,liniaal);
     los(g,l-34*k,y+4*k,.06,k,winkelhaak);

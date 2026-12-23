@@ -56,6 +56,12 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .mooi #best{color:#c9cfe2}
 .mooi .hint{color:var(--fg);text-shadow:0 1px 5px #000}
 .licht #hero{display:none}
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .mooi .hud{left:12px;left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;width:130px;width:calc((100vw - 100vh)/2 - env(safe-area-inset-left,0px) - 8px);top:76px}
+  .mooi #score{font-size:44px}
+  .mooi #best{font-size:12px;letter-spacing:.04em;line-height:1.45}
+  .mooi .hint{left:12px;left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;width:130px;width:calc((100vw - 100vh)/2 - env(safe-area-inset-left,0px) - 8px)}
+}
 /* liggende telefoon: alles compacter, want schuiven kan niet in de games */
 @media (max-height:520px){#hero{width:150px}.panel{padding:14px 20px;gap:8px;max-width:380px}.panel p{font-size:14px;line-height:1.35}.panel h1{font-size:24px}.panel button:not(.snd):not(.link){padding:10px 14px}.levels button{padding:7px 4px!important}}
 </style>
@@ -97,18 +103,20 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
+const dwars=()=>!licht&&innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;   // gekantelde telefoon: score links, zodat het veld de hele hoogte krijgt
 const N=17;                       // speelveld is N×N vakjes
 let W,H,dpr,cell,ox,oy;
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,licht?2:3);W=innerWidth;H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const top=licht?Math.max(120,H*0.15):Math.max(134,H*0.165), bottom=Math.max(56,H*0.07);
+  let top=licht?Math.max(120,H*0.15):Math.max(134,H*0.165), bottom=Math.max(56,H*0.07);
+  if(dwars()){top=16;bottom=20;}
   cell=Math.floor(Math.min(W-24,H-top-bottom)/N);
   ox=Math.round((W-cell*N)/2); oy=Math.round(top+(H-top-bottom-cell*N)/2);
   beeld.maat();

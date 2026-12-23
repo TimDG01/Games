@@ -64,6 +64,14 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 @media (max-height:600px){#pic{display:none}}
 @media (max-height:480px){.panel{max-width:560px;padding:14px 22px;gap:7px}.panel h1{font-size:24px}.panel p{font-size:14px;line-height:1.3}
   .panel > button{padding:9px 18px}.big{font-size:40px}}
+/* gekantelde telefoon: tellers links en knoppen rechts, zodat het speelveld de hele hoogte krijgt (zie ook dwars in het script) */
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .top{max-width:none;height:auto;padding:0 12px;padding:0 calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px);
+    grid-template-columns:44px 60px 1fr 44px 44px;grid-auto-rows:44px;row-gap:12px}
+  .stat{grid-column:1/3}
+  .home{grid-area:1/1}
+  .top .sndbtn{grid-area:1/5}
+}
 </style>
 <style id="licht">
 #pic{display:none}
@@ -101,7 +109,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
@@ -111,11 +119,12 @@ try{$('ver').textContent=SITE_VERSION}catch(e){}
 const R=20, COLS=10, RH=R*Math.sqrt(3), FW=COLS*2*R, FH=640;
 const SHOOT_Y=FH-44, DANGER_Y=FH-104;
 const COLORS=['#ff7a7a','#ffb347','#ffe066','#7bd88f','#6cb6ff','#b48cff'];
-let W,H,dpr,S,fx,fy;
+let W,H,dpr,S,fx,fy,dwars=false;
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;
-  const top=$('top').getBoundingClientRect().bottom+10, bottom=12, avH=H-top-bottom;
+  dwars=!licht&&innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;   // gekantelde telefoon: tellers naast het veld
+  const top=dwars?24:$('top').getBoundingClientRect().bottom+10, bottom=12, avH=H-top-bottom;
   S=Math.min((W-16)/FW,avH/FH);fx=(W-FW*S)/2;fy=top+(avH-FH*S)/2;topY=$('top').offsetTop;
   beeld.maat();
 }
@@ -625,7 +634,7 @@ function reef(g){
 }
 // messing raam om het veld, met het dek waar het kanon op staat; eenheden van het speelveld
 function makeFrame(){
-  const m=Math.min(14,fx/S), up=Math.min(40,(fy-58)/S), dn=Math.max(0,(H-fy)/S-FH);
+  const m=Math.min(14,fx/S), up=Math.min(40,(fy-(dwars?6:58))/S), dn=Math.max(0,(H-fy)/S-FH);
   frame=sheet(FW+2*m+8,FH+up+dn,dpr*S,g=>{
     g.translate(m,up);const q=seeded(9);
     // donker glas achter de bellen: rustig genoeg om kleuren goed te zien

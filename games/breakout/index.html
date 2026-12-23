@@ -77,6 +77,15 @@ button[hidden]{display:none}
 .pick button:active{transform:none;box-shadow:none;background:var(--kiesdruk)}
 .pick button:disabled{opacity:.3;cursor:default}
 /* liggende telefoon: alles compacter, want schuiven kan niet in de games */
+/* gekantelde telefoon: tellers links en knoppen rechts, zodat het speelveld de hele hoogte krijgt (zie ook dwars in het script) */
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .mooi .top{max-width:none;height:auto;padding:0 12px;padding:0 calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px);
+    grid-template-columns:44px 60px 1fr 44px 44px;grid-auto-rows:44px;row-gap:12px}
+  .mooi .stat{grid-column:1/3}
+  .mooi .home{grid-area:1/1}
+  .mooi .pause{grid-area:1/4}
+  .mooi .top .sndbtn{grid-area:1/5}
+}
 @media (max-height:520px){.panel{padding:12px 20px;gap:7px;max-width:460px}.panel p{font-size:14px;line-height:1.35}.panel h1{font-size:24px}#start #go{padding:10px 14px}.pick button{width:40px;height:40px}}
 </style>
 </head><body>
@@ -125,7 +134,7 @@ button[hidden]{display:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -137,7 +146,8 @@ let W,H,dpr,S,fx,fy;
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,licht?2:3);W=innerWidth;H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;
-  const top=$('top').getBoundingClientRect().bottom+10, bottom=12;
+  const dwars=!licht&&innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;   // gekantelde telefoon: tellers naast het veld
+  const top=dwars?8:$('top').getBoundingClientRect().bottom+10, bottom=12;
   const avH=H-top-bottom;
   if(licht){S=Math.min((W-16)/FW,avH/FH);fx=(W-FW*S)/2;fy=top+(avH-FH*S)/2;}
   else{S=Math.min((W-20)/FW,(avH-8)/FH);fx=(W-FW*S)/2;fy=top+6+(avH-8-FH*S)/2;}   // plaats voor de lijst

@@ -109,6 +109,25 @@ svg .vol{fill:currentColor}
   #start .ver{grid-row:5}
   #over .panel,#paused .panel{padding:14px 20px;gap:9px}
 }
+/* gekantelde telefoon: tellers links en knoppen aan weerszijden onder je duimen, zodat het speelveld de hele hoogte krijgt */
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  #wrap{padding:14px 12px 16px}
+  .top,.pad{position:absolute;left:0;right:0;max-width:none;padding:0 calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px)}
+  .top{top:12px;height:auto;grid-template-columns:44px 82px 1fr 40px 40px;grid-auto-rows:44px;row-gap:8px}
+  .stat{grid-column:1/3}
+  .home{grid-area:1/1}
+  .pause{grid-area:1/4}
+  .top .sndbtn{grid-area:1/5}
+  .stage{margin-top:0}
+  .pad{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0;grid-template-columns:62px 62px 1fr 62px 62px;grid-template-rows:62px 62px;pointer-events:none}
+  .pad button{height:62px;pointer-events:auto}
+  .pad [data-k=left]{grid-area:2/1}
+  .pad [data-k=right]{grid-area:2/2}
+  .pad [data-k=rot]{grid-area:2/5}
+  .pad [data-k=down]{grid-area:2/4}
+  .pad [data-k=drop]{grid-area:1/5}
+  .pad [data-k=hold]{grid-area:1/4}
+}
 </style>
 <style id="licht">
 #bg,#art,.top svg,.pad svg{display:none}
@@ -171,7 +190,7 @@ svg .vol{fill:currentColor}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
@@ -745,7 +764,11 @@ function decor(){
   const x=q.left+bx,y=q.top+by,bw=COLS*cell,bh=ROWS*cell,f=Math.max(5,cell*0.36);
   const boven=klem(by+5,6,cell*1.05),onder=klem(by+7,6,cell*0.8);
   const vrij=x-f;   // ruimte naast het veld op brede schermen
-  if(vrij>120){
+  const dwars=B>D&&D<=480&&B>=560;   // gekantelde telefoon: daar staan de knoppen op de plaats van de takel en de losse stenen
+  if(dwars){
+    const rx=x+bw+cell*0.4+side,rm=(rx+B-118)/2,z=D*0.27;
+    if(B-rx>200){hamer(g,rm-z*0.3,D*0.06,z);beitel(g,rm+z*0.22,D*0.07,z*0.92);}
+  }else if(vrij>120){
     const s=Math.min(46,vrij*0.13,D*0.062),mx=Math.min(vrij*0.5,(B-460)/4),hy=D*0.4;
     // links: een steen in de takel
     touw(g,mx,-5,mx,hy-s*1.5);

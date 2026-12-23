@@ -72,6 +72,14 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .mooi .panel:has(#resume:not([hidden])) .hero{display:none}
 }
 
+/* gekantelde telefoon: tellers links en knoppen rechts, zodat het speelveld de hele hoogte krijgt (zie ook dwars in het script) */
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .mooi .top{max-width:none;height:auto;padding:0 calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px);grid-template-columns:auto 1fr auto;row-gap:14px}
+  .mooi .home{grid-area:1/1}
+  .mooi .right{grid-area:1/3}
+  .mooi .stat{grid-area:2/1;min-width:112px;padding:6px 8px 7px}
+}
+
 /* ---- licht: vlakke kleuren ---- */
 .licht #bg,.licht .hero{display:none}
 .licht .stat{text-align:center;line-height:1}
@@ -111,7 +119,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.84"></script>
+<script src="../../version.js?v=13.85"></script>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -184,23 +192,29 @@ function beep(f,d=0.07,type='triangle',v=0.09){
 }
 
 /* ---------- maten ---------- */
-let W,H,dpr,cs,bx,by,trayY,slotW,tcs;
+let W,H,dpr,cs,bx,by,trayX,trayY,slotW,slotH,tcs,dwars=false;   // dwars: gekantelde telefoon, de drie blokken staan dan onder elkaar naast het veld
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;
   const top=$('top').getBoundingClientRect().bottom+16, bottom=28;
+  dwars=!licht&&innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;
   const avH=H-top-bottom;
   // het veld krijgt ongeveer 8 delen, de lade eronder ongeveer 3,6 delen
   cs=Math.floor(Math.min((Math.min(W,560)-24)/N,avH/(N+3.6)));
   bx=Math.round((W-cs*N)/2);by=Math.round(top+(avH-cs*(N+3.6))/2);
-  trayY=by+cs*N+cs*1.8;slotW=Math.min(W-24,cs*N+40)/3;tcs=Math.min(cs*0.5,slotW/5.4);
+  trayY=by+cs*N+cs*1.8;slotW=Math.min(W-24,cs*N+40)/3;tcs=Math.min(cs*0.5,slotW/5.4);trayX=W/2;slotH=cs*3.6;
+  if(dwars){
+    cs=Math.floor((H-40)/N);bx=Math.round((W-cs*N)/2);by=Math.round((H-cs*N)/2);
+    const vrij=innerWidth-(bx+cs*N),y0=64,y1=H-30;
+    slotH=(y1-y0)/3;slotW=Math.min(150,vrij*.55);trayX=bx+cs*N+vrij*.44;trayY=(y0+y1)/2;tcs=Math.min(cs*.5,slotW/5.4,slotH/5.4);
+  }
   beeld.maat();
 }
 addEventListener('resize',()=>{resize();wake();});
 // een iPhone meldt het draaien soms voor de pagina zelf mee gedraaid is: daarom kijken we het af en toe na
 setInterval(()=>{if(innerWidth!==W||innerHeight!==H){resize();wake();}},400);
 
-function slotCenter(k){return [W/2+(k-1)*slotW,trayY];}
+function slotCenter(k){return dwars?[trayX,trayY+(k-1)*slotH]:[trayX+(k-1)*slotW,trayY];}
 
 /* ---------- spelverloop ---------- */
 function newGame(){
@@ -282,7 +296,7 @@ $('wrap').addEventListener('pointerdown',e=>{
   for(let k=0;k<3;k++){
     if(!tray[k])continue;
     const [sx,sy]=slotCenter(k);
-    if(Math.abs(e.clientX-sx)<slotW/2&&Math.abs(e.clientY-sy)<cs*1.8){
+    if(Math.abs(e.clientX-sx)<slotW/2&&Math.abs(e.clientY-sy)<slotH/2){
       e.preventDefault();
       // op een telefoon hangt het blok boven je vinger, zodat je het blijft zien
       const lift=e.pointerType==='mouse'?0:cs*1.2+tray[k].sh.H*cs/2;
@@ -806,16 +820,18 @@ function buildScene(){
 
   const F=clamp(Math.min(bx-2,cs*.26),6,18),bs=cs*N;
   // gereedschap en losse steentjes, alleen waar plaats is
-  const pad=cs*.16,th=cs*2.68,tw=slotW*3,tx=W/2-tw/2,ty=trayY-th/2,rim=Math.max(4,Math.min(tx-2,cs*.16));
+  const pad=cs*.16,th=dwars?slotH*3:cs*2.68,tw=dwars?slotW:slotW*3,tx=trayX-tw/2,ty=trayY-th/2,rim=Math.max(4,Math.min(tx-2,cs*.16));
   const r=rnd(11),spill=(x,y,w,h,n)=>{   // los gestrooid, niet op elkaar
     const p=[];for(let t=0;t<60&&p.length<n;t++){const a=x+r()*w,b=y+r()*h,z=10+r()*8;if(p.every(q=>Math.hypot(q[0]-a,q[1]-b)>(q[2]+z)*.75)){p.push([a,b,z]);loose(g,a,b,z,Math.floor(r()*8),r()*6);}}
   };
   g.dpr=dpr;
   const under=H-(ty+th+rim), above=by-F-$('top').getBoundingClientRect().bottom;
-  if(tx>210){
+  if(!dwars&&tx>210){
     const s=Math.min(tx-60,300);
     loupe(g,dpr,s*.36,H*.46,s*.2,.7);spill(s*.12,H*.2,s*.6,H*.1,6);spill(s*.2,H*.72,s*.6,H*.12,7);
     tweezers(g,dpr,W-s*.52,H*.5,s*.8,-1.1);spill(W-s*.75,H*.22,s*.5,H*.1,6);spill(W-s*.85,H*.76,s*.6,H*.1,7);
+  }else if(dwars){   // links van het veld, onder de score
+    const v=bx-F,c=v*.56;loupe(g,dpr,c-24,H*.6,30,.7);spill(c-60,H*.82,130,H*.1,5);
   }else{
     if(above>46){const c=by-F-above/2;spill(24,c-10,W*.2,20,3);loupe(g,dpr,W*.63,c,Math.min(18,above*.27),.12);spill(W*.38,c-9,W*.14,16,2);}
     if(under>62){const c=ty+th+rim+under/2;tweezers(g,dpr,W*.33,c,Math.min(170,W*.42),-.1);loose(g,W*.33+Math.min(170,W*.42)/2+8,c-10,17,4,.3);spill(W*.66,c-under*.2,W*.26,under*.4,6);}
@@ -831,7 +847,7 @@ function buildScene(){
   l=g.createLinearGradient(tx,ty-rim,tx+tw*.4,ty+th+rim);l.addColorStop(0,'rgba(255,214,160,.28)');l.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=l;g.fill();
   g.strokeStyle='rgba(255,210,150,.45)';g.lineWidth=1;box(g,tx-rim+.7,ty-rim+.7,tw+2*rim-1.4,th+2*rim-1.4,cs*.2);g.stroke();
   for(let k=0;k<3;k++){
-    const X=tx+k*slotW+2,Y=ty+2,w=slotW-4,h=th-4;
+    const X=tx+(dwars?0:k*slotW)+2,Y=ty+(dwars?k*slotH:0)+2,w=slotW-4,h=(dwars?slotH:th)-4;
     box(g,X,Y,w,h,cs*.16);fillMat(g,'fluweel',.5);
     g.save();g.clip();
     l=g.createRadialGradient(X+w*.45,Y+h*.45,0,X+w*.5,Y+h*.5,w*.75);l.addColorStop(0,'rgba(255,150,150,.12)');l.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=l;g.fillRect(X,Y,w,h);
