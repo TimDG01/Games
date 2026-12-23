@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.67';
+const SITE_VERSION = '13.68';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -68,7 +68,7 @@ const SITE_VERSION = '13.67';
 // Oudere browsers (Chrome voor 84, iPhone voor iOS 14.5) kennen gap niet in een flexbox: knoppen en tekst plakken dan aan elkaar.
 // Alleen daar zetten we bij elke stijlregel met gap een marge tussen de kinderen. Een media-regel krijgt de zijne op dezelfde plek.
 (function(){
-  if(!/\/games\//.test(location.pathname))return;
+  const spel=/\/games\//.test(location.pathname);
   document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
     try{
       const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
@@ -82,6 +82,9 @@ const SITE_VERSION = '13.67';
           const el=document.querySelector(r.selectorText),cs=el&&getComputedStyle(el);
           if(cs&&!/flex/.test(cs.display)&&cs.display!=='none'||!cs&&!/flex/.test(r.style.display))continue;
           const kolom=(r.style.flexDirection||(cs?cs.flexDirection:'')).indexOf('column')===0;
+          if(!spel&&(r.style.flexWrap||(cs?cs.flexWrap:''))==='wrap'){   // startpagina: hier breken rijen af, dus marge rechts en onder
+            blad.insertRule(r.selectorText.split(',').map(s=>s+' > *').join(',')+'{margin-right:'+(r.style.columnGap||g)+';margin-bottom:'+(r.style.rowGap||g)+'}',i+1);continue;
+          }
           const hier=kolom?'top':'left',daar=kolom?'left':'top';
           blad.insertRule(r.selectorText.split(',').map(s=>s+' > * + *').join(',')+'{margin-'+hier+':'+((kolom?r.style.rowGap:r.style.columnGap)||g)+' !important'+
             (blad.media&&!blad.ownerNode?';margin-'+daar+':0 !important':'')+'}',i+1);
@@ -276,6 +279,7 @@ function SITE_HELP(stukken){
     const st=document.createElement('style');
     st.textContent='#handleiding{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5000;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;'+
         'background:linear-gradient(#1f2a55,#10172e);color:#f4f0e6;font-family:var(--gidstekst,Outfit,system-ui,sans-serif);font-weight:400;text-align:left;outline:none;cursor:default;'+
+        'padding:10px 14px 12px;'+   // voor browsers zonder max()
         'padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}'+
       '#handleiding[hidden]{display:none}#handleiding *{box-sizing:border-box}#handleiding>*{width:100%;max-width:560px}'+
       '#handleiding header{flex:none;display:flex;align-items:center;gap:12px;padding-bottom:10px}'+
