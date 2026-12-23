@@ -25,6 +25,7 @@ tools/bump-version.sh 2.3
 
 Dat zet de versie ook in de verwijzing naar `version.js` in elke pagina. Elke pagina kijkt bij het openen of er online
 een nieuwere versie staat en laadt die dan meteen, zodat telefoons niet op een oude kopie blijven hangen.
+De landingspagina kijkt ook telkens als je terugkomt naar de app. Games doen dat niet, zodat je nooit een potje kwijtraakt.
 Een nieuwe game laadt `version.js` dus met `<script src="../../version.js?v=…"></script>`.
 
 `version.js` zet ook dubbeltik-zoom uit, omdat iPhones `user-scalable=no` negeren: een snelle tweede tik annuleert
