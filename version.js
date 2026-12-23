@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.51';
+const SITE_VERSION = '13.52';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -65,6 +65,34 @@ const SITE_VERSION = '13.51';
   for(const K of[window.CanvasRenderingContext2D,window.Path2D])if(K&&!K.prototype.roundRect)K.prototype.roundRect=ronde;
 })();
 
+// Oudere browsers (Chrome voor 84, iPhone voor iOS 14.5) kennen gap niet in een flexbox: knoppen en tekst plakken dan aan elkaar.
+// Alleen daar zetten we bij elke stijlregel met gap een marge tussen de kinderen. Een media-regel krijgt de zijne op dezelfde plek.
+(function(){
+  if(!/\/games\//.test(location.pathname))return;
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+    try{
+      const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+      d.innerHTML='<i></i><i></i>';document.body.appendChild(d);const kent=d.scrollHeight===1;document.body.removeChild(d);
+      if(kent)return;
+      const loop=blad=>{
+        for(let i=blad.cssRules.length-1;i>=0;i--){
+          const r=blad.cssRules[i];
+          if(r.cssRules&&r.media){loop(r);continue;}
+          const g=r.style&&(r.style.gap||r.style.rowGap||r.style.columnGap);if(!g||!r.selectorText)continue;
+          const el=document.querySelector(r.selectorText),cs=el&&getComputedStyle(el);
+          if(cs&&!/flex/.test(cs.display)&&cs.display!=='none'||!cs&&!/flex/.test(r.style.display))continue;
+          const kolom=(r.style.flexDirection||(cs?cs.flexDirection:'')).indexOf('column')===0;
+          const hier=kolom?'top':'left',daar=kolom?'left':'top';
+          blad.insertRule(r.selectorText.split(',').map(s=>s+' > * + *').join(',')+'{margin-'+hier+':'+((kolom?r.style.rowGap:r.style.columnGap)||g)+' !important'+
+            (blad.media&&!blad.ownerNode?';margin-'+daar+':0 !important':'')+'}',i+1);
+        }
+      };
+      for(const s of Array.from(document.styleSheets)){let ok=false;try{ok=!!s.cssRules}catch(e){}if(ok)loop(s);}
+      dispatchEvent(new Event('resize'));
+    }catch(e){}
+  },0));   // na de stijl die version.js zelf nog toevoegt
+})();
+
 // Record ook bewaren als je midden in een potje stopt (terug naar het overzicht, andere app, app weg). Een game roept dit
 // één keer aan met een functie die [sleutel, score] geeft tijdens een potje, en anders niets. Alleen voor records waarbij
 // meer beter is. De game houdt zelf zijn oude record in het geheugen, dus "nieuw record!" op het eindscherm blijft kloppen.
@@ -122,7 +150,12 @@ function SITE_RECORD(stand){
       // Daarom zetten we de pagina terug op nul bij elke verschuiving, en na het draaien nog een paar keer kort daarna.
       const vv=window.visualViewport;
       const home=()=>{if(window.scrollX||window.scrollY||(vv&&(vv.offsetTop||vv.offsetLeft)))window.scrollTo(0,0);};
-      const settle=()=>{home();for(const ms of[60,250,500,900])setTimeout(home,ms);};
+      // Safari meldt het draaien soms te vroeg: de pagina heeft dan nog haar oude maat en er komt daarna geen melding meer.
+      // Is ze even later toch anders dan bij de laatste melding, dan geven we die zelf nog eens, zodat de game opnieuw meet.
+      const maat=()=>{const r=(document.getElementById('wrap')||document.documentElement).getBoundingClientRect();return [innerWidth,innerHeight,r.width,r.height].join();};
+      let gemeld='';
+      const nakijken=()=>{home();if(gemeld&&maat()!==gemeld)dispatchEvent(new Event('resize'));};
+      const settle=e=>{if(e&&e.type==='resize')gemeld=maat();home();for(const ms of[60,250,500,900])setTimeout(nakijken,ms);};
       addEventListener('scroll',home,{passive:true});
       addEventListener('resize',settle);
       addEventListener('orientationchange',settle);
