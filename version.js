@@ -2,17 +2,35 @@
 const SITE_VERSION = '13.10';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
+// Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
+// die op de achtergrond open en laadt hem dan niet opnieuw. Een game doet dat niet, want daar zou je je potje kwijtraken.
 (function(){
   try{
     const me=new URL(document.currentScript.src);
-    me.search='?t='+Date.now();
-    fetch(me,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
-      const live=(t.match(/SITE_VERSION\s*=\s*'([^']+)'/)||[])[1];
-      const url=new URL(location.href);
-      if(!live||live===SITE_VERSION||url.searchParams.get('v')===live)return;
-      url.searchParams.set('v',live);
-      location.replace(url);
-    }).catch(()=>{});
+    let busy=false, leaving=false;
+    const check=retry=>{
+      if(busy)return;
+      busy=true;
+      me.search='?t='+Date.now();
+      fetch(me,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+        busy=false;
+        const live=(t.match(/SITE_VERSION\s*=\s*'([^']+)'/)||[])[1];
+        const url=new URL(location.href);
+        if(leaving||!live||live===SITE_VERSION||url.searchParams.get('v')===live)return;
+        url.searchParams.set('v',live);
+        location.replace(url);
+      }).catch(()=>{
+        busy=false;
+        // net na het terugkomen is er soms nog geen verbinding: één keer opnieuw proberen
+        if(retry)setTimeout(check,3000);
+      });
+    };
+    check();
+    if(/\/games\//.test(location.pathname))return;
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){leaving=false;check(true);}});
+    addEventListener('pageshow',e=>{leaving=false;if(e.persisted)check(true);});
+    // net een game aangetikt? Dan niet meer vernieuwen, anders kom je weer op de landingspagina uit
+    document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href]'))leaving=true;});
   }catch(e){}
 })();
 
