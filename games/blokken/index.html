@@ -119,7 +119,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.87"></script>
+<script src="../../version.js?v=13.88"></script>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -260,7 +260,7 @@ function place(k,gx,gy){
     let msg=lines>1?lines+' lijnen!':'';
     if(combo>1)msg=(msg?msg+' ':'')+'Combo ×'+combo;
     if(grid.every(v=>!v)){pts+=300;msg='Bord leeg! +300';}
-    if(msg)texts.push({text:msg,t:1.3});
+    if(msg)texts.push({text:msg,t:1.3,laag:gy+p.sh.H/2<2.5});   // laag: de punten verschijnen bovenaan, daar blijft de tekst van weg
     texts.push({text:'+'+bonus,t:1,small:true,x:bx+(gx+p.sh.W/2)*cs,y:by+(gy+p.sh.H/2)*cs});
     shake=Math.min(0.25,0.08*lines);
     [523,659,784,1047].slice(0,Math.min(4,lines+combo)).forEach((f,i)=>setTimeout(()=>beep(f,0.1),i*70));
@@ -323,6 +323,11 @@ addEventListener('pointerup',e=>{
 addEventListener('pointercancel',()=>{drag=null;wake();});
 
 /* ---------- tekenen ---------- */
+// hoogte van een opstijgende tekst; gekanteld is er boven het veld geen plaats, dan blijft hij erin
+function tekstY(t){
+  if(t.small){const y=t.y-(1-t.t)*30;return dwars?Math.max(y,cs*.4+4):y;}
+  return by+cs*(dwars?(t.laag?4:.9):-.1)-(1.3-t.t)*20;
+}
 const kind=col=>Math.max(0,COLORS.indexOf(col));
 let bits=[],beams=[],snap={},glint=null,fly=null,fresh=1,dim=0;
 // steen op zijn plek: x,y is de linkerbovenhoek van een vakje van s breed
@@ -455,8 +460,7 @@ function draw(dt){   // geeft terug of er nog iets beweegt
     let z=Math.round(cs*(t.small?.5:.7));const font=()=>{ctx.font=`400 ${z}px Bungee, Impact, sans-serif`;};font();
     const w=ctx.measureText(t.text).width;if(w>W-24){z*=(W-24)/w;font();}
     ctx.lineWidth=z*.22;
-    let x=bx+cs*N/2,y=by-cs*.1-(1.3-t.t)*20;
-    if(t.small){x=t.x;y=t.y-(1-t.t)*30;}
+    const x=t.small?t.x:bx+cs*N/2,y=tekstY(t);
     ctx.strokeText(t.text,x,y);ctx.fillStyle=t.small?'#fff6df':'#ffc45e';ctx.fillText(t.text,x,y);
   }
   ctx.globalAlpha=1;
@@ -917,7 +921,7 @@ function herstel(ghost,glow,dt){
   for(const i of glow){const x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs;merk(x-1,y-1,x+cs+1,y+cs+1);}
   if(glint){const x=bx+(glint.i%N+.3)*cs,y=by+(Math.floor(glint.i/N)+.28)*cs,q=cs*.42+2;merk(x-q,y-q,x+q,y+q);}
   if(drag){const {s,x,y}=zweeft(Math.min(1,(drag.t||0)+dt/.12)),sh=tray[drag.k].sh,a=(sh.W/2+1)*s+2,b=(sh.H/2+1)*s+2;merk(x-a,y-b,x+a+cs*.2,y+b+cs*.34);}
-  for(const t of texts){const z=cs*.8+4,y=t.small?t.y-(1-t.t)*30:by-cs*.1-(1.3-t.t)*20;merk(0,y-z-2,W,y+z+2);}
+  for(const t of texts){const z=cs*.8+4,y=tekstY(t);merk(0,y-z-2,W,y+z+2);}
   ctx.setTransform(1,0,0,1,0,0);
   if(!vuilWas){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(vast,0,0);}
   else for(let y=0;y<TY;y++)for(let x=0;x<TX;x++){
@@ -1041,8 +1045,7 @@ function draw(dt){   // geeft terug of er nog iets beweegt
     let z=Math.round(cs*(t.small?.5:.7));const font=()=>{ctx.font=`400 ${z}px Bungee, Impact, sans-serif`;};font();
     const w=ctx.measureText(t.text).width;if(w>W-24){z*=(W-24)/w;font();}
     ctx.lineWidth=z*.22;
-    let x=bx+cs*N/2,y=by-cs*.1-(1.3-t.t)*20;
-    if(t.small){x=t.x;y=t.y-(1-t.t)*30;}
+    const x=t.small?t.x:bx+cs*N/2,y=tekstY(t);
     ctx.strokeText(t.text,x,y);ctx.fillStyle=t.small?'#fff6df':'#ffc45e';ctx.fillText(t.text,x,y);
   }
   ctx.globalAlpha=1;
