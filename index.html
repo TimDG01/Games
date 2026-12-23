@@ -104,6 +104,7 @@ dialog button:disabled{opacity:.5}
 
 /* mijn records: alle records van alle games onder elkaar; de lijst schuift, titel en knop blijven staan */
 #records{width:min(560px,calc(100vw - 28px));padding:20px 0 14px;overflow:hidden}
+@supports not (width:min(1px,2px)){dialog{width:calc(100vw - 28px);max-width:420px}#records{max-width:560px}}
 #records[open]{display:flex;flex-direction:column}
 #records h2,#records-uitleg{margin-left:20px;margin-right:20px}
 #records-uitleg{margin-bottom:12px}
@@ -176,7 +177,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=13.75"></script>
+<script src="version.js?v=13.76"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*

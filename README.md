@@ -68,6 +68,7 @@ zet je de game bij `LICHT` en stuurt `klassiek.html` alleen nog oude links door.
 In Beestenboel (`licht`) staat al het lichte tekenwerk bij elkaar onder "klassieke modus": eigen dieren (`LICHTVIS`, `lichtHarig`, `lichtVogel`, `lichtVlinder`),
 achtergronden (`LICHTPLEK`) en kommen (`lichtKop`). Verandert er iets in beeld buiten de vallende bellen en vliegende dieren om, roep dan `wek()` op, anders wordt het niet getekend.
 Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
+Chrome voor 79 kent `max()`, `min()` en `clamp()` niet. `max(12px,env(...))` vangt `version.js` op (`SITE_ZONDERMAX`); zet bij de andere een gewone regel ervoor, of een `@supports not (width:max(1px,2px))`.
 
 De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.
 

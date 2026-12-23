@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.75';
+const SITE_VERSION = '13.76';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -65,15 +65,32 @@ const SITE_VERSION = '13.75';
   for(const K of[window.CanvasRenderingContext2D,window.Path2D])if(K&&!K.prototype.roundRect)K.prototype.roundRect=ronde;
 })();
 
+// Browsers zonder max() (Chrome voor 79) aanvaarden een regel met max(12px,env(...)) wel, maar maken er daarna 0 van: alles plakt dan
+// tegen de rand, ook als er een gewone regel voor staat. Die toestellen kennen toch geen veilige rand, dus blijft de vaste maat over.
+function SITE_ZONDERMAX(blad){
+  try{
+    if(!window.CSS||CSS.supports('width','max(1px,2px)'))return;
+    for(const r of Array.from(blad.cssRules)){
+      if(r.cssRules&&r.media){SITE_ZONDERMAX(r);continue;}
+      if(!r.style||!/max\([^()]*env\(/.test(r.cssText))continue;
+      r.style.cssText=r.style.cssText.replace(/max\(\s*([\d.]+px)\s*,\s*env\([^()]*\)\s*\)/g,'$1');
+    }
+  }catch(e){}
+}
+Array.from(document.styleSheets).forEach(SITE_ZONDERMAX);
+
 // Oudere browsers (Chrome voor 84, iPhone voor iOS 14.5) kennen gap niet in een flexbox: knoppen en tekst plakken dan aan elkaar.
 // Alleen daar zetten we bij elke stijlregel met gap een marge tussen de kinderen. Een media-regel krijgt de zijne op dezelfde plek.
+function SITE_KENTGAP(){
+  const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+  d.innerHTML='<i></i><i></i>';document.body.appendChild(d);const kent=d.scrollHeight===1;document.body.removeChild(d);
+  return kent;
+}
 (function(){
   const spel=/\/games\//.test(location.pathname);
   document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
     try{
-      const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
-      d.innerHTML='<i></i><i></i>';document.body.appendChild(d);const kent=d.scrollHeight===1;document.body.removeChild(d);
-      if(kent)return;
+      if(SITE_KENTGAP())return;
       const loop=blad=>{
         for(let i=blad.cssRules.length-1;i>=0;i--){
           const r=blad.cssRules[i];
@@ -302,7 +319,9 @@ function SITE_HELP(stukken){
       '#handleiding .ok{width:100%;max-width:340px;font-size:18px;padding:13px;border-radius:6px;color:#0b0f1d;background:#ffb347;box-shadow:0 4px 0 #b86e14}'+
       '@media (max-height:520px) and (min-width:560px){#handleiding>*{max-width:940px}#handleiding .rol{grid-template-columns:1fr 1fr}'+
         '#handleiding h3{grid-column:1/-1}#handleiding footer{display:none}#handleiding .breed img{max-height:150px}}';
-    document.head.appendChild(st);
+    // dit blad komt er pas bij als je het opent, dus de opvang voor oudere browsers hierboven heeft het niet gezien
+    if(!SITE_KENTGAP())st.textContent+='#handleiding header>*+*{margin-left:12px}#handleiding section>*+*{margin-left:14px}#handleiding section.breed>*+*{margin:10px 0 0}';
+    document.head.appendChild(st);SITE_ZONDERMAX(st.sheet);
     blad=document.createElement('div');blad.id='handleiding';blad.hidden=true;blad.tabIndex=-1;
     blad.setAttribute('role','dialog');blad.setAttribute('aria-modal','true');blad.setAttribute('aria-label','Handleiding');
     blad.innerHTML='<header><h2>Zo werkt het</h2><button type="button" class="dicht" aria-label="Sluit de handleiding">\u2715</button></header><div class="rol">'+
