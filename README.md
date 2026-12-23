@@ -102,6 +102,8 @@ Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen vieri
 
 Na elk nieuw 10e level staat er een kistje met een hulpje, en gemiddeld na 1 op 8 andere nieuwe levels een verrassingskistje (`kistje()`, met `KISTOM`, `KISTHULP` en
 `KISTGELD`). De inhoud staat meteen op de rekening; het openen is alleen om te tonen. De beelden staan in `kist/` (16 beeldjes van dicht naar open), de lichte tekening is `lichtKist()`.
+Mijlpalen vervangen dat kistje: elk 100e level een gouden kist (`GOUD`), elk 1000e een diamanten (`DIAMANT`) met een pot uit `UNIEK`. Zo'n pot staat als `uniek:<naam>` in
+`B.gekocht` en past bij elk dier. `B.mijl` houdt bij of iemand die al voorbij level 100 was, zijn eenmalige gouden kist al opende.
 
 ## Beestenboel: levels
 
