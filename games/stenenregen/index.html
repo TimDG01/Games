@@ -116,7 +116,8 @@ svg .vol{fill:currentColor}
   .top{top:12px;height:auto;grid-template-columns:44px 82px 1fr 40px 40px;grid-auto-rows:44px;row-gap:8px}
   .stat{grid-column:1/3}
   .home{grid-area:1/1}
-  .pause{grid-area:1/4}
+  .pause{grid-area:1/4;position:relative;z-index:1}   /* boven het canvas, onder de pop-ups */
+  .overlay{z-index:2}
   .top .sndbtn{grid-area:1/5}
   .stage{margin-top:0}
   .pad{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0;grid-template-columns:62px 62px 1fr 62px 62px;grid-template-rows:62px 62px;pointer-events:none}
@@ -190,7 +191,7 @@ svg .vol{fill:currentColor}
   </div>
 </div>
 
-<script src="../../version.js?v=13.86"></script>
+<script src="../../version.js?v=13.87"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
