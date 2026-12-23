@@ -213,7 +213,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.40"></script>
+<script src="../../version.js?v=13.41"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1302,7 +1302,10 @@ let meldT=0;
 function meld(t,ms=3500){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);if(t)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}
 
 /* indeling: bovenaan kommen op een plank en de rij, daaronder het water. Op een liggend scherm staan ze naast elkaar */
+let gemeten='';   // de maten waarmee de indeling berekend is
+const maten=()=>{const r=$('stage').getBoundingClientRect(),b=$('bar').getBoundingClientRect();return[innerWidth,innerHeight,devicePixelRatio,r.left,r.top,r.width,b.top].map(x=>Math.round(x*10)).join();};
 function meet(){
+  gemeten=maten();
   dpr=Math.min(2.5,devicePixelRatio||1);const w=innerWidth,h=innerHeight,r=$('stage').getBoundingClientRect(),lig=h<=520&&w>h;
   if(w!==W||h!==H||$('bord').width!==Math.round(w*dpr)){W=w;H=h;for(const id of['plek','bord']){$(id).width=Math.round(w*dpr);$(id).height=Math.round(h*dpr);}tekenPlek();}
   const kb=lig?r.width/2-12:Math.min(r.width,520),kx=lig?r.left:r.left+(r.width-kb)/2,onder=lig?H-88:$('bar').getBoundingClientRect().top;
@@ -1844,7 +1847,10 @@ function teken(t){
 function pijl(g,x,y,t){y-=Math.abs(Math.sin(t*.005))*9;const r=15;g.save();g.translate(x,y);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;g.fillStyle='#ffd23e';g.strokeStyle='#8a5208';g.lineWidth=2;g.lineJoin='round';g.beginPath();g.moveTo(-r*.45,-r*2);g.lineTo(r*.45,-r*2);g.lineTo(r*.45,-r);g.lineTo(r,-r);g.lineTo(0,0);g.lineTo(-r,-r);g.lineTo(-r*.45,-r);g.closePath();g.fill();g.shadowColor='transparent';g.stroke();g.restore();}
 let laatst=0;
 function lus(){
-  requestAnimationFrame(lus);const t=nu();if(document.hidden||!$('winkel').hidden||!$('kaart').hidden){laatst=t;return;}
+  requestAnimationFrame(lus);const t=nu();
+  // draai je een iPhone, dan komt 'resize' soms voor de pagina zelf mee gedraaid is, en daarna niets meer: kijk dus zelf of alles nog past
+  if(maten()!==gemeten)meet();
+  if(document.hidden||!$('winkel').hidden||!$('kaart').hidden){laatst=t;return;}
   // ligt alles stil, dan 30 beelden per seconde: dat spaart de batterij
   if(!druk&&!vluchten.length&&!vonken.length&&!snipper.length&&!nacht&&!pofs.length&&t-laatst<30)return;
   if(S.T){rest_=Math.min(rest_+t-laatst,70);while(rest_>=16.6){natuur();rest_-=16.6;}waak();druk=0;for(const b of bellen.values())if(Math.abs(b.vx)+Math.abs(b.vy)>.6)druk=1;}
