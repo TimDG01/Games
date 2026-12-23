@@ -57,6 +57,13 @@ h1 span{color:var(--accent)}
   background:var(--panel);border:2px solid #2f3860;border-radius:99px;padding:9px 14px;cursor:pointer}
 #spullen svg{width:18px;height:18px;color:var(--accent)}
 #spullen:focus-visible,dialog button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+#herinner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+#herinner[hidden],#herinner button[hidden]{display:none}
+#herinner span{flex:1 1 300px}
+#herinner.nodig{font-size:15px;color:var(--fg);background:var(--panel);border:2px solid var(--accent-deep);border-radius:6px;padding:11px 12px}
+#herinner button{font-family:var(--body);font-weight:600;font-size:14px;border-radius:99px;padding:9px 14px;cursor:pointer;color:var(--muted);background:transparent;border:2px solid transparent}
+#herinner button.hoofd{color:var(--bg-deep);background:var(--accent)}
+#herinner button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 dialog{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:22px 20px 20px;color:var(--fg);background:var(--panel);
   border:2px solid #2f3860;border-radius:8px;box-shadow:6px 6px 0 var(--bg-deep)}
 dialog::backdrop{background:rgba(6,9,20,.75)}
@@ -88,6 +95,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
       <button type="button" id="spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></svg>Mijn spullen</button>
     </div>
     <p class="intro">Kleine spelletjes voor tussendoor. Werken op je telefoon en op de computer, zonder installatie.</p>
+    <div id="herinner" hidden><span></span><button type="button" class="hoofd" id="herinner-nu">Nu bewaren</button><button type="button" id="herinner-later">Later</button></div>
   </header>
 
   <div class="filters" id="filters" role="group" aria-label="Soort game"></div>
@@ -433,7 +441,7 @@ show(saved);
 (function(){
   const SLEUTEL = 'games-reservebestand-1:kf7Qm2vXz9TbLr4W', KOP = 'GAMES001';
   // hoort bij dit toestel en gaat dus niet mee
-  const EIGEN = ['games-bewaard', 'games-teruggezet'];
+  const EIGEN = ['games-bewaard', 'games-teruggezet', 'games-later'];
   const $ = id => document.getElementById(id);
   const dlg = $('reserve');
   if (!dlg.showModal) { $('spullen').hidden = true; return; }
@@ -492,6 +500,36 @@ show(saved);
     $('laatst').textContent = t ? 'Laatst bewaard: ' + wanneer(t) + '. Wat je daarna verdient, zit er pas in als je opnieuw bewaart.'
       : 'Wat je daarna nog verdient, zit er pas in als je opnieuw bewaart.';
   }
+  // Onder de titel staat hoe lang geleden er bewaard is. Na een week (of als het nog nooit gebeurde) wordt dat een
+  // herinnering met een knop; "Later" maakt ze een dag stil.
+  const DAG = 864e5;
+  function geleden(t){
+    const middernacht = x => new Date(x).setHours(0, 0, 0, 0);
+    const d = Math.max(0, Math.round((middernacht(Date.now()) - middernacht(t)) / DAG));
+    if (d < 1) return 'vandaag';
+    if (d < 2) return 'gisteren';
+    if (d < 14) return d + ' dagen geleden';
+    if (d < 60) return Math.floor(d / 7) + ' weken geleden';
+    return Math.floor(d / 30) + ' maanden geleden';
+  }
+  function herinner(){
+    try {
+      const el = $('herinner'), t = +localStorage.getItem('games-bewaard');
+      const ietsTeBewaren = Object.keys(lees()).some(k => k !== 'games-filter' && k !== 'geluid');
+      const stil = Date.now() - localStorage.getItem('games-later') < DAG;
+      const nodig = !stil && (!t || Date.now() - t >= 7 * DAG);
+      el.hidden = !t && (!ietsTeBewaren || stil);
+      el.classList.toggle('nodig', nodig);
+      for (const b of el.querySelectorAll('button')) b.hidden = !nodig;
+      el.querySelector('span').textContent = t ? 'Laatst bewaard: ' + geleden(t) + '.' + (nodig ? ' Nu opnieuw bewaren?' : '')
+        : 'Je hebt je munten en aankopen nog nooit in een bestand bewaard.';
+    } catch(e) {}
+  }
+  $('herinner-nu').addEventListener('click', () => open());
+  $('herinner-later').addEventListener('click', () => { try { localStorage.setItem('games-later', Date.now()) } catch(e) {} herinner(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) herinner(); });
+  addEventListener('pageshow', herinner);
+
   function stap(zeker){ $('reserve-start').hidden = zeker; $('reserve-zeker').hidden = !zeker; dlg.scrollTop = 0; }
 
   // Het bestand ligt al klaar voor je tikt: een iPhone opent het deelscherm alleen meteen na een tik.
@@ -527,7 +565,7 @@ show(saved);
         meld('Klaar! Het bestand staat bij je downloads.');
       }
       localStorage.setItem('games-bewaard', Date.now());
-      toonLaatst();
+      toonLaatst(); herinner();
     } catch(e) {
       meld(e.name === 'AbortError' ? 'Niet bewaard.' : 'Bewaren is niet gelukt. Probeer het nog eens.');
     }
@@ -554,6 +592,7 @@ show(saved);
       schrijf(gekozen.data);
       // games die nog openstaan zien hieraan dat ze opnieuw moeten laden (zie version.js)
       localStorage.setItem('games-teruggezet', Date.now());
+      localStorage.setItem('games-bewaard', gekozen.op);
     } catch(e) {
       try { schrijf(oud) } catch(e2) {}
       stap(false); meld('Terugzetten is niet gelukt. Alles staat nog zoals het was.');
