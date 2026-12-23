@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.26"></script>
+<script src="../../version.js?v=13.27"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1016,7 +1016,7 @@ function feest_(d=new Date()){
   return null;
 }
 /* ---------- viering na een level ----------
-   Rond een feest (feest_()) komt er na elk tiende level iets passends in plaats van confetti: SHOW zegt per feest wat. nacht = vanaf wanneer, nachtTot = tot wanneer,
+   Rond een feest (feest_()) komt er na elk tiende level (boven 100 elk vijfde) iets passends in plaats van confetti: SHOW zegt per feest wat. nacht = vanaf wanneer, nachtTot = tot wanneer,
    deel = de losse stukken. Alles rekent zijn plaats uit de tijd. Het venster "Level klaar" komt na showTijd(); tikken slaat het over.
    Een vonk rekent zijn plaats uit de tijd: weerstand remt hem af, daarna valt hij. */
 let vuur=[],deel=[],nacht=0,nachtTot=0,donker_=[4,6,30,.66];   // vuur = pijlen en hun vonken, donker_ = hoe het donker wordt
@@ -1141,7 +1141,8 @@ const VIER={
     wijs([[0,784],[1,784],[2,880],[3,880],[4,784],[6,1047],[7,1047],[8,1175],[9,1175],[10,1047]],.17,.09);
   },
   vuurpijl:vuurpijlen};
-const showNu=()=>rustig.matches||S.n%10?null:VIER[(feest_()||[])[0]];
+/* tot level 100 om de 10 levels, daarna om de 5: die levels duren ongeveer dubbel zo lang */
+const showNu=()=>rustig.matches||S.n%(S.n>100?5:10)?null:VIER[(feest_()||[])[0]];
 const showTijd=()=>{const f=showNu();return!f?800:f===vuurpijlen?4100:3000;};
 function vier(){const f=showNu();vuur=[];deel=[];nacht=nu();f();}
 /* ---------- wat bewaard blijft ---------- */

@@ -60,7 +60,7 @@ opslag verandert ook de vorige vorm nog inlezen. De sleutel staat in de openbare
 
 De figuurtjes om te verzamelen volgen de datum van het toestel: `feest_()` in `games/beestenboel/index.html` geeft per periode twee
 figuurtjes uit `FEESTFIG` (Pasen en carnaval worden berekend). Een feest toevoegen = twee tekeningen in `FEESTFIG` en een regel in `feest_()`.
-Na elk tiende level komt er dan ook een eigen viering in plaats van confetti: `VIER` zegt per feest welke.
+Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen viering in plaats van confetti: `VIER` zegt per feest welke.
 
 ## Beestenboel: levels
 
