@@ -6,8 +6,14 @@
 <title>Toren Stapelaar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
-/* Layout: één scherm vullend canvas (bouwplaats, stad en lucht), score bovenaan, panelen in het midden */
+/* Layout: één scherm vullend canvas (bouwplaats, stad en lucht), score bovenaan, panelen in het midden.
+   Eerst wat beide lay-outs delen, daarna een blok voor elk; het blok dat niet nodig is, gaat er meteen uit.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
 :root{
   --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
@@ -16,20 +22,17 @@
 }
 html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;touch-action:none}
-canvas{display:block;width:100%;height:100%}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none}
+#c{display:block;width:100%;height:100%}
 .hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);left:0;right:0;text-align:center;pointer-events:none}
-#score{font-family:var(--display);font-size:clamp(52px,15vw,88px);line-height:1;font-variant-numeric:tabular-nums;
-  text-shadow:0 2px 0 rgba(8,14,34,.55),0 3px 14px rgba(8,14,34,.5)}
-#best{display:inline-block;margin-top:4px;padding:3px 11px 3px 12px;border-radius:3px;background:rgba(11,17,38,.72);
-  font-size:13px;line-height:16px;color:#dfe3f2;letter-spacing:.14em;text-transform:uppercase}
-#combo{width:max-content;margin:8px auto 0;padding:1px 12px 2px;border-radius:3px;background:rgba(11,17,38,.72);
-  font-family:var(--display);font-size:18px;color:var(--accent);opacity:0;transition:opacity .2s}
+#score{font-family:var(--display);font-size:clamp(52px,15vw,88px);line-height:1;font-variant-numeric:tabular-nums}
+#best{margin-top:6px;font-size:13px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+#combo{margin-top:10px;font-family:var(--display);font-size:18px;color:var(--accent);opacity:0;transition:opacity .2s}
 #combo.on{opacity:1}
 .sndbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px)}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
+.overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
-.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:372px;box-sizing:border-box;width:100%;text-align:center;
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
 .panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
@@ -40,13 +43,26 @@ button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .home{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);
-  width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.92);color:var(--fg);text-decoration:none;font-size:20px}
+  width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+</style>
+<style id="mooi">
+#score{text-shadow:0 2px 0 rgba(8,14,34,.55),0 3px 14px rgba(8,14,34,.5)}
+#best{display:inline-block;margin-top:4px;padding:3px 11px 3px 12px;border-radius:3px;background:rgba(11,17,38,.72);line-height:16px;color:#dfe3f2}
+#combo{width:max-content;margin:8px auto 0;padding:1px 12px 2px;border-radius:3px;background:rgba(11,17,38,.72)}
+.panel{max-width:372px;box-sizing:border-box}
+.home{background:rgba(29,36,64,.92)}
 #illo{display:block;align-self:center;width:264px;height:116px;max-width:100%;border-radius:4px;box-shadow:0 0 0 2px var(--bg-deep)}
 @media (max-width:359px),(max-height:599px){#illo{display:none}}
 @media (max-height:480px){#score{font-size:46px}}
 @media (prefers-reduced-motion:reduce){#combo{transition:none}}
 </style>
+<style id="licht">
+#illo{display:none}
+/* smalle gsm: anders vallen de zijkanten van het paneel buiten het scherm */
+@media (max-width:388px){.panel{box-sizing:border-box;max-width:none}}
+</style>
+<script>(e=>e.parentNode.removeChild(e))(document.getElementById(licht?'mooi':'licht'));</script>
 
 <div id="wrap">
   <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
@@ -78,34 +94,35 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.60"></script>
+<script src="../../version.js?v=13.61"></script>
 <script>
-const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 let W,H,dpr;
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);world=null;}
-let world=null;               // getekende lagen, zie bouwWereld()
-addEventListener('resize',resize);resize();
-const RM=matchMedia('(prefers-reduced-motion:reduce)');
+function resize(){
+  const oud=W;dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  // scherm gedraaid tijdens het spelen: de toren blijft in het midden staan
+  if(oud&&stack.length){const d=(W-oud)/2;for(const f of stack)f.x+=d;for(const c of chips)c.x+=d;if(cur)cur.x=Math.max(0,Math.min(W-cur.w,cur.x+d));cam=camT=camDoel();}
+  beeld.maat();
+}
+addEventListener('resize',resize);
 
 let best=0; try{best=+localStorage.getItem('stapel-best')||0}catch(e){}
 $('best').textContent='Record '+best;
 
-let stack=[],cur=null,dir=1,score=0,combo=0,chips=[],cam=0,camT=0,state='start',style0=0,pulse=0,maxW=300;
-// alleen voor het oog: hoogte aan de kraan, stof en vonken, schok, katrol, tijd van de dag
-let lift=0,puffs=[],bits=[],shake=0,trolley=0,hookY=0,sky=0,clock=0;
+let stack=[],cur=null,dir=1,score=0,combo=0,chips=[],cam=0,camT=0,state='start',pulse=0,maxW=300;
 const BH=()=>Math.max(24,Math.min(36,H/20));
 const ground=()=>H-Math.max(90,H*0.14);
 const yOf=i=>ground()-(i+1)*BH()+cam;
+const camDoel=()=>Math.max(0,(stack.length+1)*BH()-(ground()-H*0.42));
 const speed=()=>Math.min(W*0.55+score*W*0.025,W*1.5);
 
 function reset(){
   maxW=Math.min(W*0.62,300);
-  style0=Math.floor(Math.random()*5);
-  stack=[floor(0,(W-maxW)/2,maxW)];
-  puffs=[];bits=[];shake=0;sky=0;
+  beeld.begin();
+  stack=[beeld.blok(0,(W-maxW)/2,maxW)];
   score=0;combo=0;chips=[];cam=0;camT=0;pulse=0;
   $('score').textContent=0;$('combo').classList.remove('on');
   spawn();
@@ -113,8 +130,8 @@ function reset(){
 function spawn(){
   const top=stack[stack.length-1];
   dir=stack.length%2?1:-1;
-  cur=floor(stack.length,dir>0?0:W-top.w,top.w);
-  lift=RM.matches?HOVER:44;
+  cur=beeld.blok(stack.length,dir>0?0:W-top.w,top.w);
+  beeld.hang();
 }
 
 /* geluid: kleine piep, start pas na de eerste tik */
@@ -131,25 +148,25 @@ function drop(){
   const top=stack[stack.length-1], i=stack.length;
   const left=Math.max(cur.x,top.x), right=Math.min(cur.x+cur.w,top.x+top.w), ov=right-left;
   if(ov<=0){
-    chips.push(piece(cur,cur.x,cur.w,yOf(i)-cam,dir*80,dir*2,0));
+    chips.push(beeld.brok(cur,cur.x,cur.w,i,dir*80,dir*2,0));
     cur=null;beep(110,0.4,'sawtooth',0.08);return end();
   }
   if(Math.abs(cur.x-top.x)<5){
     combo++;
     let w=top.w,x=top.x;
     if(combo>=3&&w<maxW){const g=Math.min(10,maxW-w);w+=g;x-=g/2;}
-    land(cur,x,w,0);pulse=1;weld(x,w,i);
+    beeld.leg(cur,x,w,0);pulse=1;beeld.las(x,w,i);
     beep(440*Math.pow(1.122,Math.min(combo,12)),0.14);
     $('combo').textContent=combo>1?'Perfect ×'+combo:'Perfect!';$('combo').classList.add('on');
   }else{
     combo=0;$('combo').classList.remove('on');
-    if(cur.x<top.x) chips.push(piece(cur,cur.x,top.x-cur.x,yOf(i)-cam,-60,-1.5,1));
-    else chips.push(piece(cur,right,cur.x+cur.w-right,yOf(i)-cam,60,1.5,-1));
+    if(cur.x<top.x) chips.push(beeld.brok(cur,cur.x,top.x-cur.x,i,-60,-1.5,1));
+    else chips.push(beeld.brok(cur,right,cur.x+cur.w-right,i,60,1.5,-1));
     const side=cur.x<top.x?-1:1;
-    land(cur,left,ov,side);rubble(side<0?left:right,yOf(i)-cam,9);beep(300,0.07);
+    beeld.leg(cur,left,ov,side);beeld.gruis(side<0?left:right,yOf(i)-cam,9);beep(300,0.07);
   }
   score++;$('score').textContent=score;
-  camT=Math.max(0,(stack.length+1)*BH()-(ground()-H*0.42));
+  camT=camDoel();
   spawn();
 }
 
@@ -172,9 +189,20 @@ $('wrap').addEventListener('pointerdown',e=>{
 });
 addEventListener('keydown',e=>{if(e.code==='Space'&&state==='play'){e.preventDefault();drop();}});
 
-/* ===== Tekenen =====
+/* ===== Het beeld =====
+   De regels hierboven zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Elke lay-out geeft:
+   begin() nieuw potje, blok(i,x,w) een verdieping, hang() er hangt een nieuwe aan de kraan, leg(blok,x,w,kant) ze ligt op de toren,
+   brok(...) een afgebroken stuk, las() perfect gelegd, gruis() er is iets afgebroken, maat() ander scherm, teken(t,dt) één beeld. */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+function mooiBeeld(){
+/* ===== Mooi: een bouwplaats in de stad =====
    Alles wat stilstaat (stad, bouwplaats, kraan, verdiepingen, wolken) wordt één keer getekend, in een dag- en een
    nachtversie. Per beeld plakken we alleen die plaatjes neer en laten we de nacht erover opkomen. Licht: linksboven. */
+let world=null,style0=0;     // world: getekende lagen, zie bouwWereld()
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+// alleen voor het oog: hoogte aan de kraan, stof en vonken, schok, katrol, tijd van de dag
+let lift=0,puffs=[],bits=[],shake=0,trolley=0,hookY=0,sky=0,clock=0;
 const TAU=Math.PI*2, HOVER=7, DX=10, DY=5, RAND=12;   // HOVER: hoogte aan de kraan; DX/DY: diepte van het gebouw
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -197,11 +225,20 @@ function paar(w,h,teken,licht,na=NA){
   n.g.globalCompositeOperation='source-over';if(licht)licht(n.g);
   return {d,n,w,h};
 }
-function plak(p,x,y,nacht,a=1){
-  if(nacht<1){ctx.globalAlpha=a;ctx.drawImage(p.d,x,y,p.w,p.h);}
-  if(nacht>0){ctx.globalAlpha=a*nacht;ctx.drawImage(p.n,x,y,p.w,p.h);}
-  ctx.globalAlpha=1;
+/* In de schemering zou elk plaatje twee keer geplakt worden (dag en nacht). Daarom houden we het mengsel bij en maken we het
+   pas opnieuw als het merkbaar donkerder is, hoogstens twee per beeld. */
+let mengsels=2;
+function meng(p,nacht){
+  if(nacht<=0)return p.d;if(nacht>=1)return p.n;
+  if(!p.m){p.m=document.createElement('canvas');p.m.width=p.d.width;p.m.height=p.d.height;p.mg=p.m.getContext('2d');p.mn=-9;}
+  const v=Math.abs(p.mn-nacht);
+  if(v>.02&&(mengsels>0||v>.1)){const g=p.mg;p.mn=nacht;mengsels--;g.clearRect(0,0,p.m.width,p.m.height);g.drawImage(p.d,0,0);g.globalAlpha=nacht;g.drawImage(p.n,0,0);g.globalAlpha=1;}
+  return p.m;
 }
+/* Plakken gebeurt op hele beeldpunten en op ware grootte: ligt een plaatje een half beeldpunt verschoven, dan kost het tien keer zoveel. */
+const heel=v=>Math.round(v*dpr)/dpr;
+function zet(g,c,x,y){g.drawImage(c,heel(x),heel(y),c.width/dpr,c.height/dpr);}
+function plak(p,x,y,nacht,g=ctx){zet(g,meng(p,nacht),x,y);}
 /* korrel: vuil en slijtage op steen, beton en asfalt */
 let korrelDoek=null;
 function korrel(g,x,y,w,h,a){
@@ -314,11 +351,9 @@ function toon(g,f,x,y,w,h,nacht,schaduw){
   poly(g,rand,x+w,y,x+w+DX,y-DY,x+w+DX,y+3-DY,x+w,y+4);
   poly(g,dak,x,y,x+DX,y-DY,x+w+DX,y-DY,x+w,y);
   if(schaduw){const a=Math.max(x,schaduw[0]),b=Math.min(x+w,schaduw[1]);if(b>a)poly(g,'rgba(12,14,32,.42)',a+2,y,a+DX,y-DY,b+DX,y-DY,b+2,y);}
-  const sx=(f.u+RAND)*dpr,sw=w*dpr;
-  const deel=(b,a)=>{g.globalAlpha=a;g.drawImage(b,sx,0,Math.min(sw,b.width-sx),b.height,x,y,w,h);};
-  if(nacht<1)deel(p.d,1);
-  if(nacht>0)deel(p.n,nacht);
-  g.globalAlpha=1;
+  const px=Math.floor(x*dpr),py=Math.round(y*dpr),sx=Math.round((f.u+RAND)*dpr);
+  const deel=b=>{const sw=Math.min(Math.ceil((x+w)*dpr)-px,b.width-sx);if(sw>0)g.drawImage(b,sx,0,sw,b.height,px/dpr,py/dpr,sw/dpr,b.height/dpr);};
+  deel(meng(p,nacht));
   // hoeken: licht links, schaduw rechts, ruw beton waar een stuk is afgebroken
   R(g,rgba([255,250,235],.5*(1-nacht*.45)),x,y,1.3,h);R(g,'rgba(12,14,32,.38)',x+w-2.6,y,2.6,h);
   if(f.cut&&w>8)ruw(g,f.cut<0?x:x+w,y,h,f.cut<0?1:-1,nacht,f.t.sd);
@@ -333,8 +368,8 @@ function ruw(g,x,y,h,s,nacht,sd){
 function land(f,x,w,cut){
   f.u+=x-f.x;f.x=x;f.w=w;f.cut=cut;f.fall=lift;f.val=0;f.stof=1;stack.push(f);
 }
-function piece(f,x,w,y,vx,vr,cut){
-  return {x,w,y:y-lift,vy:0,vx,r:0,vr,h:0,u:f.u+x-f.x,t:f.t,cut};
+function piece(f,x,w,i,vx,vr,cut){
+  return {x,w,y:yOf(i)-cam-lift,vy:0,vx,r:0,vr,h:0,u:f.u+x-f.x,t:f.t,cut};
 }
 const veel=n=>RM.matches?Math.ceil(n/4):n, rr=(a,b)=>a+Math.random()*(b-a);
 function stof(x,y,vx,s,a=.55){puffs.push({x,y,vx,vy:rr(-26,-6),s,a,l:1,d:rr(1.1,1.9)});}
@@ -516,39 +551,88 @@ function bouwWereld(){
   w.giekY=Math.min(b+62,H*.42-34);
 }
 
-function tekenLucht(t){
-  const w=world,[a,b,c]=luchtKleur(sky),nacht=smooth(16,38,sky),hor=ground()+Math.min(cam*.3,H*.12);
-  const g=ctx.createLinearGradient(0,0,0,hor);g.addColorStop(0,rgb(a));g.addColorStop(.58,rgb(b));g.addColorStop(1,rgb(c));
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+/* De achtergrond ligt in lagen, want elk stuk verandert in zijn eigen tempo:
+   hemel   kleur, sterren en avondgloed: een dekkend doek, vernieuwd als de tijd van de dag merkbaar verschuift
+   verte   verste stad met de mist ervoor: idem, schuift traag mee
+   achter  dat alles samen met de wolken en de middelste stad. Staat de camera (bijna) stil, dan plakken we alleen dit doek, en
+           werken we intussen een tweede bij, elk beeld een stukje. Schuift de camera, dan plakken we de lagen zelf. */
+let hemel=null,verte=null,V=null,klus=null;
+// een schermvullend doek zonder doorzichtigheid: dat plakt het vlotst
+function dekkend(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.g=c.getContext('2d',{alpha:false});c.g.scale(dpr,dpr);return c;}
+/* Een laag die aan vernieuwing toe is, wordt in stroken op een reservedoek getekend, elk beeld één strook, en dan pas gewisseld.
+   Zo hapert het beeld nooit. l: {af, nieuw, sky, hor, teken(g,sky,hor)} */
+const STROKEN=6;
+function vernieuw(l,hor){
+  if(l.sky===undefined){l.sky=sky;l.hor=hor;l.teken(l.af.g,sky,hor);return;}
+  if(!klus&&(Math.abs(l.sky-sky)>.25||Math.abs(l.hor-hor)>3))klus={l,n:0,sky,hor};
+  if(!klus||klus.l!==l)return;
+  const g=l.nieuw.g,h=l.nieuw.height,y0=Math.floor(h*klus.n/STROKEN),y1=Math.floor(h*++klus.n/STROKEN);
+  g.save();g.beginPath();g.rect(0,y0/dpr,W,(y1-y0)/dpr);g.clip();l.teken(g,klus.sky,klus.hor);g.restore();
+  if(klus.n===STROKEN){const c=l.af;l.af=l.nieuw;l.nieuw=c;l.sky=klus.sky;l.hor=klus.hor;klus=null;}
+}
+function tekenHemel(G,sky,hor){
+  const w=world,[a,b,c]=luchtKleur(sky);
+  const g=G.createLinearGradient(0,0,0,hor);g.addColorStop(0,rgb(a));g.addColorStop(.58,rgb(b));g.addColorStop(1,rgb(c));
+  G.fillStyle=g;G.fillRect(0,0,W,H);
   const st=smooth(24,40,sky);
-  if(st>0){ctx.globalAlpha=st;ctx.drawImage(w.ster,0,0,W,H);
-    if(!RM.matches)for(let i=0;i<7;i++){const k=Math.sin(t/900+i*2.1);if(k>.4){ctx.globalAlpha=st*(k-.4);ctx.drawImage(w.vonk,(i*137+40)%W-5,(i*89+30)%(H*.6)-5,10,10);}}
-    ctx.globalAlpha=1;}
+  if(st>0){G.globalAlpha=st;G.drawImage(w.ster,0,0,W,H);G.globalAlpha=1;}
+  const av=smooth(6,17,sky)*(1-smooth(25,34,sky));
+  if(av>0){G.globalAlpha=av;const s=Math.max(W,H)*.62;G.drawImage(w.avond,W*.2-s,zonY(sky)-s*.8,s*2,s*1.6);G.globalAlpha=1;}
+}
+function tekenVerte(g,sky){
+  const p=world.ver,c=luchtKleur(sky)[2],nacht=smooth(16,38,sky),vy=p.h-(H-ground()+6);
+  g.clearRect(0,0,p.w,p.h+1);if(nacht<1)g.drawImage(p.d,0,0,p.d.width/dpr,p.d.height/dpr);if(nacht>0){g.globalAlpha=nacht;g.drawImage(p.n,0,0,p.n.width/dpr,p.n.height/dpr);g.globalAlpha=1;}
+  const mist=g.createLinearGradient(0,vy-H*.24,0,vy);mist.addColorStop(0,rgba(c,0));mist.addColorStop(1,rgba(c,.62-.3*nacht));g.fillStyle=mist;g.fillRect(0,vy-H*.24,W,H);
+}
+const zonY=sky=>mix(H*.3,H*.82,smooth(0,27,sky));
+function maakVerte(nacht){
+  const p=world.ver;if(!verte){const c=doek(p.w,p.h);verte={c,g:c.g,sky:-99,hor:0};}
+  if(!oud(verte,sky,0))return;
+  verte.sky=sky;const g=verte.g,c=luchtKleur(sky)[2],vy=p.h-(H-ground()+6);
+  g.clearRect(0,0,p.w,p.h);if(nacht<1)g.drawImage(p.d,0,0,p.w,p.h);if(nacht>0){g.globalAlpha=nacht;g.drawImage(p.n,0,0,p.w,p.h);g.globalAlpha=1;}
+  const mist=g.createLinearGradient(0,vy-H*.24,0,vy);mist.addColorStop(0,rgba(c,0));mist.addColorStop(1,rgba(c,.62-.3*nacht));g.fillStyle=mist;g.fillRect(0,vy-H*.24,W,H);
+}
+const hemelIn=(g,t)=>{
+  g.drawImage(hemel.af,0,0,W,H);const w=world,st=smooth(24,40,sky);
+  if(st>0&&!RM.matches){for(let i=0;i<7;i++){const k=Math.sin(t/900+i*2.1);if(k>.4){g.globalAlpha=st*(k-.4);g.drawImage(w.vonk,(i*137+40)%W-5,(i*89+30)%(H*.6)-5,10,10);}}g.globalAlpha=1;}
   // zon zakt, maan komt op
-  const zx=W*.2,zy=mix(H*.3,H*.82,smooth(0,27,sky)),av=smooth(6,17,sky)*(1-smooth(25,34,sky));
-  if(av>0){ctx.globalAlpha=av;const s=Math.max(W,H)*.62;ctx.drawImage(w.avond,zx-s,zy-s*.8,s*2,s*1.6);ctx.globalAlpha=1;}
-  if(sky<31)ctx.drawImage(w.zon,zx-120,zy-120,240,240);
-  const mo=smooth(28,42,sky);
-  if(mo>0){const my=mix(H*.52,H*.33,mo);ctx.globalAlpha=mo;ctx.drawImage(w.halo,zx-90,my-90,180,180);ctx.drawImage(w.maan,zx-32,my-32,64,64);ctx.globalAlpha=1;}
-  // wolken drijven voorbij en zakken weg als je hoger komt
+  const zx=W*.2,zy=zonY(sky),mo=smooth(28,42,sky);
+  if(sky<31&&zy-120<H)zet(g,w.zon,zx-120,zy-120);
+  if(mo>0){const my=mix(H*.52,H*.33,mo);g.globalAlpha=mo;zet(g,w.halo,zx-90,my-90);zet(g,w.maan,zx-32,my-32);g.globalAlpha=1;}
+};
+// wolken drijven voorbij en zakken weg als je hoger komt
+function wolkenIn(g,t,nacht){
   const dus=smooth(8,18,sky)*(1-smooth(26,38,sky)),dik=1-smooth(55,85,sky)*.8;
-  for(const p of w.plek){
+  for(const p of world.plek){
     const span=W+p.w.w+40,rond=H*1.5,x=((p.x+(RM.matches?0:t/1000*p.v))%span+span)%span-p.w.w-20;
     const y=((p.y*rond+cam*p.d)%rond+rond)%rond-H*.3;
     if(y>H||y<-p.w.h)continue;
     const boven=smooth(H*.02,H*.3,y+p.w.h*.5),al=(.25+.7*boven)*dik;
-    [1-Math.max(dus,nacht),dus,nacht*(1-dus)].forEach((q,i)=>{if(q>.01){ctx.globalAlpha=al*Math.min(1,q*(i===2?.85:1));ctx.drawImage(p.w.v[i],x,y,p.w.w,p.w.h);}});
+    [1-Math.max(dus,nacht),dus,nacht*(1-dus)].forEach((q,i)=>{if(q>.01){g.globalAlpha=al*Math.min(1,q*(i===2?.85:1));zet(g,p.w.v[i],x,y);}});
   }
-  ctx.globalAlpha=1;
+  g.globalAlpha=1;
+}
+// de stad: verste laag blijft onderaan zichtbaar, de rest zakt weg
+function verteIn(g){const p=world.ver,vy=ground()+H*.3*(1-Math.exp(-cam/800));zet(g,verte.af,0,vy-p.h+(H-ground()+6));}
+function middenIn(g,nacht){const p=world.mid,my=ground()+cam*.45;if(my-H*.36<H)plak(p,0,my-p.h+(H-ground()+6),nacht,g);}
+
+function tekenLucht(t){
+  const nacht=smooth(16,38,sky);
+  if(!hemel){const v=world.ver;klus=null;hemel={af:dekkend(),nieuw:dekkend(),teken:tekenHemel};verte={af:doek(v.w,v.h),nieuw:doek(v.w,v.h),teken:tekenVerte};}
+  vernieuw(hemel,ground()+Math.min(cam*.3,H*.12));vernieuw(verte,0);
+  if(!V){const d=()=>{const c=dekkend();c.cam=-1e9;return c;};V={n:0,af:d(),nieuw:d()};}
+  if(Math.abs(cam-camT)<2.5){
+    const d=V.nieuw,g=d.g;
+    if(V.n&&Math.abs(cam-d.cam)>2.5)V.n=0;
+    if(V.n===0){d.cam=cam;hemelIn(g,t);}else if(V.n===1)wolkenIn(g,t,nacht);else if(V.n===2)verteIn(g);else{middenIn(g,nacht);V.nieuw=V.af;V.af=d;}
+    V.n=(V.n+1)%4;
+  }
+  if(Math.abs(cam-V.af.cam)<2.5)ctx.drawImage(V.af,0,0,W,H);
+  else{hemelIn(ctx,t);wolkenIn(ctx,t,nacht);verteIn(ctx);middenIn(ctx,nacht);}
   leven(t,nacht);
-  // de stad: verste laag blijft onderaan zichtbaar, de rest zakt weg
-  const vy=ground()+H*.3*(1-Math.exp(-cam/800)),my=ground()+cam*.45;
-  plak(w.ver,0,vy-w.ver.h+(H-ground()+6),nacht);
-  const mist=ctx.createLinearGradient(0,vy-H*.24,0,vy);mist.addColorStop(0,rgba(c,0));mist.addColorStop(1,rgba(c,.62-.3*nacht));ctx.fillStyle=mist;ctx.fillRect(0,vy-H*.24,W,H);
-  if(my-H*.36<H)plak(w.mid,0,my-w.mid.h+(H-ground()+6),nacht);
   const gy=ground()+cam;
   if(gy-OP<H){
-    const m2=ctx.createLinearGradient(0,gy-H*.12,0,gy);m2.addColorStop(0,rgba(c,0));m2.addColorStop(1,rgba(c,.42-.2*nacht));ctx.fillStyle=m2;ctx.fillRect(0,gy-H*.12,W,H*.12+4);
+    const c=luchtKleur(sky)[2],m2=ctx.createLinearGradient(0,gy-H*.12,0,gy);m2.addColorStop(0,rgba(c,0));m2.addColorStop(1,rgba(c,.42-.2*nacht));ctx.fillStyle=m2;ctx.fillRect(0,gy-H*.12,W,H*.12+4);
   }
   return nacht;
 }
@@ -608,20 +692,13 @@ function illustratie(){
   dpr=od;return c;
 }
 
-let last=performance.now();
-function frame(t){
-  const dt=Math.min((t-last)/1000,0.05);last=t;
-  if(!world)bouwWereld();
-  cam+=(camT-cam)*Math.min(1,dt*6);
-  if(state==='play'&&cur){
-    cur.x+=dir*speed()*dt;
-    if(cur.x+cur.w>W){cur.x=W-cur.w;dir=-1}
-    if(cur.x<0){cur.x=0;dir=1}
-  }
+function teken(t,dt){
+  if(!world){bouwWereld();hemel=verte=V=null;}
+  mengsels=2;
   // de dag loopt af naarmate je hoger komt
   const doel=stack.length-1;sky+=(doel-sky)*Math.min(1,dt*1.5);
   lift+=(HOVER-lift)*Math.min(1,dt*13);shake=Math.max(0,shake-dt*5);
-  const bh=BH(),beef=shake>0?Math.sin(shake*18)*shake*2.2:0;
+  const bh=BH(),beef=shake>0?heel(Math.sin(shake*18)*shake*2.2):0;
   ctx.save();if(beef)ctx.translate(0,beef);
   const nacht=tekenLucht(t);
   tekenMast(nacht);
@@ -635,7 +712,7 @@ function frame(t){
       if(s.fall<=0){s.stof=0;if(!RM.matches)shake=1;
         for(const k of [-1,1])for(let q=veel(5);q--;)stof((k<0?s.x:s.x+s.w)-k*rr(0,14),yOf(i)-cam+bh-rr(0,3),k*rr(14,70),rr(7,15));}
     }
-    const y=yOf(i)-(s.fall||0); if(y>H+DY||y<-bh)continue;
+    const y=yOf(i)-(s.fall||0); if(y>H+DY||y<-bh){if(y>H)s.t.p=null;continue;}   // onder het scherm: plaatje weggooien, dat spaart geheugen
     const up=stack[i+1];
     toon(ctx,s,s.x,y,s.w,bh,nacht,up?[up.x+up.w-2,up.x+up.w+9]:cur?[cur.x,cur.x+cur.w]:null);
   }
@@ -675,21 +752,90 @@ function frame(t){
   }
   ctx.globalAlpha=1;puffs=puffs.filter(p=>p.l>0);
   ctx.restore();
-  requestAnimationFrame(frame);
 }
 illustratie();
-reset();requestAnimationFrame(frame);
+return{maat(){world=null;trolley=0;},teken,blok:floor,leg:land,brok:piece,las:weld,gruis:rubble,
+  begin(){style0=Math.floor(Math.random()*5);puffs=[];bits=[];shake=0;sky=0;},hang(){lift=RM.matches?HOVER:44;},
+  vers(t){hemel=verte=V=null;for(let i=0;i<6;i++)teken(t,0);}};
+}
+
+/* ===== Licht (klassieke modus): vlakke blokken, geen texturen =====
+   Meestal beweegt alleen het schuivende blok. Dan hertekenen we enkel die strook; al de rest blijft gewoon staan. */
+function lichtBeeld(){
+let hue0=200,was={};
+const hue=i=>(hue0+i*6)%360;
+function block(x,y,w,h,hh,light=60){
+  ctx.fillStyle=`hsl(${hh},65%,${light}%)`;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=`hsl(${hh},75%,${light+14}%)`;ctx.fillRect(x,y,w,Math.max(3,h*0.16));
+  ctx.fillStyle=`hsl(${hh},55%,${light-16}%)`;ctx.fillRect(x,y+h-3,w,3);
+}
+function lucht(){   // kleurt mee met de hoogte
+  const sh=hue(stack.length),g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`hsl(${(sh+200)%360},35%,10%)`);g.addColorStop(1,`hsl(${(sh+180)%360},30%,18%)`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(0,ground()+cam,W,H);   // grond
+}
+function teken(t,dt){
+  const bh=BH(),n=stack.length,druk=pulse>0||chips.length>0;
+  const nu={n,cam,W,H,hue0,cur:!!cur,druk},zelfde=!druk&&Object.keys(nu).every(k=>nu[k]===was[k]);
+  nu.x=cur?cur.x:0;
+  if(zelfde){
+    if(nu.x===was.x)return;   // niets veranderd
+    const y=Math.floor(yOf(n)*dpr)/dpr-1,x=Math.floor(Math.min(nu.x,was.x)*dpr)/dpr-1;
+    ctx.save();ctx.beginPath();ctx.rect(x,y,Math.ceil(Math.abs(nu.x-was.x)+cur.w)+3,Math.ceil(bh)+3);ctx.clip();
+    lucht();if(n)block(stack[n-1].x,yOf(n-1),stack[n-1].w,bh,hue(n-1));
+    block(cur.x,yOf(n),cur.w,bh,hue(n),64);ctx.restore();was=nu;return;
+  }
+  was=nu;lucht();
+  for(let i=0;i<n;i++){
+    const y=yOf(i); if(y>H||y<-bh)continue;
+    block(stack[i].x,y,stack[i].w,bh,hue(i));
+  }
+  if(pulse>0&&n){
+    const s=stack[n-1],y=yOf(n-1),p=(1-pulse)*16;
+    ctx.strokeStyle=`rgba(255,255,255,${pulse})`;ctx.lineWidth=2;
+    ctx.strokeRect(s.x-p,y-p,s.w+p*2,bh+p*2);pulse=Math.max(0,pulse-dt*2.5);
+  }
+  if(cur) block(cur.x,yOf(n),cur.w,bh,hue(n),64);
+  for(const c of chips){
+    c.vy+=1600*dt;c.y+=c.vy*dt;c.x+=c.vx*dt;c.r+=c.vr*dt;
+    ctx.save();ctx.translate(c.x+c.w/2,c.y+cam+bh/2);ctx.rotate(c.r);
+    block(-c.w/2,-bh/2,c.w,bh,c.h,55);ctx.restore();
+  }
+  chips=chips.filter(c=>c.y+cam<H+200);
+}
+const niets=()=>{};
+return{maat(){was={};},teken,begin(){hue0=Math.random()*360;},hang:niets,las:niets,gruis:niets,
+  blok:(i,x,w)=>({x,w}),leg(f,x,w){stack.push({x,w});},brok:(f,x,w,i,vx,vr)=>({x,w,y:yOf(i)-cam,vy:0,vx,r:0,vr,h:hue(i)})};
+}
+
+let last=performance.now(),beurt=0;
+function frame(t){
+  const dt=Math.min((t-last)/1000,0.05);last=t;
+  // na het draaien van een iPhone komt 'resize' soms te vroeg en daarna niet meer: kijk dus zelf af en toe
+  if(!(++beurt%20)&&(W!==innerWidth||H!==innerHeight))resize();
+  cam+=(camT-cam)*Math.min(1,dt*6);if(Math.abs(camT-cam)<.05)cam=camT;
+  if(state==='play'&&cur){
+    cur.x+=dir*speed()*dt;
+    if(cur.x+cur.w>W){cur.x=W-cur.w;dir=-1}
+    if(cur.x<0){cur.x=0;dir=1}
+  }
+  beeld.teken(t,dt);
+  requestAnimationFrame(frame);
+}
+resize();reset();requestAnimationFrame(frame);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['stapel-best',score]);
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js toren-stapelaar
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js toren-stapelaar, en met --klassiek voor licht
+const gids=licht?'klassiek/':'';
 SITE_HELP([
   ['De bedoeling'],
-  ['rand','Tik op het juiste moment','Het blok schuift heen en weer. Tik ergens op het scherm om het te laten vallen. Wat over de rand hangt, valt eraf. Je toren wordt dus smaller.','breed'],
+  [gids+'rand','Tik op het juiste moment','Het blok schuift heen en weer. Tik ergens op het scherm om het te laten vallen. Wat over de rand hangt, valt eraf. Je toren wordt dus smaller.','breed'],
   ['','Punten','Elke verdieping is 1 punt. Hoe hoger je komt, hoe sneller het blok schuift.'],
   ['','Wanneer is het gedaan?','Als je blok helemaal naast de toren valt.'],
   ['Perfect'],
-  ['perfect','Er helemaal recht op','Leg je het blok er precies op, dan valt er niets af.','breed'],
-  ['combo','Drie keer op rij','Vanaf drie keer perfect na elkaar wordt je blok weer breder. Zo herstel je een smalle toren.','breed'],
+  [gids+'perfect','Er helemaal recht op','Leg je het blok er precies op, dan valt er niets af.','breed'],
+  [gids+'combo','Drie keer op rij','Vanaf drie keer perfect na elkaar wordt je blok weer breder. Zo herstel je een smalle toren.','breed'],
   ['','Op de computer','Klik, of druk op de spatiebalk.'],
 ]);
 </script>
