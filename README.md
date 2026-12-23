@@ -48,7 +48,7 @@ opnieuw: bewaarde knopen horen bij de oude.
 ## Reservebestand
 
 De knop "Mijn spullen" op de landingspagina bewaart alles wat in `localStorage` staat in één versleuteld bestand
-(`mijn-games-….games`) en zet het ook weer terug. Een nieuwe game gaat vanzelf mee, zolang die in `localStorage` bewaart.
+(`mijn-games.games`, altijd dezelfde naam zodat je het kunt vervangen) en zet het ook weer terug. Een nieuwe game gaat vanzelf mee, zolang die in `localStorage` bewaart.
 De landingspagina toont hoe lang geleden er bewaard is en herinnert eraan na een week.
 Oude bestanden moeten blijven werken: verander `SLEUTEL` en `KOP` in `index.html` niet, en laat een game die zijn
 opslag verandert ook de vorige vorm nog inlezen. De sleutel staat in de openbare code, dus het houdt alleen knoeien tegen.
