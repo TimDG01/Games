@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.12"></script>
+<script src="../../version.js?v=13.13"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1280,7 +1280,7 @@ function proef(c,soort,id){
 }
 let potBlad=null;
 function potProef(c,d,k){ // een pot met drie dieren erin, op zijn eigen achtergrond
-  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=1310';}
+  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=1313';}
   potBlad.decode().then(()=>{if(!c.isConnected)return;
     const g=c.getContext('2d'),id='pot'+d;let v=proefjes[id];
     if(!v){v=proefjes[id]={pl:mk(330,213),im:DIEREN[d].teken(150,4,kostuum(d,4,3)).rust[0]};const e=v.pl.getContext('2d'),pl=DIEREN[d].plek;e.beginPath();e.rect(0,0,330,213);e.clip();e.translate(0,-207);PLEKKEN[pl].teken(e,330,420,rng(11));}
@@ -1457,7 +1457,7 @@ const potVan=d=>{const k=B.pot[d],K=POTKEUS[d];return k in K&&heeft('pot:'+d+'-'
 let potIm=null;   // alleen de pot die in gebruik is, dat spaart geheugen
 function pot3d(){ // de gekozen pot, of niets bij de getekende kom of zolang het plaatje er nog niet is
   const k=potVan(B.dier),P=POTTEN[k];if(!P)return null;
-  if(!potIm||potIm.pot!==k){const im=potIm=new Image();im.pot=k;im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{if(potIm===im)potIm=null;},5000);};im.src='potten/'+k+'.webp?v=1310';}
+  if(!potIm||potIm.pot!==k){const im=potIm=new Image();im.pot=k;im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{if(potIm===im)potIm=null;},5000);};im.src='potten/'+k+'.webp?v=1313';}
   return potIm.klaar?P:null;
 }
 /* u = hoe ver de pot aan het sluiten is (0 tot 1), weg = hoe ver hij al vertrokken is, in_ = hoe ver hij is aangekomen */
