@@ -98,6 +98,11 @@ De figuurtjes om te verzamelen volgen de datum van het toestel: `feest_()` in `g
 figuurtjes uit `FEESTFIG` (Pasen en carnaval worden berekend). Een feest toevoegen = twee tekeningen in `FEESTFIG` en een regel in `feest_()`.
 Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen viering in plaats van confetti: `VIER` zegt per feest welke.
 
+## Beestenboel: kistjes
+
+Na elk nieuw 10e level staat er een kistje met een hulpje, en gemiddeld na 1 op 8 andere nieuwe levels een verrassingskistje (`kistje()`, met `KISTOM`, `KISTHULP` en
+`KISTGELD`). De inhoud staat meteen op de rekening; het openen is alleen om te tonen. De beelden staan in `kist/` (16 beeldjes van dicht naar open), de lichte tekening is `lichtKist()`.
+
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.

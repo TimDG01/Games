@@ -38,6 +38,8 @@ module.exports={
     await rond('winkel','#bar [data-winkel]',92,92,0,-2);
     await p.evaluate(()=>{B.parels=300;openWinkel('dieren');});await p.waitForTimeout(900);
     await rond('parels','#hebparel',72);
+    await p.evaluate(()=>{$('winkel').hidden=true;$('over').hidden=false;kistDicht={soort:'verrassing',wat:'parels',n:8};toonKist();$('overkop').style.visibility='hidden';});await p.waitForTimeout(600);await p.evaluate(()=>openKist());await p.waitForTimeout(1600);
+    await rond('kist','#kist',178,178,0,-6);
   },
 
   '2048':async({p,open,weg,wacht,rond,knip})=>{
