@@ -124,6 +124,7 @@ De mooie lay-out tekent zware dingen maar één keer. Hou je daaraan als je er i
 - Ook de voorbeelden in de winkel worden zo vooraf getekend (`winkelWerk`).
 - Wat stilstaat (plank, kaartjes, rij) staat op een laag via `laag_()`. Hangt het uitzicht van iets nieuws af, zet dat dan in `sl`, anders blijft de oude tekening staan.
 - Een bel die helemaal achter de rij zit, wordt overgeslagen.
+- Klassiek: dieren en bellen staan op maat en gedraaid klaar (`opMaat`, `belOpMaat`), en de plank met kommen en rij komt van een laag zolang er niets beweegt (`kopStil`). Hangt het uitzicht daar van iets nieuws af, zet dat dan in `kopStand`.
 
 ## Beestenboel: levels
 
