@@ -5,10 +5,16 @@
 <title>Alien Invasie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
-/* Layout: tellers bovenaan, staand speelveld eronder dat zich aan het scherm aanpast, panelen erover */
+/* Layout: tellers bovenaan, staand speelveld eronder dat zich aan het scherm aanpast, panelen erover.
+   Eerst wat beide lay-outs delen, daarna een blok voor elk; het blok dat niet nodig is, gaat er meteen uit.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
 :root{
-  --bg:#0a0f1c; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
   color-scheme:dark;
@@ -16,19 +22,14 @@
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;touch-action:none}
-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none}
+#c{position:absolute;top:0;right:0;bottom:0;left:0;display:block;width:100%;height:100%}
 .top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12px);margin:0 auto;padding:0 12px;max-width:520px;height:44px;
-  display:grid;grid-template-columns:44px minmax(max-content,1fr) minmax(max-content,1fr) minmax(0,1fr) 44px 44px;align-items:center;gap:6px;pointer-events:none}
-.stat{min-width:0;text-align:center;line-height:1;text-shadow:0 1px 3px #05070e,0 0 8px #05070e}
+  display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px 44px;align-items:center;gap:6px;pointer-events:none}
+.stat{text-align:center;line-height:1}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:#b3bbd6;letter-spacing:.14em;text-transform:uppercase}
-#lives{color:#7bd88f;height:24px;display:flex;justify-content:center;align-items:center;gap:3px}
-#lives img{width:19px;min-width:0;flex:0 1 19px;height:auto}
-/* knoppen als stalen plaatjes van het dashboard */
-.top .home,.top .pause,.top .sndbtn{background:linear-gradient(145deg,#3b475b,#1d2535 55%,#141a27);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.6)}
-.top .home:active,.top .pause:active,.top .sndbtn:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.stat span{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+#lives{color:#7bd88f;letter-spacing:.05em}
 .home{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
 .home:focus-visible,.pause:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .pause{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);
@@ -36,7 +37,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .pause:active{transform:none;box-shadow:none}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(6,9,18,.5)}
+.overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -44,14 +45,32 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-#hero{position:static;width:256px;max-width:100%;height:auto;align-self:center;margin:-14px 0 -8px}
-@media (max-height:700px){.panel{padding:16px 18px;gap:9px}.panel h1{font-size:26px}#hero{width:200px;margin:-8px 0 -6px}.panel p{font-size:14px;line-height:1.4}#go{padding:11px 18px}}
-@media (max-height:480px){.panel{max-width:620px;gap:6px;padding:10px 18px}#hero{width:130px}.panel h1{font-size:22px}}
 button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
   padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 </style>
+<style id="mooi">
+:root{--bg:#0a0f1c}
+#bg{position:absolute;top:0;left:0;display:block;width:100%;height:100%}
+.top{grid-template-columns:44px minmax(max-content,1fr) minmax(max-content,1fr) minmax(0,1fr) 44px 44px}
+.stat{min-width:0;text-shadow:0 1px 3px #05070e,0 0 8px #05070e}
+.stat span{color:#b3bbd6}
+#lives{letter-spacing:normal;height:24px;display:flex;justify-content:center;align-items:center;gap:3px}
+#lives img{width:19px;min-width:0;flex:0 1 19px;height:auto}
+/* knoppen als stalen plaatjes van het dashboard */
+.top .home,.top .pause,.top .sndbtn{background:linear-gradient(145deg,#3b475b,#1d2535 55%,#141a27);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.6)}
+.top .home:active,.top .pause:active,.top .sndbtn:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.overlay{background:rgba(6,9,18,.5)}
+#hero{position:static;width:256px;max-width:100%;height:auto;align-self:center;margin:-14px 0 -8px}
+@media (max-height:700px){.panel{padding:16px 18px;gap:9px}.panel h1{font-size:26px}#hero{width:200px;margin:-8px 0 -6px}.panel p{font-size:14px;line-height:1.4}#go{padding:11px 18px}}
+@media (max-height:480px){.panel{max-width:620px;gap:6px;padding:10px 18px}#hero{width:130px}.panel h1{font-size:22px}}
+</style>
+<style id="licht">
+#bg,#hero{display:none}
+</style>
+<script>(e=>e.parentNode.removeChild(e))(document.getElementById(licht?'mooi':'licht'));</script>
 </head><body>
 
 <div id="wrap">
@@ -94,24 +113,24 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.71"></script>
+<script src="../../version.js?v=13.72"></script>
 <script>
-const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 // speelveld in vaste eenheden, geschaald naar het scherm
 const FW=400, FH=600, PX=2;
-let W,H,dpr,S,fx,fy,sized='';
+let W,H,dpr,S,fx,fy,topY=0;
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;
   const top=$('top').getBoundingClientRect().bottom+10, bottom=12, avH=H-top-bottom;
   S=Math.min((W-16)/FW,avH/FH);fx=(W-FW*S)/2;fy=top+(avH-FH*S)/2;
-  // decor en figuren alleen opnieuw tekenen als de maat echt anders is
-  const size=[W,H,dpr,S,fy].join();if(size!==sized){sized=size;buildSprites();buildScene();}
+  topY=$('top').offsetTop;beeld.maat();
 }
 addEventListener('resize',resize);
+// Na het draaien van een iPhone komt 'resize' soms te vroeg en daarna niet meer: daarom kijkt loop() het af en toe na.
+const maatKlopt=()=>W===innerWidth&&H===innerHeight&&topY===$('top').offsetTop;
 
 /* --- pixel-sprites: twee beeldjes per alien om te laten bewegen --- */
 const SPR={
@@ -124,7 +143,7 @@ const SPR={
   schip:[["......#......",".....###.....",".....###.....",".###########.","#############","#############","#############","#############"]],
   ufo:[[".....######.....","...##########...","..############..",".##.##.##.##.##.","################","..###..##..###..","...#........#..."]],
 };
-// de maat van elk figuur (en dus waar je het raakt) volgt uit dit raster; het uiterlijk staat in ART
+// de maat van elk figuur (en dus waar je het raakt) volgt uit dit raster; licht tekent het zo, mooi heeft een eigen tekening in ART
 const SP={};for(const k in SPR)SP[k]={w:SPR[k][0][0].length*PX,h:SPR[k][0].length*PX};
 
 // per rij: soort, kleur en punten
@@ -172,13 +191,13 @@ function hitShield(x,y,w,h,blast){
     let hit=-1;
     for(let cy=y0;cy<=y1&&hit<0;cy++)for(let cx=x0;cx<=x1;cx++)if(s.cells[cy*SHW+cx]){hit=cy*SHW+cx;break;}
     if(hit<0)continue;
-    if(!blast){for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(s.cells[cy*SHW+cx]&&rnd()<.15)crumble(s.x+cx*PX,s.y+cy*PX,1);s.cells[cy*SHW+cx]=0;}s.dirty=true;return true;}
+    if(!blast){for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(s.cells[cy*SHW+cx])beeld.schaaf(s.x+cx*PX,s.y+cy*PX);s.cells[cy*SHW+cx]=0;}s.dirty=true;return true;}
     const hx=hit%SHW, hy=(hit-hx)/SHW;
     for(let dy=-3;dy<=3;dy++)for(let dx=-2;dx<=2;dx++){
       const cx=hx+dx,cy=hy+dy;
       if(cx>=0&&cy>=0&&cx<SHW&&cy<SHH&&rnd()<1-(Math.abs(dx)+Math.abs(dy))/5)s.cells[cy*SHW+cx]=0;
     }
-    s.dirty=true;crumble(s.x+hx*PX,s.y+hy*PX,9,true);
+    s.dirty=true;beeld.brokkel(s.x+hx*PX,s.y+hy*PX);
     return true;
   }
   return false;
@@ -215,7 +234,7 @@ function newWave(){
   if(aliens.length<16&&formName!=='Klassiek'){formName='Klassiek';aliens=[];
     for(let r=0;r<R;r++){const [kind,col,pts]=ROWS[r];for(let c=0;c<COLS;c++)
       aliens.push({kind,col,pts,r,c,x:startX+c*CW+(CW-SP[kind].w)/2,y:startY+r*CH,w:SP[kind].w,h:SP[kind].h,alive:true});}}
-  dir=1;stepT=0;frame=0;lastStep=[0,0];shots=[];bombs=[];drops=[];ufo=null;ufoT=14+rnd()*10;shields=makeShields();banner=1.6;
+  dir=1;stepT=0;frame=0;beeld.stapje(0,0);shots=[];bombs=[];drops=[];ufo=null;ufoT=14+rnd()*10;shields=makeShields();banner=1.6;
   $('wave').textContent=wave;
 }
 function reset(){
@@ -225,8 +244,7 @@ function reset(){
 }
 function showLives(){
   const el=$('lives');el.setAttribute('aria-label',lives);
-  if(lives<=0){el.textContent='–';return;}
-  el.innerHTML=('<img alt="" src="'+lifeImg+'">').repeat(lives);
+  if(lives>0)beeld.levens(el);else el.textContent='–';
 }
 function addScore(n){
   score+=n;$('score').textContent=score;
@@ -252,7 +270,7 @@ function update(dt){
     if((holding||keyFire)&&fireCd<=0&&shots.length<maxShots){
       if(spreadT>0)for(const vx of[-110,0,110])shots.push({x:player.x,y:player.y-4,vx});
       else shots.push({x:player.x,y:player.y-4,vx:0});
-      fireCd=rapidT>0?0.12:0.32;muzzle=.08;beep(880,0.05,'square',0.03);
+      fireCd=rapidT>0?0.12:0.32;beeld.vuur();beep(880,0.05,'square',0.03);
     }
   }
 
@@ -262,8 +280,8 @@ function update(dt){
   if(stepT>=interval&&live.length){
     stepT=0;frame^=1;stepN++;beep(BASS[stepN%4],0.06,'square',0.04);
     const minX=Math.min(...live.map(a=>a.x)), maxX=Math.max(...live.map(a=>a.x+a.w));
-    if((dir>0&&maxX+6>FW-6)||(dir<0&&minX-6<6)){dir=-dir;lastStep=[0,12];for(const a of live)a.y+=12;}
-    else{lastStep=[6*dir,0];for(const a of live)a.x+=6*dir;}
+    if((dir>0&&maxX+6>FW-6)||(dir<0&&minX-6<6)){dir=-dir;beeld.stapje(0,12);for(const a of live)a.y+=12;}
+    else{beeld.stapje(6*dir,0);for(const a of live)a.x+=6*dir;}
     for(const a of live)hitShield(a.x,a.y,a.w,a.h,false);
     if(live.some(a=>a.y+a.h>=player.y))return end(false);
   }
@@ -292,11 +310,11 @@ function update(dt){
     if(!s.done&&ufo&&s.x>=ufo.x&&s.x<=ufo.x+SP.ufo.w&&s.y<=ufo.y+SP.ufo.h&&s.y>=ufo.y){
       const pts=[50,100,150,300][Math.floor(rnd()*4)];addScore(pts);
       parts.push({x:ufo.x+SP.ufo.w/2,y:ufo.y+6,vx:0,vy:-10,t:1.2,life:1.2,text:pts});
-      boom(ufo.x+SP.ufo.w/2,ufo.y+6,'#ff7a7a',20);beep(660,0.2,'triangle',0.08);
+      beeld.knal(ufo.x+SP.ufo.w/2,ufo.y+6,'#ff7a7a',20);beep(660,0.2,'triangle',0.08);
       ufo=null;ufoT=16+rnd()*10;s.done=true;
     }
     // schot tegen bom: allebei weg
-    for(const b of bombs)if(!s.done&&Math.abs(b.x-s.x)<4&&b.y+10>=s.y&&b.y<=s.y+8){b.done=true;s.done=true;sparks(s.x,s.y,'#ffd9a0',6,110);}
+    for(const b of bombs)if(!s.done&&Math.abs(b.x-s.x)<4&&b.y+10>=s.y&&b.y<=s.y+8){b.done=true;s.done=true;beeld.ketsen(s.x,s.y);}
   }
   shots=shots.filter(s=>!s.done);
 
@@ -331,6 +349,95 @@ const DROP={drie:['#6cb6ff','3','Driedubbel!'],snel:['#ffe066','\u00bb','Snelvuu
   herstel:['#7bd88f','\u25a6','Schilden hersteld!'],leven:['#ff7a7a','\u2665','+1 leven'],
   door:['#b48cff','\u219f','Doorboor!'],bom:['#ffb347','\u2738','Boem!'],ijs:['#a8e6ff','\u2744','Bevroren!']};
 
+// kans per soort (samen 1)
+const DROP_KANS=[['drie',.2],['snel',.2],['door',.14],['schild',.13],['ijs',.11],['bom',.1],['herstel',.07],['leven',.05]];
+function maybeDrop(a){
+  if(rnd()>=0.08)return;
+  let q=rnd(),type='drie';
+  for(const [k,p] of DROP_KANS){if(q<p){type=k;break;}q-=p;}
+  drops.push({x:a.x+a.w/2,y:a.y+a.h,type});
+}
+function killAlien(a){
+  a.alive=false;addScore(a.pts);beeld.knal(a.x+a.w/2,a.y+a.h/2,a.col,12);beep(220,0.12,'sawtooth',0.05);maybeDrop(a);
+}
+function catchDrop(d){
+  beep(880,0.12,'sine',0.1);addScore(25);
+  if(d.type==='drie')spreadT=8;
+  else if(d.type==='snel')rapidT=8;
+  else if(d.type==='schild')bubble=true;
+  else if(d.type==='herstel')shields=makeShields();
+  else if(d.type==='door')pierceT=8;
+  else if(d.type==='ijs')freezeT=6;
+  else if(d.type==='bom'){  // de onderste rij ontploft
+    const live=aliens.filter(a=>a.alive);
+    if(live.length){const low=Math.max(...live.map(a=>a.r));for(const a of live)if(a.r===low)killAlien(a);}
+    beep(70,0.5,'sawtooth',0.1);
+  }
+  else{lives=Math.min(lives+1,5);showLives();}
+  beeld.vangst(DROP[d.type][0]);
+  flash={text:DROP[d.type][2],col:DROP[d.type][0],x:player.x,t:1.2};
+}
+
+function playerHit(){
+  // schild-bel vangt één treffer op
+  if(bubble){bubble=false;beeld.knal(player.x,player.y+4,'#4fd1c5',16);beep(330,0.15,'triangle',0.08);return;}
+  lives--;showLives();beeld.geraakt(player.x,player.y+6);beep(110,0.4,'sawtooth',0.08);
+  bombs=[];deadT=1.2;
+  if(lives<=0)end(false);
+}
+
+function end(){
+  state='over';
+  const rec=score>best;
+  if(rec){best=score;try{localStorage.setItem('invasie-best',best)}catch(e){}}
+  $('bestline').textContent='Record '+best;
+  $('final').textContent=score;
+  $('overmsg').textContent=(score===1?'punt':'punten')+' · golf '+wave+(rec&&score>0?' · nieuw record!':'');
+  setTimeout(()=>{$('over').hidden=false;$('again').focus();},900);
+}
+
+function start(){$('start').hidden=true;$('over').hidden=true;reset();state='play';beep(520,0.08,'triangle',0.08);}
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+// pauze: knop rechtsboven, toets P of Escape, en vanzelf als je de app verlaat
+function pause(){if(state!=='play')return;state='paused';holding=false;keyDir=0;keyFire=false;$('paused').hidden=false;$('resume').focus();}
+function resume(){if(state!=='paused')return;state='play';$('paused').hidden=true;last=performance.now();}
+$('pausebtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();state==='paused'?resume():pause();});
+$('resume').addEventListener('click',resume);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+
+// besturing: vinger of muis volgen, zolang je drukt schiet het schip vanzelf
+function aim(e){if(player)player.x=(e.clientX-fx)/S;}
+$('wrap').addEventListener('pointerdown',e=>{
+  if(state!=='play'||e.target.closest('.overlay,.home,.sndbtn,.pause'))return;
+  e.preventDefault();holding=true;aim(e);
+});
+$('wrap').addEventListener('pointermove',e=>{
+  if(state!=='play'||e.target.closest('.overlay'))return;
+  if(e.pointerType==='mouse'||holding)aim(e);
+});
+addEventListener('pointerup',()=>{holding=false});
+addEventListener('pointercancel',()=>{holding=false});
+addEventListener('keydown',e=>{
+  if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='paused')resume();return;}
+  if(state!=='play')return;
+  if(e.code==='ArrowLeft'||e.code==='KeyA'){keyDir=-1;e.preventDefault();}
+  if(e.code==='ArrowRight'||e.code==='KeyD'){keyDir=1;e.preventDefault();}
+  if(e.code==='Space'||e.code==='ArrowUp'){keyFire=true;e.preventDefault();}
+});
+addEventListener('keyup',e=>{
+  if((e.code==='ArrowLeft'||e.code==='KeyA')&&keyDir<0)keyDir=0;
+  if((e.code==='ArrowRight'||e.code==='KeyD')&&keyDir>0)keyDir=0;
+  if(e.code==='Space'||e.code==='ArrowUp')keyFire=false;
+});
+
+/* --- het beeld ---
+   De regels zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Elke lay-out geeft maat() (ander scherm), tik(dt) (eigen klokjes),
+   teken(t,dt) (één beeld), levens(el), en wat er bij een gebeurtenis te zien is. */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+function mooiBeeld(){
 /* --- tekenwerk: elk figuur wordt één keer in detail getekend en daarna alleen nog gekopieerd --- */
 const TAU=Math.PI*2, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
@@ -501,12 +608,31 @@ function glow(col){
     x.fillStyle=g;x.fillRect(0,0,64,64);
   }));
 }
-function light(x,y,w,h,col,a){ctx.globalAlpha=a;ctx.drawImage(glow(col),x-w/2,y-h/2,w,h);}
+/* Op hele beeldpunten en op ware grootte plakken: een half beeldpunt verschoven of geschaald kost vele keren zoveel.
+   Daarom staat elke lichtbol, tekst en gedraaide bom per maat klaar; maten lopen op met stapjes van 2 of 4 beeldpunten. */
+let K=1,E=0,F=0,recht=true;   // schaal en verschuiving van het speelveld op dit moment; recht = niet gekanteld
+let klaar={},aantal=0;
+function bewaard(sleutel,w,h,fn){
+  let c=klaar[sleutel];if(c)return c;
+  if(++aantal>700){klaar={};aantal=1;}
+  c=klaar[sleutel]=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));fn(c.getContext('2d'),c);return c;
+}
+function plak(c,x,y){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,Math.round(x*K+E),Math.round(y*K+F));ctx.setTransform(K,0,0,K,E,F);}
+const midden=(c,x,y)=>plak(c,x-c.width/2/K,y-c.height/2/K);
+const zet=(c,x,y)=>IMG.q===K?plak(c,x-c.p,y-c.p):stamp(ctx,c,x,y);
+const stapmaat=v=>{const n=v<40?2:4;return Math.max(2,Math.round(v/n)*n);};
+function light(x,y,w,h,col,a){
+  ctx.globalAlpha=a;
+  if(!recht){ctx.drawImage(glow(col),x-w/2,y-h/2,w,h);return;}
+  const b=stapmaat(w*K),d=stapmaat(h*K);
+  midden(bewaard(col+b+'x'+d,b,d,g=>g.drawImage(glow(col),0,0,b,d)),x,y);
+}
 
 // alles op maat van het scherm klaarzetten
 const POSES=5;
 let IMG=null;
 function buildSprites(){
+  klaar={};aantal=0;
   const q=Math.max(1,dpr*S);IMG={q};
   for(const [k,col] of [['inktvis','#ff6b68'],['krab','#a97bff'],['octopus','#4f9dff']]){
     IMG[k]=[];IMG[k+'ijs']=[];
@@ -560,15 +686,23 @@ function buildScales(q){
     x.fillStyle=g;x.fillRect(0,0,w,h);
   });
 }
-// een schild opnieuw tekenen, alleen nadat er een stuk af is
+// een schild opnieuw tekenen, alleen nadat er een stuk af is, en dan enkel het stukje eromheen
 function drawShield(s){
   if(!s.full){s.full=s.cells.slice();s.jit=Array.from({length:(SHW+1)*(SHH+1)*2},()=>(rnd()-.5)*1.5);}
+  let a0=0,b0=0,a1=SHW,b1=SHH;
+  const deel=s.img&&s.q===IMG.q;
+  if(deel){
+    a0=SHW;b0=SHH;a1=b1=0;
+    for(let i=0;i<s.cells.length;i++)if(s.cells[i]!==s.oud[i]){const a=i%SHW,b=(i-a)/SHW;a0=Math.min(a0,a);b0=Math.min(b0,b);a1=Math.max(a1,a+1);b1=Math.max(b1,b+1);}
+    if(a1<=a0){s.dirty=false;return;}
+  }
+  s.oud=s.cells.slice();
   const q=IMG.q,w=SHW*PX,h=SHH*PX,full=(a,b)=>a>=0&&b>=0&&a<SHW&&b<SHH&&s.full[b*SHW+a],on=(a,b)=>a>=0&&b>=0&&a<SHW&&b<SHH&&s.cells[b*SHW+a];
   // hoekpunt: binnenin wat verschoven, zodat breukranden rafelig zijn; de buitenrand blijft strak
   const pt=(a,b)=>{const i=(b*(SHW+1)+a)*2,k=full(a,b)&&full(a-1,b)&&full(a,b-1)&&full(a-1,b-1)?1:0;return[a*PX+s.jit[i]*k,b*PX+s.jit[i+1]*k];};
-  s.img=sheet(w,h,2,q,x=>{
+  const verf=x=>{
     const cells=new Path2D(),edge={licht:new Path2D(),donker:new Path2D(),schroei:new Path2D()};
-    for(let b=0;b<SHH;b++)for(let a=0;a<SHW;a++)if(on(a,b)){
+    for(let b=Math.max(0,b0-5);b<Math.min(SHH,b1+5);b++)for(let a=Math.max(0,a0-5);a<Math.min(SHW,a1+5);a++)if(on(a,b)){
       const p=[pt(a,b),pt(a+1,b),pt(a+1,b+1),pt(a,b+1)];
       cells.moveTo(...p[0]);for(let i=1;i<4;i++)cells.lineTo(...p[i]);cells.closePath();
       [[a,b-1,0,1,'licht'],[a+1,b,1,2,'donker'],[a,b+1,2,3,'donker'],[a-1,b,3,0,'licht']].forEach(([m,n,i,j,e])=>{
@@ -584,7 +718,13 @@ function drawShield(s){
     x.lineWidth=1.5;x.strokeStyle='rgba(2,16,14,.7)';x.stroke(edge.donker);
     x.lineWidth=1.5;x.strokeStyle='rgba(214,255,222,.62)';x.stroke(edge.licht);
     x.beginPath();x.moveTo(0,9);x.lineTo(9,0);x.lineTo(w-9,0);x.lineWidth=1.4;x.stroke();
-  });
+  };
+  if(!deel)s.img=sheet(w,h,2,q,x=>{x.save();verf(x);x.restore();});
+  else{
+    const x=s.img.getContext('2d'),p=v=>Math.max(0,Math.floor((v+2)*q)),l=p((a0-2)*PX),o=p((b0-2)*PX);
+    x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(l,o,p((a1+2)*PX)+1-l,p((b1+2)*PX)+1-o);x.clip();x.clearRect(0,0,s.img.width,s.img.height);
+    x.scale(q,q);x.translate(2,2);verf(x);x.restore();
+  }
   s.dirty=false;s.q=q;
 }
 
@@ -684,89 +824,6 @@ function buildScene(){
 // een schip per leven
 const lifeImg=sheet(26,20,1,3,x=>{x.translate(13,3.5);ART.schip(x);}).toDataURL();
 
-// kans per soort (samen 1)
-const DROP_KANS=[['drie',.2],['snel',.2],['door',.14],['schild',.13],['ijs',.11],['bom',.1],['herstel',.07],['leven',.05]];
-function maybeDrop(a){
-  if(rnd()>=0.08)return;
-  let q=rnd(),type='drie';
-  for(const [k,p] of DROP_KANS){if(q<p){type=k;break;}q-=p;}
-  drops.push({x:a.x+a.w/2,y:a.y+a.h,type});
-}
-function killAlien(a){
-  a.alive=false;addScore(a.pts);boom(a.x+a.w/2,a.y+a.h/2,a.col);beep(220,0.12,'sawtooth',0.05);maybeDrop(a);
-}
-function catchDrop(d){
-  beep(880,0.12,'sine',0.1);addScore(25);
-  if(d.type==='drie')spreadT=8;
-  else if(d.type==='snel')rapidT=8;
-  else if(d.type==='schild')bubble=true;
-  else if(d.type==='herstel')shields=makeShields();
-  else if(d.type==='door')pierceT=8;
-  else if(d.type==='ijs')freezeT=6;
-  else if(d.type==='bom'){  // de onderste rij ontploft
-    const live=aliens.filter(a=>a.alive);
-    if(live.length){const low=Math.max(...live.map(a=>a.r));for(const a of live)if(a.r===low)killAlien(a);}
-    beep(70,0.5,'sawtooth',0.1);
-  }
-  else{lives=Math.min(lives+1,5);showLives();}
-  parts.push({k:'golf',x:player.x,y:player.y+7,vx:0,vy:0,t:.4,life:.4,col:DROP[d.type][0],r:34});
-  flash={text:DROP[d.type][2],col:DROP[d.type][0],x:player.x,t:1.2};
-}
-
-function playerHit(){
-  // schild-bel vangt één treffer op
-  if(bubble){bubble=false;boom(player.x,player.y+4,'#4fd1c5',16);beep(330,0.15,'triangle',0.08);return;}
-  lives--;showLives();boom(player.x,player.y+6,'#7bd88f',28);shake=.32;beep(110,0.4,'sawtooth',0.08);
-  bombs=[];deadT=1.2;
-  if(lives<=0)end(false);
-}
-
-function end(){
-  state='over';
-  const rec=score>best;
-  if(rec){best=score;try{localStorage.setItem('invasie-best',best)}catch(e){}}
-  $('bestline').textContent='Record '+best;
-  $('final').textContent=score;
-  $('overmsg').textContent=(score===1?'punt':'punten')+' · golf '+wave+(rec&&score>0?' · nieuw record!':'');
-  setTimeout(()=>{$('over').hidden=false;$('again').focus();},900);
-}
-
-function start(){$('start').hidden=true;$('over').hidden=true;reset();state='play';beep(520,0.08,'triangle',0.08);}
-$('go').addEventListener('click',start);
-$('again').addEventListener('click',start);
-
-// pauze: knop rechtsboven, toets P of Escape, en vanzelf als je de app verlaat
-function pause(){if(state!=='play')return;state='paused';holding=false;keyDir=0;keyFire=false;$('paused').hidden=false;$('resume').focus();}
-function resume(){if(state!=='paused')return;state='play';$('paused').hidden=true;last=performance.now();}
-$('pausebtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();state==='paused'?resume():pause();});
-$('resume').addEventListener('click',resume);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-
-// besturing: vinger of muis volgen, zolang je drukt schiet het schip vanzelf
-function aim(e){if(player)player.x=(e.clientX-fx)/S;}
-$('wrap').addEventListener('pointerdown',e=>{
-  if(state!=='play'||e.target.closest('.overlay,.home,.sndbtn,.pause'))return;
-  e.preventDefault();holding=true;aim(e);
-});
-$('wrap').addEventListener('pointermove',e=>{
-  if(state!=='play'||e.target.closest('.overlay'))return;
-  if(e.pointerType==='mouse'||holding)aim(e);
-});
-addEventListener('pointerup',()=>{holding=false});
-addEventListener('pointercancel',()=>{holding=false});
-addEventListener('keydown',e=>{
-  if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='paused')resume();return;}
-  if(state!=='play')return;
-  if(e.code==='ArrowLeft'||e.code==='KeyA'){keyDir=-1;e.preventDefault();}
-  if(e.code==='ArrowRight'||e.code==='KeyD'){keyDir=1;e.preventDefault();}
-  if(e.code==='Space'||e.code==='ArrowUp'){keyFire=true;e.preventDefault();}
-});
-addEventListener('keyup',e=>{
-  if((e.code==='ArrowLeft'||e.code==='KeyA')&&keyDir<0)keyDir=0;
-  if((e.code==='ArrowRight'||e.code==='KeyD')&&keyDir>0)keyDir=0;
-  if(e.code==='Space'||e.code==='ArrowUp')keyFire=false;
-});
-
 /* --- effecten: flits, schokgolf, vonken, brokken en rook --- */
 const add=p=>{if(parts.length<320){p.life=p.t;parts.push(p);}};
 function sparks(x,y,col,n,v=180){
@@ -807,9 +864,14 @@ function drawParts(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
 // tekst met donkere rand, leesbaar op elke achtergrond
+let letters=0;
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{letters=1;});   // het lettertype komt soms later binnen
 function label(txt,x,y,font,col){
-  ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-  ctx.strokeStyle='rgba(5,7,14,.85)';ctx.lineWidth=5;ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);
+  let w=0;const sleutel=[txt,font,col,letters].join('|');
+  if(!klaar[sleutel]){ctx.font=font;w=Math.ceil(ctx.measureText(txt).width)+16;}
+  midden(bewaard(sleutel,w*K,parseInt(font.split(' ')[1])*1.8*K+12*K,(g,c)=>{
+    g.scale(K,K);g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const a=c.width/2/K,b=c.height/2/K;
+    g.strokeStyle='rgba(5,7,14,.85)';g.lineWidth=5;g.strokeText(txt,a,b);g.fillStyle=col;g.fillText(txt,a,b);}),x,y);
 }
 function drawShip(dt){
   const x=player.x,y=player.y;
@@ -817,28 +879,32 @@ function drawShip(dt){
   const v=dt>0?clamp((x-lastX)/dt/420,-1,1):0;lastX=x;if(dt>0)tilt+=(v-tilt)*Math.min(1,dt*12);
   const a=deadT<=0?1:state==='over'?0:deadT>.85?0:pulse(.25,.8,16);
   if(!a)return;
-  ctx.save();ctx.translate(x,y+8);if(!calm){ctx.rotate(tilt*.16);ctx.scale(1-Math.abs(tilt)*.1,1);}
+  // hangt het schip recht, dan kan het gewoon geplakt worden
+  recht=calm||Math.abs(tilt)<.02;
+  const ox=recht?x:0,oy=recht?y+8:0;
+  ctx.save();if(!recht){ctx.translate(x,y+8);ctx.rotate(tilt*.16);ctx.scale(1-Math.abs(tilt)*.1,1);}
   ctx.globalCompositeOperation='lighter';
   for(const e of [-5.8,5.8]){   // motorgloed
     const f=calm?1:.82+.18*Math.sin(clock*47+e)+.12*Math.sin(clock*83);
-    light(e,11,9,22*f,'#3aa0ff',a*.9);light(e,9.6,4.5,11*f,'#bfe9ff',a);
+    light(ox+e,oy+11,9,22*f,'#3aa0ff',a*.9);light(ox+e,oy+9.6,4.5,11*f,'#bfe9ff',a);
   }
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;
-  stamp(ctx,IMG.schip,-player.w/2,-8);
-  if(muzzle>0){ctx.globalCompositeOperation='lighter';light(0,-12,20,20,pierceT>0?'#b07bff':'#6dffa6',muzzle/.08);}
-  ctx.restore();
-  if(bubble&&deadT<=0){ctx.globalAlpha=pulse(.65,1,6);stamp(ctx,IMG.bel,x-22,y-8);ctx.globalAlpha=1;}
+  if(recht)zet(IMG.schip,x-player.w/2,y);else stamp(ctx,IMG.schip,-player.w/2,-8);
+  if(muzzle>0){ctx.globalCompositeOperation='lighter';light(ox,oy-12,20,20,pierceT>0?'#b07bff':'#6dffa6',muzzle/.08);}
+  ctx.restore();recht=true;
+  if(bubble&&deadT<=0){ctx.globalAlpha=pulse(.65,1,6);zet(IMG.bel,x-22,y-8);ctx.globalAlpha=1;}
 }
 function drawTimers(){
   const on=[['ijs',freezeT,6],['drie',spreadT,8],['snel',rapidT,8],['door',pierceT,8]].filter(q=>q[1]>0);
   let x=FW/2-on.length*38+4;
   for(const [k,v,m] of on){
     const c=IMG['cap'+k];ctx.fillStyle='rgba(5,8,18,.82)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-3,FH-15,72,14,7):ctx.rect(x-3,FH-15,72,14);ctx.fill();
-    ctx.drawImage(c,x-1,FH-13.6,22,22*c.h/c.w);
+    plak(bewaard('klein'+k,22*K,22*c.h/c.w*K,(g,d)=>g.drawImage(c,0,0,d.width,d.height)),x-1,FH-13.6);
     ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x+25,FH-10,38,4);ctx.fillStyle=DROP[k][0];ctx.fillRect(x+25,FH-10,38*Math.min(1,v/m),4);x+=76;
   }
 }
-function draw(dt){
+function teken(t,dt){
+  if(state==='paused')dt=0;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   // langzaam voorbijtrekkend sterrenstof boven de horizon
   ctx.fillStyle='#dbe6ff';
@@ -849,39 +915,40 @@ function draw(dt){
   }
   ctx.globalAlpha=1;
   const s=shake>0&&!calm?shake*14:0;
-  ctx.setTransform(dpr*S,0,0,dpr*S,dpr*(fx+Math.sin(clock*71)*s),dpr*(fy+Math.cos(clock*83)*s));
+  K=dpr*S;E=dpr*(fx+Math.sin(clock*71)*s);F=dpr*(fy+Math.cos(clock*83)*s);ctx.setTransform(K,0,0,K,E,F);
   if(!player)return;
 
-  for(const h of shields){if(!h.img||h.dirty||h.q!==IMG.q)drawShield(h);stamp(ctx,h.img,h.x,h.y);}
+  for(const h of shields){if(!h.img||h.dirty||h.q!==IMG.q)drawShield(h);zet(h.img,h.x,h.y);}
 
   // aliens glijden met een kort rukje naar hun volgende plek; bij een nieuwe golf komen ze van boven aanvliegen
   const n=aliens.reduce((v,a)=>v+a.alive,0),tick=(0.04+0.5*n/aliens.length)/(1+(wave-1)*0.12);
   const e=calm?1:ease(stepT/Math.min(.13,tick*.8)),intro=calm||state==='start'?1:ease((1.6-banner)/.55);
   const ox=-lastStep[0]*(1-e),oy=-lastStep[1]*(1-e)-(1-intro)*46,pose=Math.round((frame?e:1-e)*(POSES-1)),ice=freezeT>0?'ijs':'';
   ctx.globalAlpha=intro;
-  for(const a of aliens)if(a.alive)stamp(ctx,IMG[a.kind+ice][pose],a.x+ox,a.y+oy);
+  for(const a of aliens)if(a.alive)zet(IMG[a.kind+ice][pose],a.x+ox,a.y+oy);
   ctx.globalAlpha=1;
   if(ufo){
     const x=ufo.x+SP.ufo.w/2,y=ufo.y;
     ctx.globalCompositeOperation='lighter';light(x,y+15,30,20,'#ff7a5c',pulse(.35,.65,9));ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-    stamp(ctx,IMG.ufo,ufo.x,y);
+    zet(IMG.ufo,ufo.x,y);
     ctx.globalCompositeOperation='lighter';
     for(let i=-2;i<=2;i++)light(x+i*5.4,y+9.7-Math.abs(i)*.32,6.5,6.5,i&1?'#ffd76a':'#ff5a4f',calm||(Math.floor(clock*8)+i+2)%3===0?1:.4);
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   }
 
   drawShip(dt);
-  const shot=pierceT>0?IMG.schotdoor:IMG.schot;
+  const soort=pierceT>0?'schotdoor':'schot';
   for(const b of shots){
-    if(b.vx){ctx.save();ctx.translate(b.x,b.y+4);ctx.rotate(Math.atan2(b.vx,560));ctx.drawImage(shot,-6,-11,12,22);ctx.restore();}
-    else ctx.drawImage(shot,b.x-6,b.y-7,12,22);
+    if(b.vx)midden(bewaard(soort+(b.vx>0),24*K,24*K,(g,c)=>{g.setTransform(K,0,0,K,c.width/2,c.height/2);g.rotate(Math.atan2(b.vx,560));g.drawImage(IMG[soort],-6,-11,12,22);}),b.x,b.y+4);
+    else zet(IMG[soort],b.x-6,b.y-7);
   }
   for(const b of bombs){   // kronkelende gifstraal: draait om zijn as
-    const z=calm?1:Math.cos(b.t*14);ctx.save();ctx.translate(b.x,b.y+5);ctx.scale(Math.abs(z)<.55?(z<0?-.55:.55):z,1);ctx.drawImage(IMG.bom,-8,-10,16,20);ctx.restore();
+    const z=calm?1:Math.cos(b.t*14),n=Math.round((Math.abs(z)<.55?(z<0?-.55:.55):z)*16);
+    midden(bewaard('bom'+n,16*K,20*K,(g,c)=>{g.setTransform(K*n/16,0,0,K,c.width/2,c.height/2);g.drawImage(IMG.bom,-8,-10,16,20);}),b.x,b.y+5);
   }
   for(const d of drops){
     ctx.globalCompositeOperation='lighter';light(d.x,d.y,50,34,DROP[d.type][0],pulse(.3,.55,7));ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-    stamp(ctx,IMG['cap'+d.type],d.x-14,d.y-7);
+    zet(IMG['cap'+d.type],d.x-14,d.y-7);
   }
   drawParts();
   drawTimers();
@@ -907,42 +974,155 @@ function draw(dt){
   on('octopus','#4f9dff',38,44,2.3,-.14,.1);on('krab','#a97bff',221,46,2.25,.14,1);on('inktvis','#ff6b68',82,24,1.55,-.1,1);on('ufo',0,172,17,1.15,.12,0);on('schip',0,128,54,2.1,0,0);
 })();
 
-let last=performance.now();
+let maten='';
+return{teken,capSheet,figure,
+  maat(){
+    cv.width=W*dpr;cv.height=H*dpr;
+    // decor en figuren alleen opnieuw tekenen als de maat echt anders is
+    const nu=[W,H,dpr,S,fy].join();if(nu!==maten){maten=nu;buildSprites();buildScene();}
+  },
+  tik(dt){clock+=dt;shake=Math.max(0,shake-dt);muzzle-=dt;},
+  levens(el){el.innerHTML=('<img alt="" src="'+lifeImg+'">').repeat(lives);},
+  stapje(x,y){lastStep=[x,y];},vuur(){muzzle=.08;},knal:boom,
+  geraakt(x,y){boom(x,y,'#7bd88f',28);shake=.32;},
+  schaaf(x,y){if(rnd()<.15)crumble(x,y,1);},brokkel(x,y){crumble(x,y,9,true);},
+  ketsen(x,y){sparks(x,y,'#ffd9a0',6,110);},
+  vangst(col){parts.push({k:'golf',x:player.x,y:player.y+7,vx:0,vy:0,t:.4,life:.4,col,r:34});}};
+}
+
+/* --- licht (klassieke modus): vlakke figuurtjes uit het raster, geen texturen --- */
+function lichtBeeld(){
+const vorm=rows=>{const p=new Path2D();rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]==='#')p.rect(x*PX,y*PX,PX,PX);});return p;};
+for(const k in SPR)SP[k].frames=SPR[k].map(vorm);
+function sprite(c,k,f,x,y,col){c.save();c.translate(Math.round(x),Math.round(y));c.fillStyle=col;c.fill(SP[k].frames[f%SP[k].frames.length]);c.restore();}
+const cel=(c,s,i)=>c.fillRect(s.x+(i%SHW)*PX,s.y+Math.floor(i/SHW)*PX,PX,PX);
+/* Veld, aliens en schilden staan op een eigen doek; dat wordt alleen hertekend als er iets verschuift of stukgaat.
+   Het doek is niet groter dan nodig: eromheen heeft de pagina dezelfde kleur. */
+const achter=document.createElement('canvas'),ag=achter.getContext('2d',{alpha:false});
+let E=0,F=0,rij=null,muur=null,was='';
+function maat(){
+  const m=48*S,x=Math.max(0,Math.floor(fx-m)),y=Math.max(0,Math.floor(fy-m)),b=Math.min(W,Math.ceil(fx+FW*S+m))-x,h=Math.min(H,Math.ceil(fy+FH*S+m))-y;
+  cv.width=achter.width=b*dpr;cv.height=achter.height=h*dpr;E=dpr*(fx-x);F=dpr*(fy-y);rij=null;
+  cv.style.left=x+'px';cv.style.top=y+'px';cv.style.width=b+'px';cv.style.height=h+'px';
+}
+function muurtje(s){ag.fillStyle='#7bd88f';for(let i=0;i<s.cells.length;i++)if(s.cells[i])cel(ag,s,i);s.dirty=false;}
+function vast(){
+  let n=0,som=0,laag=0;for(const a of aliens)if(a.alive){n++;som+=a.x+a.y*1000;if(a.y+a.h>laag)laag=a.y+a.h;}
+  const nu=n+' '+som+' '+frame+(freezeT>0);
+  if(rij!==aliens||muur!==shields||was!==nu||laag>SHY-4&&shields.some(s=>s.dirty)){
+    rij=aliens;muur=shields;was=nu;
+    ag.setTransform(1,0,0,1,0,0);ag.fillStyle='#141a2e';ag.fillRect(0,0,achter.width,achter.height);
+    ag.setTransform(dpr*S,0,0,dpr*S,E,F);
+    ag.fillStyle='#0b0f1d';ag.fillRect(0,0,FW,FH);
+    ag.strokeStyle='#2f3860';ag.lineWidth=2/S;ag.strokeRect(0,0,FW,FH);
+    for(const a of aliens)if(a.alive)sprite(ag,a.kind,frame,a.x,a.y,freezeT>0?'#a8e6ff':a.col);
+    for(const s of shields)muurtje(s);
+  }else for(const s of shields)if(s.dirty){ag.fillStyle='#0b0f1d';ag.fillRect(s.x-2,s.y-2,SHW*PX+4,SHH*PX+4);muurtje(s);}
+}
+// sterretjes zweven achter alles door: wat er vlak voor staat, komt er weer bovenop
+function sterren(t){
+  for(let i=0;i<40;i++){
+    const x=(i*97)%FW,y=(i*157+(t/60)*(1+i%3))%FH;
+    ctx.fillStyle='rgba(244,240,230,0.25)';ctx.fillRect(x,y,1.5,1.5);
+    if(y>SHY-2&&y<SHY+SHH*PX){
+      ctx.fillStyle='#7bd88f';
+      for(const s of shields){const a=Math.floor((x-s.x)/PX),b=Math.floor((y-s.y)/PX);
+        for(let q=b;q<b+2;q++)for(let p=a;p<a+2;p++)if(p>=0&&q>=0&&p<SHW&&q<SHH&&s.cells[q*SHW+p])cel(ctx,s,q*SHW+p);}
+    }
+    for(const a of aliens)if(a.alive&&x+1.5>a.x&&x<a.x+a.w&&y+1.5>a.y&&y<a.y+a.h){
+      ctx.save();ctx.beginPath();ctx.rect(x,y,1.5,1.5);ctx.clip();sprite(ctx,a.kind,frame,a.x,a.y,freezeT>0?'#a8e6ff':a.col);ctx.restore();
+    }
+  }
+}
+function teken(t){
+  if(!player)return;
+  vast();
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(achter,0,0);
+  ctx.setTransform(dpr*S,0,0,dpr*S,E,F);
+  sterren(t);
+  if(ufo)sprite(ctx,'ufo',0,ufo.x,ufo.y,'#ff7a7a');
+  if(deadT<=0||Math.floor(deadT*10)%2)sprite(ctx,'schip',0,player.x-player.w/2,player.y,'#7bd88f');
+  ctx.fillStyle='#7bd88f';ctx.fillRect(0,FH-14,FW,2);
+  ctx.fillStyle=pierceT>0?'#b48cff':'#f4f0e6';
+  for(const s of shots)ctx.fillRect(s.x-1,s.y,pierceT>0?3:2,8);
+  ctx.font='600 11px Outfit, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const d of drops){
+    const [col,ch]=DROP[d.type];
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(d.x-14,d.y-7,28,14,7):ctx.rect(d.x-14,d.y-7,28,14);ctx.fill();
+    ctx.fillStyle='#0b0f1d';ctx.fillText(ch,d.x,d.y+0.5);
+  }
+  if(bubble&&deadT<=0){
+    ctx.strokeStyle='rgba(79,209,197,'+(0.55+Math.sin(t/150)*0.25)+')';ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(player.x,player.y+7,player.w/2+8,14,0,0,Math.PI*2);ctx.stroke();
+  }
+  // balkjes die aftellen
+  if(spreadT>0){ctx.fillStyle='#6cb6ff';ctx.fillRect(FW/2-40,FH-10,80*Math.min(1,spreadT/8),3);}
+  if(rapidT>0){ctx.fillStyle='#ffe066';ctx.fillRect(FW/2-40,FH-5,80*Math.min(1,rapidT/8),3);}
+  if(pierceT>0){ctx.fillStyle='#b48cff';ctx.fillRect(FW/2+46,FH-10,40*Math.min(1,pierceT/8),3);}
+  if(freezeT>0){ctx.fillStyle='#a8e6ff';ctx.fillRect(FW/2-86,FH-10,40*Math.min(1,freezeT/6),3);}
+  if(flash){
+    ctx.globalAlpha=Math.min(1,flash.t*2);ctx.fillStyle=flash.col;ctx.font='400 16px Bungee, Impact, sans-serif';
+    ctx.fillText(flash.text,clamp(flash.x,80,FW-80),player.y-26-(1.2-flash.t)*30);ctx.globalAlpha=1;
+  }
+  ctx.fillStyle='#ffb347';
+  for(const b of bombs){const z=Math.floor(b.t*12)%2?1:-1;ctx.fillRect(b.x-1,b.y,2,3);ctx.fillRect(b.x-1+z,b.y+3,2,3);ctx.fillRect(b.x-1,b.y+6,2,3);}
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const p of parts){
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.t*2));
+    if(p.text){ctx.fillStyle='#ff7a7a';ctx.font='400 14px Bungee, Impact, sans-serif';ctx.fillText(p.text,p.x,p.y);}
+    else{ctx.fillStyle=p.col;ctx.fillRect(p.x-1.5,p.y-1.5,3,3);}
+  }
+  ctx.globalAlpha=1;
+  if(banner>0&&state==='play'){
+    ctx.globalAlpha=Math.min(1,banner*2);ctx.fillStyle='#f4f0e6';ctx.font='400 36px Bungee, Impact, sans-serif';
+    ctx.fillText('Golf '+wave,FW/2,FH*0.5);
+    ctx.fillStyle='#9097b5';ctx.font='400 15px Outfit, system-ui, sans-serif';ctx.fillText(formName,FW/2,FH*0.5+32);ctx.globalAlpha=1;
+  }
+}
+const niets=()=>{};
+function knal(x,y,col,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(rnd()-0.5)*180,vy:(rnd()-0.5)*180,t:0.5,col});}
+return{maat,teken,knal,tik:niets,stapje:niets,vuur:niets,schaaf:niets,brokkel:niets,ketsen:niets,vangst:niets,
+  levens(el){el.textContent='▲'.repeat(lives);},geraakt(x,y){knal(x,y,'#7bd88f',24);}};
+}
+
+let last=performance.now(),telling=0;
 function loop(t){
   const dt=Math.min((t-last)/1000,0.033);last=t;
   if(state==='play')update(dt);
-  if(state!=='paused'){clock+=dt;shake=Math.max(0,shake-dt);muzzle-=dt;   // bij pauze blijven ook de vonkjes stilstaan
+  if(state!=='paused'){beeld.tik(dt);   // bij pauze blijven ook de vonkjes stilstaan
     for(const p of parts){p.x+=p.vx*dt;p.vy+=(p.g||0)*dt;p.y+=p.vy*dt;p.t-=dt;if(p.va)p.a+=p.va*dt;}
     parts=(parts||[]).filter(p=>p.t>0);
   }
-  draw(state==='paused'?0:dt);
+  if(!(++telling%20)&&!maatKlopt())resize();
+  beeld.teken(t,dt);
   requestAnimationFrame(loop);
 }
 resize();reset();state='start';requestAnimationFrame(loop);
 // ook als je midden in een potje stopt, telt je score voor het record
 SITE_RECORD(()=>state!=='start'&&state!=='over'&&['invasie-best',score]);
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js alien-invasie
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js alien-invasie, en met --klassiek voor licht
+const gids=licht?'klassiek/':'';
 SITE_HELP([
   ['De bedoeling'],
-  ['spel','Vliegen en schieten','Houd je vinger op het scherm. Je schip volgt je vinger en schiet vanzelf. Zijn alle aliens weg, dan begint de volgende golf.','breed'],
-  ['schuilen','De groene muurtjes','Hier kun je achter schuilen. Ze brokkelen af als ze geraakt worden, ook door je eigen schoten.'],
+  [gids+'spel','Vliegen en schieten','Houd je vinger op het scherm. Je schip volgt je vinger en schiet vanzelf. Zijn alle aliens weg, dan begint de volgende golf.','breed'],
+  [gids+'schuilen','De groene muurtjes','Hier kun je achter schuilen. Ze brokkelen af als ze geraakt worden, ook door je eigen schoten.'],
   ['','Je levens','Je begint met 3 levens. Komen de aliens tot bij jou, dan is het meteen gedaan. Hoe minder aliens er nog zijn, hoe sneller ze gaan. Bij elke 2000 punten krijg je een leven bij, tot je er 5 hebt.'],
   ['','Bommen','Je kunt de bommen van de aliens ook uit de lucht schieten.'],
   ['Punten'],
-  ['rood','30 punten','De rode inktvis.'],
-  ['paars','20 punten','De paarse krab.'],
-  ['blauw','10 punten','De blauwe octopus.'],
-  ['ufo','50 tot 300 punten','De ufo vliegt soms bovenaan voorbij. Raak hem snel!'],
+  [gids+'rood','30 punten','De rode inktvis.'],
+  [gids+'paars','20 punten','De paarse krab.'],
+  [gids+'blauw','10 punten','De blauwe octopus.'],
+  [gids+'ufo','50 tot 300 punten','De ufo vliegt soms bovenaan voorbij. Raak hem snel!'],
   ['Capsules'],
   ['','Vang ze op','Een geraakte alien laat soms een capsule vallen. Vlieg ertegen om ze te pakken.'],
-  ['c-drie','Driedubbel','Je schiet 8 seconden lang drie schoten tegelijk.'],
-  ['c-snel','Snelvuur','Je schiet 8 seconden lang veel sneller.'],
-  ['c-door','Doorboor','Je schoten gaan 8 seconden lang dwars door de aliens heen.'],
-  ['c-schild','Schild','Vangt één treffer voor je op.'],
-  ['c-ijs','Bevriezen','De aliens staan 6 seconden stil.'],
-  ['c-bom','Bom','Blaast de onderste rij aliens weg.'],
-  ['c-herstel','Herstel','Maakt de groene muurtjes weer heel.'],
-  ['c-leven','Leven','Een leven erbij.'],
+  [gids+'c-drie','Driedubbel','Je schiet 8 seconden lang drie schoten tegelijk.'],
+  [gids+'c-snel','Snelvuur','Je schiet 8 seconden lang veel sneller.'],
+  [gids+'c-door','Doorboor','Je schoten gaan 8 seconden lang dwars door de aliens heen.'],
+  [gids+'c-schild','Schild','Vangt één treffer voor je op.'],
+  [gids+'c-ijs','Bevriezen','De aliens staan 6 seconden stil.'],
+  [gids+'c-bom','Bom','Blaast de onderste rij aliens weg.'],
+  [gids+'c-herstel','Herstel','Maakt de groene muurtjes weer heel.'],
+  [gids+'c-leven','Leven','Een leven erbij.'],
   ['Op de computer'],
   ['','Toetsen','Pijltjes om te vliegen, spatie om te schieten, P om te pauzeren.'],
 ]);

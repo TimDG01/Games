@@ -63,7 +63,7 @@ module.exports={
     await wacht(200);await veld('spel',0,270,400,310,840);
     await veld('schuilen',40,440,140,140);
     const los=(naam,k,col)=>teken(naam,([k,col])=>{const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d');const q=g.createLinearGradient(0,0,0,216);q.addColorStop(0,'#1b2650');q.addColorStop(1,'#0a0f22');g.fillStyle=q;g.fillRect(0,0,216,216);
-      const f=col===undefined?capSheet(k,6):figure(k,col,0,6),z=Math.min(190/f.width,190/f.height);g.drawImage(f,108-f.width*z/2,108-f.height*z/2,f.width*z,f.height*z);return c.toDataURL('image/webp',.88);},[k,col]);
+      const f=col===undefined?(window.capSheet||beeld.capSheet)(k,6):(window.figure||beeld.figure)(k,col,0,6),z=Math.min(190/f.width,190/f.height);g.drawImage(f,108-f.width*z/2,108-f.height*z/2,f.width*z,f.height*z);return c.toDataURL('image/webp',.88);},[k,col]);
     await los('rood','inktvis','#ff6b68');await los('paars','krab','#a97bff');await los('blauw','octopus','#4f9dff');await los('ufo','ufo',0);
     for(const k of['drie','snel','door','schild','ijs','bom','herstel','leven'])await los('c-'+k,k);
   },
