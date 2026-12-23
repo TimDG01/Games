@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.25"></script>
+<script src="../../version.js?v=13.26"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1016,7 +1016,7 @@ function feest_(d=new Date()){
   return null;
 }
 /* ---------- viering na een level ----------
-   Rond een feest (feest_()) komt er iets passends in plaats van confetti: SHOW zegt per feest wat. nacht = vanaf wanneer, nachtTot = tot wanneer,
+   Rond een feest (feest_()) komt er na elk tiende level iets passends in plaats van confetti: SHOW zegt per feest wat. nacht = vanaf wanneer, nachtTot = tot wanneer,
    deel = de losse stukken. Alles rekent zijn plaats uit de tijd. Het venster "Level klaar" komt na showTijd(); tikken slaat het over.
    Een vonk rekent zijn plaats uit de tijd: weerstand remt hem af, daarna valt hij. */
 let vuur=[],deel=[],nacht=0,nachtTot=0,donker_=[4,6,30,.66];   // vuur = pijlen en hun vonken, donker_ = hoe het donker wordt
@@ -1097,8 +1097,7 @@ const VIER={
     dwarrel(42,4200,i=>{const m=[9,13,20][i%3];return[prent('vlok',m,sneeuwvlok),m];});
     for(let i=0;i<n+1;i++){const m=e*.13;hang(180+i*110,W*i/n,H*(.2+.3*((i*.618)%1)),m,prent('kbal'+K[(i+3)%7]+(i+1)%4,m,g=>FEESTFIG.kerstbal[1](g,K[(i+3)%7],(i+1)%4)),.6);}
     for(let i=0;i<n;i++){const m=e*[.29,.24,.32,.25,.28][i%5]*(Z.lig?.82:1);hang(80+[2,0,3,1,4][i%5]*150+Math.floor(i/5)*90,W*(i+.5)/n,H*hoog[i],m,prent('kbal'+K[i%7]+i%4,m,g=>FEESTFIG.kerstbal[1](g,K[i%7],i%4)));}
-    slinger();const E=1319,G=1568,C=1047,D=1175;const lied=[[0,E],[1,E],[2,E],[4,E],[5,E],[6,E],[8,E],[9,G],[10,C],[11.500,D],[12,E]];
-    wijs(S.n%10?lied.slice(0,6):lied,.19);   // het hele wijsje alleen na elk tiende level, anders wordt het snel veel
+    slinger();const E=1319,G=1568,C=1047,D=1175;wijs([[0,E],[1,E],[2,E],[4,E],[5,E],[6,E],[8,E],[9,G],[10,C],[11.500,D],[12,E]],.19);
   },
   pompoen(){ // pompoenen springen op, spookjes stijgen, vleermuizen vliegen
     donker_=[26,8,44,.7];nachtTot=nacht+7600;const e=Math.min(W,H*(Z.lig?1.100:.62));
@@ -1142,7 +1141,7 @@ const VIER={
     wijs([[0,784],[1,784],[2,880],[3,880],[4,784],[6,1047],[7,1047],[8,1175],[9,1175],[10,1047]],.17,.09);
   },
   vuurpijl:vuurpijlen};
-const showNu=()=>rustig.matches?null:VIER[(feest_()||[])[0]];
+const showNu=()=>rustig.matches||S.n%10?null:VIER[(feest_()||[])[0]];
 const showTijd=()=>{const f=showNu();return!f?800:f===vuurpijlen?4100:3000;};
 function vier(){const f=showNu();vuur=[];deel=[];nacht=nu();f();}
 /* ---------- wat bewaard blijft ---------- */
