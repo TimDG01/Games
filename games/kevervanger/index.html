@@ -151,7 +151,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.88"></script>
+<script src="../../version.js?v=13.89"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -867,31 +867,38 @@ function maakVast(basis,l=0,b=0,w=cv.width,h=cv.height){
 }
 const punt=v=>Math.round(v*TEGEL*dpr);
 const blok=(doek,[l,b,w,h])=>ctx.drawImage(doek,l,b,w,h,l,b,w,h);
+let beurtS=0;
 // zet het stilstaande beeld terug op alle gemerkte plekken; de sterren fonkelen, dus die vakjes gaan elk beeld opnieuw
+let vlak=null;   // klassiek: vakjes die helemaal egaal donker zijn; daar volstaat een effen vlak in plaats van een stuk van het beeld
+const LEEG='#070a16';
 function herstel(basis,t){
   const stukken=[], open=new Map(), nu=[];
   if(vuilWas)for(let y=0;y<=TY;y++){
     const rij=new Set();
     if(y<TY)for(let x=0;x<TX;x++){
       if(!vuil[y*TX+x]&&!vuilWas[y*TX+x])continue;
-      const van=x;while(x<TX&&(vuil[y*TX+x]||vuilWas[y*TX+x]))x++;
-      const k=van*1000+x;rij.add(k);if(!open.has(k))open.set(k,y);
+      const van=x,e=vlak?vlak[y*TX+x]:0;while(x<TX&&(vuil[y*TX+x]||vuilWas[y*TX+x])&&(!vlak||vlak[y*TX+x]===e))x++;
+      const k=e*1e6+van*1000+x;x--;rij.add(k);if(!open.has(k))open.set(k,y);
     }
     // een strook die hieronder niet even breed doorloopt, is af
     for(const [k,y0] of [...open])if(!rij.has(k)){
-      const l=punt(Math.floor(k/1000)),b=punt(y0);stukken.push([l,b,Math.min(cv.width,punt(k%1000))-l,Math.min(cv.height,punt(y))-b]);open.delete(k);
+      const l=punt(Math.floor(k%1e6/1000)),b=punt(y0);stukken.push([l,b,Math.min(cv.width,punt(k%1000))-l,Math.min(cv.height,punt(y))-b,k>=1e6]);open.delete(k);
     }
   }else stukken.push([0,0,cv.width,cv.height]);
-  for(const gr of groepen){
-    const stand=gr.sterren.reduce((a,s)=>a*64+Math.round(22*Math.sin(t/700+s.p)),0);
-    if(vuilWas&&gr.stand===stand&&!gr.tegels.some(i=>vuil[i]||vuilWas[i]))continue;
+  beurtS=(beurtS+1)%4;
+  groepen.forEach((gr,k)=>{
+    // klassiek: elke ster krijgt om de vier beelden een nieuwe helderheid; het fonkelen gaat zo traag dat je dat niet ziet
+    if(!licht||!vuilWas||gr.t===undefined||k%4===beurtS)gr.t=t;
+    const stand=gr.sterren.reduce((a,s)=>a*64+Math.round(22*Math.sin(gr.t/700+s.p)),0);
+    if(vuilWas&&gr.stand===stand&&!gr.tegels.some(i=>vuil[i]||vuilWas[i]))return;
     gr.stand=stand;nu.push(gr);
-  }
+  });
   ctx.setTransform(1,0,0,1,0,0);
-  for(const r of stukken)blok(vast,r);
-  for(const gr of nu)for(const r of gr.stukken)blok(gr.vrij?vast:basis,r);
+  ctx.fillStyle=LEEG;
+  for(const r of stukken)r[4]?ctx.fillRect(r[0],r[1],r[2],r[3]):blok(vast,r);
+  for(const gr of nu)for(const r of gr.stukken)gr.vlak?ctx.fillRect(r[0],r[1],r[2],r[3]):blok(gr.vrij?vast:basis,r);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  for(const gr of nu)sterren(gr.sterren,t);
+  for(const gr of nu)sterren(gr.sterren,gr.t);
   ctx.setTransform(1,0,0,1,0,0);
   for(const gr of nu)if(!gr.vrij)for(const r of gr.stukken)blok(layer,r);
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -922,7 +929,17 @@ const basis=document.createElement('canvas');
 function grond(c,dx=0,dy=0){
   c.setTransform(dpr,0,0,dpr,0,0);
   c.fillStyle='#141a2e';c.fillRect(0,0,W,H);c.translate(dx,dy);
-  c.fillStyle='#070a16';c.fillRect(X(0),Y(0),X(cols)-X(0),Y(rows)-Y(0));
+  c.fillStyle=LEEG;c.fillRect(X(0),Y(0),X(cols)-X(0),Y(rows)-Y(0));
+}
+function zoekVlak(){
+  vlak=new Uint8Array(TX*TY);
+  for(let y=0;y<TY;y++)for(let x=0;x<TX;x++){
+    const u0=Math.floor((x*TEGEL-1-fx)/cell),u1=Math.floor((x*TEGEL+TEGEL+1-fx)/cell),v0=Math.floor((y*TEGEL-1-fy)/cell),v1=Math.floor((y*TEGEL+TEGEL+1-fy)/cell);
+    let e=u0>=0&&v0>=0&&u1<cols&&v1<rows?1:0;
+    for(let v=v0;e&&v<=v1;v++)for(let u=u0;u<=u1;u++)if(solid(at(u,v)))e=0;
+    vlak[y*TX+x]=e;
+  }
+  for(const gr of groepen)gr.vlak=gr.tegels.every(i=>vlak[i]);
 }
 function drawLayer(){
   lctx.setTransform(dpr,0,0,dpr,0,0);lctx.clearRect(0,0,W,H);
@@ -947,30 +964,58 @@ function drawLayer(){
   dirty=false;
 }
 
-function drawBug(b,t){
-  const T=BUGTYPES[b.type], R=Math.max(7,b.r*cell*1.45);
-  const px=fx+b.x*cell, py=fy+b.y*cell, a=Math.atan2(b.vy,b.vx);
-  ctx.save();ctx.translate(px,py);ctx.rotate(a);
+/* Een kever bestaat uit een stuk of vijftien vormpjes, en dat elk beeld opnieuw tekenen is traag op een oude gsm. Zolang hij rechtdoor
+   loopt, komen poten en lijf daarom van een plaatje dat al onder de juiste hoek getekend is (draaien zou de randen lelijk maken).
+   Per kever houden we de laatste vier richtingen bij: na een botsing loopt hij meestal weer in een daarvan. */
+const STAND=16, VLEUGEL=7;
+function prent(vak,k,h,a,verf){
+  let c=vak[k];
+  if(!c||c.af!==vak.nr){
+    c=c||(vak[k]=document.createElement('canvas'));c.width=c.height=h*2;c.af=vak.nr;
+    const p=c.getContext('2d');p.setTransform(dpr,0,0,dpr,h,h);p.rotate(a);verf(p);
+  }
+  return c;
+}
+let prentNr=0;
+function drawBug(b,t,schud){
+  const R=Math.max(7,b.r*cell*1.45),px=fx+b.x*cell,py=fy+b.y*cell,a=Math.atan2(b.vy,b.vx),recht=b.hoek===a;
+  b.hoek=a;
+  if(schud||!recht){
+    ctx.save();ctx.translate(px,py);ctx.rotate(a);bugPoten(ctx,b.type,R,b.ph*1.4);bugLijf(ctx,b.type,R,Math.sin(b.ph*6)*.3);ctx.restore();return;
+  }
+  const h=Math.ceil((R*1.4+2)*dpr),sl=a+'/'+R+'/'+dpr,L=b.prenten||(b.prenten=[]);
+  let v=L.find(q=>q.sl===sl);
+  if(!v){v=L.length<4?{poten:[],lijf:[]}:L.shift();v.sl=sl;v.poten.nr=v.lijf.nr=++prentNr;L.push(v);}
+  const TAU=Math.PI*2,i=Math.round(b.ph*1.4/TAU*STAND)%STAND,w=b.type==='wesp'?Math.round((Math.sin(b.ph*6)+1)/2*(VLEUGEL-1)):0;
+  // op hele beeldpunten, dan blijft het plaatje scherp
+  const x=(Math.round(px*dpr)-h)/dpr,y=(Math.round(py*dpr)-h)/dpr,m=h*2/dpr;
+  ctx.drawImage(prent(v.poten,i,h,a,c=>bugPoten(c,b.type,R,i/STAND*TAU)),x,y,m,m);
+  ctx.drawImage(prent(v.lijf,w,h,a,c=>bugLijf(c,b.type,R,(w/(VLEUGEL-1)*2-1)*.3)),x,y,m,m);
+}
+function bugPoten(ctx,type,R,fase){
+  const T=BUGTYPES[type];
   ctx.strokeStyle=T.dark;ctx.lineWidth=Math.max(1.2,R*0.12);ctx.lineCap='round';
   for(let i=0;i<3;i++)for(const s of[-1,1]){
-    const w=Math.sin(b.ph*1.4+i*2+(s>0?Math.PI:0))*R*0.18;
+    const w=Math.sin(fase+i*2+(s>0?Math.PI:0))*R*0.18;
     const bx=(i-1)*R*0.45;
     ctx.beginPath();ctx.moveTo(bx,s*R*0.3);ctx.lineTo(bx+w+(i-1)*R*0.15,s*R*0.85);ctx.stroke();
   }
   ctx.beginPath();ctx.moveTo(R*0.75,-R*0.12);ctx.quadraticCurveTo(R*1.1,-R*0.2,R*1.2,-R*0.5);
   ctx.moveTo(R*0.75,R*0.12);ctx.quadraticCurveTo(R*1.1,R*0.2,R*1.2,R*0.5);ctx.stroke();
+}
+function bugLijf(ctx,type,R,f){
+  const T=BUGTYPES[type];
   ctx.fillStyle=T.color;
   ctx.beginPath();ctx.ellipse(-R*0.08,0,R*0.72,R*0.55,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=T.dark;
   ctx.beginPath();ctx.arc(R*0.65,0,R*0.28,0,Math.PI*2);ctx.fill();
-  if(b.type==='wesp'){
+  if(type==='wesp'){
     ctx.fillStyle='#2a2410';
     for(const sx of[-.45,-.1,.25])ctx.fillRect(sx*R,-R*0.5,R*0.13,R);
     ctx.fillStyle='rgba(220,240,255,.55)';
-    const f=Math.sin(b.ph*6)*0.3;
     ctx.beginPath();ctx.ellipse(-R*0.1,-R*0.55,R*0.45,R*0.22,-0.5+f,0,Math.PI*2);ctx.fill();
     ctx.beginPath();ctx.ellipse(-R*0.1,R*0.55,R*0.45,R*0.22,0.5-f,0,Math.PI*2);ctx.fill();
-  }else if(b.type==='jager'){
+  }else if(type==='jager'){
     ctx.fillStyle=T.dark;
     ctx.beginPath();ctx.moveTo(-R*0.6,-R*0.4);ctx.lineTo(R*0.3,0);ctx.lineTo(-R*0.6,R*0.4);ctx.closePath();ctx.fill();
   }else{
@@ -979,9 +1024,8 @@ function drawBug(b,t){
     ctx.fillStyle=T.dark;
     for(const [sx,sy] of[[-.3,-.25],[-.3,.25],[.1,-.3],[.1,.3]]){ctx.beginPath();ctx.arc(sx*R,sy*R,R*0.09,0,Math.PI*2);ctx.fill();}
   }
-  ctx.fillStyle=b.type==='jager'?'#ff5a5a':'#fff';
+  ctx.fillStyle=type==='jager'?'#ff5a5a':'#fff';
   for(const s of[-1,1]){ctx.beginPath();ctx.arc(R*0.78,s*R*0.12,R*0.08+.6,0,Math.PI*2);ctx.fill();}
-  ctx.restore();
 }
 
 function drawGuard(s,t){
@@ -1065,7 +1109,7 @@ function merkAlles(){
   for(const f of floats){const w=f.text.length*8+12,y=veldY(f.y)-(1.4-f.t)*30;merk(veldX(f.x)-w,y-20,veldX(f.x)+w,y+10);}
 }
 function teken(t,dt){
-  if(dirty){drawLayer();basis.width=cv.width;basis.height=cv.height;grond(basis.getContext('2d'));maakVast(basis);vuilWas=null;}
+  if(dirty){drawLayer();basis.width=cv.width;basis.height=cv.height;grond(basis.getContext('2d'));maakVast(basis);zoekVlak();vuilWas=null;}
   const schud=shake>0;
   ctx.save();
   if(schud){
@@ -1086,7 +1130,7 @@ function teken(t,dt){
     for(const a of armsLeft()){ctx.beginPath();ctx.arc(X(a.x)+cell/2,Y(a.y)+cell/2,Math.max(2.5,cell*.45)*(1+.3*Math.sin(t/30)),0,Math.PI*2);ctx.fill();}
   }
   for(const it of items)drawItem(it,t);
-  for(const b of bugs)drawBug(b,t);
+  for(const b of bugs)drawBug(b,t,schud);
   for(const s of guards)drawGuard(s,t);
   ctx.fillStyle='#ffef7a';
   for(const s of shots){ctx.beginPath();ctx.arc(fx+s.x*cell,fy+s.y*cell,Math.max(2.5,cell*.3),0,Math.PI*2);ctx.fill();}
