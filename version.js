@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.38';
+const SITE_VERSION = '13.39';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -48,6 +48,21 @@ const SITE_VERSION = '13.38';
   document.addEventListener('visibilitychange',check);
   addEventListener('pageshow',check);
   addEventListener('storage',check);
+})();
+
+// Oudere browsers (iPhone voor iOS 16, Android met Chrome voor 99) kennen roundRect niet; een game zou daar dan op vastlopen.
+// Alleen daar zetten we er zelf een neer, met één straal of een straal per hoek.
+(function(){
+  const ronde=function(x,y,w,h,r){
+    if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}
+    let q=(Array.isArray(r)?r:[r||0]).map(v=>Math.max(0,+v||0));
+    q=q.length===1?[q[0],q[0],q[0],q[0]]:q.length===2?[q[0],q[1],q[0],q[1]]:q.length===3?[q[0],q[1],q[2],q[1]]:q;
+    const k=Math.min(1,w/(q[0]+q[1]||1),w/(q[2]+q[3]||1),h/(q[0]+q[3]||1),h/(q[1]+q[2]||1));
+    const [a,b,c,d]=q.map(v=>v*k);
+    this.moveTo(x+a,y);this.lineTo(x+w-b,y);this.arcTo(x+w,y,x+w,y+b,b);this.lineTo(x+w,y+h-c);this.arcTo(x+w,y+h,x+w-c,y+h,c);
+    this.lineTo(x+d,y+h);this.arcTo(x,y+h,x,y+h-d,d);this.lineTo(x,y+a);this.arcTo(x,y,x+a,y,a);this.closePath();
+  };
+  for(const K of[window.CanvasRenderingContext2D,window.Path2D])if(K&&!K.prototype.roundRect)K.prototype.roundRect=ronde;
 })();
 
 // Record ook bewaren als je midden in een potje stopt (terug naar het overzicht, andere app, app weg). Een game roept dit
@@ -226,7 +241,7 @@ function SITE_HELP(stukken){
   let blad=null, terug=null, vinger=null;
   const maak=()=>{
     const st=document.createElement('style');
-    st.textContent='#handleiding{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;'+
+    st.textContent='#handleiding{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5000;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;'+
         'background:linear-gradient(#1f2a55,#10172e);color:#f4f0e6;font-family:var(--gidstekst,Outfit,system-ui,sans-serif);font-weight:400;text-align:left;outline:none;cursor:default;'+
         'padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}'+
       '#handleiding[hidden]{display:none}#handleiding *{box-sizing:border-box}#handleiding>*{width:100%;max-width:560px}'+
@@ -255,7 +270,7 @@ function SITE_HELP(stukken){
     blad.setAttribute('role','dialog');blad.setAttribute('aria-modal','true');blad.setAttribute('aria-label','Handleiding');
     blad.innerHTML='<header><h2>Zo werkt het</h2><button type="button" class="dicht" aria-label="Sluit de handleiding">\u2715</button></header><div class="rol">'+
       stukken.map(([plaat,kop,tekst,soort])=>kop===undefined?'<h3>'+plaat+'</h3>':
-        '<section class="'+(plaat?soort||'':'kaal')+'">'+(plaat?'<img alt="" src="handleiding/'+plaat+'.webp?v='+SITE_VERSION+'">':'')+
+        '<section class="'+(plaat?soort||'':'kaal')+'">'+(plaat?'<img alt="" src="handleiding/'+(/klassiek\.html$/.test(location.pathname)?'klassiek/':'')+plaat+'.webp?v='+SITE_VERSION+'">':'')+
         '<div><b class="kop">'+kop+'</b><p>'+tekst+'</p></div></section>').join('')+
       '</div><footer><button type="button" class="ok">Begrepen</button></footer>';
     document.body.appendChild(blad);

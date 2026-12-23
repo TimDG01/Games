@@ -7,12 +7,15 @@ Kleine browsergames. Open `index.html` voor het overzicht.
 ```
 index.html                     landingspagina met alle games
 games/<naam>/index.html        één map per game
+games/<naam>/klassiek.html     het oude, lichte uiterlijk (zie Klassieke modus)
 ```
 
 ## Een game toevoegen
 
 1. Zet de game in `games/<naam>/index.html`. Een link `../../` (class `home`) brengt je terug naar het overzicht; geef die `position:relative;z-index:5` zodat hij boven de pop-ups blijft.
 2. Voeg een regel toe aan de lijst `GAMES` in `index.html` (titel, link, beschrijving, soort, thumbnail, optioneel de `localStorage`-sleutel van het record, en `records` met de sleutel per niveau voor "Mijn records"). Voor elke soort (`tag`) staat er vanzelf een filterknop boven de tegels.
+
+3. Bouw de game als één spel met twee lay-outs, mooi en licht (zie Klassieke modus).
 
 ## Versie
 
@@ -48,6 +51,22 @@ opnieuw: bewaarde knopen horen bij de oude.
 Record: is een hogere score beter, zet dan onderaan de game `SITE_RECORD(()=>state!=='start'&&state!=='over'&&['<sleutel>',score]);`.
 Dan telt je score ook als je midden in een potje stopt.
 
+## Klassieke modus
+
+De schakelaar "Klassieke modus" op de landingspagina is voor tragere toestellen en staat standaard uit. De keuze staat in `localStorage` als
+`games-modus` (`klassiek`) en blijft op het toestel: ze gaat niet mee in het reservebestand. Records, levels en munten zijn gedeeld.
+
+**Nieuwe games: één spel met twee lay-outs.** Maak geen aparte `klassiek.html`. Lees `games-modus` in de game zelf en hou alleen het tekenen
+dubbel: mooi en licht (vlakke kleuren, geen schaduwen of texturen, hoogstens 2 beeldpunten per pixel, niet tekenen als er niets verandert).
+De regels staan er dan maar één keer in. `games/bloemperk/index.html` doet het zo (`licht`).
+Zet de game dan bij `LICHT` in `index.html`, anders staat hij niet op de klassieke pagina.
+
+De games van voor 13.39 hebben nog een aparte `klassiek.html`, met hun tegel in `KLASSIEK` in `index.html`. Verander je een regel in zo een game, doe het dan
+in beide bestanden, of bouw de game meteen om naar één spel met twee lay-outs. Beestenboel heeft geen klassieke versie en staat niet op de klassieke pagina.
+Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
+
+De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.
+
 ## Handleiding
 
 Elke game heeft op het startscherm (en op het pauzescherm, als die er is) een knop "Handleiding". Zet daarvoor onderaan de game
@@ -58,6 +77,7 @@ De plaatjes staan in `games/<naam>/handleiding/` en worden uit de game zelf gekn
 
 ```
 node tools/handleiding-platen.js <naam>
+node tools/handleiding-platen.js --klassiek <naam>   # voor klassiek.html, in handleiding/klassiek/
 ```
 
 ## Reservebestand

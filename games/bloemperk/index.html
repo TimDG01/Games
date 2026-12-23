@@ -133,7 +133,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.38"></script>
+<script src="../../version.js?v=13.39"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -299,7 +299,12 @@ function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d')
 
 /* ---------- spel ---------- */
 const cv=$('board'),ctx=cv.getContext('2d');
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// klassieke modus (knop op de landingspagina): geen wiegende bloemen, minder pixels en alleen tekenen als er iets verandert
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+let wakker=0;
+const wek=()=>{wakker=performance.now()+900};
+if(licht)for(const ev of['pointerdown','pointermove','pointerup','pointercancel','click','keydown','visibilitychange'])document.addEventListener(ev,wek,true);
+const calm=licht||matchMedia('(prefers-reduced-motion: reduce)').matches;
 let L=null,no=1,daily=false,tiles=[],blooms=[],hearts=3,drag=null,state='idle',parts=[],shake=0,badRect=null,won=0,used=false,moved=false,note='';
 let cell=40,ox=0,oy=0,vw=0,vh=0,dpr=1;
 let stars=store.get('sterren',{}),best=store.get('best',0),water=store.get('gieters',3);
@@ -318,6 +323,7 @@ function restart(){
 const TIPS={1:'Sleep vanaf een getal over de lege vakjes. Bij een 3 vul je 3 vakjes, het getal telt mee.',2:'Klopt het aantal? Dan verdwijnt het perk en zijn de vakjes weer vrij.',3:'Past een getal nog niet? Haal eerst iets anders weg.',
   9:'Over een kei kun je niet slepen.',12:'Pijlen: dit getal groeit alleen die kant op.',18:'Een ? laat zijn getal zien als er iets naast bloeit.',26:'Een loopband duwt je perk één vakje verder, de pijl achterna.'};
 function hud(){
+  wek();
   $('hearts').innerHTML=[0,1,2].map(i=>`<svg class="${i<hearts?'':'off'}" viewBox="0 0 24 24"><path d="M12 21C-5 10 5-1 12 6c7-7 17 4 0 15z"/></svg>`).join('');
   $('hearts').setAttribute('aria-label',hearts+' van 3 hartjes');
   $('hintn').textContent=water;$('hint').disabled=!water||state!=='play';
@@ -326,7 +332,7 @@ function hud(){
 }
 function layout(){
   const r=$('stage').getBoundingClientRect();if(!r.width||!L)return;
-  dpr=Math.min(3,devicePixelRatio||1);vw=r.width;vh=r.height;
+  wek();dpr=Math.min(licht?2:3,devicePixelRatio||1);vw=r.width;vh=r.height;
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
   cell=Math.floor(Math.min((vw-18)/L.W,(vh-26)/L.H,72));
   ox=Math.round((vw-cell*L.W)/2);oy=Math.round((vh-cell*L.H)/2);
@@ -475,7 +481,7 @@ function tile(c,now,num){
   ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);
   ctx.fillStyle=pet;for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;ctx.beginPath();ctx.arc(Math.cos(a)*cell*.285,Math.sin(a)*cell*.285,cell*.125,0,7);ctx.fill()}
   dot(ctx,0,0,R,'#fffaf0');
-  const t=hid?'?':String(num??c.n);ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(t.length>1?.36:.44)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const t=hid?'?':String(num==null?c.n:num);ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(t.length>1?.36:.44)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
   const m=ctx.measureText(t);ctx.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
   if(c.dirs&&!hid)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
     ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.53,0);ctx.lineTo(cell*.33,-cell*.17);ctx.lineTo(cell*.33,cell*.17);ctx.closePath();
@@ -488,6 +494,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!L||!vw)return;
+  if(licht&&now>wakker&&!drag&&!blooms.length&&!parts.length&&!won&&!(no===1&&!daily&&!moved))return;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   ctx.save();
   if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
