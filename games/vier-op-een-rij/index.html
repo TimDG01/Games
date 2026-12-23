@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.31"></script>
+<script src="../../version.js?v=13.32"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -249,6 +249,15 @@ function winningCol(p){ // een kolom waarmee p meteen vier op een rij heeft
   for(const c of ORDER)if(h[c]<R){const i=put(c,p);const w=wonAt(i);take(c);if(w)return c;}
   return -1;
 }
+// Hoe goed de computer speelt. diep: per zet loot hij hoeveel zetten hij vooruitkijkt ([kans, zetten]); met 1 ziet hij jouw dreiging niet.
+// slordig: zo ver mag zijn schatting van een stand ernaast zitten. Een gewone speler wint zo ongeveer 99%, 60% en 13% van de potjes
+// (gemeten met nagebootste spelers).
+const STERKTE={
+  normaal:{diep:[[.2,1],[.65,2],[.15,3]],slordig:18},
+  moeilijk:{diep:[[.2,3],[.8,5]],slordig:4},
+};
+function loot(kansen){let q=Math.random();for(const [k,d] of kansen){if(q<k)return d;q-=k;}return kansen[0][1];}
+const afwijking=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());   // meestal klein, soms groot
 function cpuMove(){
   const free=ORDER.filter(c=>h[c]<R), any=()=>free[Math.floor(Math.random()*free.length)];
   if(level==='makkelijk'){
@@ -257,13 +266,13 @@ function cpuMove(){
     const blk=winningCol(1);if(blk>=0&&Math.random()<0.5)return blk;
     return any();
   }
-  const depth=level==='moeilijk'?8:3;
-  let top=-Infinity,pick=[];
+  const s=STERKTE[level],depth=loot(s.diep);
+  let top=-Infinity,pick=free[0];
   for(const c of free){
-    const i=put(c,2);const v=search(depth-1,-Infinity,Infinity,1,i);take(c);
-    if(v>top){top=v;pick=[c];}else if(v===top)pick.push(c);
+    const i=put(c,2);const v=search(depth-1,-Infinity,Infinity,1,i)+s.slordig*afwijking();take(c);
+    if(v>top){top=v;pick=c;}
   }
-  return pick[Math.floor(Math.random()*pick.length)];
+  return pick;
 }
 
 /* ---------- de wereld: een rek van blauw kunststof op een houten tafel, 's avonds in de huiskamer ----------
