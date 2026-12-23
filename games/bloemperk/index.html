@@ -19,9 +19,9 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
-#scene{position:fixed;inset:0;width:100%;height:100%}
-#wrap{position:fixed;inset:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:10px;justify-items:center;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#scene{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:10px;justify-items:center;
+  padding:12px 12px 14px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
 #wrap>*{width:100%;max-width:560px}
 .top{display:flex;align-items:center;gap:8px}
 .home,.top .sndbtn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);
@@ -36,7 +36,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 @keyframes pop{35%{transform:scale(1.7) rotate(-12deg)}}
 .tip{min-height:40px;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.3;text-wrap:balance}
 .stage{position:relative;min-height:0;height:100%}
-#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none!important;cursor:pointer}
+#board{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none!important;cursor:pointer}
 .bar{display:flex;gap:10px}
 .bar #hint{flex:1.25}
 @media (max-width:340px){#wrap .bar button{font-size:13.5px}}
@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .bar b{font-weight:800;background:var(--leaf);color:#fff;border-radius:12px;min-width:23px;padding:3px 6px 1px;font-size:14px;line-height:18px}
 .bar button:disabled{opacity:.55}
 
-.overlay{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:16px;max-width:none!important;background:#17402a8c}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;display:grid;place-items:center;padding:16px;max-width:none!important;background:#17402a8c}
 #start{background:none}
 .panel{width:100%;max-width:370px;background:var(--paper);border-radius:30px;padding:24px 20px 18px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 8px 0 #1d5a3340,0 24px 50px #17402a40}
 .panel h1,.panel h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.02em}
@@ -72,12 +72,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .pager button:disabled{opacity:.35}
 @media (max-height:640px) and (orientation:portrait){.art{height:56px;width:112px}.overlay{padding:64px 12px 8px}.panel{gap:8px;padding:14px 16px 10px}.panel h1{font-size:36px}.panel h2{font-size:27px}.panel p{font-size:15px}.go{height:50px}.alt{min-height:42px}.grid button{height:44px}}
 @media (orientation:landscape) and (max-height:560px){
-  #wrap{grid-template:auto 1fr auto/minmax(0,1fr) 270px;column-gap:16px;padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
+  #wrap{grid-template:auto 1fr auto/minmax(0,1fr) 270px;column-gap:16px;padding-left:14px;padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:14px;padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
   #wrap>*{max-width:none}
   .stage{grid-column:1;grid-row:1/4}.top,.tip,.bar{grid-column:2}.lvl{font-size:18px}
   .bar{flex-wrap:wrap}.bar button,.bar #hint{height:48px;flex:1 1 40%}
   .overlay{padding:8px}
-  .home{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:10px}
+  .home{position:fixed;left:8px;left:calc(env(safe-area-inset-left,0px) + 8px);top:10px}
   .panel{max-width:520px;gap:7px;padding:12px 18px 10px}.panel h1{font-size:34px}.panel h2{font-size:25px}.panel p{font-size:14px}
   .art{height:46px;width:92px}.go{height:46px;flex:none}.alt{min-height:40px}.blooms canvas{width:46px;height:46px}
   .grid{grid-template-columns:repeat(10,1fr);gap:6px}.grid button{height:44px}
@@ -133,7 +133,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.69"></script>
+<script src="../../version.js?v=13.70"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -299,11 +299,12 @@ function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d')
 
 /* ---------- spel ---------- */
 const cv=$('board');let ctx=cv.getContext('2d');
-// klassieke modus (knop op de landingspagina): geen wiegende bloemen, minder pixels en alleen tekenen als er iets verandert
+// klassieke modus (knop op de landingspagina): geen wiegende bloemen en minder pixels
+// in beide modussen tekenen we alleen als er iets verandert: wek() houdt het tekenen nog even wakker
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 let wakker=0;
 const wek=()=>{wakker=performance.now()+900};
-if(licht)for(const ev of['pointerdown','pointermove','pointerup','pointercancel','click','keydown','visibilitychange'])document.addEventListener(ev,wek,true);
+for(const ev of['pointerdown','pointermove','pointerup','pointercancel','click','keydown','visibilitychange'])document.addEventListener(ev,wek,true);
 const calm=licht||matchMedia('(prefers-reduced-motion: reduce)').matches;
 let L=null,no=1,daily=false,tiles=[],blooms=[],hearts=3,drag=null,state='idle',parts=[],shake=0,badRect=null,won=0,used=false,moved=false,note='';
 let cell=40,ox=0,oy=0,vw=0,vh=0,dpr=1;
@@ -482,7 +483,7 @@ function tile(c,now,num){
   ctx.fillStyle=pet;for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;ctx.beginPath();ctx.arc(Math.cos(a)*cell*.285,Math.sin(a)*cell*.285,cell*.125,0,7);ctx.fill()}
   dot(ctx,0,0,R,'#fffaf0');
   const t=hid?'?':String(num==null?c.n:num);ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(t.length>1?.36:.44)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  const m=ctx.measureText(t);ctx.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+  const m=ctx.measureText(t),hoog=m.actualBoundingBoxAscent==null?cell*(t.length>1?.26:.32):m.actualBoundingBoxAscent-m.actualBoundingBoxDescent;ctx.fillText(t,0,hoog/2);   // Chrome voor 77 geeft geen hoogte
   if(c.dirs&&!hid)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
     ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.53,0);ctx.lineTo(cell*.33,-cell*.17);ctx.lineTo(cell*.33,cell*.17);ctx.closePath();
     ctx.lineJoin='round';ctx.strokeStyle='#fffaf0';ctx.lineWidth=cell*.07;ctx.stroke();ctx.fillStyle='#24432f';ctx.fill();ctx.restore();
@@ -500,39 +501,66 @@ function bak(now){
     box(px+1.5,py+1.5,cell-3,cell-3,cell*.17,(x+y)%2?'#8a5a36':'#92613b');
     ctx.fillStyle='#754a2b';const a=(x*37+y*61)%10/10;
     for(const[u,v]of[[.2+a*.15,.24],[.75-a*.2,.7],[.28,.78-a*.12]]){ctx.beginPath();ctx.ellipse(px+u*cell,py+v*cell,cell*.045,cell*.028,0,0,7);ctx.fill()}
-    if(won&&now>won){                       // gewonnen: het hele figuur komt in bloei
-      const q=calm?1:back((now-won-(x+y)*55)/320);
-      if(q>0){box(px+1,py+1,cell-2,cell-2,cell*.2,KINDS[L.kind[k]].bg);bud(px+cell/2,py+cell/2,L.kind[k],q,x,y,now)}
-    }else if(L.rock[k])rockAt(px,py);else if(L.belt[k])beltAt(px,py,L.belt[k],now);
+    if(won&&now>won)return;
+    if(L.rock[k])rockAt(px,py);else if(calm&&L.belt[k])beltAt(px,py,L.belt[k],now);
   });
 }
-// klassieke modus: het bord en de getallen staan klaar op een eigen doek, zodat slepen ook op een oude telefoon vlot gaat
-let laag=null,laagBij='',letters=0;
-function stilleLaag(now){
-  // zolang een getal beweegt staat alleen het bord op de laag; geeft terug of de getallen er ook op staan
-  const stil=tiles.every(c=>!(c.wob&&now-c.wob<300)&&!(c.seen&&now<c.seen));
-  const bij=[no,daily,cell,ox,oy,vw,vh,dpr,stil?letters+'/'+tiles.map(c=>drag&&drag.c===c?'':c.x+'.'+c.y+(c.q?'?':'')).join():'bord'].join('|');
-  if(bij!==laagBij){
-    laagBij=bij;if(!laag)laag=document.createElement('canvas');
-    laag.width=cv.width;laag.height=cv.height;
-    const echt=ctx;ctx=laag.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
-    bak(now);if(stil)for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
-    ctx=echt;
+// wat op het bord beweegt: de loopbanden, en als je gewonnen hebt komt het hele figuur in bloei
+function leven(now){
+  const bloei=won&&now>won;
+  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){
+    const k=y*L.W+x,px=ox+x*cell,py=oy+y*cell;
+    if(bloei){
+      const q=L.kind[k]>=0?calm?1:back((now-won-(x+y)*55)/320):0;
+      if(q>0){box(px+1,py+1,cell-2,cell-2,cell*.2,KINDS[L.kind[k]].bg);bud(px+cell/2,py+cell/2,L.kind[k],q,x,y,now)}
+    }else if(!calm&&L.belt[k]&&!L.rock[k])beltAt(px,py,L.belt[k],now);
   }
-  ctx.drawImage(laag,0,0,vw,vh);return stil;
+}
+/* Het bord staat klaar op een eigen doek (bord), en het bord met de stilstaande getallen op een tweede (laag).
+   Zo moeten die niet elk beeld opnieuw getekend worden en gaat slepen ook op een oude telefoon vlot. */
+const bord=document.createElement('canvas'),laag=document.createElement('canvas');
+let bordBij='',laagBij='',letters=0;
+function opDoek(doek,teken){
+  doek.width=cv.width;doek.height=cv.height;
+  const echt=ctx;ctx=doek.getContext('2d');teken();ctx=echt;
+}
+const band=(x,y)=>!calm&&x>=0&&y>=0&&x<L.W&&y<L.H&&L.belt[y*L.W+x];
+// een getal dat beweegt, of waarvan de pijl over een lopende band steekt, hoort niet op de laag
+const beweegt=(c,now)=>(c.wob&&now-c.wob<300)||(c.seen&&now<c.seen+260)||band(c.x,c.y)||(c.dirs&&(band(c.x-1,c.y)||band(c.x+1,c.y)||band(c.x,c.y-1)||band(c.x,c.y+1)));
+// enkel de loopbanden en wat eroverheen ligt
+function enkelBanden(now){
+  const los=tiles.filter(c=>beweegt(c,now)),plek=los.map(c=>[c.x-.12,c.y-.12,1.24]);
+  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++)if(band(x,y))plek.push([x,y,1]);
+  ctx.setTransform(1,0,0,1,0,0);
+  for(const[x,y,n]of plek){const l=Math.round((ox+x*cell)*dpr),b=Math.round((oy+y*cell)*dpr),g=Math.round(n*cell*dpr);ctx.clearRect(l,b,g,g);ctx.drawImage(laag,l,b,g,g,l,b,g,g)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  leven(now);for(const c of los)tile(c,now);
+}
+function stilleLaag(now){
+  const b=[no,daily,cell,ox,oy,vw,vh,dpr,!!won&&now>won].join('|');
+  if(b!==bordBij){bordBij=b;laagBij='';opDoek(bord,()=>{ctx.setTransform(dpr,0,0,dpr,0,0);bak(now)})}
+  const stil=tiles.filter(c=>!(drag&&drag.c===c)&&!beweegt(c,now)),l=letters+'/'+stil.map(c=>c.x+'.'+c.y+(c.q?'?':'')).join();
+  if(l!==laagBij){laagBij=l;opDoek(laag,()=>{ctx.drawImage(bord,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);for(const c of stil)tile(c,now)})}
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(laag,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 let last=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!L||!vw)return;
-  if(licht&&now>wakker&&!drag&&!blooms.length&&!parts.length&&!won&&!(no===1&&!daily&&!moved))return;
+  if(now>wakker&&!drag&&!blooms.length&&!parts.length&&!won&&!(no===1&&!daily&&!moved)){
+    // er verandert niets meer: hoogstens lopen de banden nog
+    if(!calm&&laagBij&&L.belt.some(b=>b))enkelBanden(now);
+    return;
+  }
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
   ctx.save();
-  if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
-  // klassiek: alles wat stilstaat in één keer plakken; bij het winnen beweegt het hele figuur
-  if(!licht||won){bak(now);for(const c of tiles)if(!drag||drag.c!==c)tile(c,now)}
-  else if(!stilleLaag(now))for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
+  const schudt=now-shake<350&&!calm;
+  if(schudt)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
+  // terwijl het bord schudt, tekenen we alles zelf: een verschoven doek zou even wazig zijn
+  if(schudt)bak(now);else stilleLaag(now);
+  leven(now);
+  for(const c of tiles)if(!(drag&&drag.c===c)&&(schudt||beweegt(c,now)))tile(c,now);
   blooms=blooms.filter(b=>{if(now-b.t<bloomTime(b))return true;pluck(b);return false});
   for(const b of blooms)bed(b,now);
   if(drag){
@@ -585,7 +613,7 @@ paint($('art'),230,115,g=>{
 new ResizeObserver(layout).observe($('stage'));
 begin(best+1);show('start');state='play';
 requestAnimationFrame(frame);
-if(licht&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{letters=1;wek()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{letters=1;wek()});
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js bloemperk
 SITE_HELP([
   ['De bedoeling'],
