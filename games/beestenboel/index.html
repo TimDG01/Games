@@ -36,6 +36,21 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 #rood{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 46px 16px #ff2236;opacity:0}
 #rood.aan{animation:rood .55s 3}
 @keyframes rood{50%{opacity:.9}}
+/* moeilijk level: vlammetjes bij het nummer, en een bord bij de start */
+#levelknop{position:relative}#vlammen{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center}.pil.lastig,.pil.heel{padding-bottom:4px}#vlammen svg{width:17px;height:21px;filter:drop-shadow(0 0 4px rgba(255,150,40,.8))}#vlammen svg + svg{margin-left:-3px}
+.pil.lastig{background:linear-gradient(#d9661c,#7e2c08)}.pil.heel{background:linear-gradient(#d0263f,#6b0a24)}
+#lastig{position:fixed;left:50%;z-index:3;width:min(86vw,350px);padding:44px 18px 18px;border-radius:20px;text-align:center;pointer-events:none;color:#fff;transform:translate(-50%,-50%);
+  background:linear-gradient(#e8741f,#9c3a0c);border:3px solid #ffd27a;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(70,16,0,.4),0 12px 30px rgba(0,0,0,.55);animation:bordje 3.4s both}
+#lastig.heel #lastigvlam{top:-60px}#lastig.heel{background:linear-gradient(#d52a45,#6d0a26);animation-duration:4.2s}
+#lastig[hidden]{display:none}
+#lastigvlam{position:absolute;left:0;right:0;top:-42px;display:flex;justify-content:center;align-items:flex-end}
+#lastigvlam svg{width:62px;height:78px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transform-origin:50% 100%;animation:flakker .5s infinite alternate}
+#lastigvlam svg + svg{margin-left:-14px;animation-delay:-.2s}#lastig.heel svg:nth-child(2){width:74px;height:93px;z-index:1;animation-delay:-.35s}
+#lastigkop{font-family:var(--display);font-size:25px;line-height:1.1;text-shadow:0 3px 0 rgba(70,16,0,.6)}
+#lastigtekst{margin-top:8px;font-size:16px;font-weight:600;line-height:1.3;text-wrap:balance}
+@keyframes flakker{from{transform:scale(1,.95) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(2deg)}}
+@keyframes bordje{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}12%,90%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@media (prefers-reduced-motion:reduce){#lastig,#lastigvlam svg{animation:none}}
 .stage{flex:1;min-height:0;width:100%;margin:2px 0 8px}
 .bar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;max-width:440px}
 .hulp{position:relative;height:62px;border:0;border-radius:14px;color:#3a1c02;font:600 12px/1 var(--body);padding:5px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
@@ -104,8 +119,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 .velden button{position:relative;height:50px;border:0;border-radius:10px;font-family:var(--display);font-size:15px;color:#5a3300;cursor:pointer;background:linear-gradient(#ffe9a8,#f2b43c);box-shadow:0 3px 0 #94600e;padding:0}
 .velden button:disabled{color:#7f92c0;background:#1b2b54;box-shadow:none;cursor:default}
 .velden button.nu{color:#fff;background:linear-gradient(#5ed07a,#1f8f46);box-shadow:0 3px 0 #0d5226}
-.velden button.zwaar::after{content:"★";position:absolute;right:4px;top:3px;font-size:11px;line-height:1;color:#d8303c}
-.velden button.zwaar:disabled::after{color:#7f92c0}
+.velden button b{position:absolute;right:3px;top:3px;display:flex}.velden button b svg{width:9px;height:12px;margin-left:-1px}
+.velden button:disabled b{opacity:.55}
 @media (max-width:380px){.tabs{gap:4px}.tabs button{font-size:11.5px}}
 @media (max-width:360px){.top{gap:4px}.top > .pil{font-size:12px;padding:0 3px}.top .munt{width:16px;height:16px;margin-right:3px}#figuren{gap:2px}#figuren canvas{width:20px;height:20px}.hulp{font-size:11px}}
 /* kort telefoonscherm */
@@ -129,7 +144,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 <div id="rood"></div>
 <div class="top">
   <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
-  <button class="pil" id="levelknop" aria-label="Levels bekijken">L<span id="level" style="margin-left:.3em">1</span></button>
+  <button class="pil" id="levelknop" aria-label="Levels bekijken">L<span id="level" style="margin-left:.3em">1</span><span id="vlammen"></span></button>
   <span class="pil" id="figuren" role="img" hidden><canvas width="84" height="84"></canvas><span></span></span>
   <button class="pil" data-winkel="dieren" aria-label="Winkel"><i class="munt"></i><span class="cent">0</span></button>
   <button class="sndbtn" aria-label="Geluid aan of uit"></button>
@@ -141,6 +156,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 </div>
 
 <div id="bericht" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="vlamuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b1f"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+  <linearGradient id="vlamin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc83a"/><stop offset="1" stop-color="#fff6c8"/></linearGradient>
+  <symbol id="vlam" viewBox="0 0 32 40"><path d="M17 1.500C18.500 8 26 12 28.500 20.500 31.500 31 25 38.500 16 38.500S.800 31.500 3.200 21.500C4.200 17.500 6.500 15 7.500 11.500 10 13 11 15.500 11.200 18 15.500 13.500 17.500 8 17 1.500Z" fill="url(#vlamuit)" stroke="#7a1206" stroke-width="1.600" stroke-linejoin="round"/><path d="M17 17.500C18 22 22.500 24 22.500 29.500 22.500 34 19.500 36.300 16 36.300S9.300 34 9.300 29.800C9.300 27.300 10.500 25.800 11.500 24 12.700 25 13.200 26 13.400 27.200 15.800 24.800 17.200 21.500 17 17.500Z" fill="url(#vlamin)"/></symbol>
+</defs></svg>
+<div id="lastig" role="status" hidden><div id="lastigvlam"></div><div id="lastigkop"></div><div id="lastigtekst"></div></div>
 
 <div class="overlay" id="start"><div class="panel">
   <canvas id="prent" width="840" height="390" aria-hidden="true"></canvas>
@@ -181,7 +202,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.32"></script>
+<script src="../../version.js?v=13.33"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1240,9 +1261,23 @@ function begin(n,stand){
   rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=krimp=gezien=0;
   meet();T.bel.forEach((b,i)=>belErin(b,i));if(rustig.matches)for(let i=0;i<500;i++)natuur();
   toonHulp();const R=recept(n);
-  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':R.boost?'Heel lastig level! Hier heb je allicht een hulpje nodig.':n===1?'Tik op een dier dat een kom wil hebben.':n===8?`Tik ook op de ${doel()} ${figuren()}, voor hun bel leeg is! Dat geeft extra munten.`:n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:NIEUWTJE[n]?NIEUWTJE[n]:R.zwaar?'Lastig level: dubbele munten!':'',R.zwaar?3500:6500);
+  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':n===1?'Tik op een dier dat een kom wil hebben.':n===8?`Tik ook op de ${doel()} ${figuren()}, voor hun bel leeg is! Dat geeft extra munten.`:n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:NIEUWTJE[n]||'',6500);
+  toonGraad(n);if(!stand&&graad(n))kondigAan(n);else $('lastig').hidden=true;
   if(T.dood)setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},600);
   bewaar();
+}
+/* moeilijke levels: 1 vlam voor elk 10e level, 3 vlammen als je allicht een hulpje nodig hebt. Een bord bij de start, en vlammetjes bij het nummer zolang het level duurt */
+const graad=n=>{const R=recept(n);return R.boost?2:R.zwaar?1:0;};
+const vlammen=g=>'<svg viewBox="0 0 32 40" aria-hidden="true"><use href="#vlam"/></svg>'.repeat(g>1?3:g);
+function toonGraad(n){const g=graad(n);$('levelknop').classList.toggle('lastig',g===1);$('levelknop').classList.toggle('heel',g===2);$('vlammen').innerHTML=vlammen(g);
+  $('levelknop').setAttribute('aria-label',['','Lastig level. ','Heel lastig level. '][g]+'Levels bekijken');}
+let lastigT=0;
+function kondigAan(n){
+  const g=graad(n),e=$('lastig');clearTimeout(lastigT);e.hidden=true;e.className=g>1?'heel':'';e.style.top=Math.round(Z.lig?H/2:Z.water.y0+(Z.water.y1-Z.water.y0)*.45)+'px';
+  $('lastigvlam').innerHTML=vlammen(g);$('lastigkop').textContent=g>1?'Heel lastig level!':'Lastig level!';
+  $('lastigtekst').textContent=(g>1?'Hier heb je allicht een hulpje nodig.':'Denk goed na voor je tikt.')+(n===B.level?' Winnen geeft dubbele munten en een hulpje.':'');
+  void e.offsetWidth;e.hidden=false;lastigT=setTimeout(()=>e.hidden=true,g>1?4200:3400);
+  toon(196,196,.3,'triangle',.16);toon(262,262,.3,'triangle',.16,.16);toon(g>1?370:392,g>1?370:392,.55,'triangle',.18,.32);
 }
 let meldT=0;
 function meld(t,ms=3500){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);if(t)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}
@@ -1543,7 +1578,7 @@ document.querySelectorAll('[data-sluit]').forEach(b=>b.addEventListener('click',
 let blad=0;
 function toonKaart(){
   const a=blad*100+1,z=Math.min(LEVELS,a+99);$('reeks').textContent=`${a} – ${z}`;$('vorige').disabled=blad===0;$('volgende').disabled=z>=LEVELS;
-  let h='<div class="velden">';for(let n=a;n<=z;n++)h+=`<button data-n="${n}" class="${n===B.level?'nu ':''}${n%10?'':'zwaar'}" ${n>B.level?'disabled':''}>${n}</button>`;$('velden').innerHTML=h+'</div>';
+  let h='<div class="velden">';for(let n=a;n<=z;n++)h+=`<button data-n="${n}" class="${n===B.level?'nu ':''}${['','zwaar','zwaar heel'][graad(n)]}" ${n>B.level?'disabled':''}>${n}${graad(n)?`<b>${vlammen(graad(n))}</b>`:''}</button>`;$('velden').innerHTML=h+'</div>';
 }
 function openKaart(){blad=Math.min(LEVELS/100-1,Math.floor((B.level-1)/100));$('kaart').hidden=false;toonKaart();const e=$('velden').querySelector('.nu');$('velden').scrollTop=e?Math.max(0,e.offsetTop-$('velden').offsetTop-150):0;$('kaart').focus({preventScroll:true});}
 $('vorige').addEventListener('click',()=>{blad--;toonKaart();$('velden').scrollTop=0;});$('volgende').addEventListener('click',()=>{blad++;toonKaart();$('velden').scrollTop=0;});
@@ -1801,5 +1836,5 @@ function tekenPrent(){
 }
 $('go').textContent=B.stand?'Verder met level '+B.stand.n:B.level>1?'Speel level '+B.level:'Spelen';
 $('dag').hidden=B.dag===vandaag();
-$('level').textContent=B.stand?B.stand.n:B.level;toonHulp();meet();tekenPrent();requestAnimationFrame(lus);
+$('level').textContent=B.stand?B.stand.n:B.level;toonGraad(B.stand?B.stand.n:B.level);toonHulp();meet();tekenPrent();requestAnimationFrame(lus);
 </script></body></html>
