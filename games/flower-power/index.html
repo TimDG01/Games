@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2a93b">
+<title>Flower Power</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@600&family=Grandstander:wght@600;800&family=Shrikhand&display=swap">
+<style>
+/* Layout: knoppen en level bovenaan, tip, de tuin in het midden, gereedschap onderaan, panelen erover.
+   Liggende telefoon: tuin links, de rest rechts. */
+:root{
+  --ink:#24432f; --soft:#4f6b56; --paper:#fffaf0; --leaf:#2f7d4a; --leaf-deep:#1d5a33; --pink:#e34f7d; --wood:#b9783f; --wood-deep:#85512a;
+  --schaduw:#24432f2e; --alt:#e3efd3; --alt-rand:#bfd4a6; --uit:#efe8d8;
+  --f:'Grandstander','Trebuchet MS',system-ui,sans-serif; --cijfer:var(--f); --gidskop:var(--f); --gidstekst:var(--f); --gidsdikte:800; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--f);font-weight:600;background:#bfe6ea;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.scene{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:10px;justify-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#wrap>*{width:100%;max-width:560px}
+.top{display:flex;align-items:center;gap:8px}
+.home,.top .sndbtn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);
+  text-decoration:none;box-shadow:0 3px 0 #24432f2e;font-size:18px}
+.top .sndbtn{z-index:auto}
+.home{position:relative;z-index:5}
+.lvl{flex:1;min-width:0;text-align:center;font-weight:800;font-size:23px;line-height:1}
+.hearts{display:flex;gap:2px;height:44px;align-items:center;padding:0 10px;border-radius:22px;background:var(--paper);box-shadow:0 3px 0 #24432f2e}
+.hearts svg{width:21px;height:21px;fill:var(--pink);transition:fill .3s,transform .3s}
+.hearts svg.off{fill:#ddd5c4;transform:scale(.8)}
+.hearts svg.pop{animation:pop .5s}
+@keyframes pop{35%{transform:scale(1.7) rotate(-12deg)}}
+.tip{min-height:40px;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.3;text-wrap:balance}
+.stage{position:relative;min-height:0;height:100%}
+#board{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none!important;cursor:pointer}
+.bar{display:flex;gap:10px}
+.bar #hint{flex:1.25}
+.bar button{flex:1;min-width:0;height:56px;border-radius:18px;background:var(--paper);box-shadow:0 4px 0 #1d5a3355;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;padding:0 6px}
+.bar button:active,.go:active,.alt:active{transform:translateY(3px);box-shadow:none}
+.bar svg{width:26px;height:26px;flex:none}
+.bar b{font-weight:800;background:var(--leaf);color:#fff;border-radius:12px;min-width:23px;padding:3px 6px 1px;font-size:14px;line-height:18px}
+.bar button:disabled{opacity:.55}
+
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;display:grid;place-items:center;padding:16px;max-width:none!important;background:#17402a8c}
+#start{background:none}
+.panel{width:100%;max-width:370px;background:var(--paper);border-radius:30px;padding:24px 20px 18px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 8px 0 #1d5a3340,0 24px 50px #17402a40}
+.panel h1,.panel h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.02em}
+.panel h1{font-size:46px}.panel h2{font-size:32px}
+.panel p{margin:0;font-size:16px;line-height:1.4;color:var(--soft);text-wrap:pretty}
+.art{width:230px;height:115px;align-self:center}
+.go{height:60px;border-radius:20px;background:var(--leaf);color:#fff;font-weight:800;font-size:22px;box-shadow:0 5px 0 var(--leaf-deep)}
+.two{display:flex;gap:10px}
+.alt{flex:1;min-height:50px;border-radius:16px;background:var(--alt);font-size:16px;box-shadow:0 3px 0 var(--alt-rand);padding:4px 10px}
+.overlay .panel button.hlp{color:var(--ink);border-color:var(--pink)}
+.overlay .panel button.snd{color:var(--soft);border-color:#d9d0bb;border-radius:14px;font-weight:600}
+.ver{font-size:12px;color:var(--soft)}
+.blooms{display:flex;justify-content:center;gap:8px}
+.blooms canvas{width:62px;height:62px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid button{height:52px;border-radius:14px;background:var(--alt);font-weight:800;font-size:18px;line-height:1;padding:3px 0 0}
+.grid button small{display:block;font-size:11px;letter-spacing:1px;margin-top:3px;height:11px;color:#b5305c}
+.grid small:empty{display:none}
+.grid button.cur{background:var(--leaf);color:#fff}
+.grid button:disabled{background:var(--uit);color:#8b8471;cursor:default}
+.pager{display:flex;align-items:center;justify-content:space-between}
+.pager button{width:48px;height:44px;border-radius:14px;background:var(--alt);font-size:20px;font-weight:800}
+.pager button:disabled{opacity:.35}
+@media (max-height:640px) and (orientation:portrait){.art{height:56px;width:112px}.overlay{padding:64px 12px 8px}.panel{gap:8px;padding:14px 16px 10px}.panel h1{font-size:36px}.panel h2{font-size:27px}.panel p{font-size:15px}.go{height:50px}.alt{min-height:42px}.grid button{height:44px}}
+@media (orientation:landscape) and (max-height:560px){
+  #wrap{grid-template:auto 1fr auto/minmax(0,1fr) 270px;column-gap:16px;padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
+  #wrap>*{max-width:none}
+  .stage{grid-column:1;grid-row:1/4}.top,.tip,.bar{grid-column:2}.lvl{font-size:18px}
+  .bar{flex-wrap:wrap}.bar button,.bar #hint{height:48px;flex:1 1 40%}
+  .overlay{padding:8px}
+  .home{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:10px}
+  .panel{max-width:520px;gap:7px;padding:12px 18px 10px}.panel h1{font-size:34px}.panel h2{font-size:25px}.panel p{font-size:14px}
+  .art{height:46px;width:92px}.go{height:46px;flex:none}.alt{min-height:40px}.blooms canvas{width:46px;height:46px}
+  .grid{grid-template-columns:repeat(10,1fr);gap:6px}.grid button{height:44px}
+  .overlay .panel .snd{padding:4px 12px;font-size:13px}
+}
+/* mooie lay-out: jaren 60, spijkerstof met geborduurde lappen. Zonder klasse 'mooi' = klassiek: de vlakke tuin */
+.mooi{--ink:#3d1d3a;--soft:#7a4a5f;--paper:#fff3d6;--leaf:#d9356f;--leaf-deep:#961a49;--pink:#ee4b2b;--schaduw:#7a2a1e66;--alt:#ffd98c;--alt-rand:#e3a63d;--uit:#efe0bd;
+  --f:'Fredoka','Trebuchet MS',system-ui,sans-serif;--cijfer:'Bagel Fat One','Trebuchet MS',sans-serif;--kop:'Shrikhand','Trebuchet MS',serif;--gidsdikte:400}
+.mooi body{background:#f2a93b}
+.mooi .lvl{font-family:var(--kop);font-weight:400;font-size:27px;color:#fff3d6;text-shadow:0 2px 0 #8c2433,0 0 12px #8c243380}
+.mooi .tip span{background:#fff3d6;border-radius:18px;padding:7px 16px;box-shadow:0 3px 0 var(--schaduw)}
+.mooi .tip span:empty{display:none}
+.mooi .panel h1{font-family:var(--kop);font-weight:400;font-size:45px;color:#d9356f;text-shadow:0 2px 0 #ffb52e;letter-spacing:0}
+.mooi .panel h2{font-family:var(--kop);font-weight:400;letter-spacing:0;color:#d9356f}
+.mooi .panel{border:3px dashed #ee8a2b;box-shadow:0 0 0 9px var(--paper),0 14px 0 6px var(--schaduw),0 26px 50px #5a162080;width:calc(100% - 18px)}
+.mooi .go{font-weight:600;background-image:linear-gradient(#ea4d84,#d02c65)}
+.mooi .overlay{background:#4b1636a0}
+.mooi #start{background:none}
+.mooi .bar button{box-shadow:0 4px 0 var(--schaduw)}
+.mooi .home,.mooi .top .sndbtn,.mooi .hearts{box-shadow:0 3px 0 var(--schaduw)}
+.mooi .oud,html:not(.mooi) .nieuw{display:none}
+@media (max-height:640px) and (orientation:portrait){.mooi .panel h1{font-size:35px}.mooi .panel h2{font-size:28px}}
+@media (orientation:landscape) and (max-height:560px){.mooi .panel h1{font-size:32px}.mooi .panel h2{font-size:26px}.mooi .lvl{font-size:20px}.mooi .panel{box-shadow:0 0 0 5px var(--paper)}}
+</style>
+<script>
+// klassieke modus (knop op de landingspagina): vlak getekend, minder pixels en alleen tekenen als er iets verandert
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+if(!licht)document.documentElement.className='mooi';
+</script></head><body>
+<svg class="nieuw scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><radialGradient id="gloed" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/><stop offset=".6" stop-color="#fff3c4" stop-opacity="0"/><stop offset="1" stop-color="#7a1f2b" stop-opacity=".38"/></radialGradient>
+    <path id="golf" d="M-1200 330C-700 60-420 420-60 250S230-10 460 120s420 260 1200-60"/><path id="golf2" d="M-1200 760C-600 930-300 560-20 690s230 190 470 60 500-160 1200 90"/>
+    <g id="bl"><g id="bl4"><ellipse cy="-24" rx="12" ry="19"/><ellipse cy="-24" rx="12" ry="19" transform="rotate(72)"/><ellipse cy="-24" rx="12" ry="19" transform="rotate(144)"/><ellipse cy="-24" rx="12" ry="19" transform="rotate(216)"/><ellipse cy="-24" rx="12" ry="19" transform="rotate(288)"/></g></g></defs>
+  <rect x="-1200" width="2800" height="800" fill="#f2a93b"/>
+  <g fill="none"><use href="#golf" stroke="#8c2433" stroke-width="250"/><use href="#golf" stroke="#d8412f" stroke-width="200"/><use href="#golf" stroke="#ef7a2d" stroke-width="146"/><use href="#golf" stroke="#f9c04a" stroke-width="92"/><use href="#golf" stroke="#fdeec4" stroke-width="38"/>
+    <use href="#golf2" stroke="#5b2a63" stroke-width="250"/><use href="#golf2" stroke="#b9306f" stroke-width="200"/><use href="#golf2" stroke="#ea6a8d" stroke-width="146"/><use href="#golf2" stroke="#1f9a94" stroke-width="92"/><use href="#golf2" stroke="#bfe6cf" stroke-width="38"/></g>
+  <g fill="#fff3d6"><use href="#bl" transform="translate(48 440) scale(.8) rotate(12)"/><use href="#bl" transform="translate(362 520) scale(.95) rotate(40)"/><use href="#bl" transform="translate(330 372) scale(.55)"/><use href="#bl" transform="translate(-160 470) scale(1.3)"/><use href="#bl" transform="translate(560 420) scale(1.3) rotate(20)"/></g>
+  <g fill="#ee4b2b"><circle cx="48" cy="440" r="10"/><circle cx="362" cy="520" r="12"/><circle cx="330" cy="372" r="7"/><circle cx="-160" cy="470" r="16"/><circle cx="560" cy="420" r="16"/></g>
+  <rect x="-1200" width="2800" height="800" fill="url(#gloed)"/>
+</svg>
+<svg class="oud scene" id="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aadfe8"/><stop offset=".6" stop-color="#e9f3cf"/></linearGradient></defs>
+  <rect x="-1000" width="2400" height="800" fill="url(#sky)"/>
+  <circle cx="70" cy="205" r="46" fill="#fff3b8"/>
+  <g fill="#fff" opacity=".75"><path d="M30 150a18 18 0 0 1 20-20 26 26 0 0 1 48-4 20 20 0 0 1 24 24z"/><path d="M220 230a13 13 0 0 1 15-14 19 19 0 0 1 35-2 14 14 0 0 1 17 16z"/></g>
+  <path d="M-1000 420C-500 330-200 400 0 370s240-60 420 0 500 0 980 40v400H-1000z" fill="#c3df9b"/>
+  <path d="M-1000 540c500-80 800-10 1000-40s260 60 420 20 480-60 980 0v300H-1000z" fill="#a2cf80"/>
+  <path d="M-1000 690c500-40 900 10 1100-10s240-40 400-10 400 10 900 0v150H-1000z" fill="#7fba68"/>
+  <g stroke="#5d9f51" stroke-width="3" stroke-linecap="round"><path d="M28 745l-4-14M32 745v-18M36 745l5-13M352 724l-4-14M356 724v-18M360 724l5-13M190 780l-4-14M194 780v-18M198 780l5-13"/></g>
+</svg>
+<div id="wrap">
+  <div class="top">
+    <a class="home" href="../../" aria-label="Terug naar alle games"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 6 10l6 6"/></svg></a>
+    <button class="sndbtn" aria-label="Geluid"></button>
+    <div class="lvl" id="lvl"></div>
+    <div class="hearts" id="hearts" role="img"></div>
+  </div>
+  <div class="tip" id="tip" aria-live="polite"></div>
+  <div class="stage" id="stage"><canvas id="board" aria-label="Het speelveld"></canvas></div>
+  <div class="bar">
+    <button id="hint" aria-label="Tip: laat één perk vanzelf bloeien"><svg viewBox="0 0 28 28"><g fill="var(--pink)"><circle cx="14" cy="7" r="5"/><circle cx="20.700" cy="11.800" r="5"/><circle cx="18.100" cy="19.700" r="5"/><circle cx="9.900" cy="19.700" r="5"/><circle cx="7.300" cy="11.800" r="5"/></g><circle cx="14" cy="14" r="4.500" fill="#ffc531"/></svg>Tip<b id="hintn"></b></button>
+    <button id="again">Opnieuw</button>
+    <button id="tolevels">Levels</button>
+  </div>
+
+<div class="overlay" id="start"><div class="panel">
+  <canvas class="art" id="art"></canvas>
+  <h1>Flower Power</h1>
+  <p>Trek rond elk getal een perk met precies zoveel vakjes, tot alles in bloei staat.</p>
+  <button class="go" id="play"></button>
+  <div class="two"><button class="alt" id="daily"></button><button class="alt" id="s-levels">Levels</button></div>
+  <div class="ver">Versie <span id="ver"></span></div>
+</div></div>
+
+<div class="overlay" id="levels" hidden><div class="panel">
+  <h2>Levels</h2>
+  <div class="grid" id="grid"></div>
+  <div class="pager"><button id="prev" aria-label="Vorige levels">‹</button><span id="page"></span><button id="next" aria-label="Volgende levels">›</button></div>
+  <button class="alt" id="lclose" style="flex:none">Sluiten</button>
+</div></div>
+
+<div class="overlay" id="over" hidden><div class="panel">
+  <div class="blooms" id="blooms"></div>
+  <h2 id="otitle"></h2><p id="otext"></p>
+  <button class="go" id="onext"></button>
+  <button class="alt" id="olevels" style="flex:none">Levels</button>
+</div></div>
+</div>
+
+<script src="../../version.js?v=13.46"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+$('ver').textContent=SITE_VERSION;
+const tip=t=>{$('tip').innerHTML='<span></span>';$('tip').firstChild.textContent=t};
+const store={get(k,d){try{const v=localStorage.getItem('flowerpower-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('flowerpower-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- levels maken: elke tuin heeft precies één oplossing ---------- */
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// maat, grootste perk, keien, pijlen, vraagtekens
+// eerlijk husselen, op elke telefoon hetzelfde (sort met toeval verschilt per browser)
+const mix=(a,R)=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function config(n){
+  const s=[[1,4,4,4],[2,4,5,5],[4,5,5,6],[7,5,6,6],[10,6,6,6],[16,6,7,8],[24,7,7,8],[34,7,8,9],[46,7,9,10],[60,8,9,10],[78,8,10,12],[100,8,11,12]].filter(a=>n>=a[0]).pop();
+  return{W:s[1],H:s[2],max:s[3],corner:n<7,
+    rocks:n<10?0:n%3===0?0:Math.min(6,2+(n/18|0)),arrows:n<20?0:n%4===1?0:Math.min(6,2+(n/25|0)),
+    belts:n<28||n%4===3?0:Math.min(5,2+(n/40|0)),unknown:n<35?0:n%5===2?0:Math.min(5,1+(n/30|0))};
+}
+const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
+const same=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
+// mag dit perk bij dit getal? (grootte en pijlen)
+function dirsOf(c,r){return(r.x<c.x?1:0)|(r.x+r.w-1>c.x?2:0)|(r.y<c.y?4:0)|(r.y+r.h-1>c.y?8:0)}
+const fits=(c,r)=>(c.q||r.w*r.h===c.n)&&!(c.dirs&&(dirsOf(c,r)&~c.dirs));
+// loopbanden: raakt een perk een band, dan hoort het vakje waar de pijl heen wijst er ook bij. null = daar is geen vakje
+const DX=[0,-1,1,0,0],DY=[0,0,0,-1,1];
+function pushed(r,belt,W,H){
+  for(let again=true;again;){again=false;
+    for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
+      const d=belt[y*W+x];if(!d)continue;
+      const u=x+DX[d],v=y+DY[d];if(inR(r,u,v))continue;
+      if(u<0||v<0||u>=W||v>=H)return null;
+      const a=Math.min(r.x,u),b=Math.min(r.y,v);
+      r={x:a,y:b,w:Math.max(r.x+r.w,u+1)-a,h:Math.max(r.y+r.h,v+1)-b};again=true;
+    }}
+  return r;
+}
+// zoekt hoogstens twee oplossingen; null als het zoeken te lang duurt
+function solve(W,H,clues,rock,belt){
+  const at=new Int16Array(W*H).fill(-1);clues.forEach((c,i)=>at[c.y*W+c.x]=i);
+  const cands=[];
+  clues.forEach((c,i)=>{
+    for(let x0=c.x;x0>=0;x0--)for(let x1=c.x;x1<W;x1++)for(let y0=c.y;y0>=0;y0--)for(let y1=c.y;y1<H;y1++){
+      const r={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};if(!fits(c,r))continue;
+      const q=pushed(r,belt,W,H);if(!q||!same(q,r))continue;
+      const cells=[];let ok=true;
+      for(let y=y0;y<=y1&&ok;y++)for(let x=x0;x<=x1;x++){const k=y*W+x;if(rock[k]||(at[k]>=0&&at[k]!==i)){ok=false;break}cells.push(k)}
+      if(ok)cands.push({i,r,cells});
+    }});
+  const used=new Uint8Array(W*H),pick=[],sols=[];let nodes=0;
+  (function go(alive){
+    if(sols.length>1||nodes++>1500)return;
+    const cnt=new Uint16Array(W*H);for(const c of alive)for(const k of c.cells)cnt[k]++;
+    let best=-1,bn=1e9;
+    for(let k=0;k<W*H;k++)if(!used[k]&&!rock[k]&&cnt[k]<bn){bn=cnt[k];best=k}
+    if(best<0){const s=[];for(const p of pick)s[p.i]=p.r;sols.push(s);return}
+    if(!bn)return;
+    for(const c of alive)if(c.cells.includes(best)){
+      for(const k of c.cells)used[k]=1;pick.push(c);
+      go(alive.filter(o=>!o.cells.some(k=>used[k])));
+      pick.pop();for(const k of c.cells)used[k]=0;
+    }
+  })(cands);
+  return nodes>1500?null:sols;
+}
+function partition(cf,R){
+  const{W,H,max}=cf,rock=new Uint8Array(W*H),g=new Uint8Array(W*H);
+  for(let i=0;i<cf.rocks;i++){const k=R()*W*H|0;rock[k]=g[k]=1}
+  const rects=[];let ones=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(g[y*W+x])continue;
+    const o=[];let lim=W-x;
+    for(let h=1;y+h<=H;h++){
+      let w=0;while(w<lim&&!g[(y+h-1)*W+x+w])w++;
+      lim=w;if(!w)break;
+      for(let a=1;a<=w;a++){const s=a*h;if(s>1&&s<=max)o.push([a,h,(a>1&&h>1?2.2:1)*Math.sqrt(s)*(Math.max(a,h)>5?.35:1)])}
+    }
+    let r;
+    if(!o.length){if(++ones>1+W*H/40)return null;r=[1,1]}
+    else{let t=R()*o.reduce((s,a)=>s+a[2],0);r=o.find(a=>(t-=a[2])<=0)||o[0]}
+    rects.push({x,y,w:r[0],h:r[1]});
+    for(let b=0;b<r[1];b++)for(let a=0;a<r[0];a++)g[(y+b)*W+x+a]=1;
+  }
+  return{rects,rock};
+}
+function makeLevel(cf,seed){
+  const R=rng(seed),{W,H}=cf;
+  for(let t=0;;t++){
+    const p=partition(cf,R);if(!p)continue;
+    const belt=new Uint8Array(W*H);
+    const spot=r=>cf.corner?{x:r.x+(R()<.5?0:r.w-1),y:r.y+(R()<.5?0:r.h-1)}:{x:r.x+(R()*r.w|0),y:r.y+(R()*r.h|0)};
+    const place=r=>{let c;do c=spot(r);while(belt[c.y*W+c.x]);return c};
+    const clues=p.rects.map(r=>({...place(r),n:r.w*r.h,q:false,dirs:0}));
+    const big=mix(clues.map((c,i)=>i).filter(i=>clues[i].n>1),R);
+    for(const i of big.slice(0,cf.arrows))clues[i].dirs=-1;
+    for(const i of big.slice(cf.arrows,cf.arrows+cf.unknown))clues[i].q=true;
+    // hoogstens één loopband per perk, en nooit op een getal
+    if(cf.belts)for(const i of mix(big.filter(i=>clues[i].n>2),R).slice(0,cf.belts)){
+      const a=p.rects[i],o=[];
+      for(let y=a.y;y<a.y+a.h;y++)for(let x=a.x;x<a.x+a.w;x++)if(x!==clues[i].x||y!==clues[i].y)for(let d=1;d<5;d++)if(inR(a,x+DX[d],y+DY[d]))o.push([y*W+x,d]);
+      const[k,d]=o[R()*o.length|0];belt[k]=d;
+    }
+    const fixDirs=()=>clues.forEach((c,i)=>{if(c.dirs)c.dirs=dirsOf(c,p.rects[i])});
+    for(let k=0;k<40;k++){
+      fixDirs();
+      const s=solve(W,H,clues,p.rock,belt);if(!s)break;
+      if(s.length===1)return{W,H,rock:p.rock,belt,clues,sol:p.rects};
+      // twee oplossingen: verschuif een getal dat in de andere oplossing een ander perk heeft
+      const other=s.find(a=>a.some((r,i)=>!same(r,p.rects[i])));
+      const diff=p.rects.map((r,i)=>i).filter(i=>!same(other[i],p.rects[i]));
+      const i=diff[R()*diff.length|0];
+      if(clues[i].q&&k>20)clues[i].q=false;
+      Object.assign(clues[i],place(p.rects[i]));
+    }
+  }
+}
+
+/* ---------- bloemen tekenen ---------- */
+const KINDS=[
+  {c:'#e4472f',bg:'#ffc9b8',f:'klaproos'},{c:'#ffffff',bg:'#c4e39a',f:'madelief'},{c:'#3f66dd',bg:'#bcd3ff',f:'korenbloem'},{c:'#f5ae00',bg:'#ffeb9c',f:'zonnebloem'},
+  {c:'#e8508a',bg:'#ffc6dc',f:'tulp'},{c:'#8450cf',bg:'#ddc9fa',f:'viool'},{c:'#f2741f',bg:'#ffd6a6',f:'goudsbloem'},{c:'#1e9fae',bg:'#b3e9e6',f:'ster'}];
+function petals(g,n,rx,ry,d,col,off=0){g.fillStyle=col;for(let i=0;i<n;i++){g.save();g.rotate(off+i*2*Math.PI/n);g.beginPath();g.ellipse(0,-d,rx,ry,0,0,7);g.fill();g.restore()}}
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+// tekent in een vak van 100×100 rond (0,0)
+function flower(g,k){
+  g.save();
+  g.strokeStyle='#39854a';g.lineWidth=5;g.lineCap='round';
+  for(const s of[-1,1]){g.save();g.rotate(s*2.2);g.fillStyle=s<0?'#4d9f57':'#39854a';g.beginPath();g.moveTo(0,-16);g.quadraticCurveTo(19,-32,0,-47);g.quadraticCurveTo(-19,-32,0,-16);g.fill();g.restore()}
+  switch(KINDS[k].f){
+    case'klaproos':petals(g,4,20,17,17,'#b92f1d',.78);petals(g,4,18,16,16,'#e4472f');dot(g,0,0,10,'#33241f');for(let i=0;i<8;i++)dot(g,Math.cos(i*.785)*14,Math.sin(i*.785)*14,2,'#33241f');break;
+    case'madelief':petals(g,12,6,15,21,'#dfe6dc',.26);petals(g,12,6,15,20,'#fff');dot(g,0,0,11,'#f7b500');dot(g,-3,-3,4,'#ffd85a');break;
+    case'korenbloem':petals(g,9,8,13,22,'#2c4ab5',.35);petals(g,9,7,12,19,'#5b80f2');petals(g,6,4,8,8,'#24348c');dot(g,0,0,4,'#e2a5ff');break;
+    case'zonnebloem':petals(g,14,6.5,14,24,'#dc8a00',.22);petals(g,14,6,14,22,'#ffc21a');dot(g,0,0,15,'#6b3d1a');dot(g,0,0,9,'#8f5828');break;
+    case'tulp':g.fillStyle='#c22f69';g.beginPath();g.ellipse(0,-6,14,26,0,0,7);g.fill();
+      for(const s of[-1,1]){g.fillStyle=s<0?'#f06a9e':'#e8508a';g.beginPath();g.moveTo(0,22);g.bezierCurveTo(s*36,20,s*30,-14,s*22,-30);g.bezierCurveTo(s*10,-20,0,-4,0,22);g.fill()}break;
+    case'viool':for(const[x,y,r,c]of[[-13,-15,17,'#6a37b4'],[13,-15,17,'#6a37b4'],[-18,5,15,'#9a6be0'],[18,5,15,'#9a6be0'],[0,15,18,'#b78cf0']])dot(g,x,y,r,c);
+      g.fillStyle='#3d1b78';g.beginPath();g.ellipse(0,6,9,11,0,0,7);g.fill();dot(g,0,1,6,'#ffd23e');break;
+    case'goudsbloem':petals(g,10,10,11,23,'#d4550b',.3);petals(g,9,9,11,16,'#f2741f');petals(g,7,7,9,9,'#ff9c3d',.2);dot(g,0,0,6,'#ffc36b');break;
+    case'ster':petals(g,5,10,19,18,'#137684',.63);petals(g,5,10,18,17,'#35bccb');dot(g,0,0,8,'#fff3b0');break;
+  }
+  g.restore();
+}
+// mooie lay-out: vilten bloemen uit de jaren 60, met stiksels. [kleur van de lap, garen, blad, blad diep, hart, vorm]
+const LAPPEN=[
+  ['#f0722b','#ffe0a3','#fff6e0','#e6cfa6','#ffc02e','rond'],['#e23f7f','#ffc9dd','#ffd23f','#e79a12','#a3224f','madelief'],
+  ['#7a3f9d','#e3c1f5','#ff8fbd','#d44f8b','#ffe07a','hart'],['#17908c','#b6efe2','#ff8a3c','#d8551c','#fff1cc','dubbel'],
+  ['#efb023','#8a4a12','#e8432f','#a8231d','#ffe9b0','rond'],['#6d9e2f','#e6f5b8','#ff6fa5','#cc3a74','#fff3d0','madelief'],
+  ['#c8322c','#ffc7a8','#8fd9e6','#3f9fb8','#fff0c0','hart'],['#f6e3bb','#c0552a','#9a55c4','#5f2a8a','#ffb52e','dubbel']];
+function blaadjes(g,n,d,rx,ry,kl,diep,draai,hart){
+  for(let i=0;i<n;i++){g.save();g.rotate(draai+i*2*Math.PI/n);
+    const v=g.createLinearGradient(0,-d-ry,0,0);v.addColorStop(0,kl);v.addColorStop(.55,kl);v.addColorStop(1,diep);
+    g.fillStyle=v;g.strokeStyle=diep;g.lineWidth=1.6;g.beginPath();
+    if(hart){g.moveTo(0,-3);g.bezierCurveTo(-rx*1.3,-d*.7,-rx*1.25,-d-ry*1.15,0,-d-ry*.55);g.bezierCurveTo(rx*1.25,-d-ry*1.15,rx*1.3,-d*.7,0,-3)}
+    else g.ellipse(0,-d,rx,ry,0,0,7);
+    g.fill();g.stroke();
+    g.strokeStyle='#ffffff8c';g.lineWidth=1.5;g.setLineDash([3.2,2.600]);g.beginPath();g.moveTo(0,-d+ry*.5);g.lineTo(0,-d-ry*(hart?.25:.6));g.stroke();g.setLineDash([]);g.restore()}
+}
+function vilt(g,k){
+  const[,,kl,diep,hart,vorm]=LAPPEN[k];
+  g.save();g.shadowColor='#2a0d1e80';g.shadowBlur=g.getTransform().a*5;g.shadowOffsetY=g.getTransform().a*3;
+  // eerst een effen onderlaag voor de schaduw, zodat die niet tussen de blaadjes valt
+  g.fillStyle=diep;g.beginPath();g.arc(0,0,25,0,7);g.fill();g.restore();
+  g.save();
+  if(vorm==='rond')blaadjes(g,5,24,14.500,17,kl,diep,0);
+  if(vorm==='madelief'){blaadjes(g,8,25,8.500,16,diep,diep,.39);blaadjes(g,8,24,9,16,kl,diep,0)}
+  if(vorm==='hart')blaadjes(g,5,24,16,17,kl,diep,0,true);
+  if(vorm==='dubbel'){blaadjes(g,7,25,11,15,kl,diep,0);blaadjes(g,7,13,7,9,hart,kl,.45)}
+  const r=vorm==='dubbel'?7.500:11.500,h=vorm==='dubbel'?diep:hart,v=g.createRadialGradient(-r*.35,-r*.4,1,0,0,r);
+  v.addColorStop(0,'#ffffffd0');v.addColorStop(.35,h);v.addColorStop(1,h);
+  g.fillStyle=h;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle=v;g.fill();
+  g.strokeStyle='#0003';g.lineWidth=1.5;g.stroke();
+  if(vorm!=='dubbel')for(let i=0;i<6;i++){g.fillStyle='#00000030';g.beginPath();g.arc(Math.cos(i*1.047)*6,Math.sin(i*1.047)*6,1.4,0,7);g.fill()}
+  g.restore();
+}
+const bloem=(g,k)=>(licht?flower:vilt)(g,k);
+let lapjes={},sprites=[],spriteSize=0;
+function makeSprites(px){
+  if(px===spriteSize)return;spriteSize=px;
+  lapjes={};sprites=KINDS.map((_,k)=>{const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.translate(px/2,px/2);g.scale(px/104,px/104);bloem(g,k);return c});
+}
+function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d');g.scale(3,3);fn(g)}
+
+/* ---------- spel ---------- */
+const cv=$('board'),ctx=cv.getContext('2d');
+let wakker=0;
+const wek=()=>{wakker=performance.now()+900};
+if(licht)for(const ev of['pointerdown','pointermove','pointerup','pointercancel','click','keydown','visibilitychange'])document.addEventListener(ev,wek,true);
+const calm=licht||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=null,no=1,daily=false,beds=[],hearts=3,drag=null,state='idle',parts=[],shake=0,badRect=null,won=0,used=false,moved=false;
+let cell=40,ox=0,oy=0,vw=0,vh=0,dpr=1;
+let stars=store.get('sterren',{}),best=store.get('best',0),water=store.get('tips',3);
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+
+function colours(){
+  // buurperken in de oplossing krijgen liefst een andere bloem
+  const R=rng(no*7+3);
+  L.clues.forEach((c,i)=>{
+    const a=L.sol[i],near=new Set();
+    L.sol.forEach((b,j)=>{if(j<i&&a.x<=b.x+b.w&&b.x<=a.x+a.w&&a.y<=b.y+b.h&&b.y<=a.y+a.h)near.add(L.clues[j].k)});
+    let o=KINDS.map((_,k)=>k).filter(k=>!near.has(k));if(!o.length)o=[0,1,2,3,4,5,6,7];
+    c.k=o[R()*o.length|0];
+  });
+}
+function begin(n,isDaily=false){
+  daily=isDaily;no=n;
+  L=daily?makeLevel({W:7,H:9,max:10,rocks:3,belts:2,arrows:3,unknown:2},n):makeLevel(config(n),n*7919+17);
+  colours();restart();hide();
+}
+function restart(){
+  beds=L.clues.map(()=>null);hearts=3;drag=null;parts=[];won=0;badRect=null;used=false;moved=false;state='play';
+  L.clues.forEach((c,i)=>{if(c.n===1&&!c.q)beds[i]={...L.sol[i],t:performance.now(),lock:true}});
+  $('lvl').textContent=daily?'Dagperk':'Level '+no;
+  layout();hud();
+}
+const TIPS={1:'Sleep vanaf een getal tot het perk zoveel vakjes telt.',2:'Een 4 kan een rij van 4 zijn, of een vierkant van 2 × 2.',3:'Niet goed? Tik op een perk om het weg te halen.',
+  7:'Staat een getal in het midden? Begin dan in een hoek van het perk.',10:'Keien blijven liggen: bouw je perken eromheen.',
+  20:'Pijlen: dit perk groeit alleen die kant op.',28:'Een loopband duwt je perk één vakje verder, de pijl achterna.',35:'Een ? kan elke grootte hebben. Reken uit wat er past.'};
+function hud(){
+  wek();
+  $('hearts').innerHTML=[0,1,2].map(i=>`<svg class="${i<hearts?'':'off'}" viewBox="0 0 24 24"><path d="M12 21C-5 10 5-1 12 6c7-7 17 4 0 15z"/></svg>`).join('');
+  $('hearts').setAttribute('aria-label',hearts+' van 3 hartjes');
+  $('hintn').textContent=water;$('hint').disabled=!water||state!=='play';
+  const left=L.W*L.H-L.rock.reduce((a,b)=>a+b,0)-beds.reduce((a,b)=>a+(b?b.w*b.h:0),0);
+  tip(state!=='play'?'':!moved&&!daily&&TIPS[no]?TIPS[no]:left===1?'Nog 1 vakje te vullen':`Nog ${left} vakjes te vullen`);
+}
+function layout(){
+  const r=$('stage').getBoundingClientRect();if(!r.width||!L)return;
+  wek();dpr=Math.min(licht?2:3,devicePixelRatio||1);vw=r.width;vh=r.height;
+  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  cell=Math.floor(Math.min((vw-22)/L.W,(vh-34)/L.H,78));
+  ox=Math.round((vw-cell*L.W)/2);oy=Math.round((vh-cell*L.H)/2);
+  makeSprites(Math.round(cell*dpr));if(!licht){maakDoek();document.querySelector('.nieuw').setAttribute('viewBox',innerWidth>innerHeight?'-350 60 1100 560':'0 0 400 800')}
+}
+const cellAt=e=>{const r=cv.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left-ox)/cell),y:Math.floor((e.clientY-r.top-oy)/cell)}};
+const inside=p=>p.x>=0&&p.y>=0&&p.x<L.W&&p.y<L.H;
+const span=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+const hits=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function blocked(r,skip){
+  for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(L.rock[y*L.W+x])return true;
+  return beds.some((b,i)=>b&&i!==skip&&hits(b,r));
+}
+const cluesIn=r=>L.clues.map((c,i)=>i).filter(i=>inR(r,L.clues[i].x,L.clues[i].y));
+
+cv.addEventListener('pointerdown',e=>{
+  if(state!=='play'||drag)return;audio();
+  const p=cellAt(e);if(!inside(p)||L.rock[p.y*L.W+p.x])return;
+  const on=beds.findIndex(b=>b&&inR(b,p.x,p.y));
+  if(on>=0&&beds[on].lock){beds[on].wob=performance.now();return}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  drag={id:e.pointerId,a:p,r:span(p,p),on,go:false};
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=cellAt(e);p.x=Math.max(0,Math.min(L.W-1,p.x));p.y=Math.max(0,Math.min(L.H-1,p.y));
+  const r=pushed(span(drag.a,p),L.belt,L.W,L.H);
+  if(!r){tip('De loopband duwt je perk van het bord af.');return}
+  if(same(r,drag.r))return;
+  if(blocked(r,drag.on))return;            // keien en andere perken houden je tegen
+  if(!drag.go){drag.go=true;if(drag.on>=0){beds[drag.on]=null;drag.on=-1;hud()}}
+  drag.r=r;tone(300+r.w*r.h*32,.05,.05,'triangle');
+});
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(e.type!=='pointerup')return;
+  if(!d.go){
+    if(d.on>=0){beds[d.on]=null;tone(260,.1,.08);hud();return}
+    const c=L.clues.findIndex(c=>c.x===d.a.x&&c.y===d.a.y);
+    if(c>=0&&fits(L.clues[c],d.r))put(c,d.r);   // een ? kan ook 1 vakje zijn
+    return;
+  }
+  if(d.r.w*d.r.h===1)return;
+  const list=cluesIn(d.r);
+  if(!list.length)return;                     // geen getal erin: geen fout, gewoon opnieuw
+  moved=true;
+  if(list.length>1)return wrong(d.r,'Er mag maar één getal in een perk.');
+  const c=L.clues[list[0]];
+  if(!fits(c,d.r))return wrong(d.r,!c.q&&d.r.w*d.r.h!==c.n?`Dit perk telt ${d.r.w*d.r.h} vakjes, het moeten er ${c.n} zijn.`:'Dit perk mag alleen groeien waar de pijl heen wijst.');
+  put(list[0],d.r);
+}
+cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+addEventListener('keydown',e=>{if(e.key==='Escape')drag=null});
+
+function put(i,r,lock=false){
+  moved=true;beds[i]={...r,t:performance.now(),lock};
+  for(let k=0;k<r.w*r.h;k++)setTimeout(()=>tone(SCALE[Math.min(k,11)],.16,.07),k*45);
+  hud();
+  if(L.clues.every((c,j)=>beds[j])&&beds.reduce((s,b)=>s+b.w*b.h,0)+L.rock.reduce((a,b)=>a+b,0)===L.W*L.H)win();
+}
+function wrong(r,why){
+  hearts--;badRect={...r,t:performance.now()};shake=performance.now();
+  tone(170,.22,.12,'sawtooth');setTimeout(()=>tone(120,.25,.12,'sawtooth'),110);
+  hud();$('hearts').children[hearts].classList.add('pop');tip(why);
+  if(!hearts){state='lost';const g=L;setTimeout(()=>{if(L===g&&state==='lost')finish(false)},1100)}
+}
+function win(){
+  state='won';won=performance.now();hud();
+  SCALE.slice(0,8).forEach((f,i)=>setTimeout(()=>tone(f,.35,.08),350+i*80));
+  if(!calm)setTimeout(()=>{for(let i=0;i<70;i++)parts.push({x:Math.random()*vw,y:-20-Math.random()*vh*.6,vx:Math.random()*30-15,vy:90+Math.random()*110,a:Math.random()*7,s:4+Math.random()*5,k:Math.random()*8|0})},300);
+  if(daily)store.set('dag',no);
+  else{
+    if(no>best){best=no;store.set('best',best);if(no%3===0){water=Math.min(9,water+1);store.set('tips',water)}}
+    if((stars[no]||0)<hearts){stars[no]=hearts;store.set('sterren',stars)}
+  }
+  const g=L;setTimeout(()=>{if(L===g&&state==='won')finish(true)},1900);
+}
+function finish(ok){
+  const b=$('blooms');b.innerHTML='';
+  for(let i=0;i<3;i++){const c=document.createElement('canvas');b.append(c);paint(c,62,62,g=>{g.translate(31,31);g.scale(.6,.6);if(!ok||i>=hearts){g.globalAlpha=.35;g.filter='grayscale(1)'}bloem(g,[4,3,2][i])})}
+  $('otitle').textContent=ok?(daily?'Dagperk in bloei!':hearts===3?'Groovy!':'Alles bloeit!'):'De hartjes zijn op';
+  $('otext').textContent=ok?(daily?'Morgen ligt er een nieuw perk voor je klaar.':(hearts===3?'Zonder één fout.':`Met ${hearts} ${hearts===1?'hartje':'hartjes'} over.`)+(used?' Een tip hielp een handje.':'')):'Hetzelfde level ligt klaar voor een nieuwe poging.';
+  $('onext').textContent=!ok?'Probeer opnieuw':daily?`Verder met level ${best+1}`:'Volgend level';
+  $('onext').onclick=()=>{hide();!ok?restart():begin(daily?best+1:no+1)};
+  show('over');
+}
+$('hint').onclick=()=>{
+  if(state!=='play'||!water)return;audio();drag=null;
+  // liefst een perk dat nog leeg is, anders een perk dat verkeerd ligt
+  const o=L.sol.map((s,i)=>i).filter(i=>!beds[i]||!same(beds[i],L.sol[i])).sort((a,b)=>(beds[a]?1:0)-(beds[b]?1:0)||L.clues[b].n-L.clues[a].n);
+  if(!o.length)return;
+  const s=L.sol[o[0]];beds.forEach((b,i)=>{if(b&&hits(b,s))beds[i]=null});
+  water--;used=true;store.set('tips',water);put(o[0],s,true);
+};
+$('again').onclick=()=>{if(state==='play')restart()};
+
+/* ---------- geluid ---------- */
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349];
+let ac=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,v,type='sine'){
+  if(!ac||!SITE_SOUND.on)return;
+  try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+
+/* ---------- tekenen ---------- */
+function box(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}}
+const back=p=>{p=Math.max(0,Math.min(1,p))-1;return 1+2.7*p*p*p+1.7*p*p};
+function rockAt(x,y){
+  const s=cell/100;ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(s,s);
+  ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,27,40,13,0,0,7);ctx.fill();
+  ctx.fillStyle='#929d98';ctx.beginPath();ctx.moveTo(-38,24);ctx.bezierCurveTo(-42,-14,-18,-32,4,-30);ctx.bezierCurveTo(30,-28,42,-2,37,25);ctx.quadraticCurveTo(0,37,-38,24);ctx.fill();
+  ctx.fillStyle='#b9c2bd';ctx.beginPath();ctx.moveTo(-29,10);ctx.bezierCurveTo(-30,-12,-12,-24,4,-23);ctx.bezierCurveTo(18,-21,20,-8,4,-3);ctx.bezierCurveTo(-10,0,-18,4,-29,10);ctx.fill();
+  dot(ctx,-24,24,8,'#6aa85a');dot(ctx,-13,27,6,'#84bd6c');ctx.restore();
+}
+function beltAt(x,y,d,now){
+  const s=cell/100;ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(s,s);ctx.rotate([0,Math.PI,0,-Math.PI/2,Math.PI/2][d]);
+  box(-46,-40,92,80,12,'#33453f');box(-46,-28,92,56,4,'#55695f');
+  for(let i=-1;i<2;i++){dot(ctx,i*32,-34,4,'#b9c2bd');dot(ctx,i*32,34,4,'#b9c2bd')}
+  ctx.beginPath();ctx.rect(-46,-28,92,56);ctx.clip();
+  ctx.strokeStyle='#ffd23e';ctx.lineWidth=11;ctx.lineCap=ctx.lineJoin='round';
+  const m=calm?0:now/28%38;
+  for(let i=-2;i<2;i++){const u=i*38+m+8;ctx.beginPath();ctx.moveTo(u-8,-16);ctx.lineTo(u+8,0);ctx.lineTo(u-8,16);ctx.stroke()}
+  ctx.restore();
+}
+function bed(b,k,now){
+  const x=ox+b.x*cell,y=oy+b.y*cell,w=b.w*cell,h=b.h*cell,K=KINDS[k],p=Math.min(1,(now-b.t)/180),r=cell*.2;
+  const sx=b.wob&&now-b.wob<300?Math.sin((now-b.wob)/20)*2:0;
+  ctx.save();ctx.translate(sx,0);ctx.globalAlpha=.4+.6*p;
+  box(x+2,y+3,w-4,h-4,r,'#4a2c1780');
+  box(x+2,y+1,w-4,h-4,r,K.f==='madelief'?'#6fa548':K.c);
+  box(x+4.500,y+3.500,w-9,h-9,r*.8,K.bg);
+  ctx.globalAlpha=1;
+  const c=L.clues[beds.indexOf(b)];let i=0;
+  for(let cy=0;cy<b.h;cy++)for(let cx=0;cx<b.w;cx++){
+    const gx=b.x+cx,gy=b.y+cy;
+    if(c&&gx===c.x&&gy===c.y)continue;
+    let q=calm?1:back((now-b.t-60-i++*45)/280);if(q<=0)continue;
+    const wave=won?Math.max(0,Math.sin(Math.min(Math.PI,Math.max(0,(now-won-300-(gx+gy)*60)/130)))):0;
+    ctx.save();ctx.translate(x+(cx+.5)*cell,y+(cy+.5)*cell-1-wave*cell*.2);
+    ctx.rotate((calm?0:Math.sin(now/900+gx*.9+gy*.6)*.07)+((gx*7+gy*13)%5-2)*.09);
+    q*=.84+wave*.2;ctx.scale(q,q);ctx.drawImage(sprites[k],-cell/2,-cell/2,cell,cell);ctx.restore();
+  }
+  ctx.restore();
+}
+function sign(c,done){
+  const x=ox+(c.x+.5)*cell,y=oy+(c.y+.5)*cell,r=cell*(c.dirs&&!done?.3:.34),col=KINDS[c.k].f==='madelief'?'#6fa548':KINDS[c.k].c;
+  ctx.fillStyle='#3b221033';ctx.beginPath();ctx.arc(x,y+cell*.045,r+1,0,7);ctx.fill();
+  if(c.dirs&&!done)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.56,0);ctx.lineTo(cell*.32,-cell*.2);ctx.lineTo(cell*.32,cell*.2);ctx.closePath();
+    ctx.lineJoin='round';ctx.strokeStyle='#fffaf0';ctx.lineWidth=cell*.09;ctx.stroke();ctx.fillStyle=col;ctx.fill();ctx.restore();
+  }
+  dot(ctx,x,y,r,col);dot(ctx,x,y,r-Math.max(2.5,cell*.055),'#fffaf0');
+  ctx.fillStyle='#24432f';ctx.font=`800 ${cell*(c.n>9&&!c.q?.34:.4)}px Grandstander,"Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const t=c.q&&!done?'?':String(c.q?done.w*done.h:c.n),m=ctx.measureText(t);
+  ctx.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+}
+function bak(W,H){
+  // houten bak
+  box(ox-9,oy-4,W+18,H+17,16,'#1d5a3355');box(ox-9,oy-9,W+18,H+18,16,'#85512a');box(ox-9,oy-9,W+18,H+14,16,'#c98a4c');
+  box(ox-2,oy-2,W+4,H+4,11,'#6b4124');
+  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){
+    const px=ox+x*cell,py=oy+y*cell;
+    box(px+1.5,py+1.5,cell-3,cell-3,cell*.17,(x+y)%2?'#94633c':'#9c6a41');
+    ctx.fillStyle='#7c5030';const a=(x*37+y*61)%10/10;
+    for(const[u,v]of[[.2+a*.15,.24],[.75-a*.2,.7],[.28,.78-a*.12]]){ctx.beginPath();ctx.ellipse(px+u*cell,py+v*cell,cell*.045,cell*.028,0,0,7);ctx.fill()}
+    if(L.rock[y*L.W+x])rockAt(px,py);
+    if(L.belt[y*L.W+x])beltAt(px,py,L.belt[y*L.W+x],0);
+  }
+}
+/* ---------- mooie lay-out: spijkerstof, vilten lappen en knopen ---------- */
+// alles wat stilstaat wordt één keer getekend (het doek, en elke lap apart) en daarna alleen nog geplakt
+const nieuwDoek=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));const g=c.getContext('2d');g.scale(dpr,dpr);return[c,g]};
+let weefsel=null,pluis=null,ondergrond=null;
+function maakStof(){
+  const R=rng(7),mk=f=>{const c=document.createElement('canvas');c.width=c.height=192;f(c.getContext('2d'));return c};
+  weefsel=mk(g=>{   // keper: schuine draadjes, hier en daar wat lichter
+    for(let y=0;y<192;y+=2)for(let x=0;x<192;x+=2){const s=(x+y)%8;g.fillStyle=s<4?`rgba(214,230,250,${.05+R()*.16})`:`rgba(8,18,48,${.05+R()*.17})`;g.fillRect(x,y,2,2)}});
+  pluis=mk(g=>{   // vilt: korte vezels alle kanten op
+    for(let i=0;i<2600;i++){const x=R()*192,y=R()*192,a=R()*7,l=2+R()*5;g.strokeStyle=R()<.5?'rgba(255,255,255,.10)':'rgba(40,0,20,.09)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
+}
+function vlak(g,stof){g.save();g.scale(1/dpr,1/dpr);g.fillStyle=g.createPattern(stof,'repeat');g.fill();g.restore()}
+const rond=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+const RAND=13;
+function maakDoek(){
+  if(!weefsel)maakStof();
+  const W=cell*L.W,H=cell*L.H,[c,g]=nieuwDoek(vw,vh);ondergrond=c;
+  g.save();g.shadowColor='#4a0f2299';g.shadowBlur=18*dpr;g.shadowOffsetY=8*dpr;rond(g,ox-RAND,oy-RAND,W+2*RAND,H+2*RAND,20);g.fillStyle='#2b4a7a';g.fill();g.restore();
+  // zoom met dubbel oranje stiksel
+  rond(g,ox-RAND,oy-RAND,W+2*RAND,H+2*RAND,20);g.fillStyle='#355b92';g.fill();vlak(g,weefsel);
+  g.strokeStyle='#ffffff2e';g.lineWidth=1.5;rond(g,ox-RAND+1,oy-RAND+1,W+2*RAND-2,H+2*RAND-2,19);g.stroke();
+  g.lineCap='round';
+  for(const[kl,dy]of[['#0d1c3a80',1],['#ffb03a',0]]){g.strokeStyle=kl;g.lineWidth=1.8;g.setLineDash([6,4.500]);rond(g,ox-RAND+4.500,oy-RAND+4.500+dy,W+2*RAND-9,H+2*RAND-9,15.500);g.stroke()}
+  g.setLineDash([]);
+  rond(g,ox-2.500,oy-2.500,W+5,H+5,10);g.fillStyle='#182c52';g.fill();
+  for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){
+    const px=ox+x*cell,py=oy+y*cell,k=(x*37+y*61)%5;
+    rond(g,px+1,py+1,cell-2,cell-2,cell*.12);g.fillStyle=(x+y)%2?['#5c86bd','#5882ba','#608abf','#5a84bb','#5e88c0'][k]:['#4a73ab','#4670a8','#4e77ae','#4872aa','#4b75ad'][k];g.fill();vlak(g,weefsel);
+    // verwassen plek in het midden, donkere naad
+    const v=g.createRadialGradient(px+cell/2,py+cell/2,0,px+cell/2,py+cell/2,cell*.62);v.addColorStop(0,'#dceaff38');v.addColorStop(1,'#0e1f4a3d');g.fillStyle=v;g.fill();
+    if(L.rock[y*L.W+x])kei(g,px,py);
+  }
+}
+function kei(g,x,y){   // beschilderde kei met een vredesteken
+  const s=cell/100;g.save();g.translate(x+cell/2,y+cell/2);g.scale(s,s);g.rotate(((x*3+y)%7-3)*.05);
+  const vorm=()=>{g.beginPath();g.moveTo(-41,8);g.bezierCurveTo(-44,-22,-20,-38,6,-36);g.bezierCurveTo(32,-34,44,-14,41,10);g.bezierCurveTo(38,32,16,37,-6,36);g.bezierCurveTo(-26,35,-39,26,-41,8)};
+  g.save();g.shadowColor='#0a1535b0';g.shadowBlur=9*s*dpr;g.shadowOffsetY=5*s*dpr;vorm();g.fillStyle='#8c8078';g.fill();g.restore();
+  const v=g.createRadialGradient(-14,-20,4,0,0,52);v.addColorStop(0,'#f3ebdf');v.addColorStop(.5,'#c9bdae');v.addColorStop(1,'#85786d');vorm();g.fillStyle=v;g.fill();
+  const R=rng(x*7+y);vorm();g.clip();for(let i=0;i<26;i++)dot(g,R()*80-40,R()*74-37,.8+R()*1.4,R()<.5?'#5e534a55':'#ffffff66');
+  g.strokeStyle='#7a3f9d';g.lineWidth=6.500;g.lineCap='round';g.beginPath();g.arc(0,0,21,0,7);g.moveTo(0,-21);g.lineTo(0,21);g.moveTo(0,1);g.lineTo(-14.500,15);g.moveTo(0,1);g.lineTo(14.500,15);g.stroke();
+  g.strokeStyle='#c79be055';g.lineWidth=2;g.beginPath();g.arc(0,-1.500,21,3.5,5.4);g.stroke();
+  g.restore();
+}
+function lint(x,y,d,now){   // geweven loopband
+  const s=cell/100;ctx.save();ctx.translate(x+cell/2,y+cell/2);ctx.scale(s,s);ctx.rotate([0,Math.PI,0,-Math.PI/2,Math.PI/2][d]);
+  box(-47,-34,94,72,7,'#0d1c3a66');box(-47,-37,94,72,7,'#5b2340');
+  ctx.strokeStyle='#ffc84a';ctx.lineWidth=2.500;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(-42,-31);ctx.lineTo(42,-31);ctx.moveTo(-42,29);ctx.lineTo(42,29);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.rect(-47,-25,94,48);ctx.clip();ctx.lineWidth=13;ctx.lineJoin='miter';
+  const kl=['#ffc531','#ff7a2e','#fff0c9'],m=calm?0:now/30%72;
+  for(let i=-3;i<4;i++){const u=i*24+m-10;ctx.strokeStyle=kl[((i%3)+3)%3];ctx.beginPath();ctx.moveTo(u-13,-32);ctx.lineTo(u+13,-1);ctx.lineTo(u-13,30);ctx.stroke()}
+  ctx.restore();
+}
+function doek(now){
+  ctx.drawImage(ondergrond,0,0,vw,vh);
+  L.belt.forEach((d,i)=>{if(d)lint(ox+i%L.W*cell,oy+(i/L.W|0)*cell,d,now)});
+}
+function lapVan(w,h,k){   // een vilten lap, met de hand vastgenaaid
+  const naam=w+'x'+h+'-'+k;if(lapjes[naam])return lapjes[naam];
+  const M=8,W=w*cell,H=h*cell,[c,g]=nieuwDoek(W+2*M,H+2*M),[kl,garen]=LAPPEN[k];g.translate(M,M);
+  g.save();g.shadowColor='#081230b0';g.shadowBlur=6*dpr;g.shadowOffsetY=3*dpr;rond(g,3,3,W-6,H-6,cell*.2);g.fillStyle=kl;g.fill();g.restore();
+  rond(g,3,3,W-6,H-6,cell*.2);g.fillStyle=kl;g.fill();vlak(g,pluis);
+  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#ffffff2b');v.addColorStop(.3,'#ffffff00');v.addColorStop(1,'#30001826');g.fillStyle=v;g.fill();
+  // festonsteek: streepjes dwars op de rand
+  g.lineCap='round';g.lineWidth=Math.max(1.5,cell*.036);const l=cell*.085;
+  const steek=(x,y,a,b)=>{for(const[kleur,o]of[['#20081855',1],[garen,0]]){g.strokeStyle=kleur;g.beginPath();g.moveTo(x,y+o);g.lineTo(x+a*l,y+b*l+o);g.stroke()}};
+  const r=cell*.24,nx=Math.max(2,Math.round((W-2*r)/(cell*.19))),ny=Math.max(2,Math.round((H-2*r)/(cell*.19)));
+  for(let i=0;i<=nx;i++){const x=r+(W-2*r)*i/nx;steek(x,3.500,0,1);steek(x,H-3.500,0,-1)}
+  for(let i=0;i<=ny;i++){const y=r+(H-2*r)*i/ny;steek(3.500,y,1,0);steek(W-3.500,y,-1,0)}
+  return lapjes[naam]={c,M};
+}
+function lap(b,k,now){
+  const W=b.w*cell,H=b.h*cell,x=ox+b.x*cell,y=oy+b.y*cell,p=calm?1:Math.min(1,(now-b.t)/200),sx=b.wob&&now-b.wob<300?Math.sin((now-b.wob)/20)*2:0;
+  const f=lapVan(b.w,b.h,k),q0=1.08-.08*p;
+  ctx.save();ctx.translate(x+W/2+sx,y+H/2);ctx.scale(q0,q0);ctx.globalAlpha=.3+.7*p;ctx.drawImage(f.c,-W/2-f.M,-H/2-f.M,W+2*f.M,H+2*f.M);ctx.restore();
+  const c=L.clues[beds.indexOf(b)];let i=0;
+  for(let cy=0;cy<b.h;cy++)for(let cx=0;cx<b.w;cx++){
+    const gx=b.x+cx,gy=b.y+cy;if(c&&gx===c.x&&gy===c.y)continue;
+    let q=calm?1:back((now-b.t-60-i++*45)/280);if(q<=0)continue;
+    const wave=won?Math.max(0,Math.sin(Math.min(Math.PI,Math.max(0,(now-won-300-(gx+gy)*60)/130)))):0;
+    ctx.save();ctx.translate(x+sx+(cx+.5)*cell,y+(cy+.5)*cell-wave*cell*.2);
+    ctx.rotate((calm?0:Math.sin(now/1100+gx*.9+gy*.6)*.09)+((gx*7+gy*13)%5-2)*.14+wave*.6);
+    q*=.86+wave*.2;ctx.scale(q,q);ctx.drawImage(sprites[k],-cell/2,-cell/2,cell,cell);ctx.restore();
+  }
+}
+function knoop(c,done){   // emaillen speldje met het getal
+  const x=ox+(c.x+.5)*cell,y=oy+(c.y+.5)*cell,r=cell*(c.dirs&&!done?.31:.35),kl=c.k===7?'#9a55c4':LAPPEN[c.k][0];
+  dot(ctx,x,y+cell*.055,r+1,'#07102d73');
+  if(c.dirs&&!done)for(const[bit,a]of[[1,Math.PI],[2,0],[4,-Math.PI/2],[8,Math.PI/2]])if(c.dirs&bit){
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(cell*.47,0);ctx.lineTo(cell*.29,-cell*.18);ctx.lineTo(cell*.29,cell*.18);ctx.closePath();
+    ctx.lineJoin='round';ctx.strokeStyle='#fff3d6';ctx.lineWidth=cell*.09;ctx.stroke();ctx.fillStyle='#d9281f';ctx.fill();ctx.restore();
+  }
+  dot(ctx,x,y,r,done?'#fff3d6':kl);dot(ctx,x,y,r-Math.max(1.5,cell*.03),done?kl:'#fff3d6');dot(ctx,x,y,r-Math.max(3,cell*.075),'#fff8e6');
+  ctx.strokeStyle='#ffffffb0';ctx.lineWidth=Math.max(1.2,cell*.028);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r-cell*.035,3.5,4.9);ctx.stroke();
+  const t=c.q&&!done?'?':String(c.q?done.w*done.h:c.n);
+  ctx.fillStyle='#3d1d3a';ctx.font=`${cell*(t.length>1?.36:.44)}px "Bagel Fat One","Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const m=ctx.measureText(t);ctx.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+}
+
+let last=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!L||!vw)return;
+  if(cv.parentNode.clientWidth!==Math.round(vw)||cv.parentNode.clientHeight!==Math.round(vh))layout();   // gedraaid scherm
+  if(licht&&now>wakker&&!drag&&!parts.length&&!won&&!(no===1&&!daily&&!moved))return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+  ctx.save();
+  if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
+  const W=cell*L.W,H=cell*L.H;
+  if(licht)bak(W,H);else doek(now);
+  beds.forEach((b,i)=>{if(b&&!(drag&&drag.on===i&&drag.go))(licht?bed:lap)(b,L.clues[i].k,now)});
+  let label=null;
+  if(drag){
+    const r=drag.r,list=cluesIn(r),c=list.length===1?L.clues[list[0]]:null,n=r.w*r.h;
+    if(drag.go||drag.on<0){
+      const bad=list.length>1||(c&&((!c.q&&n>c.n)||(c.dirs&&dirsOf(c,r)&~c.dirs))),ok=c&&!bad&&fits(c,r);
+      const col=bad?'#d42f2f':ok?'#2f7d4a':'#fffaf0';
+      if(!licht)ctx.setLineDash([9,6]);box(ox+r.x*cell+3,oy+r.y*cell+3,r.w*cell-6,r.h*cell-6,cell*.2,bad?'#ff6b5ab0':ok?'#a6e07bd0':'#fff6d880');
+      ctx.strokeStyle=col;ctx.lineWidth=4;ctx.stroke();ctx.setLineDash([]);
+      label={r,t:c&&!c.q?`${n} / ${c.n}`:String(n),col:bad?'#c22626':ok?'#24693d':'#24432f'};
+    }
+  }
+  if(badRect&&now-badRect.t<700){const r=badRect;ctx.globalAlpha=1-(now-r.t)/700;box(ox+r.x*cell+3,oy+r.y*cell+3,r.w*cell-6,r.h*cell-6,cell*.2,'#f0503f');ctx.globalAlpha=1}
+  L.clues.forEach((c,i)=>(licht?sign:knoop)(c,beds[i]));
+  // voordoen in level 1: een vinger die het eerste perk trekt
+  if(no===1&&!daily&&!moved&&!drag&&state==='play'&&$('start').hidden){
+    const i=L.clues.findIndex(c=>c.n>2),c=L.clues[i],s=L.sol[i],tx=s.x===c.x?s.x+s.w-1:s.x,ty=s.y===c.y?s.y+s.h-1:s.y;
+    const p=Math.min(1,Math.max(0,(now%2400-300)/1200)),e=p*p*(3-2*p),fx=ox+(c.x+.5+(tx-c.x)*e)*cell,fy=oy+(c.y+.5+(ty-c.y)*e)*cell;
+    const sx=ox+(c.x+.5)*cell,sy=oy+(c.y+.5)*cell,q=cell*.42;
+    ctx.strokeStyle='#fffaf0';ctx.lineWidth=3;ctx.setLineDash([7,6]);box(Math.min(sx,fx)-q,Math.min(sy,fy)-q,Math.abs(fx-sx)+2*q,Math.abs(fy-sy)+2*q,cell*.2);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=.85;dot(ctx,fx,fy,cell*.2,'#fffaf0');dot(ctx,fx,fy,cell*.13,'#e34f7d');ctx.globalAlpha=1;
+  }
+  if(label){
+    const r=label.r,w=74,x=Math.max(2,Math.min(vw-w-2,ox+(r.x+r.w/2)*cell-w/2)),y=Math.max(1,oy+r.y*cell-37);
+    box(x,y,w,32,16,label.col);ctx.fillStyle='#fff';ctx.font=licht?'800 18px Grandstander,"Trebuchet MS",sans-serif':'19px "Bagel Fat One","Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.t,x+w/2,y+18);
+  }
+  ctx.restore();
+  parts=parts.filter(p=>p.y<vh+20);
+  for(const p of parts){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(now/400+p.a)*30)*dt;p.a+=dt*2;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);if(!licht){const s=p.s*3.2;ctx.globalAlpha=Math.max(0,Math.min(1,p.y/60));ctx.drawImage(sprites[p.k],-s,-s,2*s,2*s);ctx.restore();continue}ctx.fillStyle=KINDS[p.k].c;ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.6,0,0,7);ctx.fill();ctx.restore()}
+}
+
+/* ---------- panelen ---------- */
+function show(id){for(const o of document.querySelectorAll('.overlay'))o.hidden=o.id!==id}
+function hide(){show('')}
+let page=0,from='';
+function openLevels(f){from=f;page=(best/20)|0;drawLevels();show('levels')}
+function drawLevels(){
+  $('grid').innerHTML='';
+  for(let n=page*20+1;n<=page*20+20;n++){
+    const b=document.createElement('button');b.innerHTML=`${n}<small>${'●'.repeat(stars[n]||0)}</small>`;b.disabled=n>best+1;b.className=n===best+1?'cur':'';
+    b.setAttribute('aria-label',`Level ${n}`+(stars[n]?`, ${stars[n]} van 3 bloemen`:''));b.onclick=()=>{audio();begin(n)};$('grid').append(b);
+  }
+  $('page').textContent=`${page*20+1} – ${page*20+20}`;$('prev').disabled=!page;$('next').disabled=(page+1)*20>best;
+}
+$('prev').onclick=()=>{page--;drawLevels()};$('next').onclick=()=>{page++;drawLevels()};
+$('lclose').onclick=()=>show(from);
+$('s-levels').onclick=()=>openLevels('start');$('olevels').onclick=()=>openLevels('over');$('tolevels').onclick=()=>openLevels('');
+$('play').textContent=best?`Speel level ${best+1}`:'Spelen';$('play').onclick=()=>{audio();begin(best+1)};
+$('daily').textContent=store.get('dag',0)===today()?'Dagperk ✓':'Perk van de dag';$('daily').onclick=()=>{audio();begin(today(),true)};
+if(!licht)paint($('art'),230,115,g=>{
+  for(const[x,y,k,s,h]of[[34,72,5,.6,-.2],[196,72,3,.6,.2],[74,46,1,.78,.1],[158,46,4,.78,-.1],[116,58,0,1.08,0]]){g.save();g.translate(x,y);g.rotate(h);g.scale(s,s);bloem(g,k);g.restore()}
+});
+else paint($('art'),230,115,g=>{
+  g.fillStyle='#85512a';g.beginPath();g.roundRect(18,80,194,33,10);g.fill();g.fillStyle='#c98a4c';g.beginPath();g.roundRect(18,80,194,28,10);g.fill();
+  g.strokeStyle='#39854a';g.lineWidth=5;g.lineCap='round';
+  const F=[[42,52,4,.55],[82,36,3,.72],[126,48,2,.6],[165,34,0,.68],[196,56,5,.5]];
+  for(const[x,y]of F){g.beginPath();g.moveTo(x,y);g.lineTo(x,82);g.stroke()}
+  for(const[x,y,k,s]of F){g.save();g.translate(x,y);g.scale(s,s);flower(g,k);g.restore()}
+});
+new ResizeObserver(layout).observe($('stage'));
+begin(best+1);show('start');state='play';
+requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(wek);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js flower-power (en met --klassiek)
+const gids=licht?'klassiek/':'';
+SITE_HELP([
+  ['De bedoeling'],
+  [gids+'sleep','Trek een perk','Sleep een rechthoek met één getal erin. Bij een <b>6</b> horen precies 6 vakjes: 1 × 6 of 2 × 3. Het getal zelf telt mee.','breed'],
+  ['','Alles in bloei','Je perken blijven liggen. Je bent klaar als elk vakje bij een perk hoort. Er is telkens maar één oplossing.'],
+  ['','Getal in het midden?','Begin dan in een hoek van het perk en sleep naar de hoek ertegenover.'],
+  ['','Toch niet goed?','Tik op een perk om het weg te halen. Dat kost niets.'],
+  [gids+'fout','Rood is fout','Laat je los met een verkeerd aantal vakjes, of met twee getallen in één perk, dan kost dat een hartje.','breed'],
+  [gids+'hartjes','Hartjes','Je hebt er 3. Hoeveel je overhoudt, zoveel bloemen krijg je. Zijn ze op, dan begin je het level opnieuw.','breed'],
+  [gids+'tip','Tip','Zie je het niet meer? Een tip laat één perk voor je bloeien. Bij elke 3 nieuwe levels krijg je er een bij.','breed'],
+  ['Bijzondere vakjes'],
+  [gids+'kei','Kei','Vanaf level 10. Hier kun je niet overheen: leg je perken eromheen.'],
+  [gids+'pijl','Pijlen','Vanaf level 20. Dit perk groeit alleen in de richting van de pijlen.'],
+  [gids+'band','Loopband','Vanaf level 28. Komt je perk op de band, dan schuift het nog een vakje verder, de pijl achterna.'],
+  [gids+'vraag','Vraagteken','Vanaf level 35. Dit perk kan elke grootte hebben. Reken uit wat er past.'],
+  ['Elke dag iets nieuws'],
+  ['','Perk van de dag','Elke dag staat er een nieuw perk klaar, voor iedereen hetzelfde.'],
+]);
+</script>
+</body></html>

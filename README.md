@@ -58,7 +58,7 @@ De schakelaar "Klassieke modus" op de landingspagina is voor tragere toestellen 
 
 **Nieuwe games: één spel met twee lay-outs.** Maak geen aparte `klassiek.html`. Lees `games-modus` in de game zelf en hou alleen het tekenen
 dubbel: mooi en licht (vlakke kleuren, geen schaduwen of texturen, hoogstens 2 beeldpunten per pixel, niet tekenen als er niets verandert).
-De regels staan er dan maar één keer in. `games/bloemperk/index.html` (`licht`) en `games/vier-op-een-rij/index.html`
+De regels staan er dan maar één keer in. `games/bloemperk/index.html` en `games/flower-power/index.html` (`licht`) en `games/vier-op-een-rij/index.html`
 (`beeld`: het spel roept enkele functies aan, en elke lay-out vult die op zijn manier in) doen het zo. Hou ook hier `?.`, `??` en `inset:` eruit.
 Zet de game dan bij `LICHT` in `index.html`, anders staat hij niet op de klassieke pagina.
 
@@ -83,6 +83,11 @@ De plaatjes staan in `games/<naam>/handleiding/` en worden uit de game zelf gekn
 node tools/handleiding-platen.js <naam>
 node tools/handleiding-platen.js --klassiek <naam>   # voor de klassieke modus, in handleiding/klassiek/
 ```
+
+## Flower Power
+
+Flower Power is het eerste Bloemperk (versie 10.0, commit `be5bcc1`): verdeel het hele veld in rechthoeken met elk één getal. Bloemperk kreeg daarna andere regels.
+De twee hebben elk hun eigen opslag (`flowerpower-` en `bloemperk-`). De mooie lay-out is spijkerstof met vilten lappen (`maakDoek`, `lapVan`, `vilt`, `knoop`), de klassieke is de vlakke tuin van toen (`bak`, `bed`, `flower`, `sign`).
 
 ## Reservebestand
 

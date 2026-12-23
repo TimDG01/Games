@@ -120,6 +120,25 @@ module.exports={
     await vind('band',26,"()=>{const i=L.belt.findIndex(Boolean);return i<0?null:[i%L.W,i/L.W|0]}");
   },
 
+  'flower-power':async({p,open,wacht,knip,rond})=>{
+    await open();await p.evaluate(()=>{$('play').click();begin(6);moved=true;});await wacht(300);
+    const klem=v=>Math.max(0,v);
+    // goed: een perk van minstens 2 breed en 2 hoog; fout: een perk waar te veel vakjes of getallen in zitten
+    const sleep=goed=>p.evaluate(goed=>{let r=L.sol.find(s=>s.w>1&&s.h>1)||L.sol[0];
+      if(!goed)for(let i=0;i<L.sol.length;i++){const s=L.sol[i],b=s.x+s.w<L.W?{...s,w:s.w+1}:{...s,h:s.h+1};if(b.y+b.h<=L.H&&!blocked(b,-1)){r=b;break}}
+      drag={id:99,a:{x:r.x,y:r.y},r,on:-1,go:true};wek();const b=$('board').getBoundingClientRect();return{x:b.left+ox+r.x*cell,y:b.top+oy+r.y*cell,w:r.w*cell,h:r.h*cell}},goed);
+    const kader=async(naam,r)=>{const w=300,h=200;await knip(naam,klem(Math.min(390-w,r.x+r.w/2-w/2)),r.y+r.h/2-h/2-14,w,h);};
+    let r=await sleep(true);await wacht(150);await kader('sleep',r);
+    await p.evaluate(()=>{begin(5);moved=true;});await wacht(200);r=await sleep(false);await wacht(150);await kader('fout',r);
+    await rond('hartjes','#hearts',110,60);await rond('tip','#hint',116,64);
+    const vind=async(naam,n,f)=>{for(let k=n;k<n+20;k++){const r=await p.evaluate(([k,f])=>{begin(k);moved=true;const i=(0,eval)(f)();if(!i)return null;const b=$('board').getBoundingClientRect();return[b.left+ox+(i[0]+.5)*cell,b.top+oy+(i[1]+.5)*cell,cell]},[k,'('+f+')']);
+      if(r){await wacht(200);const s=r[2]*1.25;return knip(naam,klem(r[0]-s/2),r[1]-s/2,s,s);}}console.log('niet gevonden',naam);};
+    await vind('kei',10,"()=>{const i=L.rock.findIndex(Boolean);return i<0?null:[i%L.W,i/L.W|0]}");
+    await vind('pijl',20,"()=>{const c=L.clues.find(c=>c.dirs&&!c.q);return c&&[c.x,c.y]}");
+    await vind('vraag',35,"()=>{const c=L.clues.find(c=>c.q);return c&&[c.x,c.y]}");
+    await vind('band',28,"()=>{const i=L.belt.findIndex(Boolean);return i<0?null:[i%L.W,i/L.W|0]}");
+  },
+
   codekraker:async({p,open,wacht,knip,rond})=>{
     await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(500);
     await p.evaluate(()=>{code=[0,1,2,3];for(const k of[0,2,5,6])place(k);check();});await wacht(1200);
