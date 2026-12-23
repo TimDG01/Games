@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.11"></script>
+<script src="../../version.js?v=13.12"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1124,7 +1124,8 @@ function verwerk(ev){
       if(e.k>=0)naarKom(e.k,e.s,p,t);else{const w={...wezen(e.s),aan:t+380};rij.push(w);vluchten.push({...w,t,d:380,x0:p.x,y0:p.y,m0:F,rij:w});setTimeout(()=>toon(300,220,.1,'triangle',.12),380);}}
     else if(e.e==='net')naarKom(e.k,e.s,b?waar(b,e.j,t):e.rij!==undefined?{...plekIn(e.rij),m:Z.sw}:{x:W/2,y:-F},t+e.na);
     else if(e.e==='weg'){if(b)b.v[e.j]={...wezen(e.s),nw:t+200};}
-    else if(e.e==='houtsleutel'){const p=b?waar(b,e.j,t):{x:W/2,y:H/3};vluchten.push({s:-3,t,d:650,x0:p.x,y0:p.y,m0:F,bel:e.naar,bj:e.k});setTimeout(()=>{toon(500,900,.1,'square',.05);toon(800,1500,.15,'triangle',.1,.08);},650);}
+    else if(e.e==='houtsleutel'){const p=b?waar(b,e.j,t):{x:W/2,y:H/3};vluchten.push({s:-3,t,d:650,x0:p.x,y0:p.y,m0:F,bel:e.naar,bj:e.k});const kb=bellen.get(e.naar);if(kb)(kb.sleutels=kb.sleutels||[]).push({j:e.k,t:t+650});   // de kooi telt pas af als de sleutel er is
+      setTimeout(()=>{toon(500,900,.1,'square',.05);toon(800,1500,.15,'triangle',.1,.08);},650);}
     else if(e.e==='tape'){if(b){b.schud=t;toon(260,420,.1,'square',.04,.3);}}
     else if(e.e==='los'){if(b){b.los=t+450;const q=S.T.bel.find(x=>x.id===e.b);if(q)q.d.forEach((s,j)=>{if(b.v[j].s>=0)b.v[j].nw=t+j*60;});glinster(b,22);toon(700,1500,.25,'triangle',.1,.05);toon(1200,2200,.2,'sine',.08,.15);}}
     else if(e.e==='dood'){if(b)b.schud=t;schudRij=t;toon(400,120,.5,'sawtooth',.1);}
@@ -1138,7 +1139,8 @@ function verwerk(ev){
     else if(e.e==='uitrij'){const p=plekIn(e.i);rij.splice(e.i,1);naarKom(e.k,e.s,{...p,m:Z.sw},laatste(e.k).start+60);}
     else if(e.e==='pof'){if(b){pofs.push({t:t+90,x:b.x,y:b.y,r:b.r});bellen.delete(e.b);setTimeout(()=>{toon(500,160,.12,'sine',.18);toon(1500,2600,.07,'sine',.05);},90);}}
     else if(e.e==='erin'){const q=S.T.bel.find(x=>x.id===e.b);if(q)belErin(q,bij++*.6);}
-    else if(e.e==='open'){const p=pofs.length?pofs[pofs.length-1]:{x:W/2,y:H/2};vluchten.push({s:-2,t:t+100,d:700,x0:p.x,y0:p.y,m0:F,bel:e.b});if(b)b.los=t+800;setTimeout(()=>{toon(600,1200,.12,'square',.06);toon(1000,1700,.2,'triangle',.12,.1);},800);}
+    else if(e.e==='open'){const p=pofs.length?pofs[pofs.length-1]:{x:W/2,y:H/2};vluchten.push({s:-2,t:t+100,d:700,x0:p.x,y0:p.y,m0:F,bel:e.b});if(b)b.slotTot=t+800;   // het slot blijft hangen tot de sleutel er is
+      setTimeout(()=>{if(b)glinster(b,16);toon(600,1200,.12,'square',.06);toon(1000,1700,.2,'triangle',.12,.1);},800);}
   }
 }
 function glinster(p,n){if(rustig.matches)return;const t=nu();for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.03+Math.random()*.13;vonken.push({t,d:500+Math.random()*400,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.05,r:1.5+Math.random()*2.5});}}
@@ -1164,6 +1166,7 @@ function tik(x,y){
   if(!best)return;const[b,j]=best,v=bellen.get(b.id);
   if(j<0){v.schud=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.');toon(170,120,.14,'square',.06);return;}
   if(b.kooi&&b.kooi.j===j){v.schud=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`);toon(170,120,.14,'square',.06);return;}
+  if(v.slotTot>t||(v.sleutels||[]).some(k=>k.j===j&&k.t>t)){v.schud=t;return;}   // de sleutel is nog onderweg
   const ev=tikDier(T,b,j);
   if(!ev&&b.q&&b.q.includes(j)){b.q=b.q.filter(x=>x!==j);verwerk([{e:'onthul',b:b.id,j}]);schudRij=t;meld('Dit dier past nu niet, en de rij is vol.');bewaar();return;}
   if(!ev){schudRij=t;toon(170,120,.14,'square',.06);if(vast(T,ziet)&&vast(T))toonVast();else meld('De rij is vol. Tik op een dier dat een kom wil.');return;}
@@ -1361,14 +1364,15 @@ function hangslot(g,x,y,s){
 }
 function ketting(g,r){for(const a of[.785,-.785]){for(let i=-5;i<=5;i++){const x=Math.cos(a)*i*r*.165,y=Math.sin(a)*i*r*.165;g.strokeStyle='#3c424e';g.lineWidth=r*.075;ei(g,x,y,r*.1,i&1?r*.03:r*.062,a);g.stroke();g.strokeStyle='#ccd4e0';g.lineWidth=r*.035;ei(g,x,y,r*.1,i&1?r*.03:r*.062,a);g.stroke();}}}
 function tekenBel(g,b,m,t){
-  const vol=m.v.length>0,sl=m.slot,dx=b.schud&&t-b.schud<350?Math.sin((t-b.schud)*.05)*5:0,ad=rustig.matches?0:Math.sin(t*.0019+b.fase)*.012+b.deuk*Math.sin(t*.03),R2=b.r*2,px=F*3*dpr;
+  const vol=m.v.length>0,sl=m.slot||b.slotTot>t,slu=!sl&&t-b.slotTot<380?(t-b.slotTot)/380:0,dx=b.schud&&t-b.schud<350?Math.sin((t-b.schud)*.05)*5:0,ad=rustig.matches?0:Math.sin(t*.0019+b.fase)*.012+b.deuk*Math.sin(t*.03),R2=b.r*2,px=F*3*dpr;
   // soort: waarmee de bel nog dicht zit; net open vervaagt dat
   const dichtNu=m.glans?'glansbel':m.wil>=0?'balbel':'';if(dichtNu)b.was=dichtNu;const weg=!dichtNu&&b.was&&b.los>t?(b.los-t)/450:0;
   g.save();g.translate(b.x+dx,b.y);g.scale(1+ad,1-ad);
   g.drawImage(spul(vol?'belvol':'bel',px,g=>zeepbel(g,vol)),-b.r,-b.r,R2,R2);g.restore();
   if(!dichtNu)b.v.forEach((a,j)=>{if(a.s<0)return;const p=waar(b,j,t),d=Math.sin(a.fase*3)*.14+b.vx*.03;tekenDier(g,a,p.x+dx,p.y,F,t,{draai:d});
     if(m.hs&&m.hs.includes(j)){const q=F*.62;g.drawImage(spul('houtsleutel',F*dpr,houtsleutel),p.x+dx-q*.35,p.y-q*.2,q,q);}
-    if(m.kooi&&m.kooi.j===j){const q=F*1.06;g.drawImage(spul('kooi',F*1.2*dpr,kooi),p.x+dx-q/2,p.y-q/2,q,q);tekst(g,String(m.kooi.n),p.x+dx,p.y,F*.42);}});
+    const og=(b.sleutels||[]).filter(k=>k.j===j&&k.t>t).length,kn=og+(m.kooi&&m.kooi.j===j?m.kooi.n:0);
+    if(kn){const q=F*1.06;g.drawImage(spul('kooi',F*1.2*dpr,kooi),p.x+dx-q/2,p.y-q/2,q,q);tekst(g,String(kn),p.x+dx,p.y,F*.42);}});
   if(m.paar&&!dichtNu){ // elk dier in een eigen netje, met een touw ertussen: tik op het ene en het andere gaat mee
     const[p,q]=m.paar.map(j=>waar(b,j,t)),l=Math.hypot(q.x-p.x,q.y-p.y)||1,h=F*.54,nx=(q.x-p.x)/l*h*.94,ny=(q.y-p.y)/l*h*.94;
     if(l>h*1.88)for(const[k,w]of[['#5c3610',.1],['#e8c284',.055]]){g.strokeStyle=k;g.lineWidth=F*w;g.beginPath();g.moveTo(p.x+dx+nx,p.y+ny);g.lineTo(q.x+dx-nx,q.y-ny);g.stroke();}
@@ -1383,6 +1387,7 @@ function tekenBel(g,b,m,t){
   if(m.sleutel){const k=spul('sleutel',F*dpr,sleutel),q=F*.95;g.save();g.translate(b.x,b.y+Math.sin(t*.003+b.fase)*2);g.rotate(Math.sin(t*.002+b.fase)*.15);g.drawImage(k,-q/2,-q/2,q,q);g.restore();}
   if(m.tape){g.drawImage(spul('tape',px,tape),b.x+dx-b.r,b.y-b.r,R2,R2);tekst(g,String(m.tape),b.x+dx,b.y,F*.8);}
   if(sl){g.save();g.translate(b.x+dx,b.y);g.fillStyle='rgba(8,16,44,.34)';ei(g,0,0,b.r*.97);g.fill();ketting(g,b.r);g.restore();hangslot(g,b.x+dx,b.y,F*.3);}
+  else if(slu){g.save();g.globalAlpha=1-slu;g.translate(b.x,b.y);g.save();g.scale(1+slu*.35,1+slu*.35);ketting(g,b.r);g.restore();g.translate(0,slu*slu*F*1.6);g.rotate(slu*.7);hangslot(g,0,0,F*.3);g.restore();}   // ketting springt open, slot valt
 }
 function plusje(g,x,y,s){g.lineCap='round';for(const[k,w]of[['#0d5a22',.42],['#4be06a',.28]]){g.strokeStyle=k;g.lineWidth=s*w;g.beginPath();g.moveTo(x-s*.38,y);g.lineTo(x+s*.38,y);g.moveTo(x,y-s*.38);g.lineTo(x,y+s*.38);g.stroke();}}
 /* De potten: 3D-modellen die vooraf in beeldjes zijn getekend (potten/<sleutel>.webp), per beeldje een achterkant en een voorkant.
