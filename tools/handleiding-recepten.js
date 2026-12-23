@@ -36,6 +36,8 @@ module.exports={
     await rond('lastig','#levelknop',74);
     await rond('munten','.top [data-winkel]',68);
     await rond('winkel','#bar [data-winkel]',92,92,0,-2);
+    await p.evaluate(()=>{B.parels=300;openWinkel('dieren');});await p.waitForTimeout(900);
+    await rond('parels','#hebparel',72);
   },
 
   '2048':async({p,open,weg,wacht,rond,knip})=>{

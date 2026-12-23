@@ -156,7 +156,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=13.35"></script>
+<script src="version.js?v=13.36"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -628,6 +628,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
       ['Beestenboel', 'spel'],
       ['level ' + (b.level || 1)],
       [(b.munten ?? 100) + ' munten'],
+      ...(b.parels == null ? [] : [[b.parels + ' parels']]),   // een ouder bestand heeft nog geen parels
       ['Patience', 'spel'],
       [(d['patience-centjes'] ?? 50) + ' centjes'],
     ];
