@@ -119,7 +119,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -328,146 +328,6 @@ function tekstY(t){
   if(t.small){const y=t.y-(1-t.t)*30;return dwars?Math.max(y,cs*.4+4):y;}
   return by+cs*(dwars?(t.laag?4:.9):-.1)-(1.3-t.t)*20;
 }
-const kind=col=>Math.max(0,COLORS.indexOf(col));
-let bits=[],beams=[],snap={},glint=null,fly=null,fresh=1,dim=0;
-// steen op zijn plek: x,y is de linkerbovenhoek van een vakje van s breed
-function tile(x,y,s,col,maat='c',alpha=1,dull=false){
-  ctx.globalAlpha=alpha;ctx.drawImage(sprite(kind(col),maat,dull),x-s*.2,y-s*.2,s*1.4,s*1.4);ctx.globalAlpha=1;
-}
-function piece(p,cx,cy,s,maat,dull){
-  const x0=cx-p.sh.W*s/2,y0=cy-p.sh.H*s/2;
-  for(const [x,y] of p.sh.cells)tile(x0+x*s,y0+y*s,s,p.col,maat,1,dull);
-}
-function shadowOf(sh){   // zachte slagschaduw van een heel blok, één keer per keer oppakken getekend
-  const [c,g]=layer((sh.W+2)*cs,(sh.H+2)*cs,dpr),off=(sh.W+4)*cs;
-  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=cs*.28*dpr;g.shadowOffsetX=off*dpr;g.beginPath();
-  for(const [x,y] of sh.cells)g.rect((x+1)*cs-off,(y+1)*cs,cs,cs);
-  g.fill();return c;
-}
-function shards(x,y,col){   // splinters als een steen uit elkaar spat
-  if(calm.matches||bits.length>260)return;
-  const K=GEMS[kind(col)];
-  for(let i=0;i<5;i++){const a=Math.random()*TAU,v=cs*(1.5+Math.random()*4.5);
-    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-cs*2.4,r:cs*(.05+Math.random()*.1),a,va:(Math.random()-.5)*16,c:rgb(tone(K,.35+Math.random()*.6)),t:.5+Math.random()*.35});}
-}
-
-function draw(dt){   // geeft terug of er nog iets beweegt
-  let busy=false;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  let ox=0,oy=0;if(shake>0){shake-=dt;if(shake>0&&!calm.matches){ox=(Math.random()-.5)*8*shake/.25;oy=(Math.random()-.5)*8*shake/.25;}busy=true;}
-  bg.style.transform=cv.style.transform=ox||oy?`translate(${ox}px,${oy}px)`:'';
-
-  // voorbeeld van waar het blok landt, plus lijnen die zouden verdwijnen
-  let ghost=null,glow=new Set();
-  if(drag){
-    const t=target(drag);
-    if(t){
-      const sh=tray[drag.k].sh;ghost={gx:t[0],gy:t[1],sh,col:tray[drag.k].col};
-      const g2=grid.slice();for(const [x,y] of sh.cells)g2[(t[1]+y)*N+t[0]+x]=1;
-      for(let i=0;i<N;i++){
-        let r=true,c=true;for(let j=0;j<N;j++){if(!g2[i*N+j])r=false;if(!g2[j*N+i])c=false;}
-        if(r)for(let j=0;j<N;j++)glow.add(i*N+j);
-        if(c)for(let j=0;j<N;j++)glow.add(j*N+i);
-      }
-    }
-  }
-  if(state==='over'&&dim<1){dim=calm.matches?1:Math.min(1,dim+dt/.9);busy=true;}
-  for(let i=0;i<N*N;i++){
-    if(!grid[i])continue;
-    let x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs,s=cs;
-    const p=snap[i];
-    if(p){p.t+=dt/.13;if(p.t>=1)delete snap[i];else{const k=1-out(p.t);x+=p.dx*k;y+=p.dy*k;busy=true;}}
-    tile(x,y,s,glow.has(i)?ghost.col:grid[i]);
-    if(dim>0){const a=clamp(dim*2-Math.floor(i/N)/N,0,1);if(a>0)tile(x,y,s,grid[i],'c',a,true);}
-  }
-  if(ghost){
-    const K=GEMS[kind(ghost.col)];
-    for(const [x,y] of ghost.sh.cells){
-      const X=bx+(ghost.gx+x)*cs,Y=by+(ghost.gy+y)*cs;
-      tile(X,Y,cs,ghost.col,'c',.45);
-      ctx.strokeStyle=rgb(K[2],.95);ctx.lineWidth=Math.max(1.5,cs*.045);box(ctx,X+cs*.06,Y+cs*.06,cs*.88,cs*.88,cs*.1);ctx.stroke();
-    }
-    if(glow.size){   // volle lijn licht alvast op
-      ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,226,150,.2)';
-      for(const i of glow)ctx.fillRect(bx+(i%N)*cs,by+Math.floor(i/N)*cs,cs,cs);
-      ctx.globalCompositeOperation='source-over';
-    }
-  }
-
-  // lichtstreep over een volle lijn
-  if(beams.length){
-    ctx.globalCompositeOperation='lighter';
-    for(const b of beams){
-      b.t+=dt/.42;const k=out(clamp(b.t,0,1)),a=(1-clamp(b.t,0,1))*.85,l=cs*N,m=clamp(b.m,0,1)*l,x0=m*(1-k),x1=mix(m,l,k),h=cs*(.9-.6*k);
-      ctx.save();ctx.translate(bx,by);if(b.col)ctx.transform(0,1,1,0,0,0);
-      const y=(b.i+.5)*cs,q=ctx.createLinearGradient(0,y-h/2,0,y+h/2);
-      q.addColorStop(0,'rgba(255,214,120,0)');q.addColorStop(.5,`rgba(255,246,214,${a})`);q.addColorStop(1,'rgba(255,214,120,0)');
-      ctx.fillStyle=q;ctx.fillRect(x0,y-h/2,x1-x0,h);ctx.restore();
-    }
-    ctx.globalCompositeOperation='source-over';beams=beams.filter(b=>b.t<1);busy=true;
-  }
-  // weggespeelde stenen: even oplichten, dan krimpen en uit elkaar spatten
-  for(const f of fx){
-    busy=true;
-    if(f.d>0){f.d-=dt;tile(bx+f.x*cs,by+f.y*cs,cs,f.col);continue;}
-    if(!f.b){f.b=1;shards(bx+(f.x+.5)*cs,by+(f.y+.5)*cs,f.col);}
-    f.t-=dt;const k=clamp(f.t/.3,0,1),s=calm.matches?cs:cs*(.35+.75*k),x=bx+(f.x+.5)*cs,y=by+(f.y+.5)*cs;
-    tile(x-s/2,y-s/2,s,f.col,'c',k);
-    if(!calm.matches)star(ctx,x,y,cs*(1.1-.7*k)*.6,k);
-  }
-  fx=fx.filter(f=>f.t>0);
-
-  // lade
-  if(fresh<1){fresh=calm.matches?1:Math.min(1,fresh+dt/.45);busy=true;}
-  for(let k=0;k<3;k++){
-    const p=tray[k];if(!p||(drag&&drag.k===k))continue;
-    let [x,y]=slotCenter(k),s=tcs;const dull=!canPlaceAnywhere(p.sh);
-    if(fly&&fly.k===k){fly.t+=dt/.2;if(fly.t>=1)fly=null;else{const q=out(fly.t);x=mix(fly.x,x,q);y=mix(fly.y,y,q);s=mix(cs*.92,tcs,q);busy=true;}}
-    else if(fresh<1){const q=clamp(fresh*1.9-k*.45,0,1);if(!q)continue;const e=1+2.2*(q-1)**3+1.2*(q-1)**2;s*=mix(.5,1,e);y-=(1-e)*cs*.8;}
-    piece(p,x,y,s,s>tcs*1.3?'c':'t',dull);
-  }
-
-  // splinters
-  if(bits.length){
-    for(const b of bits){
-      b.t-=dt;b.vy+=cs*16*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;
-      const c=Math.cos(b.a)*b.r,s=Math.sin(b.a)*b.r;ctx.globalAlpha=clamp(b.t*4,0,1);ctx.fillStyle=b.c;
-      ctx.beginPath();ctx.moveTo(b.x+c*1.3,b.y+s*1.3);ctx.lineTo(b.x-s*.8,b.y+c*.8);ctx.lineTo(b.x-c,b.y-s);ctx.lineTo(b.x+s*.6,b.y-c*.6);ctx.fill();
-    }
-    ctx.globalAlpha=1;bits=bits.filter(b=>b.t>0);busy=true;
-  }
-
-  // af en toe fonkelt er een steen
-  if(glint){
-    glint.t+=dt/.7;
-    if(glint.t>=1||!grid[glint.i])glint=null;
-    else{const a=Math.sin(glint.t*Math.PI);star(ctx,bx+(glint.i%N+.3)*cs,by+(Math.floor(glint.i/N)+.28)*cs,cs*.42*a,a);busy=true;}
-  }
-
-  // het blok dat je sleept: komt uit de lade omhoog en zweeft boven het veld
-  if(drag){
-    const p=tray[drag.k];drag.t=Math.min(1,(drag.t||0)+dt/.12);if(drag.t<1)busy=true;
-    const q=calm.matches?1:out(drag.t),[sx,sy]=slotCenter(drag.k),s=mix(tcs,cs*.92,q),x=mix(sx,drag.x,q),y=mix(sy,drag.y,q);
-    if(!drag.sch)drag.sch=shadowOf(p.sh);
-    const z=s/cs;ctx.globalAlpha=q;ctx.drawImage(drag.sch,x-(p.sh.W/2+1)*s+cs*.2*q,y-(p.sh.H/2+1)*s+cs*.34*q,(p.sh.W+2)*cs*z,(p.sh.H+2)*cs*z);ctx.globalAlpha=1;
-    piece(p,x,y,s,'c');
-  }
-
-  // teksten
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='rgba(12,14,12,.92)';
-  for(const t of texts){
-    t.t-=dt;busy=true;ctx.globalAlpha=clamp(t.t*2,0,1);
-    let z=Math.round(cs*(t.small?.5:.7));const font=()=>{ctx.font=`400 ${z}px Bungee, Impact, sans-serif`;};font();
-    const w=ctx.measureText(t.text).width;if(w>W-24){z*=(W-24)/w;font();}
-    ctx.lineWidth=z*.22;
-    const x=t.small?t.x:bx+cs*N/2,y=tekstY(t);
-    ctx.strokeText(t.text,x,y);ctx.fillStyle=t.small?'#fff6df':'#ffc45e';ctx.fillText(t.text,x,y);
-  }
-  ctx.globalAlpha=1;
-  texts=texts.filter(t=>t.t>0);
-  return busy;
-}
-
 /* ---------- het beeld ----------
    De regels zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Het spel kent enkel dit:
    maat()                        het scherm heeft een nieuwe maat
@@ -830,7 +690,7 @@ function buildScene(){
 
   const F=clamp(Math.min(bx-2,cs*.26),6,18),bs=cs*N;
   // gereedschap en losse steentjes, alleen waar plaats is
-  const pad=cs*.16,th=dwars?slotH*3:cs*2.68,tw=dwars?slotW:slotW*3,tx=trayX-tw/2,ty=trayY-th/2,rim=Math.max(4,Math.min(tx-2,cs*.16));
+  const th=dwars?slotH*3:cs*2.68,tw=dwars?slotW:slotW*3,tx=trayX-tw/2,ty=trayY-th/2,rim=Math.max(4,Math.min(tx-2,cs*.16));
   const r=rnd(11),spill=(x,y,w,h,n)=>{   // los gestrooid, niet op elkaar
     const p=[];for(let t=0;t<60&&p.length<n;t++){const a=x+r()*w,b=y+r()*h,z=10+r()*8;if(p.every(q=>Math.hypot(q[0]-a,q[1]-b)>(q[2]+z)*.75)){p.push([a,b,z]);loose(g,a,b,z,Math.floor(r()*8),r()*6);}}
   };

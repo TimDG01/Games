@@ -105,7 +105,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -334,7 +334,7 @@ function rough(c,x,y,w,h,o,scale=1){
    langs het lijf gelegd. skin[0] heeft vlekken, skin[1] is effen (voor de kop). */
 const SK=112, skin=[0,1].map(plain=>{
   const cv=document.createElement('canvas');cv.width=4*SK;cv.height=SK;
-  const c=cv.getContext('2d'),r=seeded(5);c.scale(SK,SK);c.fillStyle='#0c1407';c.fillRect(0,0,4,1);
+  const c=cv.getContext('2d');c.scale(SK,SK);c.fillStyle='#0c1407';c.fillRect(0,0,4,1);
   const blot=[[.3,.03,.18,.27],[.98,-.05,.22,.24],[1.62,.06,.16,.28],[2.3,-.03,.23,.25],[3.0,.05,.17,.27],[3.6,-.04,.19,.23]];
   const du=4/44,dv=1/11;
   for(let i=45;i>=-1;i--)for(let j=0;j<=11;j++){

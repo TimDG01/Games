@@ -163,7 +163,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -475,7 +475,7 @@ function tekenWisser(){ // bordenwisser: houten greep op een laag vilt
   balk(g,0,0,w,18,false,.55);g.fillStyle='rgba(20,8,0,.3)';g.fillRect(10,8,58,2.5);g.fillStyle='rgba(255,225,180,.3)';g.fillRect(10,10.5,58,1);g.restore();
 }
 function tekenScene(){
-  const r=id=>$(id).getBoundingClientRect(),top=r('sx').top,next=Math.max(r('next').bottom,r('board').bottom),ruim=W>=700;
+  const r=id=>$(id).getBoundingClientRect(),next=Math.max(r('next').bottom,r('board').bottom),ruim=W>=700;
   const b=document.querySelector('.top').getBoundingClientRect(),los=W>=900,bw=los?Math.min(W-90,1060):W,f=los?22:ruim?14:8;
   const bx=(W-bw)/2,by=los?Math.max(0,b.top-34):0,ix=bx+f,ft=los?f:Math.max(7,b.top-5),iy=by+ft;
   const goot=Math.round(Math.max(next+8,Math.min(next+36,H-30),H-(los?66:58))),gh=Math.min(22,Math.max(9,H-goot)),iw=bw-2*f,ih=goot-iy;

@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.91';
+const SITE_VERSION = '13.92';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -413,7 +413,7 @@ function SITE_HELP(stukken){
     blad.setAttribute('role','dialog');blad.setAttribute('aria-modal','true');blad.setAttribute('aria-label','Handleiding');
     blad.innerHTML='<header><h2>Zo werkt het</h2><button type="button" class="dicht" aria-label="Sluit de handleiding">\u2715</button></header><div class="rol">'+
       stukken.map(([plaat,kop,tekst,soort])=>kop===undefined?'<h3>'+plaat+'</h3>':
-        '<section class="'+(plaat?soort||'':'kaal')+'">'+(plaat?'<img alt="" src="handleiding/'+(/klassiek\.html$/.test(location.pathname)?'klassiek/':'')+plaat+'.webp?v='+SITE_VERSION+'">':'')+
+        '<section class="'+(plaat?soort||'':'kaal')+'">'+(plaat?'<img alt="" src="handleiding/'+plaat+'.webp?v='+SITE_VERSION+'">':'')+
         '<div><b class="kop">'+kop+'</b><p>'+tekst+'</p></div></section>').join('')+
       '</div><footer><button type="button" class="ok">Begrepen</button></footer>';
     document.body.appendChild(blad);

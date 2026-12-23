@@ -173,7 +173,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -608,7 +608,6 @@ function addRandom(){
 const snapshot=()=>({tiles:tiles.map(t=>[t.r,t.c,t.v]),score,won,keepGoing});
 function save(){try{if(state==='play')localStorage.setItem('2048-save',JSON.stringify({...snapshot(),prev}));}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('2048-save'));return s&&s.tiles?s:null}catch(e){return null}}
-function clearSave(){try{localStorage.removeItem('2048-save')}catch(e){}}
 function restore(s){
   tiles.forEach(t=>t.el.remove());tiles=[];
   for(const [r,c,v] of s.tiles){const t={id:nextId++,r,c,v};tiles.push(t);makeEl(t);}

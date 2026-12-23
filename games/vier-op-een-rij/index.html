@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -585,7 +585,7 @@ function tekenRek(nu){
 }
 const handY=()=>-Math.min(G.m.e,G.m.boven*.6)-G.m.rd*.62;
 function tekenFx(){
-  const cv=$('fx'),x=cv.getContext('2d'),{s,W,H}=G;
+  const cv=$('fx'),x=cv.getContext('2d'),{s}=G;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
   if(!snip.length){if(cv.width>1)cv.width=cv.height=1;return;}
   for(const p of snip){const k=Math.cos(p.a*1.7),l=Math.min(1,p.l*2.2);

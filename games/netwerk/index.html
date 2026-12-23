@@ -313,7 +313,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -828,7 +828,7 @@ function trace(){
 }
 /* nieuwe stand: draaiing en licht lopen vanzelf naar hun doel; nieuw licht kruipt van de server af het net in */
 function show(on,fresh){
-  const now=performance.now(),old=flow;flow=trace();
+  const now=performance.now();flow=trace();
   if(fresh)vol=true;
   if(fresh)vis=sol.map((v,i)=>({ang:rot[i],to:rot[i],a0:rot[i],ta:-1e9,lum:0,l0:0,want:0,tl:-1e9}));
   let near=1e9;vis.forEach((v,i)=>{if(on[i]&&!v.want)near=Math.min(near,flow.depth[i]);});

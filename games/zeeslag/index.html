@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 </style>
 <style id="stijl-mooi">
 /* ---- mooi: een stalen brugpaneel, een telegramstrook en kaarten op één bewegende zee ---- */
-:root{--bg:#0a2c3d;--steel-txt:#cdd5d8;--ink:#1d2b38;--paper:#dcd2b8;--grain:none;--flame:none;--smoke:none}
+:root{--bg:#0a2c3d;--steel-txt:#cdd5d8;--ink:#1d2b38;--grain:none;--flame:none;--smoke:none}
 /* de zee: twee naadloze lagen die langs elkaar schuiven (alleen transform, dus goedkoop) en vast licht van linksboven */
 #sea{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;background:var(--bg)}
 #sea i{position:absolute;will-change:transform}
@@ -302,7 +302,7 @@ button.c{cursor:pointer}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#sea').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -668,7 +668,7 @@ setVar('--flame',flame);setVar('--smoke',SPR.smoke);
 
 /* schepen van bovenaf, boeg naar rechts, 1 eenheid = 1 vakje; staande schepen worden over de diagonaal gespiegeld zodat het licht klopt */
 function drawShip(c,type,u){
-  const L=FLEET[type].n, R=dice(40+type), px=u*.01;
+  const L=FLEET[type].n, R=dice(40+type);
   const cast=h=>{c.shadowColor='rgba(4,10,16,.6)';c.shadowBlur=h*u*.05;c.shadowOffsetX=c.shadowOffsetY=h*u*.05;};
   const flat=()=>{c.shadowColor='transparent';c.shadowBlur=c.shadowOffsetX=c.shadowOffsetY=0;};
   const hull=(x0,x1,w,bow,st)=>{c.beginPath();c.moveTo(x0,-w*st);c.quadraticCurveTo(x0+.02,-w,x0+.35,-w);c.lineTo(x1-bow,-w);c.quadraticCurveTo(x1-bow*.4,-w*.82,x1,0);

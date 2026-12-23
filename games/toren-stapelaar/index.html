@@ -96,7 +96,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
@@ -204,7 +204,7 @@ function mooiBeeld(){
 let world=null,style0=0;     // world: getekende lagen, zie bouwWereld()
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 // alleen voor het oog: hoogte aan de kraan, stof en vonken, schok, katrol, tijd van de dag
-let lift=0,puffs=[],bits=[],shake=0,trolley=0,hookY=0,sky=0,clock=0;
+let lift=0,puffs=[],bits=[],shake=0,trolley=0,hookY=0,sky=0;
 const TAU=Math.PI*2, HOVER=7, DX=10, DY=5, RAND=12;   // HOVER: hoogte aan de kraan; DX/DY: diepte van het gebouw
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -587,13 +587,6 @@ function tekenVerte(g,sky){
   const mist=g.createLinearGradient(0,vy-H*.24,0,vy);mist.addColorStop(0,rgba(c,0));mist.addColorStop(1,rgba(c,.62-.3*nacht));g.fillStyle=mist;g.fillRect(0,vy-H*.24,W,H);
 }
 const zonY=sky=>mix(H*.3,H*.82,smooth(0,27,sky));
-function maakVerte(nacht){
-  const p=world.ver;if(!verte){const c=doek(p.w,p.h);verte={c,g:c.g,sky:-99,hor:0};}
-  if(!oud(verte,sky,0))return;
-  verte.sky=sky;const g=verte.g,c=luchtKleur(sky)[2],vy=p.h-(H-ground()+6);
-  g.clearRect(0,0,p.w,p.h);if(nacht<1)g.drawImage(p.d,0,0,p.w,p.h);if(nacht>0){g.globalAlpha=nacht;g.drawImage(p.n,0,0,p.w,p.h);g.globalAlpha=1;}
-  const mist=g.createLinearGradient(0,vy-H*.24,0,vy);mist.addColorStop(0,rgba(c,0));mist.addColorStop(1,rgba(c,.62-.3*nacht));g.fillStyle=mist;g.fillRect(0,vy-H*.24,W,H);
-}
 const hemelIn=(g,t)=>{
   g.drawImage(hemel.af,0,0,W,H);const w=world,st=smooth(24,40,sky);
   if(st>0&&!RM.matches){for(let i=0;i<7;i++){const k=Math.sin(t/900+i*2.1);if(k>.4){g.globalAlpha=st*(k-.4);g.drawImage(w.vonk,(i*137+40)%W-5,(i*89+30)%(H*.6)-5,10,10);}}g.globalAlpha=1;}

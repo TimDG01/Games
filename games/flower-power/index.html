@@ -10,9 +10,9 @@
 /* Layout: knoppen en level bovenaan, tip, de tuin in het midden, gereedschap onderaan, panelen erover.
    Liggende telefoon: tuin links, de rest rechts. */
 :root{
-  --ink:#24432f; --soft:#4f6b56; --paper:#fffaf0; --leaf:#2f7d4a; --leaf-deep:#1d5a33; --pink:#e34f7d; --wood:#b9783f; --wood-deep:#85512a;
+  --ink:#24432f; --soft:#4f6b56; --paper:#fffaf0; --leaf:#2f7d4a; --leaf-deep:#1d5a33; --pink:#e34f7d;
   --schaduw:#24432f2e; --alt:#e3efd3; --alt-rand:#bfd4a6; --uit:#efe8d8;
-  --f:'Grandstander','Trebuchet MS',system-ui,sans-serif; --cijfer:var(--f); --gidskop:var(--f); --gidstekst:var(--f); --gidsdikte:800; color-scheme:light;
+  --f:'Grandstander','Trebuchet MS',system-ui,sans-serif; --gidskop:var(--f); --gidstekst:var(--f); --gidsdikte:800; color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--f);font-weight:600;background:#bfe6ea;
@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 }
 /* mooie lay-out: jaren 60, spijkerstof met geborduurde lappen. Zonder klasse 'mooi' = klassiek: de vlakke tuin */
 .mooi{--ink:#3d1d3a;--soft:#7a4a5f;--paper:#fff3d6;--leaf:#d9356f;--leaf-deep:#961a49;--pink:#ee4b2b;--schaduw:#7a2a1e66;--alt:#ffd98c;--alt-rand:#e3a63d;--uit:#efe0bd;
-  --f:'Fredoka','Trebuchet MS',system-ui,sans-serif;--cijfer:'Bagel Fat One','Trebuchet MS',sans-serif;--kop:'Shrikhand','Trebuchet MS',serif;--gidsdikte:400}
+  --f:'Fredoka','Trebuchet MS',system-ui,sans-serif;--kop:'Shrikhand','Trebuchet MS',serif;--gidsdikte:400}
 .mooi body{background:#f2a93b}
 .mooi .lvl{font-family:var(--kop);font-weight:400;font-size:27px;color:#fff3d6;text-shadow:0 2px 0 #8c2433,0 0 12px #8c243380}
 .mooi .tip span{background:#fff3d6;border-radius:18px;padding:7px 16px;box-shadow:0 3px 0 var(--schaduw)}
@@ -168,7 +168,7 @@ if(!licht)document.documentElement.className='mooi';
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);

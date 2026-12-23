@@ -290,7 +290,7 @@ button.slot{background:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.91"></script>
+<script src="../../version.js?v=13.92"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#winkel,#winst,#shop,[data-winkel]').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -938,13 +938,13 @@ const B={
       `<g fill="none" stroke="#c39a45"><path d="M0 34Q21 41 30 60T64 89T100 127" stroke-width="1.5"/><path d="M64 34q10 20 36 27" stroke-width=".9"/><rect x="12" y="12" width="76" height="116" rx="3" stroke-width="1.5"/><circle cx="50" cy="70" r="20" stroke-width="2" fill="#f4f1ec"/><circle cx="50" cy="70" r="16.5" stroke-width=".9"/></g>`+
       petal(50,70,14,8,'#c39a45',.22),'#c39a45',lin('g','#ffffff','#dcdbe0')),
   kerst:()=>{const p=(m,y,f)=>m.map((l,r)=>[...l].map((c,k)=>c==='.'?'':`<path d="M${5+k*5} ${y+r*5}l2.5 2 2.5-2v3.6l-2.5 2-2.5-2z" fill="${f}"/>`).join('')).join('');
-    const W='#fbf4e6',G='#2f6b45';
+    const W='#fbf4e6';
     return back('#fbf4e6','#a91f2b',rep(27,r=>rep(18,c=>`<path d="M${5+c*5} ${5+r*5}l2.5 2 2.5-2" stroke="#8c1621" stroke-width=".9" fill="none"/>`))+
       p(['X.X.X.X.X.X.X.X.X.','.X.X.X.X.X.X.X.X.X'],8,W)+
       p(['........XX........','.......XXXX.......','......XXXXXX......','.......XXXX.......','.....XXXXXXXX.....','......XXXXXX......','....XXXXXXXXXX....','........XX........'],24,'#3f8a5a')+
       p(['XXXXXXXXXXXXXXXXXX'],68,W)+
       p(['..X.X..X..........','..XXX.XX..........','....XXX...........','..XXXX............','.XXXXX.........X..','....XXXXXXXXXXX...','....XXXXXXXXXX....','....XXXXXXXXXX....','....X.X....X.X....','....X.X....X.X....'],74,W)+p(['X.X.X.X.X.X.X.X.X.','.X.X.X.X.X.X.X.X.X'],124,W),'#7a121c');},
-  jungle:()=>{const r=rnd(555);
+  jungle:()=>{
     const blad=(x,y,a,s,f,g)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0Q-15-14-11-34Q-5-46 0-50Q5-46 11-34Q15-14 0 0z" fill="${f}"/>`+rep(4,i=>`<path d="M-15 ${-14-i*8}L-4 ${-10-i*8}L-15 ${-11-i*8}zM15 ${-14-i*8}L4 ${-10-i*8}L15 ${-11-i*8}z" fill="#0b2a22"/>`)+`<path d="M0 6V-46" stroke="${g}" stroke-width="1.3"/></g>`;
     return back('#f5eeda','#0b2a22',[[10,60,-30,1.1],[90,56,35,1.1],[8,96,-60,1],[94,100,60,1],[30,30,-15,.9],[72,28,20,.9],[22,142,-22,1.2],[80,142,22,1.2],[50,146,0,1.1]].map((b,i)=>blad(b[0],b[1],b[2],b[3],['#2f8a55','#1f6b48','#55a85a'][i%3],'#bfe08a')).join('')+
       `<g transform="translate(50 74)"><path d="M-21-17Q-25-27-15-27Q-9-26-8-21Q0-25 8-21Q9-26 15-27Q25-27 21-17Q24-6 19 4Q12 20 0 21Q-12 20-19 4Q-24-6-21-17z" fill="#f0a02f"/><path d="M-10 6Q0-2 10 6Q11 17 0 19Q-11 17-10 6z" fill="#fff3d6"/><path d="M-4 5h8l-4 5zM0 10v3" fill="#3a1a10" stroke="#3a1a10" stroke-width="1.2"/><path d="M-15-6l9 3-7 3zM15-6l-9 3 7 3z" fill="#ffe96b" stroke="#3a1a10" stroke-width=".9"/><circle cx="-11" cy="-3" r="1.6" fill="#16100c"/><circle cx="11" cy="-3" r="1.6" fill="#16100c"/><path d="M0-22v9M-6-20l3 7M6-20l-3 7M-21-4l6 2M21-4l-6 2M-19 5l7-1M19 5l-7-1M-15 12l6-3M15 12l-6-3" stroke="#3a1a10" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`,'#0b2a22');},

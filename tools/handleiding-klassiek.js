@@ -1,5 +1,5 @@
-// De recepten voor de plaatjes roepen soms tekenfuncties aan die alleen de nieuwe versie van een game heeft.
-// Hier staan vervangers voor klassiek.html; handleiding-platen.js --klassiek zet ze in de pagina.
+// De recepten voor de plaatjes roepen soms tekenfuncties aan die alleen de mooie lay-out heeft.
+// Hier staan vervangers voor de klassieke modus; handleiding-platen.js --klassiek zet ze in de pagina.
 const PIL=`function pil(kleur,teken,b=120,h=84){const c=document.createElement('canvas');c.width=b;c.height=h;const g=c.getContext('2d');
   g.fillStyle=kleur;g.beginPath();g.roundRect(0,0,b,h,h/2);g.fill();g.fillStyle='#0b0f1d';g.font='600 '+h*.62+'px Outfit, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(teken,b/2,h*.54);return c;}`;
 module.exports={

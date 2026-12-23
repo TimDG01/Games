@@ -177,7 +177,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=13.91"></script>
+<script src="version.js?v=13.92"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -505,10 +505,9 @@ function readBest(key){
 
 /*
   Klassieke modus: het oude, lichte uiterlijk voor tragere toestellen. De knop bovenaan zet hem aan of uit, alleen op dit toestel.
-  KLASSIEK geeft een game zijn oude tegel. De games in LICHT lezen 'games-modus' zelf en tekenen dan rustiger; de andere in
-  KLASSIEK hebben nog een aparte games/<naam>/klassiek.html. Een game die in geen van beide staat, ontbreekt op de klassieke pagina. Opslag en records zijn gedeeld.
+  Elke game leest 'games-modus' zelf en tekent dan rustiger. KLASSIEK geeft een game op deze pagina zijn oude tegel; zonder regel hier
+  houdt hij zijn gewone tegel. Opslag en records zijn gedeeld.
 */
-const LICHT = ['2048', 'alien-invasie', 'beestenboel', 'bloemperk', 'blokken', 'boter-kaas-eieren', 'breakout', 'bubbels', 'codekraker', 'flower-power', 'kevervanger', 'maak-de-som', 'memory', 'mijnenveger', 'netwerk', 'patience', 'raketschild', 'snake', 'stenenregen', 'sudoku', 'toren-stapelaar', 'vier-op-een-rij', 'zeeslag'];   // één spel met twee lay-outs: leest 'games-modus' zelf
 const KLASSIEK = {
   'beestenboel': `
       <rect width="160" height="90" fill="#226c9f"/>
@@ -765,11 +764,8 @@ const KLASSIEK = {
       <path d="M115 62.500 118.500 67 115 71.500 111.500 67z" fill="#1d2440" transform="translate(0 -1)"/>`,
 };
 let klassiek = false; try { klassiek = localStorage.getItem('games-modus') === 'klassiek' } catch(e) {}
-if (klassiek) for (const g of GAMES.splice(0)) {
-  const naam = g.href.split('/')[1];
-  if (KLASSIEK[naam]) g.thumb = KLASSIEK[naam];
-  if (!LICHT.includes(naam)) { if (!KLASSIEK[naam]) continue; g.href += 'klassiek.html'; }
-  GAMES.push(g);
+if (klassiek) for (const g of GAMES) {
+  g.thumb = KLASSIEK[g.href.split('/')[1]] || g.thumb;
 }
 (function(){
   const knop = document.getElementById('modus'), uitleg = document.getElementById('modus-uitleg');

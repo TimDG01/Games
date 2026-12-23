@@ -1,0 +1,65 @@
+# Spelregels voor het bouwen
+
+Checklist voor wie een game maakt, verandert of herstelt. Hoe de onderdelen precies werken, staat in [README.md](README.md).
+Leer je iets nieuws, zet het er dan bij: één regel, bij het juiste onderdeel.
+
+## Altijd
+
+- [ ] **Raak de regels van een bestaand spel niet aan** als je iets herstelt, versnelt of opruimt. Ook geen omweg: een groter veld of een andere snelheid kan het moeilijker maken. Lijkt een regel zelf fout, vraag het dan eerst.
+- [ ] **De mooie lay-out blijft mooi.** Sneller mag, zolang er niets zichtbaar verandert. Vergelijk voor en na per beeldpunt én kijk zelf naar de beelden: een kapot onderdeel kan amper opvallen in de cijfers.
+- [ ] Records, levels, munten en aankopen blijven bewaard. Verandert de opslag, lees dan ook de vorige vorm nog in.
+- [ ] Oude links blijven werken (`klassiek.html` stuurt door naar de game).
+- [ ] Haal weg wat je vervangt. Na een ombouw bleef er in Blokken een hele oude tekenfunctie staan die niemand meer riep.
+
+## Uiterlijk
+
+- [ ] Eén tastbare wereld per spel, met echte materialen, licht en schaduw. Zeeslag is het voorbeeld. Bloemperk is bewust een getekende tuin.
+- [ ] Het startpaneel volgt de huisstijl: donkerblauw, Bungee, oranje knop, een tekening uit het spel boven de titel en hoogstens één zin uitleg.
+- [ ] Eén spel met twee lay-outs, mooi en klassiek. De regels staan er één keer in, alleen het tekenen is dubbel. Voorbeeld: `beeld` in Vier op een Rij en Blokken.
+- [ ] Komt er in de mooie lay-out iets bij, dan krijgt klassiek een lichte tekening ervan.
+- [ ] Verschilt de stijl veel, gebruik dan twee stijlbladen (`stijl-mooi` en `stijl-licht`) en verwijder er meteen één. Een klasse als voorvoegsel verandert welke regel voorgaat.
+
+## Snelheid
+
+- [ ] Teken wat stilstaat één keer, op een eigen laag. Teken daarna alleen wat verandert, en niets als er niets beweegt.
+- [ ] Gebruik `drawImage` op ware grootte en op hele beeldpunten. Geschaald of een half beeldpunt verschoven is 3 tot 13 keer trager. Bewaar gloed en rook vooraf per maat.
+- [ ] Schermvullende canvassen kosten het meest. Maak een effectvel niet groter dan nodig en zet het uit als het leeg is.
+- [ ] Doe zwaar werk vooraf in stukjes van zo'n 5 ms, terwijl het startscherm openstaat. Beelden in een winkel moeten er staan zodra die opent.
+- [ ] Laat de computer geen leeg bord helemaal uitrekenen: Boter, Kaas en Eieren bleef daardoor hangen.
+- [ ] Meet voor en na met de processor 6 keer vertraagd, en meet ook het laden. Een extra laag kan het laden net trager maken.
+- [ ] Een canvas onthoudt instellingen van eerder tekenwerk, zoals `lineCap`. Neem die mee als je iets naar een eigen laag verhuist.
+
+## Oude toestellen
+
+Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zich anders dan 70.
+
+- [ ] Geen `?.`, `??` of `inset:`, ook niet in code die beide lay-outs delen.
+- [ ] `max()`, `min()` en `clamp()` in css: zet er een gewone regel voor. `max(12px,env(...))` en `gap` in een flexbox vangt `version.js` op.
+- [ ] Niet gekend: grid op een `button` (voor 83), `replaceChildren` (voor 86), `Blob.arrayBuffer` (voor 76) en `actualBoundingBoxAscent` (voor 77, zet er een schatting achter met `||`).
+- [ ] Kijk het scherm na op 320 breed, ook met veel levens en een hoge score.
+
+## iPhone en aanraken
+
+- [ ] `version.js` houdt aanrakingen tegen, dus in een game schuift niets vanzelf. Een paneel of lijst moet passen of zelf meeschuiven.
+- [ ] Test elk paneel ook gekanteld, op 844×390 en 667×375, en op 568×320 in klassiek.
+- [ ] Draaien tijdens een potje: alles meet opnieuw. Safari meldt het soms te vroeg; `version.js` stuurt dan een tweede `resize`.
+- [ ] Roep `matchMedia` telkens opnieuw aan, of gebruik `innerWidth` en `innerHeight`. Een bewaard antwoord klopt tijdens het draaien niet in Safari.
+- [ ] Hou knoppen weg van de veilige randen, en de grens voor gekanteld gelijk in stijl en script.
+- [ ] Sleep je iets dat boven de vinger hangt, controleer dan of de onderste rij haalbaar is met de vinger binnen het scherm. Met een muis zie je dat niet: test met `pointerType` `touch`.
+- [ ] Geluid: vraag eerst `SITE_SOUND.on` en maak geluidsknopen per geluid opnieuw. Bewaarde knopen zwijgen na het wisselen van app.
+
+## Afwerking
+
+- [ ] Regel in `GAMES` in `index.html`, met `records` en `recordSoort` als er niveaus zijn. Tegel: JPEG van 320×180, onder 9 KB.
+- [ ] `SITE_RECORD` als meer beter is, zodat ook een gestopt potje telt.
+- [ ] Handleiding met `SITE_HELP`. Verandert een regel, getal of het uiterlijk, pas dan ook de tekst en de plaatjes aan, voor beide lay-outs.
+- [ ] Alles in `localStorage`, dan gaat het vanzelf mee in het reservebestand.
+- [ ] Versie verhogen met `tools/bump-version.sh`. Gebruik elk nummer één keer: kreeg een andere wijziging het al, neem dan het volgende, anders blijven telefoons op de oude kopie.
+
+## Testen voor je pusht
+
+- [ ] Speel het spel van start tot einde in de browser, mooi en klassiek, op 390×780 en gekanteld. Geen fouten in de console.
+- [ ] Veranderde er iets dat meer spellen delen, zoals `version.js`, open dan alle spellen.
+- [ ] Vergelijk oud en nieuw met vast toeval en een vaste klok, zodat beide hetzelfde potje spelen. Vergelijk ook eens oud met oud: kleine verschillen komen soms van de browser zelf.
+- [ ] Beestenboel, levels veranderd: draai `node tools/beestenboel-levels.js`.
+- [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.
