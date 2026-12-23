@@ -87,7 +87,7 @@ node tools/handleiding-platen.js --klassiek <naam>   # voor de klassieke modus, 
 ## Flower Power
 
 Flower Power is het eerste Bloemperk (versie 10.0, commit `be5bcc1`): verdeel het hele veld in rechthoeken met elk één getal. Bloemperk kreeg daarna andere regels.
-De twee hebben elk hun eigen opslag (`flowerpower-` en `bloemperk-`). De mooie lay-out is spijkerstof met vilten lappen (`maakDoek`, `lapVan`, `vilt`, `knoop`), de klassieke is de vlakke tuin van toen (`bak`, `bed`, `flower`, `sign`).
+De twee hebben elk hun eigen opslag (`flowerpower-` en `bloemperk-`). De mooie lay-out is spijkerstof met vilten lappen (`maakDoek`, `lapVan`, `vilt`, `knoop`), de klassieke is de vlakke tuin van toen (`bak`, `bed`, `flower`, `sign`). In klassiek staat alles wat stilstaat op een eigen laag (`stilleLaag`), zodat slepen ook op een oude gsm vlot gaat.
 
 ## Reservebestand
 

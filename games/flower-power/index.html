@@ -351,7 +351,7 @@ function makeSprites(px){
 function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d');g.scale(3,3);fn(g)}
 
 /* ---------- spel ---------- */
-const cv=$('board'),ctx=cv.getContext('2d');
+const cv=$('board');let ctx=cv.getContext('2d');
 let wakker=0;
 const wek=()=>{wakker=performance.now()+900};
 if(licht)for(const ev of['pointerdown','pointermove','pointerup','pointercancel','click','keydown','visibilitychange'])document.addEventListener(ev,wek,true);
@@ -567,6 +567,23 @@ function bak(W,H){
     if(L.belt[y*L.W+x])beltAt(px,py,L.belt[y*L.W+x],0);
   }
 }
+/* ---------- klassieke lay-out: het bord en de afgewerkte perken staan klaar op een eigen doek ---------- */
+let laag=null,laagBij='',letters=0;
+const over=c=>[drag&&drag.r,badRect].some(r=>r&&inR(r,c.x,c.y));   // ligt er een sleepvak of foutvak over dit getal? dan moet het er weer bovenop
+function opLaag(teken){const echt=ctx;ctx=laag.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);teken();ctx=echt}
+function stilleLaag(W,H,now){
+  // zolang er iets beweegt staan alleen de bak en de vakjes op de laag, daarna ook de perken en getallen
+  const stil=!won&&beds.every(b=>!b||(now-b.t>=200&&!(b.wob&&now-b.wob<300)));
+  const bij=[no,daily,cell,ox,oy,vw,vh,dpr,stil&&letters,stil?beds.map(b=>b?b.x+'.'+b.y+'.'+b.w+'.'+b.h:'').join():'bak'].join('|');
+  if(bij!==laagBij){
+    laagBij=bij;
+    if(!laag)laag=document.createElement('canvas');
+    laag.width=cv.width;laag.height=cv.height;
+    opLaag(()=>{bak(W,H);if(stil){beds.forEach((b,i)=>{if(b)bed(b,L.clues[i].k,now)});L.clues.forEach((c,i)=>sign(c,beds[i]))}});
+  }
+  ctx.drawImage(laag,0,0,vw,vh);return stil;
+}
+
 /* ---------- mooie lay-out: spijkerstof, vilten lappen en knopen ---------- */
 // alles wat stilstaat wordt één keer getekend (het doek, en elke lap apart) en daarna alleen nog geplakt
 const nieuwDoek=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));const g=c.getContext('2d');g.scale(dpr,dpr);return[c,g]};
@@ -676,8 +693,8 @@ function frame(now){
   ctx.save();
   if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
   const W=cell*L.W,H=cell*L.H;
-  if(licht)bak(W,H);else doek(now);
-  beds.forEach((b,i)=>{if(b&&!(drag&&drag.on===i&&drag.go))(licht?bed:lap)(b,L.clues[i].k,now)});
+  const vast=licht&&stilleLaag(W,H,now);   // klassiek: alles wat stilstaat in één keer plakken
+  if(!vast){if(!licht)doek(now);beds.forEach((b,i)=>{if(b)(licht?bed:lap)(b,L.clues[i].k,now)})}
   let label=null;
   if(drag){
     const r=drag.r,list=cluesIn(r),c=list.length===1?L.clues[list[0]]:null,n=r.w*r.h;
@@ -690,7 +707,7 @@ function frame(now){
     }
   }
   if(badRect&&now-badRect.t<700){const r=badRect;ctx.globalAlpha=1-(now-r.t)/700;box(ox+r.x*cell+3,oy+r.y*cell+3,r.w*cell-6,r.h*cell-6,cell*.2,'#f0503f');ctx.globalAlpha=1}
-  L.clues.forEach((c,i)=>(licht?sign:knoop)(c,beds[i]));
+  L.clues.forEach((c,i)=>{if(!vast||over(c))(licht?sign:knoop)(c,beds[i])});
   // voordoen in level 1: een vinger die het eerste perk trekt
   if(no===1&&!daily&&!moved&&!drag&&state==='play'&&$('start').hidden){
     const i=L.clues.findIndex(c=>c.n>2),c=L.clues[i],s=L.sol[i],tx=s.x===c.x?s.x+s.w-1:s.x,ty=s.y===c.y?s.y+s.h-1:s.y;
@@ -739,7 +756,7 @@ else paint($('art'),230,115,g=>{
 new ResizeObserver(layout).observe($('stage'));
 begin(best+1);show('start');state='play';
 requestAnimationFrame(frame);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(wek);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{letters=1;wek()});
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js flower-power (en met --klassiek)
 const gids=licht?'klassiek/':'';
 SITE_HELP([
