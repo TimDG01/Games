@@ -137,7 +137,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.27"></script>
+<script src="../../version.js?v=13.28"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -309,10 +309,12 @@ function useBonus(k){
   // herbouwen kan pas als er een stad weg is; anders blijft hij bewaard
   if(k==='stad'&&!cities.some(c=>!c.alive)){flash={text:'Alle steden staan nog',col:'#6cb6ff',t:1.2};beep(200,0.08,'square',0.03);return;}
   if(k==='bom'&&bigBomb)return;   // er ligt al een grote bom klaar
+  // een schild geeft DOME_HITS erbij; staat de koepel daarboven, dan blijft het schild bewaard zodat er niets verloren gaat
+  if(k==='schild'&&dome>DOME_HITS){flash={text:'Koepel is nog sterk genoeg',col:'#4fd1c5',t:1.4};beep(200,0.08,'square',0.03);return;}
   inv[k]--;beep(660,0.15,'triangle',0.08,990);
   // tweede schild terwijl er nog een staat (of de koepel er al is): een grote koepel over alles
   const big=k==='schild'&&(dome>0||cities.some(s=>s.alive&&s.shield));
-  if(k==='schild'){for(const s of cities)if(s.alive)s.shield=true;if(big){dome=Math.min(dome+DOME_HITS,2*DOME_HITS);beep(523,0.4,'triangle',0.08,1047);}}
+  if(k==='schild'){for(const s of cities)if(s.alive)s.shield=true;if(big){dome+=DOME_HITS;beep(523,0.4,'triangle',0.08,1047);}}
   if(k==='bom')bigBomb=true;
   if(k==='mega')megaT=10;
   if(k==='snel')fastT=10;
