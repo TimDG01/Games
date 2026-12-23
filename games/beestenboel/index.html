@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.9"></script>
+<script src="../../version.js?v=13.10"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -979,6 +979,8 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===2)B={...B,...o};
 // alleen vissen en het aquarium zijn gratis; wat niet gekocht is, valt daarop terug
 const heeft=(id,prijs)=>!prijs||B.gekocht.includes(id);
 if(!B.pot||typeof B.pot!=='object')B.pot={};
+B.gekocht=B.gekocht.map(k=>k==='pot:konijnen-wolmand'?'pot:konijnen-wortelmand':k);if(!B.potv){B.potv=1;if(B.gekocht.includes('dier:honden'))B.gekocht.push('pot:honden-kar');}   // de bolderkar was eerst gratis: wie de honden al had, houdt hem
+if(B.pot.konijnen==='wolmand')B.pot.konijnen='wortelmand';   // de mand met wol is voor konijnen een mand met wortels geworden
 if(!DIEREN[B.dier]||!heeft('dier:'+B.dier,DIEREN[B.dier].prijs))B.dier='vissen';if(!PLEKKEN[B.plek]||!heeft('plek:'+B.plek,PLEKKEN[B.plek].prijs))B.plek='rif';
 function bewaar(){
   B.stand=S.T&&S.state==='play'?{n:S.n,T:S.T}:null;
@@ -1275,14 +1277,14 @@ function proef(c,soort,id){
 }
 let potBlad=null;
 function potProef(c,d,k){ // een pot met drie dieren erin, op zijn eigen achtergrond
-  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=139';}
+  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=1310';}
   potBlad.decode().then(()=>{if(!c.isConnected)return;
     const g=c.getContext('2d'),id='pot'+d;let v=proefjes[id];
     if(!v){v=proefjes[id]={pl:mk(330,213),im:DIEREN[d].teken(150,4,kostuum(d,4,3)).rust[0]};const e=v.pl.getContext('2d'),pl=DIEREN[d].plek;e.beginPath();e.rect(0,0,330,213);e.clip();e.translate(0,-207);PLEKKEN[pl].teken(e,330,420,rng(11));}
     g.drawImage(v.pl,0,0);g.fillStyle='rgba(6,24,56,.35)';g.fillRect(0,0,330,213);g.save();g.translate(80,196);g.scale(170/330,170/330);hout(g,-.03*330,0,1.06*330,14,'#d99a5a',rng(5));g.restore();
     const P=POTTEN[k],bw=170,dik=bw*DIK[d];g.save();g.translate(165,196);
     if(!P){g.translate(-85,-.83*170);g.scale(170,170);komAchter(g,d);[[.3,.6],[.7,.62],[.5,.38]].forEach(([x,y])=>g.drawImage(v.im,x-.27,y-.27,.54,.54));komVoor(g,d);}
-    else{const S=bw*P.schaal,n=Object.keys(POTTEN).indexOf(k)*2,laag=s=>g.drawImage(potBlad,(n+s)%8*180+.5,Math.floor((n+s)/8)*180+.5,179,179,-S/2,-S/2,S,S);g.translate(0,-S*.483);laag(0);P.vis.forEach(([x,y])=>g.drawImage(v.im,x/100*S-dik/2,y/100*S-dik/2,dik,dik));laag(1);}
+    else{const S=bw*P.schaal,n=Object.keys(POTTEN).indexOf(k)*2,laag=s=>g.drawImage(potBlad,(n+s)%12*180+.5,Math.floor((n+s)/12)*180+.5,179,179,-S/2,-S/2,S,S);g.translate(0,-S*P.voet);laag(0);P.vis.forEach(([x,y])=>g.drawImage(v.im,x/100*S-dik/2,y/100*S-dik/2,dik,dik));laag(1);}
     g.restore();}).catch(()=>{potBlad=null;});
 }
 function toonWinkel(){
@@ -1385,44 +1387,72 @@ function tekenBel(g,b,m,t){
 function plusje(g,x,y,s){g.lineCap='round';for(const[k,w]of[['#0d5a22',.42],['#4be06a',.28]]){g.strokeStyle=k;g.lineWidth=s*w;g.beginPath();g.moveTo(x-s*.38,y);g.lineTo(x+s*.38,y);g.moveTo(x,y-s*.38);g.lineTo(x,y+s*.38);g.stroke();}}
 /* De potten: 3D-modellen die vooraf in beeldjes zijn getekend (potten/<sleutel>.webp), per beeldje een achterkant en een voorkant.
    De dieren komen daartussen. Eerst RUST beeldjes waarin de pot wiegt, dan AKTIE beeldjes voor als hij vol is.
-   schaal = grootte van het beeldje tegenover de plaats op de plank, vis = de plaats van de drie dieren (in honderdsten van het beeldje),
+   schaal = grootte van het beeldje tegenover de plaats op de plank, voet = waar het op de plank staat, vis = de plaats van de drie dieren (in honderdsten van het beeldje),
    dicht/diep = de dieren zakken erin en verdwijnen, rijdt = vertrekt naar rechts en zoveel laatste beeldjes herhalen, zweeft = stijgt op.
    potten/winkel.webp heeft van elke pot één beeldje, in deze volgorde, voor de winkel */
 const POTTEN={
-  bokaal:{naam:'Koningsbokaal',schaal:1.4,vis:[[-11.4,12.2],[11.9,10.6],[0,-1.7]]},
-  snoeppot:{naam:'Snoeppot',schaal:1.42,vis:[[-11.3,21],[11.8,19.1],[0,5.7]]},
-  schatkist:{naam:'Schatkist',schaal:1.38,vis:[[-15.3,7.4],[15.3,7.4],[0,0]],dicht:.6,diep:.12},
-  schelp:{naam:'Reuzenschelp',schaal:1.25,vis:[[-14.4,9],[14.4,9],[0,-2.5]],dicht:.6,diep:.12},
-  duikboot:{naam:'Duikboot',schaal:1.25,vis:[[-11,10.6],[11.4,9.4],[0,-2.1]],rijdt:1},
-  theekop:{naam:'Theekopje',schaal:1.25,vis:[[-13.7,0],[13.7,-0.8],[0,-7.5]]},
-  doos:{naam:'Kattendoos',schaal:1.38,vis:[[-13.7,1.6],[13.7,1.6],[0,-3.1]],dicht:.5,diep:.3},
-  kar:{naam:'Bolderkar',schaal:1.38,vis:[[-14.5,0],[14.5,0],[0,-3.1]],rijdt:6},
-  hoed:{naam:'Toverhoed',schaal:1.27,vis:[[-12.4,-1.7],[12.4,-1.7],[0,-7.5]],dicht:.56,diep:.27},
-  nest:{naam:'Ballonnennest',schaal:1.38,vis:[[-14.1,1.6],[14.1,1.6],[0,-3.1]],zweeft:1},
-  bloem:{naam:'Toverbloem',schaal:1.24,vis:[[-14.5,5.7],[14.5,5.7],[0,-6.6]],dicht:.54,diep:.1},
-  glaskom:{naam:'Grote glaskom',schaal:1.18,vis:[[-16.5,13],[16.5,10.7],[0,-2.3]]},
-  aquarium:{naam:'Kasteelaquarium',schaal:1.22,vis:[[-17.4,16.5],[17.5,14.3],[0,1.6]]},
-  kauwgom:{naam:'Kauwgombalpot',schaal:1.2,vis:[[-16.1,7.8],[16.2,5.5],[0,-6.3]]},
-  boot:{naam:'Zeilbootje',schaal:1.15,vis:[[-16.9,8.6],[16.9,8.6],[0,2.8]],rijdt:1},
-  wolmand:{naam:'Wolmandje',schaal:1.3,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.5]]},
-  voerbak:{naam:'Voerbak',schaal:1.23,vis:[[-14.3,0.8],[14.3,0.8],[0,-4.3]]},
-  paasei:{naam:'Paasei',schaal:1.42,vis:[[-14.6,0.8],[14.6,0.8],[0,-1.7]],dicht:.6,diep:.14},
-  kooi:{naam:'Gouden kooi',schaal:1.27,vis:[[-14.9,8],[14.9,8],[0,1.6]]},
-  stolp:{naam:'Bloemenstolp',schaal:1.24,vis:[[-15.7,5.2],[15.8,3.7],[0,-5.7]]}
+  bokaal:{naam:'Koningsbokaal',schaal:1.4,voet:0.486,vis:[[-11.4,12.2],[11.9,10.6],[0,-1.7]]},
+  snoeppot:{naam:'Snoeppot',schaal:1.42,voet:0.461,vis:[[-11.3,21],[11.8,19.1],[0,5.7]]},
+  schatkist:{naam:'Schatkist',schaal:1.38,voet:0.446,vis:[[-15.3,7.4],[15.3,7.4],[0,0]],dicht:.6,diep:.12},
+  schelp:{naam:'Reuzenschelp',schaal:1.25,voet:0.471,vis:[[-14.4,9],[14.4,9],[0,-2.5]],dicht:.6,diep:.12},
+  duikboot:{naam:'Duikboot',schaal:1.25,voet:0.457,vis:[[-11,10.6],[11.4,9.4],[0,-2.1]],rijdt:1},
+  theekop:{naam:'Theekopje',schaal:1.25,voet:0.479,vis:[[-13.7,0],[13.7,-0.8],[0,-7.5]]},
+  doos:{naam:'Kattendoos',schaal:1.38,voet:0.468,vis:[[-13.7,1.6],[13.7,1.6],[0,-3.1]],dicht:.5,diep:.3},
+  kar:{naam:'Bolderkar',schaal:1.38,voet:0.464,vis:[[-14.5,0],[14.5,0],[0,-3.1]],rijdt:6},
+  hoed:{naam:'Toverhoed',schaal:1.27,voet:0.475,vis:[[-12.4,-1.7],[12.4,-1.7],[0,-7.5]],dicht:.56,diep:.27},
+  nest:{naam:'Ballonnennest',schaal:1.38,voet:0.464,vis:[[-14.1,1.6],[14.1,1.6],[0,-3.1]],zweeft:1},
+  bloem:{naam:'Toverbloem',schaal:1.24,voet:0.457,vis:[[-14.5,5.7],[14.5,5.7],[0,-6.6]],dicht:.54,diep:.1},
+  glaskom:{naam:'Grote glaskom',schaal:1.18,voet:0.468,vis:[[-16.5,13],[16.5,10.7],[0,-2.3]]},
+  aquarium:{naam:'Kasteelaquarium',schaal:1.22,voet:0.429,vis:[[-17.4,16.5],[17.5,14.3],[0,1.6]]},
+  kauwgom:{naam:'Kauwgombalpot',schaal:1.2,voet:0.486,vis:[[-16.1,7.8],[16.2,5.5],[0,-6.3]]},
+  boot:{naam:'Zeilbootje',schaal:1.15,voet:0.411,vis:[[-16.9,8.6],[16.9,8.6],[0,2.8]],rijdt:1},
+  wolmand:{naam:'Wolmandje',schaal:1.3,voet:0.486,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.5]]},
+  voerbak:{naam:'Voerbak',schaal:1.23,voet:0.489,vis:[[-14.3,0.8],[14.3,0.8],[0,-4.3]]},
+  paasei:{naam:'Paasei',schaal:1.42,voet:0.371,vis:[[-14.6,0.8],[14.6,0.8],[0,-1.7]],dicht:.6,diep:.14},
+  kooi:{naam:'Gouden kooi',schaal:1.27,voet:0.479,vis:[[-14.9,8],[14.9,8],[0,1.6]]},
+  stolp:{naam:'Bloemenstolp',schaal:1.24,voet:0.489,vis:[[-15.7,5.2],[15.8,3.7],[0,-5.7]]},
+  wortelmand:{naam:'Wortelmand',schaal:1.3,voet:0.414,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.5]]},
+  visblik:{naam:'Visblikje',schaal:1.3,voet:0.418,vis:[[-15.8,2.6],[15.8,2.6],[0,-2.1]],dicht:.6,diep:.14},
+  kattenkussen:{naam:'Poezenkussen',schaal:1.27,voet:0.432,vis:[[-15.8,0.8],[15.8,0.8],[0,-3.9]]},
+  melkkom:{naam:'Melkkom',schaal:1.33,voet:0.436,vis:[[-15.8,0.1],[15.8,0.1],[0,-4.6]]},
+  wasmand:{naam:'Wasmand',schaal:1.3,voet:0.436,vis:[[-15.8,0.1],[15.8,0.1],[0,-4.6]]},
+  koffer:{naam:'Reiskoffer',schaal:1.33,voet:0.4,vis:[[-15.8,2.3],[15.8,2.3],[0,-2.5]],dicht:.6,diep:.14},
+  handtas:{naam:'Handtas',schaal:1.33,voet:0.4,vis:[[-15.8,1.9],[15.8,1.9],[0,-2.8]]},
+  hok:{naam:'Hondenhok',schaal:1.4,voet:0.407,vis:[[-15.8,2.6],[15.8,2.6],[0,-2.1]],dicht:.6,diep:.14},
+  cabrio:{naam:'Cabrio',schaal:1.24,voet:0.396,vis:[[-23.3,0.8],[3,0.8],[-10.2,-3.5]],rijdt:6},
+  badkuip:{naam:'Schuimbad',schaal:1.28,voet:0.389,vis:[[-15.8,-1],[15.8,-1],[0,-5.7]]},
+  hondenmand:{naam:'Hondenmand',schaal:1.27,voet:0.429,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.2]]},
+  zwembadje:{naam:'Zwembadje',schaal:1.3,voet:0.457,vis:[[-15.8,0.8],[15.8,0.8],[0,-3.9]]},
+  wortelauto:{naam:'Wortelauto',schaal:1.24,voet:0.396,vis:[[-21.9,-1.4],[2.3,-1.4],[-9.8,-5.7]],rijdt:6},
+  kool:{naam:'Koolkrop',schaal:1.3,voet:0.421,vis:[[-12.7,9.5],[12.7,9.5],[0,-1.4]],dicht:.54,diep:.08},
+  bloempot:{naam:'Bloempot',schaal:1.32,voet:0.425,vis:[[-15.8,-0.3],[15.8,-0.3],[0,-5]]},
+  kruiwagen:{naam:'Kruiwagen',schaal:1.22,voet:0.368,vis:[[-14.3,0.1],[14.3,0.1],[0,-4.6]],rijdt:6},
+  picknickmand:{naam:'Picknickmand',schaal:1.33,voet:0.4,vis:[[-15.8,1.9],[15.8,1.9],[0,-2.8]],dicht:.6,diep:.14},
+  paddenstoel:{naam:'Paddenstoelhuis',schaal:1.3,voet:0.471,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.2]],dicht:.6,diep:.14},
+  vogelhuis:{naam:'Vogelhuisje',schaal:1.4,voet:0.407,vis:[[-15.8,2.6],[15.8,2.6],[0,-2.1]],dicht:.6,diep:.14},
+  luchtballon:{naam:'Luchtballon',schaal:1.33,voet:0.443,vis:[[-15.8,0.8],[15.8,0.8],[0,-3.9]],zweeft:1},
+  vogelbad:{naam:'Vogelbad',schaal:1.27,voet:0.443,vis:[[-15.8,-0.6],[15.8,-0.6],[0,-5.4]]},
+  kokosnoot:{naam:'Kokosnoot',schaal:1.33,voet:0.468,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.2]],dicht:.6,diep:.14},
+  boomstronk:{naam:'Boomstronk',schaal:1.27,voet:0.493,vis:[[-15.8,-0.3],[15.8,-0.3],[0,-5]]},
+  zonnebloem:{naam:'Zonnebloem',schaal:1.2,voet:0.393,vis:[[-12.4,5.1],[12.4,5.1],[0,-5.6]],dicht:.54,diep:.1},
+  roos:{naam:'Roos',schaal:1.27,voet:0.432,vis:[[-13.6,5.5],[13.6,5.5],[0,-6.2]],dicht:.54,diep:.1},
+  gieter:{naam:'Gieter',schaal:1.25,voet:0.436,vis:[[-12.8,-1],[12.8,-1],[0,-5.7]]},
+  vlinderglas:{naam:'Vlinderglas',schaal:1.3,voet:0.446,vis:[[-15.6,11.6],[15.7,9.8],[0,-2.1]]},
+  regenboog:{naam:'Regenboogwolk',schaal:1.3,voet:0.425,vis:[[-15.8,1.6],[15.8,1.6],[0,-3.2]],zweeft:1}
 },RUST=9,AKTIE=14,DIK={vissen:.5,katten:.44,vogels:.44,honden:.44,konijnen:.44,vlinders:.45};
 /* wat er per dier te koop is, met de prijs; de eerste is gratis. 'kom' is de getekende vissenkom (komAchter/komVoor) */
 const POTKEUS={
   vissen:{kom:0,glaskom:800,bokaal:1000,snoeppot:1000,boot:1200,kauwgom:1500,schelp:1500,aquarium:2000,schatkist:2000,duikboot:2500},
-  katten:{doos:0,wolmand:800,theekop:1000,schatkist:2000},
-  vogels:{nest:0,kooi:1200,paasei:1200,hoed:1500},
-  honden:{kar:0,voerbak:800,boot:1200,schatkist:2000},
-  konijnen:{hoed:0,wolmand:800,theekop:1000,paasei:1200},
-  vlinders:{bloem:0,theekop:1000,stolp:1200,schelp:1500}};
+  katten:{doos:0,wolmand:800,kattenkussen:800,theekop:1000,melkkom:1000,wasmand:1200,handtas:1500,visblik:1500,koffer:2000,schatkist:2000},
+  vogels:{nest:0,bloempot:800,vogelbad:1000,boomstronk:1000,kooi:1200,paasei:1200,hoed:1500,vogelhuis:1500,kokosnoot:2000,luchtballon:2500},
+  honden:{hondenmand:0,voerbak:800,kar:1000,zwembadje:1000,badkuip:1200,boot:1200,hok:1500,koffer:2000,schatkist:2000,cabrio:2500},
+  konijnen:{hoed:0,wortelmand:800,bloempot:800,theekop:1000,kool:1000,paasei:1200,picknickmand:1500,kruiwagen:1500,paddenstoel:2000,wortelauto:2500},
+  vlinders:{bloem:0,theekop:1000,gieter:1000,stolp:1200,zonnebloem:1200,roos:1200,schelp:1500,vlinderglas:1500,paddenstoel:2000,regenboog:2500}};
 const potVan=d=>{const k=B.pot[d],K=POTKEUS[d];return k in K&&heeft('pot:'+d+'-'+k,K[k])?k:Object.keys(K)[0];};
 let potIm=null;   // alleen de pot die in gebruik is, dat spaart geheugen
 function pot3d(){ // de gekozen pot, of niets bij de getekende kom of zolang het plaatje er nog niet is
   const k=potVan(B.dier),P=POTTEN[k];if(!P)return null;
-  if(!potIm||potIm.pot!==k){const im=potIm=new Image();im.pot=k;im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{if(potIm===im)potIm=null;},5000);};im.src='potten/'+k+'.webp?v=139';}
+  if(!potIm||potIm.pot!==k){const im=potIm=new Image();im.pot=k;im.onload=()=>{im.klaar=true;};im.onerror=()=>{setTimeout(()=>{if(potIm===im)potIm=null;},5000);};im.src='potten/'+k+'.webp?v=1310';}
   return potIm.klaar?P:null;
 }
 /* u = hoe ver de pot aan het sluiten is (0 tot 1), weg = hoe ver hij al vertrokken is, in_ = hoe ver hij is aangekomen */
@@ -1434,10 +1464,10 @@ function tekenPot(g,P,k,f,t,{u=0,weg=0,in_=1}={}){
   if(in_<1){const q=1-(1-in_)*(1-in_);if(rijdt)dx=-(1-q)*bw*.5;else sx=sy=.5+.5*q+Math.sin(in_*Math.PI)*.08;g.globalAlpha*=Math.min(1,in_*2);}
   if(weg){if(rijdt)dx=weg*weg*bw*1.1;else dy=-weg*weg*bw*(P.zweeft?1.1:.9);g.globalAlpha*=Math.min(1,(1-weg)*2);}
   else for(const a of f.aan){const q=(t-a)/240;if(q>0&&q<1&&!stil){sy-=Math.sin(q*Math.PI)*.05;sx+=Math.sin(q*Math.PI)*.04;}}
-  g.translate(Z.k[k].x+dx,Z.k[k].y+bw*.84+dy);g.scale(sx,sy);g.translate(0,-S*.483);laag(0);
+  g.translate(Z.k[k].x+dx,Z.k[k].y+bw*.835+dy);g.scale(sx,sy);g.translate(0,-S*P.voet);laag(0);
   const toe=P.dicht?Math.min(1,Math.max(0,(u-.12)/.42)):0,z=toe*toe*(3-2*toe),m=bw*DIK[B.dier]*(1-z*.6)/MAAT[B.dier];
-  if(!P.dicht||(u<=P.dicht&&!weg))f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const val=stil?1:Math.min(1,(t-f.aan[i])/200),[x,y]=P.vis[i];
-    tekenDier(g,a,(x*(1-z*.4)/100+wieg*.02*(i-1))*S,(y/100+z*(P.diep||0))*S-(1-val)*(1-val)*bw*.2,m,t);});
+  if(!P.dicht||(u<=P.dicht&&!weg))f.dieren.forEach((a,i)=>{if(t<f.aan[i])return;const val=stil?1:Math.min(1,(t-f.aan[i])/200),[x,y]=P.vis[i],zak=B.dier==='vogels'?.04:0;
+    tekenDier(g,a,(x*(1-z*.4)/100+wieg*.02*(i-1))*S,(y/100+zak+z*(P.diep||0))*S-(1-val)*(1-val)*bw*.2,m,t);});
   laag(1);
 }
 function tekenKop(g,t){
