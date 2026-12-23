@@ -5,44 +5,85 @@
 <title>Patience</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
 /* Layout: tellers bovenaan, de kaarten in het midden, onderaan de knop om een zet terug te nemen, panelen erover.
-   Elke kaart is één element dat naar zijn plek schuift; layout() rekent alle plekken uit. */
-:root{
-  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
-  --display:'Bungee', Impact, 'Arial Black', sans-serif;
-  --body:'Outfit', system-ui, -apple-system, sans-serif;
-  --cw:46px; --ch:64px; --cr:calc(var(--cw) * .085);
-  --paper:#faf5e9; --side:#b9aa8b; --edge:rgba(38,24,10,.6);
-  --wood:#2c140a; --cream:#fff3dc;
-  color-scheme:dark;
-}
+   Elke kaart is één element dat naar zijn plek schuift; layout() rekent alle plekken uit.
+   Eerst wat beide lay-outs delen, daarna stijl-mooi en stijl-licht; de andere van de twee gaat er meteen uit.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
+:root{--bg:#141a2e;--bg-deep:#0b0f1d;--fg:#f4f0e6;--muted:#9097b5;--accent:#ffb347;--panel:#1d2440;--display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --body:'Outfit', system-ui, -apple-system, sans-serif;--cw:46px;--ch:64px;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{background:var(--wood);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
+html,body{color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px) 12px}
+@supports (width:max(1px,2px)){#wrap{padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}}
 .top{width:100%;max-width:520px;height:44px;flex:none;display:grid;grid-template-columns:40px 1fr 1fr 40px 40px;align-items:center;gap:6px}
-.stat{text-align:center;line-height:1;color:var(--cream);text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(20,6,0,.6)}
+.stat{text-align:center;line-height:1}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:#f0d9b2;letter-spacing:.14em;text-transform:uppercase}
-#best{flex:none;margin-top:5px;font-size:13px;color:#f0d9b2;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(20,6,0,.6);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+.stat span{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+#best{flex:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .stage{flex:1;min-height:0;width:100%;margin:10px 0;display:flex;justify-content:center}
 #board{position:relative;touch-action:none}
-.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:var(--cr);border:1.5px solid rgba(240,222,170,.4);
-  background:rgba(0,22,12,.2);box-shadow:inset 1px 2px 5px rgba(0,16,8,.45);
-  display:grid;place-items:center;color:rgba(240,222,170,.5);font:bold calc(var(--cw) * .62)/1 "Times New Roman","Liberation Serif",serif}
-button.slot{padding:0;cursor:pointer;color:rgba(240,222,170,.85);font-family:var(--body)}
-/* een kaart heeft een voorkant (canvas) en een rug; alleen tijdens het omdraaien zijn ze allebei in beeld */
-.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .24s cubic-bezier(.22,.8,.3,1);cursor:pointer;touch-action:none}
+.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);display:grid;place-items:center}
+button.slot{padding:0;cursor:pointer}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);cursor:pointer;touch-action:none}
 .card.drag{transition:none;cursor:grabbing}
+.in{position:relative;width:100%;height:100%}
+.card.no .in{animation:no .3s}
+@keyframes no{25%{transform:translateX(-7%)}75%{transform:translateX(7%)}}
+.bar{flex:none;display:flex;gap:8px;width:100%;max-width:340px}
+.bar button{flex:1;font-family:var(--display);font-size:15px;border:0;padding:11px 10px;cursor:pointer}
+.bar button:active{transform:translateY(3px)}
+.bar button:disabled{cursor:default;transform:none}
+.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
+.home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.restart{width:40px;height:40px;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);border:0;font-size:20px;cursor:pointer;padding:0}
+/* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
+.home{position:relative;z-index:5}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
+.top{position:relative;z-index:2001}
+.overlay[hidden]{display:none}
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:330px;width:100%;text-align:center;display:flex;
+  flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
+.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
+.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;padding:14px 18px;cursor:pointer;
+  box-shadow:0 5px 0 #b86e14}
+.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+.panel > button[hidden]{display:none}
+.panel > button.second{color:var(--fg);background:#2a3358;box-shadow:0 5px 0 #1a2140}
+.panel > button.second:active{box-shadow:0 1px 0 #1a2140}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.levels{display:flex;gap:6px}
+.levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
+.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
+.panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
+.panel > button.link:active{transform:none}
+</style>
+<style id="stijl-mooi">
+/* ---- mooi: een houten tafel met vilt en getekende kaarten, met een winkel vol kaartstijlen ---- */
+:root{--cr:calc(var(--cw) * .085);--paper:#faf5e9;--side:#b9aa8b;--edge:rgba(38,24,10,.6);--wood:#2c140a;--cream:#fff3dc}
+html,body{background:var(--wood)}
+.stat{color:var(--cream);text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(20,6,0,.6)}
+.stat span{color:#f0d9b2}
+#best{margin-top:5px;color:#f0d9b2;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(20,6,0,.6)}
+.slot{border-radius:var(--cr);border:1.5px solid rgba(240,222,170,.4);background:rgba(0,22,12,.2);box-shadow:inset 1px 2px 5px rgba(0,16,8,.45);color:rgba(240,222,170,.5);
+  font:bold calc(var(--cw) * .62)/1 "Times New Roman","Liberation Serif",serif}
+button.slot{color:rgba(240,222,170,.85);font-family:var(--body)}
+/* een kaart heeft een voorkant (canvas) en een rug; alleen tijdens het omdraaien zijn ze allebei in beeld */
+.card{transition:transform .24s cubic-bezier(.22,.8,.3,1)}
 .card.stock{pointer-events:none}
 .in,.fr,.bk{border-radius:var(--cr)}
-.in{position:relative;width:100%;height:100%;background:var(--paper);transition:transform .12s;
-  box-shadow:0 0 0 .7px var(--edge), 1px 1.5px 0 .3px var(--side), 2px 4px 6px rgba(0,14,6,.42)}
+.in{background:var(--paper);transition:transform .12s;box-shadow:0 0 0 .7px var(--edge), 1px 1.5px 0 .3px var(--side), 2px 4px 6px rgba(0,14,6,.42)}
 .card.deep .in{box-shadow:0 0 0 .7px var(--edge)}
 .card.drag .in{transform:scale(1.05);box-shadow:0 0 0 .7px var(--edge), 1px 1.5px 0 .3px var(--side), 8px 14px 18px rgba(0,14,6,.5)}
-.fr,.bk{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.fr,.bk{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;pointer-events:none}
 .bk{background:var(--paper) var(--back) 0 0/100% 100%}
 .card.down .fr,.card:not(.down) .bk{display:none}
 .card.flip .in{animation:lift .3s var(--fd,0s) both}
@@ -52,30 +93,30 @@ button.slot{padding:0;cursor:pointer;color:rgba(240,222,170,.85);font-family:var
 @keyframes bk{0%{transform:scaleX(1)}50%,100%{transform:scaleX(0)}}
 @keyframes fr{0%,50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 /* een lichtveeg over een kaart die op een eindstapel landt */
-.card.ping .in::after{content:"";position:absolute;inset:0;border-radius:var(--cr);pointer-events:none;
+.card.ping .in::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:var(--cr);pointer-events:none;
   background:linear-gradient(115deg,transparent 35%,rgba(255,240,190,.95) 50%,transparent 65%) 130% 0/300% 100% no-repeat;animation:ping .5s .12s both}
 @keyframes ping{from{background-position:130% 0}to{background-position:-30% 0}}
 .gold{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;z-index:900;pointer-events:none;background:radial-gradient(circle at 35% 35%,#fff6d0,#f0b93c 60%,#a86c12)}
-.card.no .in{animation:no .3s}
-@keyframes no{25%{transform:translateX(-7%)}75%{transform:translateX(7%)}}
 #table,#cascade{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #cascade{z-index:1500}
 #cascade[hidden]{display:none}
 #fan{width:220px;max-width:100%;height:auto;margin:-6px auto -4px;display:block}
-.bar{flex:none;display:flex;gap:8px;width:100%;max-width:340px}
-.bar button{flex:1;font-family:var(--display);font-size:15px;color:#2b1503;border:0;border-radius:5px;padding:11px 10px;cursor:pointer;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(#f3d58c,#d3a14a 55%,#b98232);
+.bar button{color:#2b1503;border-radius:5px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.05) 1px,transparent 1px,transparent 3px),linear-gradient(#f3d58c,#d3a14a 55%,#b98232);
   text-shadow:0 1px 0 rgba(255,240,195,.6);box-shadow:inset 0 1px 0 #fff0c0,inset 0 -1px 0 #8a5a1c,0 4px 0 #65400f,0 7px 9px rgba(0,0,0,.5)}
-.bar button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff0c0,inset 0 -1px 0 #8a5a1c,0 1px 0 #65400f,0 2px 4px rgba(0,0,0,.5)}
-.bar button:disabled{color:#d8b783;text-shadow:none;background:linear-gradient(#6d4b23,#4a3013);box-shadow:inset 0 1px 0 rgba(255,226,170,.25),0 4px 0 #2a1808;cursor:default;transform:none}
+.bar button:active{box-shadow:inset 0 1px 0 #fff0c0,inset 0 -1px 0 #8a5a1c,0 1px 0 #65400f,0 2px 4px rgba(0,0,0,.5)}
+.bar button:disabled{color:#d8b783;text-shadow:none;background:linear-gradient(#6d4b23,#4a3013);box-shadow:inset 0 1px 0 rgba(255,226,170,.25),0 4px 0 #2a1808}
 .munt{display:inline-block;width:1.15em;height:1.15em;border-radius:50%;vertical-align:-.2em;margin-right:.3em;
-  background:radial-gradient(circle at 50% 50%,transparent 52%,#fff0b8 54% 60%,transparent 62%),radial-gradient(circle at 35% 30%,#ffe9a0,#eeb63a 55%,#b57a18);box-shadow:0 0 0 1px #8a5a14,0 1px 2px rgba(0,0,0,.5)}
+  background:radial-gradient(circle at 50% 50%,transparent 52%,#fff0b8 54%,#fff0b8 60%,transparent 62%),radial-gradient(circle at 35% 30%,#ffe9a0,#eeb63a 55%,#b57a18);
+  box-shadow:0 0 0 1px #8a5a14,0 1px 2px rgba(0,0,0,.5)}
 .munt.hop{animation:hop .35s}
 @keyframes hop{40%{transform:translateY(-6px) scale(1.25) rotateY(180deg)}}
 .panel > button.kaartknop{font-size:15px;padding:11px 12px;color:var(--fg);background:#2a3358;box-shadow:0 4px 0 #1a2140}
+.panel > button.kaartknop:active{box-shadow:0 1px 0 #b86e14}
 /* de winkel: bovenaan de gekozen stijl op vilt, daaronder alle stijlen om uit te kiezen */
-#shop{position:fixed;inset:0;z-index:2100;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#3b1d0f,#1f0d06);color:var(--cream);
-  padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+#shop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2100;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#3b1d0f,#1f0d06);
+  color:var(--cream);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0 12px}
+@supports (width:max(1px,2px)){#shop{padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}}
 #shop{outline:none}
 #shop[hidden]{display:none}
 #shop > *{width:100%;max-width:520px}
@@ -93,57 +134,38 @@ button.slot{padding:0;cursor:pointer;color:rgba(240,222,170,.85);font-family:var
 .toon button:active{transform:translateY(3px);box-shadow:0 1px 0 #65400f}
 .toon button:disabled{color:#f0dcb4;background:rgba(0,0,0,.38);box-shadow:none;transform:none;cursor:default}
 .shint{flex:none;margin:9px 0 8px;font-size:13px;line-height:1.35;color:#f0d9b2;text-align:center}
-.rek{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-top:1px solid rgba(201,154,76,.5);padding:0 6px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.rek{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-top:1px solid rgba(201,154,76,.5);
+  padding:0 6px calc(env(safe-area-inset-bottom,0px) + 24px)}
 .rek::-webkit-scrollbar{display:none}
 .rek h3{margin:16px 0 9px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f0d9b2}
 .tegels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}
 .tegel{font:600 12px/1.2 var(--body);color:var(--cream);background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}
 .tegel > i{display:block;aspect-ratio:5/7;border-radius:7px;background:#faf5e9 0 0/100% 100%;box-shadow:0 0 0 1px rgba(0,0,0,.5),1px 4px 8px rgba(0,0,0,.55);margin-bottom:6px}
+@supports not (aspect-ratio:1){.tegel > i{height:0;padding-top:140%;position:relative}.tegel canvas{position:absolute;top:0;left:0}}
+.tegel canvas{display:block;width:100%;height:100%;border-radius:7px}
 .tegel.kies > i{outline:3px solid #ffd36b;outline-offset:2px}
 .tegel span{display:block}
 .tegel .pr{margin-top:3px;font-size:13px;color:#ffd98a}
 .tegel.mijn .pr{color:#a9dfb4}
-.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px}
-.home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.restart{width:40px;height:40px;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);border:0;font-size:20px;cursor:pointer;padding:0}
 /* knoppen als ebbenhouten blokjes met een koperen randje, in de tafelrand gelegd */
 .top .home,.top .sndbtn,.top .restart{color:var(--cream);background:linear-gradient(145deg,#3b2114,#1a0c06);border:1px solid #b98a43;
   box-shadow:inset 1px 1px 0 rgba(255,226,170,.22),1px 2px 4px rgba(0,0,0,.6)}
-/* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
-.home{position:relative;z-index:5}
-.overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
-.top{position:relative;z-index:2001}
-.overlay[hidden]{display:none}
-.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:330px;width:100%;text-align:center;
-  display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
-.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
-.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
-.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
-.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
-  padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
-.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
-.panel > button[hidden]{display:none}
-.panel > button.second{color:var(--fg);background:#2a3358;box-shadow:0 5px 0 #1a2140}
-.panel > button.second:active{box-shadow:0 1px 0 #1a2140}
-button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.levels{display:flex;gap:6px}
-.levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
-.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
-.panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
-.panel > button.link:active{transform:none}
 /* laag scherm (telefoon op zijn kant): de knop naast de kaarten, compacter paneel */
 @media (max-height:520px){
   #best{display:none}
   .stage{margin:6px 0 0}
-  .bar{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:auto}
+  .bar{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:auto}
+  @supports (width:max(1px,2px)){.bar{right:max(12px,env(safe-area-inset-right,0px))}}
   .bar{flex-direction:column}
   .bar button{font-size:13px;padding:9px 12px}
   .panel > button.kaartknop{padding:7px 12px;font-size:14px}
   #shop{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr);gap:0 14px;place-items:stretch}
   #shop[hidden]{display:none}
   #shop > *{max-width:none}
-  .shead{grid-column:1/3}.shint{align-self:start}.rek{grid-area:2/2/4/3;margin-top:8px}.toon{align-self:start;padding:8px}
+  .shead{grid-column:1/3}
+  .shint{align-self:start}
+  .rek{grid-area:2/2/4/3;margin-top:8px}
+  .toon{align-self:start;padding:8px}
   .panel{padding:14px 18px;gap:8px;max-width:460px}
   .panel h1{font-size:22px}
   .panel p{font-size:14px;line-height:1.3}
@@ -158,15 +180,65 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   #start{padding-top:calc(env(safe-area-inset-top,0px) + 50px)}
   #start .panel{padding:14px 22px;gap:10px}
   #start .panel p{font-size:15px;line-height:1.38}
-  #start .panel > button:not(.link){padding-block:12px}
+  #start .panel > button:not(.link){padding-top:12px;padding-bottom:12px}
   #fan{width:140px;margin:0 auto -4px}
 }
-@media (min-height:521px) and (max-height:600px){#fan,#start .ver{display:none}}
-@media (prefers-reduced-motion:reduce){.munt.hop{animation:none}.card,.in{transition:none}.card .in,.card .in::after{animation:none!important}}
+@media (min-height:521px) and (max-height:600px){
+  #fan,#start .ver{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .munt.hop{animation:none}
+  .card,.in{transition:none}
+  .card .in,.card .in::after{animation:none!important}
+}
 </style>
+<style id="stijl-licht">
+/* ---- licht: vlakke kleuren, een kaart is een letter met een svg-teken en er wordt niets op een canvas getekend ---- */
+html,body{background:var(--bg)}
+.stat span{color:var(--muted)}
+#best{margin-top:8px;color:var(--muted)}
+.slot{border-radius:calc(var(--cw) * .1);border:2px solid #2a3358;color:#3a4574;font-family:var(--display);font-size:calc(var(--cw) * .42)}
+button.slot{background:none}
+.card{transition:transform .2s ease-out}
+.in{border-radius:calc(var(--cw) * .1);background:#f4f0e6;color:#1d2440;overflow:hidden;box-shadow:0 0 0 1px rgba(11,15,29,.6), 0 2px 3px rgba(0,0,0,.25)}
+.card.drag .in{box-shadow:0 0 0 1px rgba(11,15,29,.6), 0 8px 14px rgba(0,0,0,.45)}
+.bar button{color:var(--fg);background:#2a3358;border-radius:4px;box-shadow:0 4px 0 #1a2140}
+.bar button:active{box-shadow:0 1px 0 #1a2140}
+.bar button:disabled{opacity:.4}
+.card.red .in{color:#d2403f}
+.rk{position:absolute;left:7%;top:4%;font-weight:600;font-size:calc(var(--cw) * .4);line-height:1;letter-spacing:-.06em}
+.in svg{position:absolute;fill:currentColor;pointer-events:none}
+.sm{right:6%;top:5%;width:30%;height:auto;aspect-ratio:1}
+.lg{left:21%;bottom:7%;width:58%;height:auto;aspect-ratio:1}
+.card.down .in{background:#2f3a6b;
+  box-shadow:0 0 0 1px rgba(11,15,29,.6), inset 0 0 0 calc(var(--cw) * .07) #f4f0e6, inset 0 0 0 calc(var(--cw) * .11) #2f3a6b, inset 0 0 0 calc(var(--cw) * .14) #5b6aa0}
+.card.down .in > *{display:none}
+/* laag scherm (telefoon op zijn kant): de knop naast de kaarten, compacter paneel */
+@media (max-height:520px){
+  #best{display:none}
+  .stage{margin:6px 0 0}
+  .bar{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:auto}
+  @supports (width:max(1px,2px)){.bar{right:max(12px,env(safe-area-inset-right,0px))}}
+  .bar button{font-size:13px;padding:9px 12px}
+  .panel{padding:14px 18px;gap:8px;max-width:460px}
+  .panel h1{font-size:22px}
+  .panel p{font-size:14px;line-height:1.3}
+  .intro,#start .ver{display:none}
+  .big{font-size:34px}
+  .panel > button{padding:9px 18px;font-size:18px}
+  .levels button{padding:7px 2px}
+}
+</style>
+<script>document.getElementById(licht?'stijl-mooi':'stijl-licht').remove();</script>
 </head><body>
 
 <canvas id="table" aria-hidden="true"></canvas>
+<svg id="tekens" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s0" viewBox="0 0 20 20"><path d="M10 1.5C6 6 2 8.5 2 12a3.8 3.8 0 0 0 6.9 2.2C8.7 16 8 17.5 6.8 18.5h6.4C12 17.5 11.3 16 11.1 14.2A3.8 3.8 0 0 0 18 12c0-3.5-4-6-8-10.500z"/></symbol>
+  <symbol id="s1" viewBox="0 0 20 20"><path d="M10 17.8C3 12.3 1.500 8.800 1.500 6.300A4.300 4.300 0 0 1 10 4.900 4.300 4.300 0 0 1 18.500 6.300c0 2.500-1.500 6-8.500 11.500z"/></symbol>
+  <symbol id="s2" viewBox="0 0 20 20"><path d="M10 1.800a3.700 3.700 0 0 0-3.200 5.600A3.700 3.700 0 1 0 8.900 13.600C8.700 15.600 8 17.400 6.800 18.500h6.400c-1.200-1.100-1.900-2.900-2.100-4.900a3.700 3.700 0 1 0 2.100-6.200A3.700 3.700 0 0 0 10 1.800z"/></symbol>
+  <symbol id="s3" viewBox="0 0 20 20"><path d="M10 1.500 17 10 10 18.500 3 10z"/></symbol>
+</svg>
 <div id="wrap">
   <div class="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
@@ -216,9 +288,11 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.76"></script>
+<script src="../../version.js?v=13.77"></script>
 <script>
 const $=id=>document.getElementById(id);
+if(licht)document.querySelectorAll('canvas,#winkel,#winst,#shop,[data-winkel]').forEach(e=>e.remove());   // die horen bij de mooie lay-out
+else $('tekens').remove();
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 /* een kaart is een getal 0..51: soort = getal / 13 (0 schoppen, 1 harten, 2 klaveren, 3 ruiten), waarde = getal % 13 (0 = aas, 12 = koning) */
@@ -234,7 +308,9 @@ let draw=1; try{if(localStorage.getItem('patience-draw')==='3')draw=3}catch(e){}
    up[c] zegt of kaart c open ligt. */
 let stock=[],waste=[],found=[[],[],[],[]],tab=[[],[],[],[],[],[],[]],up=new Uint8Array(52);
 let moves=0,elapsed=0,t0=0,timer=null,state='start',history=[],best=0,autoTimer=null,overTimer=null;
-let loc=[],XY=[],els=[],cw=46,ch=64,gx=4,gy=12,lastDrag=0,landTimer=null,dealt=false;
+let loc=[],XY=[],els=[],cw=46,ch=64,gx=4,gy=12,lastDrag=0,dealt=false;   // dealt: er is net een nieuw spel, de kaarten moeten nog gedeeld worden
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const plat=a=>[].concat(...a);   // flat() bestaat niet op oudere toestellen
 
 function readBest(d){try{return +localStorage.getItem(bestKey(d))||0}catch(e){return 0}}
 function showBest(){$('best').textContent='Record '+(best?best+' zetten':'–')+' · '+(draw===1?'1 kaart':'3 kaarten');}
@@ -256,6 +332,312 @@ function beep(f,d=0.09,type='triangle',v=0.12){
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
+/* de kaarten en de lege plekken worden één keer gemaakt */
+function build(){
+  const b=$('board');let h='';
+  for(let k=0;k<4;k++)h+=`<div class="slot" data-slot="f${k}">A</div>`;
+  h+='<button class="slot" id="stockslot" data-slot="s" aria-label="Pot: draai de aflegstapel terug om">&#8635;</button>';
+  for(let j=0;j<7;j++)h+=`<div class="slot" data-slot="t${j}"></div>`;
+  for(let c=0;c<52;c++)h+=`<div class="card${licht&&red(c)?' red':''}" data-c="${c}"><div class="in">${beeld.kaart(c)}</div></div>`;
+  b.innerHTML=h;
+  els=[...b.querySelectorAll('.card')];
+  beeld.klaar();
+}
+
+/* waar ligt alles? De breedte van een kaart volgt uit de ruimte; een lange kolom wordt in elkaar geschoven tot ze past. */
+function layout(){
+  const st=document.querySelector('.stage'), W=Math.min(st.clientWidth,620), H=st.clientHeight;
+  gx=W<420?4:8;
+  cw=Math.max(20,Math.floor(Math.min((W-6*gx)/7,H/4.3/1.4,92)));ch=Math.round(cw*1.4);gy=Math.round(ch*.16);
+  const b=$('board'), s=document.documentElement.style;
+  s.setProperty('--cw',cw+'px');s.setProperty('--ch',ch+'px');
+  b.style.width=7*cw+6*gx+'px';b.style.height=H+'px';
+  const X=k=>k*(cw+gx), Y1=ch+gy;
+  const dealing=dealt;dealt=false;
+  if(dealing)beeld.deel(X(6));
+  // onder: ligt onder in een stapel
+  const put=(c,x,y,z,p,k,i,onder)=>{beeld.leg(c,x,y,z,{p,k,i},onder,dealing);XY[c]=[x,y];loc[c]={p,k,i};};
+  for(const sl of b.querySelectorAll('.slot')){
+    const t=sl.dataset.slot, k=+t.slice(1);
+    sl.style.transform=t==='s'?`translate(${X(6)}px,0)`:t[0]==='f'?`translate(${X(k)}px,0)`:`translate(${X(k)}px,${Y1}px)`;
+  }
+  const lift=i=>licht?0:-Math.min(2,i>>3);   // in de mooie lay-out heeft een stapel dikte: hoger liggende kaarten schuiven iets op naar het licht
+  stock.forEach((c,i)=>put(c,X(6)+lift(i),lift(i),i,'s',0,i,i>0));
+  const fan=Math.round(cw*.36);
+  waste.forEach((c,i)=>{const back=Math.min(waste.length-1-i,2);put(c,X(5)-(draw===3?back*fan:0),0,i,'w',0,i,back>1&&i>0);});
+  found.forEach((p,k)=>p.forEach((c,i)=>put(c,X(k)+lift(i),lift(i),i,'f',k,i,i>0&&i<p.length-1)));
+  tab.forEach((p,j)=>{
+    const steps=p.slice(0,-1).map(c=>up[c]?ch*.3:ch*.15), total=steps.reduce((a,v)=>a+v,0);
+    const f=Math.min(1,(H-Y1-ch)/(total||1));
+    let y=Y1;
+    p.forEach((c,i)=>{put(c,X(j),Math.round(y),i,'t',j,i);y+=(steps[i]||0)*f;});
+  });
+  beeld.gelegd();
+  $('moves').textContent=moves;
+  $('undo').disabled=!history.length||state!=='play';
+  $('stockslot').style.visibility=waste.length?'visible':'hidden';
+  els.forEach((el,c)=>{const l=loc[c];el.setAttribute('aria-label',up[c]?SUITS[suit(c)]+' '+RNAME[rank(c)]:l.p==='s'?'Pot: draai een kaart om':'Dichte kaart');});
+}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function deal(){
+  const d=shuffle([...Array(52).keys()]);
+  up.fill(0);waste=[];found=[[],[],[],[]];tab=[];
+  for(let j=0;j<7;j++){tab.push(d.splice(0,j+1));up[tab[j][j]]=1;}
+  stock=d;betaald=0;moves=0;elapsed=0;history=[];
+}
+const snap=()=>JSON.stringify({stock,waste,found,tab,up:[...up]});
+function restore(o){stock=o.stock;waste=o.waste;found=o.found;tab=o.tab;up=Uint8Array.from(o.up);}
+function save(){
+  try{
+    if(state!=='play'&&state!=='auto'){localStorage.removeItem(SAVE);return;}
+    localStorage.setItem(SAVE,JSON.stringify({draw,moves,elapsed,betaald,stock,waste,found,tab,up:[...up]}));
+  }catch(e){}
+}
+function load(){ // een bewaard spel, als dat er is en klopt
+  try{
+    const o=JSON.parse(localStorage.getItem(SAVE));
+    const all=[...o.stock,...o.waste,...plat(o.found),...plat(o.tab)];
+    if(all.length!==52||new Set(all).size!==52||o.found.length!==4||o.tab.length!==7||o.up.length!==52)return null;
+    return o;
+  }catch(e){return null}
+}
+
+/* mag kaart c op eindstapel k, of bovenop kolom j? */
+const fitsFound=(c,k)=>{const p=found[k];return p.length?suit(p[p.length-1])===suit(c)&&rank(c)===p.length:rank(c)===0;};
+function whichFound(c){
+  for(let k=0;k<4;k++)if(found[k].length&&fitsFound(c,k))return k;
+  for(let k=0;k<4;k++)if(!found[k].length&&fitsFound(c,k))return k;
+  return -1;
+}
+const fitsTab=(c,j)=>{const p=tab[j];if(!p.length)return rank(c)===12;const t=p[p.length-1];return up[t]&&red(t)!==red(c)&&rank(t)===rank(c)+1;};
+const pileOf=l=>l.p==='s'?stock:l.p==='w'?waste:l.p==='f'?found[l.k]:tab[l.k];
+/* de kaarten die meegaan als je de kaart op plek l oppakt (leeg = niet te verleggen) */
+function seqOf(l){
+  const p=pileOf(l);
+  if(l.p==='s'||!up[p[l.i]])return [];
+  if(l.p==='t')return p.slice(l.i);
+  return l.i===p.length-1?[p[l.i]]:[];
+}
+
+function tick(){elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=fmt(elapsed);}
+/* elke zet loopt hierlangs: onthouden voor 'zet terug', uitvoeren, dichte kaarten bovenaan omdraaien, bewaren */
+function act(fn,quiet){
+  if(history.push(snap())>400)history.shift();
+  fn();moves++;
+  if(!timer){t0=performance.now()-elapsed*1000;timer=setInterval(tick,500);}
+  for(const p of tab)if(p.length&&!up[p[p.length-1]])up[p[p.length-1]]=1;
+  const n=plat(found).length;if(n>betaald){verdien(n-betaald);betaald=n;}   // een kaart terugnemen en opnieuw leggen telt maar één keer
+  layout();tick();save();
+  if(!quiet)beep(440,0.04);
+  if(found.every(p=>p.length===13))return win();
+  if(state==='play'&&canAuto())startAuto();
+}
+function moveTo(l,p,k){act(()=>{const src=pileOf(l), cs=src.splice(l.p==='t'?l.i:src.length-1);(p==='f'?found[k]:tab[k]).push(...cs);});}
+function drawStock(quiet){
+  if(!stock.length&&!waste.length)return;
+  act(()=>{
+    if(!stock.length){stock=waste.reverse();waste=[];for(const c of stock)up[c]=0;return;}
+    for(let n=0;n<draw&&stock.length;n++){const c=stock.pop();up[c]=1;waste.push(c);}
+  },quiet);
+}
+
+/* centjes voor de kaartenwinkel van de mooie lay-out; in beide lay-outs verdien je ze */
+const lees=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const schrijf=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let centjes=Math.max(0,parseInt(lees('patience-centjes','50'))||0), betaald=0;   // betaald: voor zoveel kaarten van dit spel kreeg je al een centje
+function verdien(n){centjes+=n;schrijf('patience-centjes',centjes);beeld.verdiend();}
+
+/* tikken: de kaart gaat naar de beste plek. Eerst een eindstapel, dan een kolom met kaarten, dan een lege kolom. */
+function tapMove(l){
+  const seq=seqOf(l);if(!seq.length||l.p==='f')return;   // van een eindstapel haal je een kaart alleen door te slepen
+  const c=seq[0];
+  if(seq.length===1){const k=whichFound(c);if(k>=0)return moveTo(l,'f',k);}
+  let full=-1,empty=-1;
+  for(let j=0;j<7;j++){
+    if(l.p==='t'&&j===l.k||!fitsTab(c,j))continue;
+    if(tab[j].length){if(full<0)full=j;}
+    else if(empty<0&&!(l.p==='t'&&l.i===0))empty=j;   // een heer die al onderaan ligt hoeft niet te verhuizen
+  }
+  const j=full>=0?full:empty;
+  if(j>=0)return moveTo(l,'t',j);
+  for(const x of seq){const el=els[x];el.classList.remove('no');void el.offsetWidth;el.classList.add('no');}
+  beep(160,0.08,'sine',0.08);
+}
+
+/* alles ligt open: de rest gaat vanzelf naar de eindstapels */
+function canAuto(){
+  if(!tab.every(p=>p.every(c=>up[c])))return false;
+  return draw===1||stock.length+waste.length<=1;
+}
+function startAuto(){
+  state='auto';layout();let idle=0;
+  autoTimer=setInterval(()=>{
+    const tops=[...tab.map(p=>p[p.length-1]),waste[waste.length-1]].filter(c=>c!=null);
+    const c=tops.find(x=>whichFound(x)>=0);
+    if(c!=null){idle=0;moveTo(loc[c],'f',whichFound(c));beep(520+plat(found).length*6,0.04);return;}
+    if((stock.length||waste.length)&&idle++<120)return drawStock(true);
+    clearInterval(autoTimer);if(state==='auto'){state='play';layout();}
+  },110);
+}
+
+function win(){
+  state='over';clearInterval(timer);clearInterval(autoTimer);timer=null;save();layout();
+  const rec=!best||moves<best;
+  if(rec){best=moves;try{localStorage.setItem(bestKey(draw),best)}catch(e){}showBest();}
+  const bonus=draw===3?100:50;verdien(bonus);
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),200+k*110));
+  $('final').textContent=moves;
+  $('overmsg').textContent='zetten · '+fmt(elapsed)+(rec?' · nieuw record!':'');
+  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},licht||still?900:2400);
+  beeld.winst(betaald+bonus);
+}
+
+function undo(){
+  if(state!=='play'||!history.length)return;
+  restore(JSON.parse(history.pop()));moves++;
+  layout();save();beep(330,0.04);
+}
+
+/* Dubbel tikken doet hetzelfde als één tik: de eerste tik verlegt de kaart al (naar een eindstapel als dat kan).
+   De tweede tik van een dubbeltik valt op dezelfde plek en zou anders de kaart eronder verleggen, dus die slaan we over. */
+let lastTap={t:0,x:0,y:0};
+function tap(l,x,y){
+  const now=performance.now(), dbl=x!=null&&now-lastTap.t<450&&Math.hypot(x-lastTap.x,y-lastTap.y)<cw*.8;
+  if(dbl){lastTap.t=0;return;}
+  const m=moves;tapMove(l);
+  if(moves!==m&&x!=null)lastTap={t:now,x,y};
+}
+
+/* slepen: vanaf een paar pixels beweging gaan de kaarten mee; bij loslaten telt de plek van de bovenste kaart */
+let dg=null;
+const board=$('board');
+let px=0,py=0;   // waar de laatste aanraking begon; een doorgestuurde tik kent zijn eigen plek niet
+board.addEventListener('pointerdown',e=>{
+  px=e.clientX;py=e.clientY;
+  if(dg&&!dg.on)dg=null;   // een oude aanraking die nooit losgelaten is
+  if(state!=='play'||e.button>0||dg)return;
+  const el=e.target.closest('.card');if(!el)return;
+  const l=loc[+el.dataset.c], seq=seqOf(l);
+  if(seq.length)dg={id:e.pointerId,x:e.clientX,y:e.clientY,l,seq,on:false};
+});
+/* Een aanraking die nooit netjes eindigt (de telefoon draait terwijl je duim op een kaart ligt) mag het slepen niet blokkeren:
+   we laten ze los zodra het scherm van maat verandert, en ook als er ergens buiten het bord wordt losgelaten. */
+function letGo(){
+  if(!dg)return;
+  for(const c of dg.seq)els[c].classList.remove('drag');
+  dg=null;
+}
+addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.id&&!dg.on)dg=null;});
+addEventListener('pointercancel',e=>{if(dg&&e.pointerId===dg.id&&!dg.on)dg=null;});
+/* Opnieuw indelen zodra de ruimte voor de kaarten verandert. Na het draaien van een telefoon komt de juiste maat soms
+   pas na de resize-melding; daarom meten we ook de ruimte zelf, en kijken we kort daarna nog eens. */
+let relayTimer=null;
+function relayout(){
+  letGo();beeld.stop(true);
+  if(document.scrollingElement)document.scrollingElement.scrollTop=document.scrollingElement.scrollLeft=0;
+  layout();
+}
+function resized(){relayout();clearTimeout(relayTimer);relayTimer=setTimeout(relayout,350);}
+addEventListener('resize',resized);
+addEventListener('orientationchange',resized);
+if(window.visualViewport)visualViewport.addEventListener('resize',resized);
+try{
+  let seen='';
+  new ResizeObserver(()=>{const st=document.querySelector('.stage'), now=st.clientWidth+'x'+st.clientHeight;
+    if(now!==seen){seen=now;relayout();}}).observe(document.querySelector('.stage'));
+}catch(e){}
+board.addEventListener('pointermove',e=>{
+  if(!dg||e.pointerId!==dg.id)return;
+  const dx=e.clientX-dg.x, dy=e.clientY-dg.y;
+  if(!dg.on){
+    if(Math.hypot(dx,dy)<8)return;
+    dg.on=true;try{board.setPointerCapture(e.pointerId)}catch(err){}
+    dg.seq.forEach((c,k)=>{els[c].classList.add('drag');els[c].style.zIndex=1000+k;});
+  }
+  for(const c of dg.seq)els[c].style.transform=`translate(${XY[c][0]+dx}px,${XY[c][1]+dy}px)`;
+});
+function drop(e){
+  if(!dg||e.pointerId!==dg.id)return;
+  const d=dg;dg=null;if(!d.on)return;
+  lastDrag=performance.now();
+  for(const c of d.seq)els[c].classList.remove('drag');
+  if(e.type==='pointerup'&&state==='play'){
+    const c=d.seq[0], cx=XY[c][0]+e.clientX-d.x+cw/2, cy=XY[c][1]+e.clientY-d.y+ch/2;
+    const col=Math.max(0,Math.min(6,Math.round((cx-cw/2)/(cw+gx))));
+    if(cy<ch+gy/2){
+      if(col<4&&d.seq.length===1&&!(d.l.p==='f'&&d.l.k===col)&&fitsFound(c,col))return moveTo(d.l,'f',col);
+    }else if(!(d.l.p==='t'&&d.l.k===col)&&fitsTab(c,col))return moveTo(d.l,'t',col);
+    // nauwelijks verschoven en op zijn eigen plek losgelaten: dat was een tik met een bewegende vinger
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<cw*.6){layout();return tap(d.l,e.clientX,e.clientY);}
+  }
+  layout();
+}
+board.addEventListener('pointerup',drop);
+board.addEventListener('pointercancel',drop);
+board.addEventListener('click',e=>{
+  if(state!=='play'||performance.now()-lastDrag<350)return;
+  if(e.target.closest('#stockslot'))return drawStock();
+  const el=e.target.closest('.card');if(!el)return;
+  const l=loc[+el.dataset.c];
+  if(l.p==='s')drawStock();else tap(l,px,py);
+});
+$('undo').addEventListener('click',undo);
+addEventListener('keydown',e=>{
+  if(beeld.toets(e))return;
+  if(!$('start').hidden||!$('over').hidden)return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'||e.key==='Backspace'){e.preventDefault();undo();}
+  else if(e.key===' '&&state==='play'&&!e.target.closest('button')){e.preventDefault();drawStock();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){if(timer)tick();save();}});
+
+function stop(){clearInterval(timer);clearInterval(autoTimer);clearTimeout(overTimer);timer=null;dg=null;beeld.stop();}
+function newGame(){
+  stop();deal();state='play';dealt=!licht&&!still;
+  $('start').hidden=true;$('over').hidden=true;$('time').textContent=fmt(0);
+  layout();save();
+}
+function resume(o){
+  stop();setDraw(o.draw===3?3:1);restore(o);betaald=o.betaald==null?plat(found).length:o.betaald;moves=o.moves|0;elapsed=o.elapsed|0;history=[];state='play';
+  $('start').hidden=true;$('time').textContent=fmt(elapsed);
+  layout();
+  if(canAuto())startAuto();
+}
+$('go').addEventListener('click',newGame);
+$('again').addEventListener('click',newGame);
+$('restart').addEventListener('click',()=>{if(state==='play'&&moves&&!confirm('Nieuw spel beginnen? Je huidige spel gaat verloren.'))return;newGame();});
+$('cont').addEventListener('click',()=>{const o=load();o?resume(o):newGame();});
+$('change').addEventListener('click',()=>{$('over').hidden=true;$('cont').hidden=true;$('go').className='';$('start').hidden=false;$('go').focus();});
+
+/* ---------- het beeld ----------
+   De regels zijn voor beide lay-outs dezelfde; het spel kent alleen dit:
+   kaart(c)            de html van kaart c
+   klaar()             de kaarten staan in els
+   deel(x)             nieuw spel: leg eerst alles dicht op de pot (op x), daarna volgt leg()
+   leg(c,x,y,z,l,onder,dealing)   kaart c gaat naar (x,y) en ligt voortaan op l; loc[c] is nog haar oude plek
+   gelegd()            alle kaarten hebben hun plek; ook na een andere maat van het scherm
+   verdiend()          er zijn centjes bij
+   winst(n)            uitgespeeld, met n centjes verdiend
+   toets(e)            geeft true als de toets niet voor het spel is
+   stop(lopend)        weg met de springende kaarten; lopend = alleen als ze nog bewegen */
+const beeld=licht?lichtBeeld():mooiBeeld();
+build();
+const saved=load();
+if(saved){setDraw(saved.draw===3?3:1);restore(saved);moves=saved.moves|0;elapsed=saved.elapsed|0;$('time').textContent=fmt(elapsed);
+  $('cont').hidden=false;$('go').className='second';}
+else{setDraw(draw);deal();}
+layout();
+function lichtBeeld(){
+  const niets=()=>{};
+  return {
+    kaart:c=>`<span class="rk">${RANKS[rank(c)]}</span>`+
+      `<svg class="sm" viewBox="0 0 20 20"><use href="#s${suit(c)}"/></svg><svg class="lg" viewBox="0 0 20 20"><use href="#s${suit(c)}"/></svg>`,
+    leg(c,x,y,z){const el=els[c];el.style.transform=`translate(${x}px,${y}px)`;el.style.zIndex=z;el.classList.toggle('down',!up[c]);},
+    klaar:niets,deel:niets,gelegd:niets,verdiend:niets,winst:niets,toets:niets,stop:niets
+  };
+}
+
+function mooiBeeld(){
 /* ---------- kaartstijlen: te koop met centjes die je met spelen verdient (geen echt geld) ----------
    papier: verloop van de voorkant · inkt: [zwarte soorten, rode soorten] · vak: achtergrond van de plaatjes · lijst: rand daarvan
    kleed: [kleur, tweede kleur] van boer, vrouw en heer · hoed/bril: verkleedpartij · font: Google-lettertype, pas geladen als je de stijl bekijkt */
@@ -296,7 +678,6 @@ const stijlVan=id=>STIJLEN.find(s=>s.id===id)||STIJLEN[0];
 let stijl=STIJLEN[0];
 
 /* ---------- uiterlijk: alles wordt met code getekend, één keer per maat ---------- */
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dpr=()=>Math.min(2,window.devicePixelRatio||1);
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;};
@@ -425,9 +806,9 @@ function face(cv,c,w,h,k,st=stijl){
     if(st.font){ // elk teken even hoog maken; cijfers die onder de regel zakken schuiven omhoog
       let x=0;
       for(const ch of t){
-        const m=g.measureText(ch), dn=/[JQ]/.test(ch)?0:m.actualBoundingBoxDescent, q=w*.295/(m.actualBoundingBoxAscent+dn||w), b=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+        const m=g.measureText(ch), dn=/[JQ]/.test(ch)?0:m.actualBoundingBoxDescent||0, q=w*.295/((m.actualBoundingBoxAscent||w*.3)+dn||w), li=m.actualBoundingBoxLeft||0, b=li+(m.actualBoundingBoxRight||m.width);   // oudere browsers meten alleen de breedte
         const f=Math.min(q*1.12,w*(t==='10'?ch==='1'?.15:.25:.37)/b);
-        g.save();g.translate(x,0);g.scale(f,q);g.fillText(ch,m.actualBoundingBoxLeft,-dn);g.restore();x+=b*f+w*.025;
+        g.save();g.translate(x,0);g.scale(f,q);g.fillText(ch,li,-dn);g.restore();x+=b*f+w*.025;
       }
     }else{if(t==='10')g.scale(.82,1);g.fillText(t,0,0);}
     g.restore();
@@ -639,23 +1020,30 @@ function rug(st,w,h,k){
   return p.then(im=>{cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv;});
 }
 /* het lettertype van een stijl; lukt het laden niet, dan blijft het een gewone schreefletter */
-const letters={};
+const letters={}, erIs={};   // erIs: dit lettertype is al geladen, of dat is mislukt
 function letter(st){
-  if(!st.font||!document.fonts)return Promise.resolve();
+  if(!st.font||!document.fonts){erIs[st.id]=1;return Promise.resolve();}
   return letters[st.id]=letters[st.id]||new Promise(ok=>{
     const l=document.createElement('link');l.rel='stylesheet';
     l.href='https://fonts.googleapis.com/css2?family='+st.font.replace(/ /g,'+')+(st.dik===400?'':':wght@'+st.dik)+'&text=0123456789AJQK&display=swap';
     l.onload=()=>document.fonts.load(`${st.dik} 40px "${st.font}"`,'A10').then(ok,ok);l.onerror=ok;document.head.appendChild(l);
-  });
+  }).then(()=>{erIs[st.id]=1;});
 }
-let artKey='',artTimer=null;
+let artKey='',artTimer=null,gezichtTimer=null,voorkant=()=>{};   // voorkant(c): teken kaart c als dat nog niet gebeurd is
 function drawCards(){
   const k=dpr(), key=stijl.id+cw+'x'+ch+'@'+k;if(key===artKey)return;artKey=key;
   const s=document.documentElement.style, st=stijl, p=st.papier||['','#faf5e9','#b9aa8b'];
   s.setProperty('--paper',p[1]);s.setProperty('--side',st.donker?'#6b6257':'#b9aa8b');s.setProperty('--edge',st.donker?'rgba(255,240,210,.42)':'rgba(38,24,10,.6)');
-  const faces=()=>els.forEach((el,c)=>face(el._f,c,cw,ch,k,st));
+  // kaarten die open liggen meteen, de andere stukje bij beetje (of zodra ze opengaan)
+  const faces=()=>{
+    const w=cw,h=ch,nog=new Set(els.keys());
+    voorkant=c=>{if(nog.delete(c))face(els[c]._f,c,w,h,k,st);};
+    els.forEach((el,c)=>{if(up[c])voorkant(c);});
+    clearTimeout(gezichtTimer);
+    (function rest(){const t=performance.now();for(const c of nog){if(performance.now()-t>5)break;voorkant(c);}if(nog.size)gezichtTimer=setTimeout(rest,20);})();
+  };
   faces();
-  if(st.font)letter(st).then(()=>{if(artKey===key)faces();});
+  if(!erIs[st.id])letter(st).then(()=>{if(st.font&&artKey===key)faces();});
   rug(st,cw,ch,k).then(b=>{if(artKey===key)s.setProperty('--back',`url(${b.toDataURL()})`);}).catch(()=>{});
 }
 // eerste keer meteen, bij het slepen aan een venster pas als de maat even stilstaat
@@ -743,7 +1131,7 @@ function drawFan(cv,st,cards){
     });
   };
   cv._st=st;const nu=()=>cv._st===st;   // ondertussen een andere stijl gekozen? dan niet meer tekenen
-  rug(st,54,76,3).then(b=>{if(nu())teken(b);letter(st).then(()=>{if(nu())teken(b);});}).catch(()=>{});
+  rug(st,54,76,3).then(b=>{if(nu())teken(b);if(!erIs[st.id])letter(st).then(()=>{if(st.font&&nu())teken(b);});}).catch(()=>{});
 }
 const startFan=()=>drawFan($('fan'),stijl,[-1,23,37,51,0]);
 
@@ -764,17 +1152,20 @@ function cascade(){
   const cv=$('cascade'),k=Math.min(dpr(),1.5),W=innerWidth,H=innerHeight,bb=$('board').getBoundingClientRect(),w=cw,h=ch;
   cv.hidden=false;cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);
   const q=[];for(let r=12;r>=0;r--)for(let f=0;f<4;f++)q.push(found[f][r]);
+  // elke kaart één keer met ronde hoeken uitknippen; uitknippen bij elke sprong is traag
+  const m=dpr(), los=c=>{const o=mk((w+4)*m,(h+4)*m),p=o.getContext('2d');p.scale(m,m);p.translate(2,2);
+    p.beginPath();p.roundRect(0,0,w,h,w*.09);p.clip();p.drawImage(els[c]._f,0,0,w,h);return o;};
   const fly=[];let last=performance.now(),acc=0,n=0;
   const step=now=>{
     acc+=Math.min(60,now-last);last=now;
     while(acc>=16){acc-=16;
       if(n%7===0&&q.length){const c=q.shift(), dir=Math.random()<.35?-1:1;els[c].style.visibility='hidden';
-        fly.push({c,x:bb.left+XY[c][0],y:bb.top+XY[c][1],vx:dir*(1.3+Math.random()*3.2),vy:-Math.random()*5});}
+        fly.push({beeld:los(c),x:bb.left+XY[c][0],y:bb.top+XY[c][1],vx:dir*(1.3+Math.random()*3.2),vy:-Math.random()*5});}
       n++;
       for(let i=fly.length-1;i>=0;i--){const o=fly[i];o.vy+=.42;o.x+=o.vx;o.y+=o.vy;
         if(o.y>H-h-6){o.y=H-h-6;o.vy*=-.78;}
         g.fillStyle='rgba(20,10,5,.55)';g.beginPath();g.roundRect(o.x-.6,o.y-.6,w+1.2,h+1.2,w*.09);g.fill();
-        g.save();g.beginPath();g.roundRect(o.x,o.y,w,h,w*.09);g.clip();g.drawImage(els[o.c]._f,o.x,o.y,w,h);g.restore();
+        g.drawImage(o.beeld,o.x-2,o.y-2,o.beeld.width/m,o.beeld.height/m);
         if(o.x<-w||o.x>W)fly.splice(i,1);}
     }
     cas=q.length||fly.length?requestAnimationFrame(step):0;
@@ -782,156 +1173,23 @@ function cascade(){
   cas=requestAnimationFrame(step);
 }
 
-/* de kaarten en de lege plekken worden één keer gemaakt */
-function build(){
-  const b=$('board');let h='';
-  for(let k=0;k<4;k++)h+=`<div class="slot" data-slot="f${k}">A</div>`;
-  h+='<button class="slot" id="stockslot" data-slot="s" aria-label="Pot: draai de aflegstapel terug om">&#8635;</button>';
-  for(let j=0;j<7;j++)h+=`<div class="slot" data-slot="t${j}"></div>`;
-  for(let c=0;c<52;c++)h+=`<div class="card" data-c="${c}"><div class="in"><canvas class="fr"></canvas><div class="bk"></div></div></div>`;
-  b.innerHTML=h;
-  els=[...b.querySelectorAll('.card')];
-  els.forEach(el=>el._f=el.querySelector('.fr'));
-  b.addEventListener('animationend',e=>{const el=e.target.closest('.card');if(!el)return;
-    if(e.animationName==='fr')el.classList.remove('flip');else if(e.animationName==='ping')el.classList.remove('ping');});
-}
-
-/* waar ligt alles? De breedte van een kaart volgt uit de ruimte; een lange kolom wordt in elkaar geschoven tot ze past. */
-function layout(){
-  const st=document.querySelector('.stage'), W=Math.min(st.clientWidth,620), H=st.clientHeight;
-  gx=W<420?4:8;
-  cw=Math.max(20,Math.floor(Math.min((W-6*gx)/7,H/4.3/1.4,92)));ch=Math.round(cw*1.4);gy=Math.round(ch*.16);
-  const b=$('board'), s=document.documentElement.style;
-  s.setProperty('--cw',cw+'px');s.setProperty('--ch',ch+'px');
-  b.style.width=7*cw+6*gx+'px';b.style.height=H+'px';
-  const X=k=>k*(cw+gx), Y1=ch+gy;
-  clearTimeout(landTimer);
-  const dealing=dealt;dealt=false;
-  if(dealing){ // eerst ligt alles dicht op de pot, daarna wordt er gedeeld
-    for(const el of els){el.style.transition='none';el.style.transform=`translate(${X(6)}px,0)`;el.classList.remove('flip','ping');el.classList.add('down');}
-    void b.offsetWidth;for(const el of els)el.style.transition='';
-  }
-  // deep: ligt onder in een stapel en heeft dus geen eigen slagschaduw nodig
-  const put=(c,x,y,z,p,k,i,deep)=>{
-    const el=els[c], o=loc[c], cl=el.classList, wasDown=cl.contains('down'), wait=dealing&&p==='t'?(k+i*6)*22:0;
-    const far=!still&&o&&!dealing&&o.p!=='s'&&p!=='s'&&(o.p!==p||o.k!==k||+el.style.zIndex>=1000);   // verhuist naar een andere stapel: over de rest heen
-    el.style.transform=`translate(${x}px,${y}px)`;el.style.zIndex=far?500+z:z;
-    el.style.transitionDelay=wait+'ms';el.style.setProperty('--fd',wait+'ms');
-    cl.toggle('down',!up[c]);cl.toggle('deep',!!deep);
-    if(!still&&o){
-      if(wasDown&&up[c])cl.add('flip');else if(!up[c])cl.remove('flip');
-      if(p==='f'&&o.p!=='f'){cl.add('ping');if(found[k].length===13)setTimeout(sparkle,220,k);}
-    }
-    if(p!=='f')cl.remove('ping');
-    // net uit de pot: even niet aanraakbaar, zodat snel doortikken de pot raakt en niet de kaart die er nog boven zweeft
-    if(o&&o.p==='s'&&p==='w'){cl.add('stock');setTimeout(()=>cl.remove('stock'),130);}
-    XY[c]=[x,y];loc[c]={p,k,i};};
-  for(const sl of b.querySelectorAll('.slot')){
-    const t=sl.dataset.slot, k=+t.slice(1);
-    sl.style.transform=t==='s'?`translate(${X(6)}px,0)`:t[0]==='f'?`translate(${X(k)}px,0)`:`translate(${X(k)}px,${Y1}px)`;
-  }
-  const lift=i=>-Math.min(2,i>>3);   // een stapel heeft dikte: hoger liggende kaarten schuiven iets op naar het licht
-  stock.forEach((c,i)=>put(c,X(6)+lift(i),lift(i),i,'s',0,i,i>0));
-  const fan=Math.round(cw*.36);
-  waste.forEach((c,i)=>{const back=Math.min(waste.length-1-i,2);put(c,X(5)-(draw===3?back*fan:0),0,i,'w',0,i,back>1&&i>0);});
-  found.forEach((p,k)=>p.forEach((c,i)=>put(c,X(k)+lift(i),lift(i),i,'f',k,i,i>0&&i<p.length-1)));
-  tab.forEach((p,j)=>{
-    const steps=p.slice(0,-1).map(c=>up[c]?ch*.3:ch*.15), total=steps.reduce((a,v)=>a+v,0);
-    const f=Math.min(1,(H-Y1-ch)/(total||1));
-    let y=Y1;
-    p.forEach((c,i)=>{put(c,X(j),Math.round(y),i,'t',j,i);y+=(steps[i]||0)*f;});
-  });
-  landTimer=setTimeout(()=>els.forEach((el,c)=>{if(!el.classList.contains('drag'))el.style.zIndex=loc[c].i;}),250);
-  cardArt();table();
-  $('moves').textContent=moves;
-  $('undo').disabled=!history.length||state!=='play';$('winkel').disabled=state==='auto';
-  $('stockslot').style.visibility=waste.length?'visible':'hidden';
-  els.forEach((el,c)=>{const l=loc[c];el.setAttribute('aria-label',up[c]?SUITS[suit(c)]+' '+RNAME[rank(c)]:l.p==='s'?'Pot: draai een kaart om':'Dichte kaart');});
-}
-
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function deal(){
-  const d=shuffle([...Array(52).keys()]);
-  up.fill(0);waste=[];found=[[],[],[],[]];tab=[];
-  for(let j=0;j<7;j++){tab.push(d.splice(0,j+1));up[tab[j][j]]=1;}
-  stock=d;betaald=0;moves=0;elapsed=0;history=[];
-}
-const snap=()=>JSON.stringify({stock,waste,found,tab,up:[...up]});
-function restore(o){stock=o.stock;waste=o.waste;found=o.found;tab=o.tab;up=Uint8Array.from(o.up);}
-function save(){
-  try{
-    if(state!=='play'&&state!=='auto'){localStorage.removeItem(SAVE);return;}
-    localStorage.setItem(SAVE,JSON.stringify({draw,moves,elapsed,betaald,stock,waste,found,tab,up:[...up]}));
-  }catch(e){}
-}
-function load(){ // een bewaard spel, als dat er is en klopt
-  try{
-    const o=JSON.parse(localStorage.getItem(SAVE));
-    const all=[...o.stock,...o.waste,...o.found.flat(),...o.tab.flat()];
-    if(all.length!==52||new Set(all).size!==52||o.found.length!==4||o.tab.length!==7||o.up.length!==52)return null;
-    return o;
-  }catch(e){return null}
-}
-
-/* mag kaart c op eindstapel k, of bovenop kolom j? */
-const fitsFound=(c,k)=>{const p=found[k];return p.length?suit(p[p.length-1])===suit(c)&&rank(c)===p.length:rank(c)===0;};
-function whichFound(c){
-  for(let k=0;k<4;k++)if(found[k].length&&fitsFound(c,k))return k;
-  for(let k=0;k<4;k++)if(!found[k].length&&fitsFound(c,k))return k;
-  return -1;
-}
-const fitsTab=(c,j)=>{const p=tab[j];if(!p.length)return rank(c)===12;const t=p[p.length-1];return up[t]&&red(t)!==red(c)&&rank(t)===rank(c)+1;};
-const pileOf=l=>l.p==='s'?stock:l.p==='w'?waste:l.p==='f'?found[l.k]:tab[l.k];
-/* de kaarten die meegaan als je de kaart op plek l oppakt (leeg = niet te verleggen) */
-function seqOf(l){
-  const p=pileOf(l);
-  if(l.p==='s'||!up[p[l.i]])return [];
-  if(l.p==='t')return p.slice(l.i);
-  return l.i===p.length-1?[p[l.i]]:[];
-}
-
-function tick(){elapsed=Math.floor((performance.now()-t0)/1000);$('time').textContent=fmt(elapsed);}
-/* elke zet loopt hierlangs: onthouden voor 'zet terug', uitvoeren, dichte kaarten bovenaan omdraaien, bewaren */
-function act(fn,quiet){
-  if(history.push(snap())>400)history.shift();
-  fn();moves++;
-  if(!timer){t0=performance.now()-elapsed*1000;timer=setInterval(tick,500);}
-  for(const p of tab)if(p.length&&!up[p[p.length-1]])up[p[p.length-1]]=1;
-  const n=found.flat().length;if(n>betaald){verdien(n-betaald);betaald=n;}   // een kaart terugnemen en opnieuw leggen telt maar één keer
-  layout();tick();save();
-  if(!quiet)beep(440,0.04);
-  if(found.every(p=>p.length===13))return win();
-  if(state==='play'&&canAuto())startAuto();
-}
-function moveTo(l,p,k){act(()=>{const src=pileOf(l), cs=src.splice(l.p==='t'?l.i:src.length-1);(p==='f'?found[k]:tab[k]).push(...cs);});}
-function drawStock(quiet){
-  if(!stock.length&&!waste.length)return;
-  act(()=>{
-    if(!stock.length){stock=waste.reverse();waste=[];for(const c of stock)up[c]=0;return;}
-    for(let n=0;n<draw&&stock.length;n++){const c=stock.pop();up[c]=1;waste.push(c);}
-  },quiet);
-}
-
-/* ---------- centjes en de winkel ---------- */
-const lees=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
-const schrijf=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let centjes=Math.max(0,parseInt(lees('patience-centjes','50'))||0), gekocht=[], betaald=0;   // betaald: voor zoveel kaarten van dit spel kreeg je al een centje
+/* ---------- de winkel ---------- */
+let gekocht=[];
 try{const a=JSON.parse(lees('patience-stijlen','[]'));if(Array.isArray(a))gekocht=a;}catch(e){}
 const heeft=st=>!st.prijs||gekocht.includes(st.id);
 function toonCentjes(){document.querySelectorAll('.cent').forEach(e=>e.textContent=centjes);}
-function verdien(n){
-  centjes+=n;schrijf('patience-centjes',centjes);toonCentjes();
-  document.querySelectorAll('.munt').forEach(m=>{m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop');});
-}
 let proef=stijl;
 function bouwRek(){
   const m=new Date().getMonth(), kerst=m===11||m===0;   // in december en januari staan de kerstkaarten bovenaan
   $('rek').innerHTML=(kerst?['kerst','gewoon','feest']:['gewoon','feest','kerst']).map(q=>`<h3>${GROEP[q]}</h3><div class="tegels">`+
     STIJLEN.filter(s=>s.groep===q).map(s=>`<button class="tegel" data-st="${s.id}"><i></i><span>${s.naam}</span><span class="pr"></span></button>`).join('')+'</div>').join('');
-  for(const t of $('rek').querySelectorAll('.tegel'))rug(stijlVan(t.dataset.st),80,112,2).then(cv=>{t.firstChild.style.backgroundImage=`url(${cv.toDataURL()})`;}).catch(()=>{});
+  // de ruggen verschijnen van boven naar onder, één per beeld; allemaal samen stond de winkel een seconde stil
+  const rij=[...$('rek').querySelectorAll('.tegel')];
+  (function volgende(){const t=rij.shift();if(!t)return;
+    rug(stijlVan(t.dataset.st),80,112,2).then(cv=>{t.firstChild.appendChild(cv);}).catch(()=>{}).then(()=>requestAnimationFrame(volgende));})();
 }
 function toonProef(st){
-  proef=st;$('pnaam').textContent=st.naam;drawFan($('proef'),st,[-1,0,24,45,38]);
+  proef=st;$('pnaam').textContent=st.naam;if($('proef')._st!==st)drawFan($('proef'),st,[-1,0,24,45,38]);
   const k=$('koop'), mijn=heeft(st), nog=st.prijs-centjes;
   k.disabled=st===stijl||!mijn&&nog>0;
   k.innerHTML=st===stijl?'In gebruik':mijn?'Gebruik deze':nog>0?`Nog ${nog} centjes sparen`:`Koop <i class="munt"></i>${st.prijs}`;
@@ -981,187 +1239,73 @@ function rolLos(e){
 addEventListener('pointerup',rolLos);
 addEventListener('pointercancel',rolLos);
 
-/* tikken: de kaart gaat naar de beste plek. Eerst een eindstapel, dan een kolom met kaarten, dan een lege kolom. */
-function tapMove(l){
-  const seq=seqOf(l);if(!seq.length||l.p==='f')return;   // van een eindstapel haal je een kaart alleen door te slepen
-  const c=seq[0];
-  if(seq.length===1){const k=whichFound(c);if(k>=0)return moveTo(l,'f',k);}
-  let full=-1,empty=-1;
-  for(let j=0;j<7;j++){
-    if(l.p==='t'&&j===l.k||!fitsTab(c,j))continue;
-    if(tab[j].length){if(full<0)full=j;}
-    else if(empty<0&&!(l.p==='t'&&l.i===0))empty=j;   // een heer die al onderaan ligt hoeft niet te verhuizen
-  }
-  const j=full>=0?full:empty;
-  if(j>=0)return moveTo(l,'t',j);
-  for(const x of seq){const el=els[x];el.classList.remove('no');void el.offsetWidth;el.classList.add('no');}
-  beep(160,0.08,'sine',0.08);
-}
-
-/* alles ligt open: de rest gaat vanzelf naar de eindstapels */
-function canAuto(){
-  if(!tab.every(p=>p.every(c=>up[c])))return false;
-  return draw===1||stock.length+waste.length<=1;
-}
-function startAuto(){
-  state='auto';layout();let idle=0;
-  autoTimer=setInterval(()=>{
-    const tops=[...tab.map(p=>p[p.length-1]),waste[waste.length-1]].filter(c=>c!=null);
-    const c=tops.find(x=>whichFound(x)>=0);
-    if(c!=null){idle=0;moveTo(loc[c],'f',whichFound(c));beep(520+found.flat().length*6,0.04);return;}
-    if((stock.length||waste.length)&&idle++<120)return drawStock(true);
-    clearInterval(autoTimer);if(state==='auto'){state='play';layout();}
-  },110);
-}
-
-function win(){
-  state='over';clearInterval(timer);clearInterval(autoTimer);timer=null;save();layout();
-  const rec=!best||moves<best;
-  if(rec){best=moves;try{localStorage.setItem(bestKey(draw),best)}catch(e){}showBest();}
-  const bonus=draw===3?100:50;verdien(bonus);$('winst').innerHTML=`<i class="munt"></i>${betaald+bonus} centjes verdiend`;
-  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),200+k*110));
-  $('final').textContent=moves;
-  $('overmsg').textContent='zetten · '+fmt(elapsed)+(rec?' · nieuw record!':'');
-  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},still?900:2400);
-  setTimeout(()=>{if(state==='over')cascade();},350);
-}
-
-function undo(){
-  if(state!=='play'||!history.length)return;
-  restore(JSON.parse(history.pop()));moves++;
-  layout();save();beep(330,0.04);
-}
-
-/* Dubbel tikken doet hetzelfde als één tik: de eerste tik verlegt de kaart al (naar een eindstapel als dat kan).
-   De tweede tik van een dubbeltik valt op dezelfde plek en zou anders de kaart eronder verleggen, dus die slaan we over. */
-let lastTap={t:0,x:0,y:0};
-function tap(l,x,y){
-  const now=performance.now(), dbl=x!=null&&now-lastTap.t<450&&Math.hypot(x-lastTap.x,y-lastTap.y)<cw*.8;
-  if(dbl){lastTap.t=0;return;}
-  const m=moves;tapMove(l);
-  if(moves!==m&&x!=null)lastTap={t:now,x,y};
-}
-
-/* slepen: vanaf een paar pixels beweging gaan de kaarten mee; bij loslaten telt de plek van de bovenste kaart */
-let dg=null;
-const board=$('board');
-let px=0,py=0;   // waar de laatste aanraking begon; een doorgestuurde tik kent zijn eigen plek niet
-board.addEventListener('pointerdown',e=>{
-  px=e.clientX;py=e.clientY;
-  if(dg&&!dg.on)dg=null;   // een oude aanraking die nooit losgelaten is
-  if(state!=='play'||e.button>0||dg)return;
-  const el=e.target.closest('.card');if(!el)return;
-  const l=loc[+el.dataset.c], seq=seqOf(l);
-  if(seq.length)dg={id:e.pointerId,x:e.clientX,y:e.clientY,l,seq,on:false};
-});
-/* Een aanraking die nooit netjes eindigt (de telefoon draait terwijl je duim op een kaart ligt) mag het slepen niet blokkeren:
-   we laten ze los zodra het scherm van maat verandert, en ook als er ergens buiten het bord wordt losgelaten. */
-function letGo(){
-  if(!dg)return;
-  for(const c of dg.seq)els[c].classList.remove('drag');
-  dg=null;
-}
-addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.id&&!dg.on)dg=null;});
-addEventListener('pointercancel',e=>{if(dg&&e.pointerId===dg.id&&!dg.on)dg=null;});
-/* Opnieuw indelen zodra de ruimte voor de kaarten verandert. Na het draaien van een telefoon komt de juiste maat soms
-   pas na de resize-melding; daarom meten we ook de ruimte zelf, en kijken we kort daarna nog eens. */
-let relayTimer=null;
-function relayout(){
-  letGo();if(cas)cascadeStop();
-  if(document.scrollingElement)document.scrollingElement.scrollTop=document.scrollingElement.scrollLeft=0;
-  layout();
-}
-function resized(){relayout();clearTimeout(relayTimer);relayTimer=setTimeout(relayout,350);}
-addEventListener('resize',resized);
-addEventListener('orientationchange',resized);
-if(window.visualViewport)visualViewport.addEventListener('resize',resized);
-try{
-  let seen='';
-  new ResizeObserver(()=>{const st=document.querySelector('.stage'), now=st.clientWidth+'x'+st.clientHeight;
-    if(now!==seen){seen=now;relayout();}}).observe(document.querySelector('.stage'));
-}catch(e){}
-board.addEventListener('pointermove',e=>{
-  if(!dg||e.pointerId!==dg.id)return;
-  const dx=e.clientX-dg.x, dy=e.clientY-dg.y;
-  if(!dg.on){
-    if(Math.hypot(dx,dy)<8)return;
-    dg.on=true;try{board.setPointerCapture(e.pointerId)}catch(err){}
-    dg.seq.forEach((c,k)=>{els[c].classList.add('drag');els[c].style.zIndex=1000+k;});
-  }
-  for(const c of dg.seq)els[c].style.transform=`translate(${XY[c][0]+dx}px,${XY[c][1]+dy}px)`;
-});
-function drop(e){
-  if(!dg||e.pointerId!==dg.id)return;
-  const d=dg;dg=null;if(!d.on)return;
-  lastDrag=performance.now();
-  for(const c of d.seq)els[c].classList.remove('drag');
-  if(e.type==='pointerup'&&state==='play'){
-    const c=d.seq[0], cx=XY[c][0]+e.clientX-d.x+cw/2, cy=XY[c][1]+e.clientY-d.y+ch/2;
-    const col=Math.max(0,Math.min(6,Math.round((cx-cw/2)/(cw+gx))));
-    if(cy<ch+gy/2){
-      if(col<4&&d.seq.length===1&&!(d.l.p==='f'&&d.l.k===col)&&fitsFound(c,col))return moveTo(d.l,'f',col);
-    }else if(!(d.l.p==='t'&&d.l.k===col)&&fitsTab(c,col))return moveTo(d.l,'t',col);
-    // nauwelijks verschoven en op zijn eigen plek losgelaten: dat was een tik met een bewegende vinger
-    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<cw*.6){layout();return tap(d.l,e.clientX,e.clientY);}
-  }
-  layout();
-}
-board.addEventListener('pointerup',drop);
-board.addEventListener('pointercancel',drop);
-board.addEventListener('click',e=>{
-  if(state!=='play'||performance.now()-lastDrag<350)return;
-  if(e.target.closest('#stockslot'))return drawStock();
-  const el=e.target.closest('.card');if(!el)return;
-  const l=loc[+el.dataset.c];
-  if(l.p==='s')drawStock();else tap(l,px,py);
-});
-$('undo').addEventListener('click',undo);
-addEventListener('keydown',e=>{
-  if(!$('shop').hidden){if(e.key==='Escape')sluitWinkel();return;}
-  if(!$('start').hidden||!$('over').hidden)return;
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'||e.key==='Backspace'){e.preventDefault();undo();}
-  else if(e.key===' '&&state==='play'&&!e.target.closest('button')){e.preventDefault();drawStock();}
-});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){if(timer)tick();save();}});
-
-function stop(){clearInterval(timer);clearInterval(autoTimer);clearTimeout(overTimer);timer=null;dg=null;cascadeStop();}
-function newGame(){
-  stop();deal();state='play';dealt=!still;
-  $('start').hidden=true;$('over').hidden=true;$('time').textContent=fmt(0);
-  layout();save();
-}
-function resume(o){
-  stop();setDraw(o.draw===3?3:1);restore(o);betaald=o.betaald??found.flat().length;moves=o.moves|0;elapsed=o.elapsed|0;history=[];state='play';
-  $('start').hidden=true;$('time').textContent=fmt(elapsed);
-  layout();
-  if(canAuto())startAuto();
-}
-$('go').addEventListener('click',newGame);
-$('again').addEventListener('click',newGame);
-$('restart').addEventListener('click',()=>{if(state==='play'&&moves&&!confirm('Nieuw spel beginnen? Je huidige spel gaat verloren.'))return;newGame();});
-$('cont').addEventListener('click',()=>{const o=load();o?resume(o):newGame();});
-$('change').addEventListener('click',()=>{$('over').hidden=true;$('cont').hidden=true;$('go').className='';$('start').hidden=false;$('go').focus();});
-
-build();
+/* ---------- wat het spel vraagt ---------- */
 stijl=stijlVan(lees('patience-stijl','klassiek'));if(!heeft(stijl))stijl=STIJLEN[0];
 startFan();toonCentjes();
-const saved=load();
-if(saved){setDraw(saved.draw===3?3:1);restore(saved);moves=saved.moves|0;elapsed=saved.elapsed|0;$('time').textContent=fmt(elapsed);
-  $('cont').hidden=false;$('go').className='second';}
-else{setDraw(draw);deal();}
-layout();
+let landTimer=null;
+return {
+  kaart:()=>'<canvas class="fr"></canvas><div class="bk"></div>',
+  klaar(){
+    const b=$('board');
+    els.forEach(el=>el._f=el.querySelector('.fr'));
+    b.addEventListener('animationend',e=>{const el=e.target.closest('.card');if(!el)return;
+      if(e.animationName==='fr')el.classList.remove('flip');else if(e.animationName==='ping')el.classList.remove('ping');});
+  },
+  deel(x){
+    for(const el of els){el.style.transition='none';el.style.transform=`translate(${x}px,0)`;el.classList.remove('flip','ping');el.classList.add('down');}
+    void $('board').offsetWidth;for(const el of els)el.style.transition='';
+  },
+  leg(c,x,y,z,{p,k,i},deep,dealing){   // deep: ligt onder in een stapel en heeft dus geen eigen slagschaduw nodig
+    if(up[c])voorkant(c);
+    const el=els[c], o=loc[c], cl=el.classList, wasDown=cl.contains('down'), wait=dealing&&p==='t'?(k+i*6)*22:0;
+    const far=!still&&o&&!dealing&&o.p!=='s'&&p!=='s'&&(o.p!==p||o.k!==k||+el.style.zIndex>=1000);   // verhuist naar een andere stapel: over de rest heen
+    el.style.transform=`translate(${x}px,${y}px)`;el.style.zIndex=far?500+z:z;
+    el.style.transitionDelay=wait+'ms';el.style.setProperty('--fd',wait+'ms');
+    cl.toggle('down',!up[c]);cl.toggle('deep',!!deep);
+    if(!still&&o){
+      if(wasDown&&up[c])cl.add('flip');else if(!up[c])cl.remove('flip');
+      if(p==='f'&&o.p!=='f'){cl.add('ping');if(found[k].length===13)setTimeout(sparkle,220,k);}
+    }
+    if(p!=='f')cl.remove('ping');
+    // net uit de pot: even niet aanraakbaar, zodat snel doortikken de pot raakt en niet de kaart die er nog boven zweeft
+    if(o&&o.p==='s'&&p==='w'){cl.add('stock');setTimeout(()=>cl.remove('stock'),130);}
+  },
+  gelegd(){
+    clearTimeout(landTimer);
+    landTimer=setTimeout(()=>els.forEach((el,c)=>{if(!el.classList.contains('drag'))el.style.zIndex=loc[c].i;}),250);
+    cardArt();table();$('winkel').disabled=state==='auto';
+  },
+  verdiend(){
+    toonCentjes();
+    document.querySelectorAll('.munt').forEach(m=>{m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop');});
+  },
+  winst(n){
+    $('winst').innerHTML=`<i class="munt"></i>${n} centjes verdiend`;
+    setTimeout(()=>{if(state==='over')cascade();},350);
+  },
+  toets(e){if($('shop').hidden)return false;if(e.key==='Escape')sluitWinkel();return true;},
+  stop(lopend){if(!lopend||cas)cascadeStop();}
+};
+}
+
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js patience
+const plaat=naam=>(licht?'klassiek/':'')+naam;
 SITE_HELP([
   ['De bedoeling'],
-  ['eind','De vier stapels','Linksboven komt elke soort op haar eigen stapel. Je begint met de aas (A), dan 2, 3, en zo tot de koning (K). Liggen alle kaarten daar, dan heb je gewonnen.','breed'],
+  [plaat('eind'),'De vier stapels','Linksboven komt elke soort op haar eigen stapel. Je begint met de aas (A), dan 2, 3, en zo tot de koning (K). Liggen alle kaarten daar, dan heb je gewonnen.','breed'],
   ['Zo leg je kaarten'],
-  ['veld','Op het veld','Leg kaarten van hoog naar laag, om en om rood en zwart. Op een zwarte 10 komt dus een rode 9. Op een lege plek mag alleen een koning.','breed'],
+  [plaat('veld'),'Op het veld','Leg kaarten van hoog naar laag, om en om rood en zwart. Op een zwarte 10 komt dus een rode 9. Op een lege plek mag alleen een koning.','breed'],
   ['','Tik of sleep','Tik op een kaart, dan gaat ze vanzelf naar een goede plek. Of sleep ze zelf, met alles wat erop ligt.'],
-  ['pot','De trekstapel','Tik rechtsboven voor nieuwe kaarten. Is de stapel op, dan draai je hem gewoon weer om. Je kiest vooraf of je 1 of 3 kaarten tegelijk draait. Met 3 is het moeilijker.','breed'],
-  ['terug','Zet terug','Neem je zetten terug, zo ver als je wilt.','breed'],
+  [plaat('pot'),'De trekstapel','Tik rechtsboven voor nieuwe kaarten. Is de stapel op, dan draai je hem gewoon weer om. Je kiest vooraf of je 1 of 3 kaarten tegelijk draait. Met 3 is het moeilijker.','breed'],
+  [plaat('terug'),'Zet terug','Neem je zetten terug, zo ver als je wilt.','breed'],
   ['','Vanzelf klaar','Ligt alles open, dan legt het spel de rest voor je weg.'],
-  ['Kaarten kiezen'],
-  ['winkel','Muntjes en winkel','Je verdient een munt voor elke kaart op de vier stapels, en 50 extra als je wint. Met 3 kaarten tegelijk zijn dat er 100. Daarmee koop je andere kaarten.','breed'],
+  ...(licht?[
+    ['Muntjes'],
+    ['','Sparen voor de winkel','Je verdient een munt voor elke kaart op de vier stapels, en 50 extra als je wint. Met 3 kaarten tegelijk zijn dat er 100. Andere kaarten kopen en gebruiken doe je in de gewone modus.']
+  ]:[
+    ['Kaarten kiezen'],
+    [plaat('winkel'),'Muntjes en winkel','Je verdient een munt voor elke kaart op de vier stapels, en 50 extra als je wint. Met 3 kaarten tegelijk zijn dat er 100. Daarmee koop je andere kaarten.','breed']
+  ]),
   ['Tip'],
   ['','Dichte kaarten eerst','Draai zo snel mogelijk de dichte kaarten op het veld om. Daar zitten de kaarten die je nodig hebt.'],
 ]);
