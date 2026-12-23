@@ -302,7 +302,7 @@ button.c{cursor:pointer}
   </div>
 </div>
 
-<script src="../../version.js?v=13.81"></script>
+<script src="../../version.js?v=13.82"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#sea').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -527,7 +527,7 @@ function shoot(i){
   if(state!=='play'||turn!=='me')return;
   const r=fire(foe,i);if(!r)return;
   shots++;beeld.vuur();beeld.inslag(eCells,i,r);
-  if(r.sunk){say('Gezonken: het '+r.sunk.name+'!','good');if(!licht)bombs(3);[523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,0.1),(licht?0:750)+k*90));}
+  if(r.sunk){say('Gezonken: '+(/schip$/.test(r.sunk.name)?'het ':'de ')+r.sunk.name+'!','good');if(!licht)bombs(3);[523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,0.1),(licht?0:750)+k*90));}
   else if(r.hit){say('Raak!','good');licht?beep(660,0.1):bomb();}
   else{say('Mis.');beep(200,0.12,'sine',0.1);}
   if(!left(foe))return finish(true);
