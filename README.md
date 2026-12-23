@@ -64,7 +64,9 @@ Zet de game dan bij `LICHT` in `index.html`, anders staat hij niet op de klassie
 
 De meeste games van voor 13.39 hebben nog een aparte `klassiek.html`, met hun tegel in `KLASSIEK` in `index.html`. Verander je een regel in zo een game, doe het dan
 in beide bestanden, of bouw de game meteen om naar één spel met twee lay-outs. Na het ombouwen blijft de oude tegel in `KLASSIEK` staan,
-zet je de game bij `LICHT` en stuurt `klassiek.html` alleen nog oude links door. Beestenboel heeft geen klassieke versie en staat niet op de klassieke pagina.
+zet je de game bij `LICHT` en stuurt `klassiek.html` alleen nog oude links door.
+In Beestenboel (`licht`) staat al het lichte tekenwerk bij elkaar onder "klassieke modus": eigen dieren (`LICHTVIS`, `lichtHarig`, `lichtVogel`, `lichtVlinder`),
+achtergronden (`LICHTPLEK`) en kommen (`lichtKop`). Verandert er iets in beeld buiten de vallende bellen en vliegende dieren om, roep dan `wek()` op, anders wordt het niet getekend.
 Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
 
 De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.

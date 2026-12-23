@@ -141,7 +141,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
   </header>
 
   <button type="button" id="modus" role="switch" aria-checked="false"><i aria-hidden="true"></i><span><b>Klassieke modus</b><small>De oude, lichte spellen, voor tragere toestellen</small></span></button>
-  <p id="modus-uitleg" hidden>Je records, levels en munten blijven dezelfde. Beestenboel vind je bij de nieuwe spellen: zet daarvoor deze knop uit.</p>
+  <p id="modus-uitleg" hidden>Je records, levels en munten blijven dezelfde.</p>
 
   <div class="filters" id="filters" role="group" aria-label="Soort game"></div>
   <ul class="grid" id="games"></ul>
@@ -174,7 +174,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=13.41"></script>
+<script src="version.js?v=13.42"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -491,10 +491,16 @@ function readBest(key){
 /*
   Klassieke modus: het oude, lichte uiterlijk voor tragere toestellen. De knop bovenaan zet hem aan of uit, alleen op dit toestel.
   KLASSIEK geeft een game zijn oude tegel. De games in LICHT lezen 'games-modus' zelf en tekenen dan rustiger; de andere in
-  KLASSIEK hebben nog een aparte games/<naam>/klassiek.html. Andere games (zoals Beestenboel) staan niet op de klassieke pagina. Opslag en records zijn gedeeld.
+  KLASSIEK hebben nog een aparte games/<naam>/klassiek.html. Een game die in geen van beide staat, ontbreekt op de klassieke pagina. Opslag en records zijn gedeeld.
 */
-const LICHT = ['bloemperk', 'vier-op-een-rij'];   // één spel met twee lay-outs: leest 'games-modus' zelf
+const LICHT = ['beestenboel', 'bloemperk', 'vier-op-een-rij'];   // één spel met twee lay-outs: leest 'games-modus' zelf
 const KLASSIEK = {
+  'beestenboel': `
+      <rect width="160" height="90" fill="#226c9f"/>
+      <rect y="82" width="160" height="8" fill="#c8ab70"/>
+      <circle cx="36" cy="46" r="28" fill="#4a9fce" stroke="#e8f8ff" stroke-width="1.5"/><circle cx="92" cy="54" r="25" fill="#4a9fce" stroke="#e8f8ff" stroke-width="1.5"/><circle cx="134" cy="30" r="21" fill="#4a9fce" stroke="#e8f8ff" stroke-width="1.5"/>
+      <g transform="translate(28 36) scale(1 1)"><path d="M-6 0L-14 -6V6Z" fill="#e85500"/><ellipse rx="9" ry="6" fill="#ff8420"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g><g transform="translate(45 50) scale(-1 1)"><path d="M-6 0L-14 -6V6Z" fill="#f2b400"/><ellipse rx="9" ry="6" fill="#ffe11e"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g><g transform="translate(30 60) scale(1 1)"><path d="M-6 0L-14 -6V6Z" fill="#e85500"/><ellipse rx="9" ry="6" fill="#ff8420"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g>
+      <g transform="translate(86 46) scale(1 1)"><path d="M-6 0L-14 -6V6Z" fill="#ff8a68"/><ellipse rx="9" ry="6" fill="#e83018"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g><g transform="translate(99 62) scale(-1 1)"><path d="M-6 0L-14 -6V6Z" fill="#ff5fa8"/><ellipse rx="9" ry="6" fill="#22c79a"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g><g transform="translate(136 30) scale(1 1)"><path d="M-6 0L-14 -6V6Z" fill="#f2b400"/><ellipse rx="9" ry="6" fill="#ffe11e"/><circle cx="5" cy="-1.5" r="1.8" fill="#10131f"/></g>`,
   'kevervanger': `
       <rect width="160" height="90" fill="#070a16"/>
       <rect x="6" y="6" width="148" height="78" fill="none" stroke="#5fd39a" stroke-width="3"/>
