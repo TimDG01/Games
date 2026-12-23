@@ -64,6 +64,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 }
 /* liggende telefoon: alles compacter, want schuiven kan niet in de games */
 @media (max-height:520px){#hero{width:150px}.panel{padding:14px 20px;gap:8px;max-width:380px}.panel p{font-size:14px;line-height:1.35}.panel h1{font-size:24px}.panel button:not(.snd):not(.link){padding:10px 14px}.levels button{padding:7px 4px!important}}
+/* smalle gsm: anders vallen de zijkanten van het paneel buiten het scherm */
+@media (max-width:371px){.panel{box-sizing:border-box;max-width:none}}
 </style>
 </head><body>
 
@@ -103,7 +105,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.89"></script>
+<script src="../../version.js?v=13.90"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);

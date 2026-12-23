@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.89';
+const SITE_VERSION = '13.90';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -92,23 +92,41 @@ function SITE_KENTGAP(){
     try{
       if(SITE_KENTGAP())return;
       document.documentElement.classList.add('geengap');   // voor een rij die afbreekt: die regelt de game zelf (zie .bar in Bloemperk)
+      const draait=[];   // een rij die na het draaien van de gsm een kolom wordt (of omgekeerd) krijgt haar marges dan aan de andere kant
+      let later=[];      // regels die nu nog nergens op slaan, zoals .wide #area; na het draaien misschien wel
       const loop=blad=>{
         for(let i=blad.cssRules.length-1;i>=0;i--){
           const r=blad.cssRules[i];
           if(r.cssRules&&r.media){loop(r);continue;}
-          const g=r.style&&(r.style.gap||r.style.rowGap||r.style.columnGap);if(!g||!r.selectorText)continue;
-          const el=document.querySelector(r.selectorText),cs=el&&getComputedStyle(el);
-          if(cs&&!/flex/.test(cs.display)&&cs.display!=='none'||!cs&&!/flex/.test(r.style.display))continue;
-          const kolom=(r.style.flexDirection||(cs?cs.flexDirection:'')).indexOf('column')===0;
-          if(!spel&&(r.style.flexWrap||(cs?cs.flexWrap:''))==='wrap'){   // startpagina: hier breken rijen af, dus marge rechts en onder
-            blad.insertRule(r.selectorText.split(',').map(s=>s+' > *').join(',')+'{margin-right:'+(r.style.columnGap||g)+';margin-bottom:'+(r.style.rowGap||g)+'}',i+1);continue;
-          }
-          const hier=kolom?'top':'left',daar=kolom?'left':'top';
-          blad.insertRule(r.selectorText.split(',').map(s=>s+' > * + *').join(',')+'{margin-'+hier+':'+((kolom?r.style.rowGap:r.style.columnGap)||g)+' !important'+
-            (blad.media&&!blad.ownerNode?';margin-'+daar+':0 !important':'')+'}',i+1);
+          regel(blad,r,i);
         }
       };
+      const regel=(blad,r,i)=>{
+        const g=r.style&&(r.style.gap||r.style.rowGap||r.style.columnGap);if(!g||!r.selectorText)return;
+        const el=document.querySelector(r.selectorText),cs=el&&getComputedStyle(el);
+        if(cs&&!/flex/.test(cs.display)&&cs.display!=='none'||!cs&&!/flex/.test(r.style.display)){if(!cs)later.push([blad,r]);return;}
+        const kolom=(r.style.flexDirection||(cs?cs.flexDirection:'')).indexOf('column')===0;
+        if(!spel&&(r.style.flexWrap||(cs?cs.flexWrap:''))==='wrap'){   // startpagina: hier breken rijen af, dus marge rechts en onder
+          blad.insertRule(r.selectorText.split(',').map(s=>s+' > *').join(',')+'{margin-right:'+(r.style.columnGap||g)+';margin-bottom:'+(r.style.rowGap||g)+'}',i+1);return;
+        }
+        const hier=kolom?'top':'left',daar=kolom?'left':'top';
+        blad.insertRule(r.selectorText.split(',').map(s=>s+' > * + *').join(',')+'{margin-'+hier+':'+((kolom?r.style.rowGap:r.style.columnGap)||g)+' !important'+
+          (blad.media&&!blad.ownerNode?';margin-'+daar+':0 !important':'')+'}',i+1);
+        if(!r.style.flexDirection)draait.push({nu:kolom,sel:r.selectorText,regel:blad.cssRules[i+1],rij:r.style.columnGap||g,kol:r.style.rowGap||g});
+      };
       for(const s of Array.from(document.styleSheets)){let ok=false;try{ok=!!s.cssRules}catch(e){}if(ok)loop(s);}
+      addEventListener('resize',()=>{
+        let anders=false;
+        const nu=later.filter(([,r])=>document.querySelector(r.selectorText));
+        if(nu.length){later=later.filter(x=>nu.indexOf(x)<0);anders=true;nu.forEach(([b,r])=>regel(b,r,Array.from(b.cssRules).indexOf(r)));}
+        for(const d of draait){
+          const el=document.querySelector(d.sel);if(!el)continue;
+          const kolom=getComputedStyle(el).flexDirection.indexOf('column')===0;if(kolom===d.nu)continue;
+          d.nu=kolom;anders=true;
+          d.regel.style.setProperty('margin-top',kolom?d.kol:'0','important');d.regel.style.setProperty('margin-left',kolom?'0':d.rij,'important');
+        }
+        if(anders)dispatchEvent(new Event('resize'));
+      });
       dispatchEvent(new Event('resize'));
     }catch(e){}
   },0));   // na de stijl die version.js zelf nog toevoegt
@@ -266,6 +284,7 @@ window.SITE_SOUND=(function(){
       st.textContent='.panel .snd{font-family:inherit;font-size:14px;font-weight:600;color:#9097b5;background:transparent;border:2px solid #2f3860;'+
         'border-radius:4px;padding:8px 12px;box-shadow:none;align-self:center;cursor:pointer}.panel .snd:active{transform:none;box-shadow:none}'+
         '.knoprij{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.panel .knoprij .hlp{color:#ffd591;border-color:#b87a2c}'+
+        '@media (max-width:345px){.panel .levels button{font-size:11px;min-width:0;padding-left:0;padding-right:0}}'+   // anders steekt het paneel rechts buiten beeld
         '.panel .hlp:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}'+
         '.sndbtn{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);'+
         'border:0;padding:0;font-size:17px;line-height:1;cursor:pointer;z-index:5;box-shadow:none;color:#f4f0e6}'+

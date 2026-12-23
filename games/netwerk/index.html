@@ -133,6 +133,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   #start .panel > *{grid-column:1}
   #start .levels{grid-column:2;grid-row:1 / span 7;align-self:center}
 }
+@media (orientation:landscape) and (max-height:335px){.bar button{height:44px}.moves{height:36px}}   /* anders valt de onderste knop buiten beeld */
 </style>
 <style id="stijl-mooi">
 /* ---- mooi: een groene printplaat met glazen buizen, schermpjes en een server ---- */
@@ -312,7 +313,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.89"></script>
+<script src="../../version.js?v=13.90"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
