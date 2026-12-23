@@ -53,6 +53,11 @@ De landingspagina toont hoe lang geleden er bewaard is en herinnert eraan na een
 Oude bestanden moeten blijven werken: verander `SLEUTEL` en `KOP` in `index.html` niet, en laat een game die zijn
 opslag verandert ook de vorige vorm nog inlezen. De sleutel staat in de openbare code, dus het houdt alleen knoeien tegen.
 
+## Beestenboel: feestdagen
+
+De figuurtjes om te verzamelen volgen de datum van het toestel: `feest_()` in `games/beestenboel/index.html` geeft per periode twee
+figuurtjes uit `FEESTFIG` (Pasen en carnaval worden berekend). Een feest toevoegen = twee tekeningen in `FEESTFIG` en een regel in `feest_()`.
+
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
