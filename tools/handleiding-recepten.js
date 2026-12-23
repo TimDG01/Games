@@ -157,7 +157,7 @@ module.exports={
     await rond('draai','#shoot',330,76);await rond('doel','#pct',130,66);
     for(const k of['kever','wesp','jager','reus']){await p.evaluate(k=>{startLevel(1);bugs=[makeBug(k,{x:0,y:0})];bugs[0].x=cols/2;bugs[0].y=rows/2;ship.x=2;ship.y=2;floats=[];state='pause';},k);await wacht(150);const m=await p.evaluate(()=>bugs[0].r*4.6+1.5);await deel(k,v[0]/2-m/2,v[1]/2-m/2,m,m);}
     await p.evaluate(()=>{startLevel(8);state='pause';});await wacht(200);const s=await p.evaluate(()=>[guards[0].x+.5,guards[0].y+.5]);await deel('wachter',Math.max(0,s[0]-3.5),Math.max(-1,s[1]-3.5),7,7);
-    for(const k of['raket','bom','snel','sterk','hart','traag','wild'])await teken('p-'+k,k=>{const c=document.createElement('canvas');document.body.append(c);const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#141b3a';g.fillRect(0,0,216,216);g.save();g.translate(108,108);g.scale(5.4,5.4);paintItem(g,k,0,0,14);g.restore();c.remove();return o.toDataURL('image/webp',.88);},k);
+    for(const k of['raket','bom','snel','sterk','hart','traag','wild'])await teken('p-'+k,k=>{const c=document.createElement('canvas');document.body.append(c);const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#141b3a';g.fillRect(0,0,216,216);g.save();g.translate(108,108);g.scale(5.4,5.4);(window.paintItem||beeld.item)(g,k,0,0,14);g.restore();c.remove();return o.toDataURL('image/webp',.88);},k);
   },
 
   'maak-de-som':async({p,open,wacht,knip,rond})=>{
