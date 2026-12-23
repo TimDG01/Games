@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.80';
+const SITE_VERSION = '13.81';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -285,6 +285,36 @@ window.SITE_SOUND=(function(){
     addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)api.set(!on);});
   }
   return api;
+})();
+
+// Klassieke modus op een gekantelde gsm: past een paneel niet op het scherm, dan krijgt het stap voor stap minder witruimte, meer breedte
+// en kleinere letters, tot het past. Een paneel dat past, blijft zoals het is.
+(function(){
+  let klassiek=false;try{klassiek=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+  if(!klassiek||!/\/games\/(?!netwerk\/)/.test(location.pathname))return;   // Netwerk past zijn panelen zelf aan
+  const STAP=['krap','krap2','krap3'],P='.overlay .panel.';
+  const st=document.createElement('style');
+  st.textContent=P+'krap{display:flex;flex-direction:column;gap:7px!important;padding-top:12px!important;padding-bottom:12px!important;margin-top:0!important;margin-bottom:0!important}'+
+    '@media (orientation:landscape){'+P+'krap2{max-width:460px!important}}'+
+    P+'krap3 h1{font-size:22px!important}'+P+'krap3 .big{font-size:36px!important}'+P+'krap3 p{font-size:14px!important;line-height:1.3!important}'+
+    P+'krap3>button:not(.snd):not(.link){padding-top:7px!important;padding-bottom:7px!important;font-size:17px!important}';
+  document.head.appendChild(st);
+  const pas=()=>{
+    document.querySelectorAll('.overlay:not([hidden]) .panel').forEach(p=>{
+      STAP.forEach(k=>p.classList.remove(k));
+      if(getComputedStyle(p).display!=='flex')return;
+      const h=()=>{const c=getComputedStyle(p);return p.offsetHeight+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0)+(parseFloat(getComputedStyle(p.parentNode).paddingTop)||0)};
+      if(!p.offsetHeight||h()<=innerHeight)return;
+      for(const k of STAP){p.classList.add(k);if(h()<=innerHeight-8)break;}
+    });
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const o=new MutationObserver(pas);
+    document.querySelectorAll('.overlay').forEach(e=>o.observe(e,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true}));
+    pas();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pas);
+  });
+  addEventListener('resize',pas);
 })();
 
 // Handleiding. Een game roept onderaan SITE_HELP([...]) aan en krijgt dan een knop "Handleiding" op het start- en pauzescherm.

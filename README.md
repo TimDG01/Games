@@ -70,6 +70,8 @@ achtergronden (`LICHTPLEK`) en kommen (`lichtKop`). Verandert er iets in beeld b
 Een klassieke versie moet ook op oudere browsers werken: geen `?.`, `??` of `inset:`.
 Chrome voor 79 kent `max()`, `min()` en `clamp()` niet. `max(12px,env(...))` vangt `version.js` op (`SITE_ZONDERMAX`); zet bij de andere een gewone regel ervoor, of een `@supports not (width:max(1px,2px))`.
 
+Past een paneel in de klassieke modus niet op een gekantelde gsm, dan maakt `version.js` het vanzelf compacter (`krap`, `krap2`, `krap3`). Een paneel dat past, blijft onaangeroerd.
+
 De laatste versie van voor de klassieke modus is 13.38, commit `d2aac23`.
 
 ## Handleiding

@@ -59,6 +59,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 </style>
 <style id="licht">
 #illo{display:none}
+/* gekanteld valt "Perfect!" over de toren: een donker vlakje erachter houdt het leesbaar */
+@media (max-height:480px){#combo{width:-webkit-max-content;width:max-content;margin:8px auto 0;padding:1px 12px 2px;border-radius:3px;background:rgba(11,17,38,.72)}}
 /* smalle gsm: anders vallen de zijkanten van het paneel buiten het scherm */
 @media (max-width:388px){.panel{box-sizing:border-box;max-width:none}}
 </style>
@@ -94,7 +96,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.80"></script>
+<script src="../../version.js?v=13.81"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);

@@ -177,7 +177,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   #wrap{display:grid;grid-template:44px 24px 1fr auto auto/auto minmax(0,420px);justify-content:center;column-gap:24px;justify-items:center;
   padding-left:calc(env(safe-area-inset-left,0px) + 12px);padding-right:calc(env(safe-area-inset-right,0px) + 12px)}
   .stage{grid-area:1/1/-1/2;width:auto}
-  .top{grid-area:1/2;width:100%}
+  .top{grid-area:1/2;width:100%;grid-template-columns:1fr 1fr 40px 40px 40px}
+  .home{order:1}   /* terugknop rechts, zodat hij niet over de titel van het paneel valt */
   #best{grid-area:2/2}
   .tools{grid-area:4/2}
   .pad{grid-area:5/2}
@@ -238,7 +239,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.80"></script>
+<script src="../../version.js?v=13.81"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out

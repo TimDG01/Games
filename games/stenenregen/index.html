@@ -171,7 +171,7 @@ svg .vol{fill:currentColor}
   </div>
 </div>
 
-<script src="../../version.js?v=13.80"></script>
+<script src="../../version.js?v=13.81"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
@@ -208,10 +208,12 @@ function resize(){
   beeld.maat();vuil=true;
 }
 addEventListener('resize',resize);
+// klassiek: hoogte van een opschrift boven zijn vakje; op een laag scherm zijn de blokjes kleiner dan de letters en is er meer nodig
+const kop=()=>licht&&cell*0.6<10?12:cell*0.6;
 // plaats van het vakje OPZIJ, rechts onder "volgende"
 function holdBox(){
   const sx=bx+COLS*cell+cell*0.4+4;
-  return {x:sx,y:by+cell*1.3+side*0.8+cell*0.6,w:side-4,h:side*0.8};
+  return {x:sx,y:by+cell*1.3+side*0.8+kop()+(kop()-cell*0.6),w:side-4,h:side*0.8};
 }
 
 let best=0; try{best=+localStorage.getItem('stenenregen-best')||0}catch(e){}
@@ -1046,18 +1048,18 @@ function stilstaand(wit){
   g.fillStyle='#9097b5';g.font=`600 ${Math.max(10,cell*0.38)}px Outfit, system-ui, sans-serif`;
   g.textAlign='left';g.textBaseline='top';
   g.fillText('VOLGENDE',sx,by);
-  g.fillStyle='#1d2440';rr(g,sx,by+cell*0.6,side-4,side*0.8,6);
-  if(next)mini(g,next,sx,by+cell*0.6,side-4,side*0.8);
+  g.fillStyle='#1d2440';rr(g,sx,by+kop(),side-4,side*0.8,6);
+  if(next)mini(g,next,sx,by+kop(),side-4,side*0.8);
   // opzijgezette steen; grijs zolang je hem niet mag wisselen
   const hb=holdBox();
-  g.fillStyle='#9097b5';g.fillText('OPZIJ',sx,hb.y-cell*0.6);
+  g.fillStyle='#9097b5';g.fillText('OPZIJ',sx,hb.y-kop());
   g.fillStyle='#1d2440';rr(g,hb.x,hb.y,hb.w,hb.h,6);
   if(held)mini(g,held,hb.x,hb.y,hb.w,hb.h,canHold?null:'#4a5175');
   else{g.fillStyle='#2f3860';g.textAlign='center';g.textBaseline='middle';g.fillText('leeg',hb.x+hb.w/2,hb.y+hb.h/2);g.textAlign='left';g.textBaseline='top';}
   const ry=hb.y+hb.h+cell*0.3;
   g.fillStyle='#9097b5';g.fillText('RECORD',sx,ry);
   g.fillStyle='#f4f0e6';g.font=`400 ${Math.max(12,cell*0.55)}px Bungee, Impact, sans-serif`;
-  g.fillText(Math.max(best,score),sx,ry+cell*0.6);
+  g.fillText(Math.max(best,score),sx,ry+kop());
 }
 // een steen springt van vakje naar vakje: verandert er niets, dan tekenen we ook niets
 function teken(t,dt){
