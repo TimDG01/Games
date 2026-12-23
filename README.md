@@ -67,7 +67,10 @@ Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen vieri
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
 Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of alle 5000 levels nog uit te spelen zijn:
 
+Een nagebootste gewone speler zonder hulpjes wint eerst bijna altijd en later stilaan minder vaak (`LIJN` in het script); elk 10e level is
+pittiger. Vanaf 120 is elk 30e level (`R.boost`) zo gemaakt dat het net niet lukt zonder hulpje, en met één wel.
+
 ```
 node tools/beestenboel-levels.js           # controleren
-node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een paar minuten); spelers krijgen dan andere levels
+node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een kwartier); spelers krijgen dan andere levels
 ```
