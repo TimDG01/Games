@@ -213,7 +213,7 @@ module.exports={
     await p.evaluate(()=>{enemies=[];blasts=[];missiles=[];parts=[];inv={schild:1,bom:2,ijs:1,vul:1};});await wacht(200);await veld('vakjes',60,G-40,280,96);
     await p.evaluate(()=>{caps=[{x:200,y:300,type:'ijs',vx:0,vy:0,t:0}];});await wacht(200);await veld('capsule',200-34,300-46,68,68);await veld('basis',200-45,G-62,90,90);
     await p.evaluate(()=>{caps=[];dome=10;});await wacht(200);await veld('koepel',0,G-170,400,200);
-    for(const k of['schild','bom','mega','snel','ijs','vul','stad','flits'])await teken('b-'+k,k=>{const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#0f1730';g.fillRect(0,0,216,216);const c=slotKey(k),z=180/c.width;g.drawImage(c,18,108-c.height*z/2,180,c.height*z);return o.toDataURL('image/webp',.88);},k);
+    for(const k of['schild','bom','mega','snel','ijs','vul','stad','flits'])await teken('b-'+k,k=>{const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#0f1730';g.fillRect(0,0,216,216);const c=(window.slotKey||beeld.vakje)(k),z=180/c.width;g.drawImage(c,18,108-c.height*z/2,180,c.height*z);return o.toDataURL('image/webp',.88);},k);
   },
 
   snake:async({p,open,wacht,knip})=>{
