@@ -5,120 +5,145 @@
 <title>Maak de Som</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
-/* Wereld: een houten letterbak op groen vilt, met bakelieten cijfertegels en ivoren toetsen; licht van linksboven.
-   Layout: houten lijst met tellers bovenaan, raster in het midden, je cijfer en de knoppen eronder, panelen erover */
-:root{
-  --bg:#12382a; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
-  --ink:#2a1c10; --brass:#c79a4b;
-  --display:'Bungee', Impact, 'Arial Black', sans-serif;
-  --body:'Outfit', system-ui, -apple-system, sans-serif;
-  --cell:40px; --n:9; --gap:4px;
-  color-scheme:dark;
-}
+/* Layout: tellers bovenaan, raster in het midden, je cijfer en de knoppen eronder, panelen erover.
+   Eerst wat beide lay-outs delen, daarna stijl-mooi en stijl-licht; de andere van de twee gaat er meteen uit.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
+:root{--bg-deep:#0b0f1d;--fg:#f4f0e6;--muted:#9097b5;--accent:#ffb347;--panel:#1d2440;--display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --body:'Outfit', system-ui, -apple-system, sans-serif;--cell:40px;--n:9;--gap:4px;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#tafel,#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#fx{z-index:2}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 8px calc(env(safe-area-inset-bottom,0px) + 14px)}
-.top{width:100%;max-width:520px;height:44px;display:grid;grid-template-columns:40px 1fr 1fr 1fr 40px 40px;align-items:center;gap:6px;position:relative}
-/* tellers: zwarte venstertjes in een messing randje */
-.stat{text-align:center;line-height:1;height:44px;padding-top:4px;border-radius:5px;border:1.5px solid;border-color:#8a6526 #e6c27a #f2d694 #7a5820;
-  background:linear-gradient(#0a0705,#1d150e 45%,#251b12 60%,#0f0a07)}
-.stat b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:20px;font-variant-numeric:tabular-nums;color:#fbf3dc}
-.stat span{display:block;margin-top:1px;font-size:10.5px;line-height:12px;color:#dccba6;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-#best{position:relative;cursor:default;margin-top:6px;font-size:13px;color:#fbeccb;letter-spacing:.14em;text-transform:uppercase;text-align:center;text-shadow:0 1px 1px #1a0d05}
-.home,.restart,.top .sndbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;color:#fdf3d8;border:1px solid #1c0f06;
-  background:linear-gradient(160deg,#6b4526,#432713 60%,#351d0d);box-shadow:inset 1px 1px 0 rgba(255,214,150,.4),0 2px 3px rgba(0,0,0,.5)}
+.top{width:100%;max-width:520px;height:44px;display:grid;grid-template-columns:40px 1fr 1fr 1fr 40px 40px;align-items:center;gap:6px}
+.stat{text-align:center;line-height:1}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{text-transform:uppercase;white-space:nowrap}
+#best{cursor:default;margin-top:6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .home{text-decoration:none;font-size:20px}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .restart{font-size:20px;cursor:pointer;padding:0}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
-.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:16px;min-height:0;position:relative}
-
+.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:16px;min-height:0}
 #board{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--cell));gap:var(--gap);touch-action:none}
+.cell{width:var(--cell);height:var(--cell);border-radius:calc(var(--cell) * .14);display:grid;place-items:center;font-family:var(--display);
+  font-size:calc(var(--cell) * .6);line-height:1;position:relative}
+.cell.open{cursor:pointer}
+.cell.mark::after{content:'';position:absolute;border-radius:50%;top:12%;right:12%}
+.cell.ghost.mark::after{top:8%;right:8%}
+.cell.boomable{cursor:crosshair}
+#frame{position:absolute;border-radius:8px;pointer-events:none;display:none}
+#frame.bomb,#frame.weg{border-color:#ffb347;border-style:dashed}
+.dock{width:100%;max-width:520px;display:flex;flex-direction:column;gap:16px;align-items:center;padding:0 4px}
+.now{display:flex;align-items:center;gap:14px;width:100%;justify-content:center}
+#cur{width:78px;height:78px;display:grid;place-items:center;font-family:var(--display);font-size:46px;flex:none}
+#cur.bomb{cursor:pointer}
+/* lang drukken: het vakje krimpt tot de zet geldt */
+.cell.press{transform:scale(.82);transition:transform .5s ease-in}
+#msg{flex:1;max-width:320px;display:flex;align-items:center}
+#msg b{font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;max-width:480px}
+.tools button{position:relative;font-family:var(--body);font-weight:600;font-size:13px;border:0;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.tools button:disabled{cursor:default}
+.tools button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;overflow-y:auto}
+.overlay[hidden]{display:none}
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;
+  box-shadow:8px 8px 0 var(--bg-deep);margin:16px 0}
+.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+.panel p b{color:var(--fg);font-weight:600}
+.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
+.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;padding:14px 18px;cursor:pointer;
+  box-shadow:0 5px 0 #b86e14}
+.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.levels{display:flex;gap:6px}
+.levels button{flex:1;font-family:var(--display);font-size:14px;padding:9px 2px 7px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;
+  cursor:pointer;line-height:1.2}
+.levels button small{display:block;font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted)}
+.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
+.levels button[aria-pressed="true"] small{color:var(--bg-deep)}
+</style>
+<style id="stijl-mooi">
+/* ---- mooi: een houten letterbak op groen vilt, met bakelieten cijfertegels en ivoren toetsen; licht van linksboven ---- */
+:root{--bg:#12382a;--ink:#2a1c10;--brass:#c79a4b}
+#tafel,#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:2}
+.top{position:relative}
+/* tellers: zwarte venstertjes in een messing randje */
+.stat{height:44px;padding-top:4px;border-radius:5px;border:1.5px solid;border-color:#8a6526 #e6c27a #f2d694 #7a5820;background:linear-gradient(#0a0705,#1d150e 45%,#251b12 60%,#0f0a07)}
+.stat b{font-size:20px;line-height:20px;color:#fbf3dc}
+.stat span{display:block;margin-top:1px;font-size:10.5px;line-height:12px;color:#dccba6;letter-spacing:.1em}
+#best{position:relative;color:#fbeccb;text-shadow:0 1px 1px #1a0d05}
+.home,.restart,.top .sndbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:6px;color:#fdf3d8;border:1px solid #1c0f06;
+  background:linear-gradient(160deg,#6b4526,#432713 60%,#351d0d);box-shadow:inset 1px 1px 0 rgba(255,214,150,.4),0 2px 3px rgba(0,0,0,.5)}
+.stage{position:relative}
 #bak{position:absolute;pointer-events:none}
-.cell{width:var(--cell);height:var(--cell);border-radius:calc(var(--cell) * .14);display:grid;place-items:center;
-  font-family:var(--display);font-size:calc(var(--cell) * .6);line-height:1;color:#1d130b;position:relative;z-index:0}
-.cell.open{background:var(--vak) 0 0/100% 100%;cursor:pointer}
+.cell{color:#1d130b;z-index:0}
+.cell.open{background:var(--vak) 0 0/100% 100%}
 /* tegels: het bakeliet met zijn slagschaduw is een voorgetekend plaatje (zie sprite), het cijfer is erin gegraveerd */
-.tile::before,#cur::before,.bombghost::before{content:'';position:absolute;inset:-11.54%;background-size:100% 100%;z-index:-1}
+.tile::before,#cur::before,.bombghost::before{content:'';position:absolute;top:-11.54%;right:-11.54%;bottom:-11.54%;left:-11.54%;background-size:100% 100%;z-index:-1}
 .cell.tile,#cur{padding-bottom:calc(var(--cell) * .1);text-shadow:0 1px 0 rgba(255,255,255,.42),0 -1px 0 rgba(0,0,0,.25)}
 .cell.light,#cur.light{color:#fdf8ea;text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.16)}
 .cell.ghost{color:#fffbe9;background:var(--vak) 0 0/100% 100%;box-shadow:inset 0 0 0 2px #f1d58d;text-shadow:0 1px 2px #05140d}
 .cell.bombghost{font-size:0}
-.cell.hint::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(circle at 45% 40%,#ffe9a6,#f0a732 75%,#c77a16);
-  box-shadow:inset 0 0 0 1px #fff0bd;animation:hint 1s ease-in-out infinite}
+.cell.hint::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;z-index:-1;
+  background:radial-gradient(circle at 45% 40%,#ffe9a6,#f0a732 75%,#c77a16);box-shadow:inset 0 0 0 1px #fff0bd;animation:hint 1s ease-in-out infinite}
 .cell.hint.ghost{color:#1d130b;text-shadow:none}
 @keyframes hint{50%{opacity:.35}}
 /* gemarkeerde vakjes: een oranje fiche */
-.cell.mark::after{content:'';position:absolute;width:32%;height:32%;border-radius:50%;top:12%;right:12%;
-  background:radial-gradient(circle at 35% 30%,#ffe0a3,#ffa62e 45%,#c96f10);box-shadow:1px 2px 2px rgba(0,0,0,.55)}
-.cell.ghost.mark::after{width:24%;height:24%;top:8%;right:8%}
+.cell.mark::after{width:32%;height:32%;background:radial-gradient(circle at 35% 30%,#ffe0a3,#ffa62e 45%,#c96f10);box-shadow:1px 2px 2px rgba(0,0,0,.55)}
+.cell.ghost.mark::after{width:24%;height:24%}
 /* weg: de tegel wordt uit de bak gewipt */
 .cell.out{animation:out .34s cubic-bezier(.5,0,.8,.5) var(--d,0ms) both;z-index:1}
 @keyframes out{35%{transform:translateY(-14%) scale(1.14);opacity:1}to{transform:translateY(-30%) scale(.25) rotate(var(--r,12deg));opacity:0}}
 /* erbij: de tegel valt in zijn vak en stuitert even na */
 .cell.in{animation:in .3s cubic-bezier(.4,0,.7,1) var(--d,0ms) backwards;z-index:1}
 @keyframes in{from{transform:translateY(-34%) scale(1.4);opacity:0}55%{transform:none;opacity:1}72%{transform:translateY(-7%) scale(1.05)}to{transform:none}}
-.cell.boomable{cursor:crosshair}
 /* metalen kader rond het vakje en zijn buren */
-#frame{position:absolute;z-index:2;border:3px solid #ff6a5c;border-radius:8px;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(20,8,2,.75),inset 0 0 0 1px rgba(20,8,2,.75),2px 4px 5px rgba(0,0,0,.45)}
+#frame{z-index:2;border:3px solid #ff6a5c;box-shadow:0 0 0 1px rgba(20,8,2,.75),inset 0 0 0 1px rgba(20,8,2,.75),2px 4px 5px rgba(0,0,0,.45)}
 #frame.ok{border-color:#7ff09a}
 #frame.plain{border-color:#fbf3dc}
-#frame.bomb,#frame.weg{border-color:#ffb347;border-style:dashed;box-shadow:none}
-
-.dock{width:100%;max-width:520px;display:flex;flex-direction:column;gap:16px;align-items:center;padding:0 4px}
-.now{display:flex;align-items:center;gap:14px;width:100%;justify-content:center;height:80px}
-#cur{--cell:78px;width:78px;height:78px;display:grid;place-items:center;font-family:var(--display);font-size:46px;line-height:1;color:#1d130b;flex:none;position:relative;z-index:0}
+#frame.bomb,#frame.weg{box-shadow:none}
+.now{height:80px}
+#cur{--cell:78px;line-height:1;color:#1d130b;position:relative;z-index:0}
 #cur.nieuw{animation:in .3s cubic-bezier(.4,0,.7,1)}
-#cur.bomb{cursor:pointer;font-size:0}
-/* lang drukken: het vakje krimpt tot de zet geldt */
-.cell.press{transform:scale(.82);transition:transform .5s ease-in}
+#cur.bomb{font-size:0}
 /* de uitleg staat op een strook karton */
-#msg{flex:1;max-width:320px;height:74px;padding:4px 12px;border-radius:3px;font-size:17px;line-height:1.25;color:#4c3a26;display:flex;align-items:center;
-  background:var(--karton,#e9dcbc);box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(110,80,40,.4),2px 4px 5px rgba(0,0,0,.42)}
+#msg{height:74px;padding:4px 12px;border-radius:3px;font-size:17px;line-height:1.25;color:#4c3a26;background:var(--karton,#e9dcbc);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(110,80,40,.4),2px 4px 5px rgba(0,0,0,.42)}
 #msg.lang{font-size:14.5px;line-height:1.2}
-#msg b{color:#1f140a;font-weight:600}
-#msg .ok{color:#17612e;font-weight:600} #msg .no{color:#a5231a;font-weight:600}
-.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;max-width:480px}
+#msg b{color:#1f140a}
+#msg .ok{color:#17612e;font-weight:600}
+#msg .no{color:#a5231a;font-weight:600}
 /* jokers: ivoren toetsen in een houten kast; een gebruikte toets blijft ingedrukt */
-.tools button{position:relative;font-family:var(--body);font-weight:600;font-size:13px;height:68px;color:var(--ink);border:0;border-radius:8px;
-  background:radial-gradient(ellipse at 30% 12%,rgba(255,255,255,.75),transparent 60%),var(--ivoor,#ecdfbf);background-size:auto;
-  padding:7px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+.tools button{height:68px;color:var(--ink);background:radial-gradient(ellipse at 30% 12%,rgba(255,255,255,.75),transparent 60%),var(--ivoor,#ecdfbf);background-size:auto;
+  padding:7px 0 5px;gap:3px;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.8),inset -1px -2px 2px rgba(120,85,40,.35),0 5px 0 #a98a57,0 6px 0 #5e4522,2px 9px 6px rgba(0,0,0,.5)}
+.tools i{display:none}
 .tools svg{width:32px;height:32px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tools button:active{transform:translateY(4px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 1px 0 #a98a57,0 2px 0 #5e4522,1px 3px 3px rgba(0,0,0,.5)}
-.tools button:disabled{cursor:default;transform:translateY(5px);color:rgba(30,18,8,.55);background:linear-gradient(#8f7c59,#a08c67);box-shadow:inset 2px 3px 4px rgba(40,22,5,.6),0 1px 0 #5e4522}
-.tools button[aria-pressed="true"]{transform:translateY(3px);background:radial-gradient(circle at 45% 35%,#ffe7a8,#ffb347 65%,#e8902a);box-shadow:inset 1px 1px 0 #fff2c8,0 2px 0 #a9611a,0 3px 0 #5e3410,0 0 14px rgba(255,179,71,.6)}
-.tools button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.tools .marker:not(:disabled){background:radial-gradient(ellipse at 30% 12%,rgba(255,255,255,.6),transparent 60%),#f2a640;box-shadow:inset 1px 1px 0 rgba(255,240,200,.8),inset -1px -2px 2px rgba(120,60,10,.35),0 5px 0 #a8651c,0 6px 0 #5e3410,2px 9px 6px rgba(0,0,0,.5)}
+.tools button:disabled{transform:translateY(5px);color:rgba(30,18,8,.55);background:linear-gradient(#8f7c59,#a08c67);box-shadow:inset 2px 3px 4px rgba(40,22,5,.6),0 1px 0 #5e4522}
+.tools button[aria-pressed="true"]{transform:translateY(3px);background:radial-gradient(circle at 45% 35%,#ffe7a8,#ffb347 65%,#e8902a);
+  box-shadow:inset 1px 1px 0 #fff2c8,0 2px 0 #a9611a,0 3px 0 #5e3410,0 0 14px rgba(255,179,71,.6)}
+.tools .marker:not(:disabled){background:radial-gradient(ellipse at 30% 12%,rgba(255,255,255,.6),transparent 60%),#f2a640;
+  box-shadow:inset 1px 1px 0 rgba(255,240,200,.8),inset -1px -2px 2px rgba(120,60,10,.35),0 5px 0 #a8651c,0 6px 0 #5e3410,2px 9px 6px rgba(0,0,0,.5)}
 .tools .marker:not(:disabled):active{box-shadow:0 1px 0 #a8651c,0 2px 0 #5e3410}
-
-.overlay{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding-inline:16px;background:rgba(5,16,12,.62);overflow-y:auto}
-.overlay[hidden]{display:none}
-.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:18px 24px 16px;max-width:340px;width:100%;text-align:center;
-  display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--bg-deep);margin:16px 0}
+.overlay{z-index:4;background:rgba(5,16,12,.62)}
+.panel{padding:18px 24px 16px;gap:12px}
 #over .panel{padding:26px 24px;gap:14px}
 #plaat{width:240px;height:92px;align-self:center;display:block}
-.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
-.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
-.panel p b{color:var(--fg);font-weight:600}
-.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
-.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
-  padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
-.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
-button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.levels{display:flex;gap:6px}
-.levels button{flex:1;font-family:var(--display);font-size:14px;padding:9px 2px 7px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer;line-height:1.2}
-.levels button small{display:block;font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted)}
-.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
-.levels button[aria-pressed="true"] small{color:var(--bg-deep)}
-@media (max-width:380px){.tools button{font-size:12px}}
+@media (max-width:380px){
+  .tools button{font-size:12px}
+}
 /* kleine telefoons: alles op het startscherm moet zonder schuiven passen */
 @media (max-height:700px) and (orientation:portrait){
   #start .panel{padding:10px 18px;gap:7px;margin:4px 0}
@@ -142,6 +167,64 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .cell.out{animation:none;opacity:0}
 }
 </style>
+<style id="stijl-licht">
+/* ---- licht: vlakke kleuren, de tegels zijn gekleurde vakjes en er wordt niets op een canvas getekend ---- */
+:root{--bg:#141a2e}
+.stat b{font-size:24px}
+.stat span{font-size:11px;color:var(--muted);letter-spacing:.14em}
+#best{color:var(--muted)}
+.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg)}
+.restart{width:40px;height:40px;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);border:0}
+.cell{color:#0b0f1d}
+.cell.open{background:#222a4c;box-shadow:inset 0 0 0 1px #2f3860}
+.cell.ghost{color:rgba(244,240,230,.55);background:#2f3860}
+.cell.bombghost{color:var(--accent);font-family:var(--body);font-size:calc(var(--cell) * .8)}
+.cell.mark::after{width:28%;height:28%;background:var(--accent)}
+.cell.ghost.mark::after{width:22%;height:22%}
+.cell.out{animation:out .28s ease-in forwards}
+.cell.in{animation:in .18s ease-out}
+#frame{border:3px solid #ff7a7a}
+#frame.ok{border-color:#7bd88f}
+#frame.plain{border-color:#f4f0e6}
+.now{min-height:80px}
+#cur{border-radius:12px;color:#0b0f1d;box-shadow:inset 0 -4px 0 rgba(11,15,29,.3), inset 0 2px 0 rgba(255,255,255,.18)}
+#cur.bomb{background:var(--accent);color:var(--bg-deep);font-family:var(--body);font-size:44px}
+#msg{font-size:18px;line-height:1.35;color:var(--muted);min-height:44px}
+#msg b{color:var(--fg)}
+#msg .ok{color:#7bd88f}
+#msg .no{color:#ff7a7a}
+.tools button{color:var(--fg);background:#2a3358;padding:11px 2px 9px;box-shadow:0 4px 0 #1a2140;gap:2px}
+.tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #1a2140}
+.tools button:disabled{opacity:.35;transform:none;box-shadow:0 4px 0 #1a2140}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--bg-deep);box-shadow:0 4px 0 #b86e14}
+.overlay{background:rgba(11,15,29,.62)}
+.panel{padding:28px 24px;gap:14px}
+.cell.empty{background:#1a2140;box-shadow:inset 0 0 0 1px #232b4d}
+.cell.tile{box-shadow:inset 0 -3px 0 rgba(11,15,29,.3), inset 0 2px 0 rgba(255,255,255,.18)}
+.cell.light{color:#f4f0e6}
+.cell.hint{animation:hint 1s ease-in-out infinite}
+@keyframes hint{50%{background:#4a5590}}
+@keyframes out{to{transform:scale(.2);opacity:0}}
+@keyframes in{from{transform:scale(.6)}}
+#cur.light{color:#f4f0e6}
+.tools button i{font-style:normal;font-size:26px;line-height:1.15}
+.tools sup{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--bg-deep);font-size:12px;line-height:20px;padding:0 5px}
+.tools button[aria-pressed="true"] sup{background:var(--bg-deep);color:var(--accent)}
+.tools .marker{background:#3a2f1a;color:var(--accent)}
+.example{display:flex;justify-content:center;gap:4px}
+.example span{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;font-family:var(--display);font-size:17px;color:#0b0f1d}
+@media (max-height:420px){
+  #start .panel{padding:10px 18px;gap:7px;margin:4px 0}
+  #start .panel h1{font-size:24px}
+  #start #go{padding:9px 18px}
+}
+/* liggend: het raster links, je cijfer en de toetsen rechts */
+@media (max-height:520px) and (orientation:landscape){
+  .stage{flex-direction:row;justify-content:center;gap:36px}
+  .dock{width:400px;flex:none}
+}
+</style>
+<script>document.getElementById(licht?'stijl-mooi':'stijl-licht').remove();</script>
 </head><body>
 
 <canvas id="tafel" aria-hidden="true"></canvas>
@@ -163,12 +246,12 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
         <div id="msg" aria-live="polite"></div>
       </div>
       <div class="tools">
-        <button id="mix" aria-label="Husselen: alle tegels door elkaar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h5c7 0 7 14 14 14h5M4 23h5c3 0 4.700-2.500 6-5M17.500 13c1.300-2.300 2.800-4 5.500-4h5M24 5l4 4-4 4M24 19l4 4-4 4"/></svg>Hussel</button>
-        <button id="bomb" aria-pressed="false" aria-label="Bom"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.500" cy="19" r="8.500" fill="currentColor"/><path d="M19 11.500l2.500-2.500c2-2 4-1 4.500 1M28 4.500l-1 1.500M23 3.500l.6 1.700M30 10.500l-1.700-.4"/><path d="M9 17c.6-2 1.800-3 3.500-3.400" stroke="#f6ecd0" stroke-width="2"/></svg>Bom</button>
-        <button id="weg" aria-label="Jouw cijfer en alle tegels met hetzelfde cijfer weg"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5"/><path d="M11 11l10 10M21 11L11 21"/></svg>Weg</button>
-        <button id="undo" aria-label="Zet terugnemen"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6L4 12l6 6M5 12h14a7 7 0 010 14h-7"/></svg>Terug</button>
-        <button id="hint" aria-label="Hint: alle goede vakjes"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11.500 24h9M13 28h6M16 3a9 9 0 00-5 16.400V20h10v-.6A9 9 0 0016 3z"/></svg>Hint</button>
-        <button id="mark" class="marker" aria-label="Vakje markeren; lang drukken wist alle markeringen"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5" fill="currentColor"/></svg>Markeer</button>
+        <button id="mix" aria-label="Husselen: alle tegels door elkaar"><i>&#10227;</i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h5c7 0 7 14 14 14h5M4 23h5c3 0 4.700-2.500 6-5M17.500 13c1.300-2.300 2.800-4 5.500-4h5M24 5l4 4-4 4M24 19l4 4-4 4"/></svg>Hussel</button>
+        <button id="bomb" aria-pressed="false" aria-label="Bom"><i>&#10040;</i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.500" cy="19" r="8.500" fill="currentColor"/><path d="M19 11.500l2.500-2.500c2-2 4-1 4.500 1M28 4.500l-1 1.500M23 3.500l.6 1.700M30 10.500l-1.700-.4"/><path d="M9 17c.6-2 1.800-3 3.500-3.400" stroke="#f6ecd0" stroke-width="2"/></svg>Bom</button>
+        <button id="weg" aria-label="Jouw cijfer en alle tegels met hetzelfde cijfer weg"><i>&#10005;</i><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5"/><path d="M11 11l10 10M21 11L11 21"/></svg>Weg</button>
+        <button id="undo" aria-label="Zet terugnemen"><i>&#8630;</i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6L4 12l6 6M5 12h14a7 7 0 010 14h-7"/></svg>Terug</button>
+        <button id="hint" aria-label="Hint: alle goede vakjes"><i>?</i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11.500 24h9M13 28h6M16 3a9 9 0 00-5 16.400V20h10v-.6A9 9 0 0016 3z"/></svg>Hint</button>
+        <button id="mark" class="marker" aria-label="Vakje markeren; lang drukken wist alle markeringen"><i>&#9679;</i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5" fill="currentColor"/></svg>Markeer</button>
       </div>
     </div>
   </div>
@@ -202,9 +285,10 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.59"></script>
+<script src="../../version.js?v=13.60"></script>
 <script>
 const $=id=>document.getElementById(id);
+if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
 /* zoals in het origineel: 7 × 7 tegels met een lege rand eromheen, 50 cijfers en elke joker één keer per spel
@@ -212,7 +296,8 @@ try{$('ver').textContent=SITE_VERSION}catch(e){}
 const JOKERS=['mix','bomb','weg','undo','hint'];
 const L={core:7,digits:50,help:0.6};
 // elk cijfer zijn eigen kleur; 'light' krijgt witte letters
-const COL=['#efe4c8','#7a44a6','#a5d9b2','#ee8430','#2b5fc0','#f7cd3a','#35b5b2','#2f7a35','#2b2930','#ea8fb8'];
+const COL=licht?['#9097b5','#8e5bd6','#a6d8b0','#ff9a52','#4f7cff','#ffe066','#4fd1c5','#5fae4a','#4a5280','#e58fd0']
+  :['#efe4c8','#7a44a6','#a5d9b2','#ee8430','#2b5fc0','#f7cd3a','#35b5b2','#2f7a35','#2b2930','#ea8fb8'];
 const LIGHT=[false,true,false,false,true,false,false,true,true,false];
 // easy: je ziet de som en een groen of rood kader; normaal: zelf rekenen. Elke modus zijn eigen record.
 const MODES={easy:'Easy',normaal:'Normaal'}, bestKey=m=>'somveld-best-'+m;
@@ -296,7 +381,7 @@ function place(i){
     for(const j of nb)grid[j]=null;
     // 1e tegel 10, 2e 20, 3e 30, ...: 2 tegels = 30, 4 tegels = 100
     let pts=0;for(let k=0;k<nb.length;k++)pts+=(k+1)*10;
-    score+=pts;popTiles(nb,i,pts);
+    score+=pts;beeld.raak(nb,i,pts);
     render(nb.concat([i]),[]);
     say(mode==='easy'?`<span class="ok">${txt}</span> · <b>+${pts}</b>`:`<span class="ok">Raak! ${nb.length===1?'1 tegel':nb.length+' tegels'} weg</span> · <b>+${pts}</b>`);
     [523,659,784,1047].slice(0,Math.min(4,1+Math.floor(nb.length/2))).forEach((f,k)=>setTimeout(()=>beep(f,0.1),k*80));
@@ -304,7 +389,7 @@ function place(i){
     grid[i]=d;
     render([],[i]);
     say(mode==='easy'?`<span class="no">${txt}</span> · je ${d} blijft liggen`:`<span class="no">Mis</span> · je ${d} blijft liggen`);
-    beep(200,0.12,'square',0.05);dust(i);
+    beep(200,0.12,'square',0.05);beeld.mis(i);
   }
   afterMove();
 }
@@ -312,8 +397,9 @@ function place(i){
 let lastVals={}, fade={}, fadeTimer=null;
 // fresh: tot wanneer een net gelegde tegel nog valt
 let fresh={}, lastLeft=-1;
-// uiterlijk van een tegel: kleur per cijfer, en twee marmeringen door elkaar
-const skin=(v,i)=>' t'+v+(i*7%3%2?'b':'a')+(LIGHT[v]?' light':'');
+// uiterlijk van een tegel: in mooi een plaatje per cijfer met twee marmeringen door elkaar, in licht een vlakke kleur (zie kleur)
+const skin=(v,i)=>(licht?'':' t'+v+(i*7%3%2?'b':'a'))+(LIGHT[v]?' light':'');
+const kleur=(el,v)=>{if(licht)el.style.background=v===null?'':COL[v];};
 
 // na elke zet kloppen de markeringen niet meer: ze horen bij het vorige cijfer en veld
 function afterMove(){
@@ -326,7 +412,7 @@ function afterMove(){
 
 function finish(won){
   state='over';sel=-1;render();
-  if(won){score+=500+left*100;tileRain();}
+  if(won){score+=500+left*100;beeld.leeg();}
   $('score').textContent=score;
   const rec=score>best;
   if(rec){best=score;try{localStorage.setItem(bestKey(mode),best)}catch(e){}showBest();}
@@ -360,7 +446,7 @@ function explode(i){
   const hit=around(i).filter(j=>grid[j]!==null);
   if(!hit.length){say('Daar ligt niets omheen.');return;}
   snapshot();jk.bomb--;marks.clear();
-  boom(i,hit);
+  beeld.knal(i,hit);
   for(const j of hit)grid[j]=null;
   beep(70,0.5,'sawtooth',0.1);say('Boem! '+hit.length+(hit.length===1?' tegel':' tegels')+' weg.');
   aim='';sel=-1;hints=[];
@@ -373,7 +459,7 @@ function weg(){
   if(state!=='play'||!jk.weg)return;
   const hit=[],d=cur;grid.forEach((v,i)=>{if(v===d)hit.push(i);});
   snapshot();jk.weg--;left--;
-  popTiles(hit);
+  beeld.raak(hit);
   for(const j of hit)grid[j]=null;
   beep(300,0.12,'square',0.05);
   aim='';
@@ -432,7 +518,7 @@ function fit(){
   // het veld gebruikt de hele breedte; het 3×3-kader rond een vakje aan de rand valt dan deels buiten het scherm
   const cell=Math.floor(Math.min((W-gap*(N-1))/N,(availH-gap*(N-1))/N,68));
   st.setProperty('--n',N);st.setProperty('--gap',gap+'px');st.setProperty('--cell',Math.max(26,cell)+'px');
-  drawFrame();drawScene();
+  drawFrame();beeld.maat();
 }
 addEventListener('resize',fit);
 
@@ -445,30 +531,30 @@ function buildBoard(){
 // gone: tegels die net verdwijnen (even zichtbaar met animatie), added: net neergelegd
 function render(gone=[],added=[]){
   for(const i of gone)if(lastVals[i]!=null)fade[i]=lastVals[i];
-  if(gone.length){clearTimeout(fadeTimer);fadeTimer=setTimeout(()=>{fade={};render();},480);}
+  if(gone.length){clearTimeout(fadeTimer);fadeTimer=setTimeout(()=>{fade={};render();},licht?300:480);}
   for(let i=0;i<N*N;i++){
     const c=cells[i], v=grid[i];
     if(v===null&&fade[i]!=null){
       if(!c.classList.contains('out')){
-        c.className='cell tile out'+skin(fade[i],i);c.textContent=fade[i];
+        c.className='cell tile out'+skin(fade[i],i);kleur(c,fade[i]);c.textContent=fade[i];
         c.style.setProperty('--d',Math.min(130,gone.indexOf(i)*18)+'ms');c.style.setProperty('--r',(i*37%50-25)+'deg');
       }
       continue;
     }
     if(v===null){
       const open=state==='play'&&!aim&&canPlace(i);
-      c.textContent=i===sel&&state==='play'?(aim?'✸':cur):'';
+      kleur(c,null);c.textContent=i===sel&&state==='play'?(aim?'✸':cur):'';
       c.className='cell '+(i===sel&&state==='play'?(aim?'ghost bombghost':'ghost'):open?'open':'empty')+(hints.includes(i)?' hint':'')+(marks.has(i)?' mark':'')+(aim?' boomable':'');
     }else{
       if(added.includes(i)){fresh[i]=performance.now()+900;c.style.setProperty('--d',added.length>1?(i%N+Math.floor(i/N))*20+'ms':'0ms');}
-      c.className='cell tile'+skin(v,i)+(fresh[i]>performance.now()?' in':'');
-      c.textContent=v;
+      c.className='cell tile'+skin(v,i)+((licht?added.includes(i):fresh[i]>performance.now())?' in':'');
+      kleur(c,v);c.textContent=v;
     }
   }
   lastVals={};grid.forEach((v,i)=>{if(v!==null)lastVals[i]=v;});
   const k=aim?'bomb':skin(cur,0).trim()+' nieuw', el=$('cur');
   if(left!==lastLeft){lastLeft=left;el.className='';void el.offsetWidth;}   // een nieuw cijfer valt op zijn plek
-  el.textContent=aim?'✸':cur;el.className=k;
+  el.textContent=aim?'✸':cur;el.className=k;kleur(el,aim?null:cur);
   $('score').textContent=score;$('left').textContent=left;$('tiles').textContent=tileCount();
   for(const k of JOKERS)$(k).disabled=!jk[k]||state!=='play';
   if(!history.length)$('undo').disabled=true;
@@ -534,6 +620,28 @@ addEventListener('keydown',e=>{
   if((e.code==='Enter'||e.code==='Space')&&sel>=0&&okCell(sel)){e.preventDefault();confirmAt(sel);}
 });
 
+function start(){
+  $('start').hidden=true;$('over').hidden=true;state='play';newGame();beep(520,0.08);
+}
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('restart').addEventListener('click',()=>{bewaarRecord();state='start';sel=-1;aim='';render();$('start').hidden=false;$('go').focus();});
+
+/* --- het beeld ---
+   De regels en render() zijn voor beide lay-outs dezelfde. In licht zijn de tegels gekleurde vakjes en is dat alles.
+   In mooi komen er een tafel, voorgetekende tegels en effecten bij; het spel kent daarvan enkel dit:
+   maat()          de maat van het veld is bekend of veranderd
+   raak(l,i,pts)   de tegels l verdwijnen; bij een zet zweven de punten op boven vakje i
+   mis(i)          de tegel op vakje i blijft liggen
+   knal(i,hit)     de bom op vakje i, met de geraakte tegels
+   leeg()          het hele veld is leeg */
+const niets=()=>{}, beeld=licht?{maat:niets,raak:niets,mis:niets,knal:niets,leeg:niets}:mooiBeeld();
+setMode(mode);
+newGame();state='start';render();
+// ook als je midden in een potje stopt, telt je score voor het record
+const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(mode),score]);
+
+function mooiBeeld(){
 /* --- de wereld: alle texturen en plaatjes worden één keer met code gemaakt --- */
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 const DPR=()=>Math.min(2,window.devicePixelRatio||1);
@@ -547,8 +655,8 @@ const RND=(()=>{const r=seeded(77),a=[];for(let k=0;k<4096;k++)a.push(r());retur
 // zachte ruis die zich herhaalt na px bij py roosterstappen, zodat texturen naadloos zijn
 function noise(x,y,px,py){
   const X=Math.floor(x),Y=Math.floor(y);let u=x-X,v=y-Y;u=u*u*(3-2*u);v=v*v*(3-2*v);
-  const h=(a,b)=>RND[((a%px)*57+(b%py)*131+px*17)&4095];
-  return lerp(lerp(h(X,Y),h(X+1,Y),u),lerp(h(X,Y+1),h(X+1,Y+1),u),v);
+  const a=X%px*57+px*17,b=(X+1)%px*57+px*17,c=Y%py*131,d=(Y+1)%py*131,p=RND[a+c&4095],q=RND[a+d&4095],o=p+(RND[b+c&4095]-p)*u;
+  return o+(q+(RND[b+d&4095]-q)*u-o)*v;
 }
 function texture(w,h,fn){
   const c=mk(w,h),x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;let k=0;
@@ -695,9 +803,15 @@ function paper(x,a,b,w,h,ang){   // kladblaadje met potloodsommen
 
 /* de vaste scène: tafel op #tafel, de letterbak op #bak (die hangt aan het raster en schuift dus mee) */
 let sceneRaf=0;
+let sceneNu='';   // waarvoor de scène getekend is; bij een nieuw spel op dezelfde maat blijft ze gewoon staan
 function drawScene(){cancelAnimationFrame(sceneRaf);sceneRaf=requestAnimationFrame(paintScene);}
 function paintScene(){
-  const W=innerWidth,H=innerHeight,D=DPR(),box=id=>$(id).getBoundingClientRect(),bd=box('board');
+  const W=innerWidth,H=innerHeight,D=DPR(),box=id=>$(id).getBoundingClientRect(),bd=box('board'),cr=box('cur'),nu=$('cur').parentNode.getBoundingClientRect(),z=$('cur').offsetWidth,l=cr.left+cr.width/2-z/2,t0=nu.top+(nu.height-z)/2;
+  // de plek van je cijfer zonder zijn animatie, anders staat de houder ernaast als het net valt
+  const cu={left:l,top:t0,width:z,height:z,right:l+z,bottom:t0+z},
+    toets=id=>{const r=box(id),t=$(id).parentNode.getBoundingClientRect().top;return{left:r.left,right:r.right,top:t,width:r.width,height:r.height,bottom:t+r.height};};   // idem zonder het indrukken
+  const sl=[W,H,D].concat(...[bd,cu,box('best'),toets('mix'),toets('mark')].map(r=>{return[r.left,r.top,r.width,r.height];})).join();
+  if(sl===sceneNu)return;sceneNu=sl;
   const c=$('tafel');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.scale(D,D);
   // vilt met een lichtplek linksboven
   let g=x.createRadialGradient(W*.3,H*.22,20,W*.42,H*.4,Math.hypot(W,H)*.72);g.addColorStop(0,'#2a7a55');g.addColorStop(.45,'#1a5a3e');g.addColorStop(1,'#082619');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -709,7 +823,7 @@ function paintScene(){
   g=x.createLinearGradient(0,0,0,rail);g.addColorStop(0,'rgba(20,6,0,.35)');g.addColorStop(.35,'rgba(20,6,0,.28)');g.addColorStop(1,'rgba(20,6,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,rail);
   x.fillStyle='rgba(255,220,160,.4)';x.fillRect(0,rail-4,W,1);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,rail-3,W,3);
   // wat er in de vrije ruimte ligt, hangt af van het scherm
-  const cu=box('cur'),mi=box('mix'),mk2=box('mark'),side=Math.min(bd.left,cu.left,mi.left), under=H-mi.bottom, wide=W>H&&H<=520;
+  const mi=toets('mix'),mk2=toets('mark'),side=Math.min(bd.left,cu.left,mi.left), under=H-mi.bottom, wide=W>H&&H<=520;
   if(side>270){
     const w=Math.min(330,side-70),y=rail+44,h=Math.min(420,H-y-150),l=(side-w)/2-4;
     telraam(x,l,y,w,h,7);
@@ -756,10 +870,21 @@ function puff(col){   // zacht wolkje, één keer getekend per kleur
   if(!PUFF[col]){const c=PUFF[col]=mk(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba('+col+',.9)');g.addColorStop(.5,'rgba('+col+',.4)');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
   return PUFF[col];
 }
+// het doek is maar zo groot als de effecten nodig hebben: een schermvullend doek elk beeld wissen is te zwaar voor een trage telefoon
+let fxX=0,fxY=0;
+function pasFx(){
+  let l=1e9,t=1e9,r=-1e9,b=-1e9;const W=innerWidth,H=innerHeight,D=DPR(),c=$('fx');
+  for(const p of parts){
+    const e=p.life-Math.max(0,p.t),g=p.g||0,m=p.txt?70:p.s*(1+(p.grow||0))*.75+2,x=p.x+p.vx*e,top=g&&p.vy<0?p.y-p.vy*p.vy/(2*g):p.y,y=p.y+p.vy*e+g*e*(e+.04)/2;
+    l=Math.min(l,p.x-m,x-m);r=Math.max(r,p.x+m,x+m);t=Math.min(t,top-m,y-m);b=Math.max(b,p.y+m,y+m);
+  }
+  l=Math.floor(Math.max(0,l));t=Math.floor(Math.max(0,t));r=Math.ceil(Math.min(W,r));b=Math.ceil(Math.min(H,b));
+  fxX=l;fxY=t;c.width=Math.max(1,r-l)*D;c.height=Math.max(1,b-t)*D;c.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(1,r-l)}px;height:${Math.max(1,b-t)}px`;
+}
 function addFx(list){
   if(RM.matches)return;
-  parts.push(...list);
-  if(!fxRaf){const c=$('fx'),D=DPR();c.width=innerWidth*D;c.height=innerHeight*D;fxLast=performance.now();fxRaf=requestAnimationFrame(fxStep);}
+  parts.push(...list);pasFx();
+  if(!fxRaf){fxLast=performance.now();fxRaf=requestAnimationFrame(fxStep);}
 }
 function fxStep(now){
   const c=$('fx'),x=c.getContext('2d'),D=DPR(),dt=Math.min(.04,(now-fxLast)/1000);fxLast=now;
@@ -769,7 +894,7 @@ function fxStep(now){
     p.t+=dt;if(p.t<0)continue;
     const k=clamp(p.t/p.life);p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=(p.va||0)*dt;
     if(p.floor&&p.y>p.floor&&p.vy>0){p.y=p.floor;p.vy*=-.42;p.vx*=.7;p.va*=.4;}
-    x.setTransform(D,0,0,D,p.x*D,p.y*D);x.rotate(p.a);x.globalAlpha=p.fade===0?Math.min(1,(1-k)*5):1-k*k;
+    x.setTransform(D,0,0,D,(p.x-fxX)*D,(p.y-fxY)*D);x.rotate(p.a);x.globalAlpha=p.fade===0?Math.min(1,(1-k)*5):1-k*k;
     if(p.img){const s=p.s*(1+(p.grow||0)*k);x.drawImage(p.img,-s/2,-s/2,s,s);if(p.num!==undefined){x.font=p.s*.49+'px Bungee, Impact, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=p.ink;x.fillText(p.num,0,-p.s*.01);}}
     else if(p.txt){x.font='26px Bungee, Impact, sans-serif';x.textAlign='center';x.lineWidth=6;x.lineJoin='round';x.strokeStyle='#2a1408';x.strokeText(p.txt,0,0);x.fillStyle='#ffe3a0';x.fillText(p.txt,0,0);}
     else{x.fillStyle=p.col;x.beginPath();x.moveTo(-p.s,-p.s*.6);x.lineTo(p.s*.7,-p.s);x.lineTo(p.s,p.s*.5);x.lineTo(-p.s*.4,p.s);x.fill();}
@@ -813,38 +938,30 @@ function tileRain(){
   addFx(out);
 }
 
-
-function start(){
-  $('start').hidden=true;$('over').hidden=true;state='play';newGame();beep(520,0.08);
-}
-$('go').addEventListener('click',start);
-$('again').addEventListener('click',start);
-$('restart').addEventListener('click',()=>{bewaarRecord();state='start';sel=-1;aim='';render();$('start').hidden=false;$('go').focus();});
-
 makeArt();
-setMode(mode);
-newGame();state='start';render();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawScene();drawPlate();});
-// ook als je midden in een potje stopt, telt je score voor het record
-const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(mode),score]);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{sceneNu='';drawScene();drawPlate();});
+return {maat:drawScene,raak:popTiles,mis:dust,knal:boom,leeg:tileRain};
+}
+
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js maak-de-som
+const plaat=naam=>(licht?'klassiek/':'')+naam;
 SITE_HELP([
   ['De bedoeling'],
-  ['cijfer','Jouw cijfer','Je krijgt telkens één cijfer. Dat leg je op een leeg vakje dat een tegel raakt. In totaal krijg je er 50.'],
-  ['som','Maak de som','Tel alle tegels rond het vakje op, ook de schuine. Eindigt de som op jouw cijfer, dan verdwijnen ze. Hier is het 3 + 7 + 3 = 1<b>3</b>, dus een <b>3</b> ruimt ze op.','breed'],
+  [plaat('cijfer'),'Jouw cijfer','Je krijgt telkens één cijfer. Dat leg je op een leeg vakje dat een tegel raakt. In totaal krijg je er 50.'],
+  [plaat('som'),'Maak de som','Tel alle tegels rond het vakje op, ook de schuine. Eindigt de som op jouw cijfer, dan verdwijnen ze. Hier is het 3 + 7 + 3 = 1<b>3</b>, dus een <b>3</b> ruimt ze op.','breed'],
   ['','Klopt het niet?','Dan blijft je cijfer gewoon liggen en wordt het veld voller.'],
   ['','Tikken en lang drukken','<b>Tik</b> op een vakje om te kijken. <b>Druk lang</b> om je cijfer te leggen.'],
   ['','Easy of Normaal','Bij Easy zie je de som staan. Bij Normaal reken je zelf.'],
   ['Punten'],
   ['','Hoe meer, hoe beter','De eerste tegel geeft 10 punten, de tweede 20, de derde 30, enzovoort. Is het veld leeg, dan krijg je 500 extra en 100 voor elk cijfer dat je nog had.'],
   ['Jokers, elk één keer'],
-  ['j-mix','Hussel','Gooit de tegels door elkaar.'],
-  ['j-bomb','Bom','Druk lang op een leeg vakje: alles eromheen verdwijnt.'],
-  ['j-weg','Weg','Jouw cijfer en alle tegels met datzelfde cijfer verdwijnen.'],
-  ['j-undo','Terug','Neemt je laatste zet terug.'],
-  ['j-hint','Hint','De goede vakjes knipperen even.'],
+  [plaat('j-mix'),'Hussel','Gooit de tegels door elkaar.'],
+  [plaat('j-bomb'),'Bom','Druk lang op een leeg vakje: alles eromheen verdwijnt.'],
+  [plaat('j-weg'),'Weg','Jouw cijfer en alle tegels met datzelfde cijfer verdwijnen.'],
+  [plaat('j-undo'),'Terug','Neemt je laatste zet terug.'],
+  [plaat('j-hint'),'Hint','De goede vakjes knipperen even.'],
   ['Handig'],
-  ['j-mark','Markeer','Zet een stip op vakjes die je wilt onthouden. Druk lang op de knop om alle stippen te wissen.'],
+  [plaat('j-mark'),'Markeer','Zet een stip op vakjes die je wilt onthouden. Druk lang op de knop om alle stippen te wissen.'],
   ['','Record wissen','Druk lang op het record.'],
 ]);
 </script>
