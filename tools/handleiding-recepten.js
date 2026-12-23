@@ -38,6 +38,8 @@ module.exports={
     await rond('winkel','#bar [data-winkel]',92,92,0,-2);
     await p.evaluate(()=>{B.parels=300;openWinkel('dieren');});await p.waitForTimeout(900);
     await rond('parels','#hebparel',72);
+    await teken('shiny',()=>{const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,216);q.addColorStop(0,'#2f86b4');q.addColorStop(1,'#0e3f74');g.fillStyle=q;g.fillRect(0,0,216,216);
+      for(const[s,x,y,m]of[[10,8,4,128],[3,82,88,126]])g.drawImage(DIEREN.vissen.shiny(m,s).rust[0],x,y);return c.toDataURL('image/webp',.85);});
     for(const[naam,k,maat]of[['kist',{soort:'verrassing',geeft:{parels:8}},178],['goud',{soort:'goud',geeft:{net:2,hussel:1,parels:50}},214],['diamant',{soort:'diamant',geeft:{net:2,veeg:2,hussel:2,parels:300},pot:'diamant'},264]]){
       await p.evaluate(k=>{$('winkel').hidden=true;$('over').hidden=false;$('overkop').style.visibility='hidden';kistDicht=k;toonKist();},k);await p.waitForTimeout(700);
       await p.evaluate(()=>openKist());await p.waitForTimeout(3000);await rond(naam,'#kist',maat,maat,0,-6);
