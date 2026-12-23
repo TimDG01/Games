@@ -110,6 +110,14 @@ Na elk nieuw 10e level staat er een kistje met een hulpje, en gemiddeld na 1 op 
 Mijlpalen vervangen dat kistje: elk 100e level een gouden kist (`GOUD`), elk 1000e een diamanten (`DIAMANT`) met een pot uit `UNIEK`. Zo'n pot staat als `uniek:<naam>` in
 `B.gekocht` en past bij elk dier. `B.mijl` houdt bij of iemand die al voorbij level 100 was, zijn eenmalige gouden kist al opende.
 
+## Beestenboel: vlot blijven
+
+De mooie lay-out tekent zware dingen maar één keer. Hou je daaraan als je er iets bij tekent:
+
+- Beeldjes van een dier ontstaan pas als ze nodig zijn (`uit`, `lui`). `vooruit()` tekent op rustige momenten de rest, en de dieren van het volgende level (`straks`), zodat een level zonder haperen begint.
+- Wat stilstaat (plank, kaartjes, rij) staat op een laag via `laag_()`. Hangt het uitzicht van iets nieuws af, zet dat dan in `sl`, anders blijft de oude tekening staan.
+- Een bel die helemaal achter de rij zit, wordt overgeslagen.
+
 ## Beestenboel: levels
 
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
