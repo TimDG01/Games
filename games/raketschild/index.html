@@ -152,7 +152,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.74"></script>
+<script src="../../version.js?v=13.75"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
@@ -710,7 +710,7 @@ function skyline(g,r,o){
 function buildArt(){
   X0=-fx/S;X1=(W-fx)/S;Y0=-fy/S;Y1=(H-fy)/S;K=dpr*S;
   const key=[W,H,dpr,fx,fy].join();if(key===artKey)return;artKey=key;
-  const fw=X1-X0,r=seeded(42);A={};
+  const fw=X1-X0,r=seeded(42);A={};bak=new Map();bewaard=0;
   // lucht: van bijna zwart naar de warme gloed boven een grote stad, met sterren en de maan
   A.bg=mk(fw,Y1-Y0,K,g=>{g.translate(-X0,-Y0);
     g.fillStyle=grad(g,0,Y0,0,GROUND,'#04070e','#071220','#0d2032','#1b3344','#4a4744','#8a5f3c');g.fillRect(X0,Y0,fw,Y1-Y0);
@@ -774,8 +774,25 @@ function buildArt(){
   hero();
 }
 // plaatje c met punt (ax,ay) op (x,y)
-const put=(c,x,y,ax,ay)=>g2.drawImage(c,x-ax,y-ay,c.w,c.h);
-const spot=(c,x,y,r)=>g2.drawImage(c,x-r,y-r,r*2,r*2);
+/* Op hele beeldpunten en op ware grootte plakken: een half beeldpunt verschoven of geschaald kost vele keren zoveel.
+   Daarom blijft elk plaatje per maat bewaard; maten lopen op met stapjes van 2 beeldpunten, bij grote gloed van 8. */
+let E=0,F=0,recht=true,bewaard=0,bak=new Map();   // E,F: verschuiving van het speelveld op dit moment; recht = niet gekanteld
+function opmaat(c,w,h){
+  let m=bak.get(c);if(!m)bak.set(c,m={});
+  const n=w+'x'+h;if(m[n])return m[n];
+  if((bewaard+=w*h)>6e6){bak=new Map();bak.set(c,m={});bewaard=w*h;}
+  const d=m[n]=document.createElement('canvas');d.width=w;d.height=h;d.getContext('2d').drawImage(c,0,0,w,h);return d;
+}
+function plak(c,x,y){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,Math.round(x*K+E),Math.round(y*K+F));ctx.setTransform(K,0,0,K,E,F);}
+function put(c,x,y,ax,ay){
+  if(g2!==ctx||!recht)g2.drawImage(c,x-ax,y-ay,c.w,c.h);
+  else plak(opmaat(c,Math.ceil(c.w*K),Math.ceil(c.h*K)),x-ax,y-ay);
+}
+function spot(c,x,y,r){
+  if(g2!==ctx||!recht){g2.drawImage(c,x-r,y-r,r*2,r*2);return;}
+  const v=r*2*K,st=v>160?8:2,n=Math.max(2,Math.round(v/st)*st);
+  plak(opmaat(c,n,n),x-n/2/K,y-n/2/K);
+}
 
 /* rookspoor van (sx,sy) naar (x,y): pluimpjes die op hun plek blijven hangen, uitdijen en vervagen */
 function trail(sx,sy,x,y,c,o){
@@ -793,8 +810,9 @@ function trail(sx,sy,x,y,c,o){
   g2.globalAlpha=1;
 }
 function flyer(c,x,y,vx,vy,L1,gl,r,t){
-  const a=Math.atan2(vy,vx);g2.save();g2.translate(x,y);g2.rotate(a);
-  g2.globalCompositeOperation='lighter';g2.globalAlpha=.8;spot(gl,-L1-1,0,r*(RM.matches?1:.9+.2*Math.sin(t/37+x)));g2.globalCompositeOperation='source-over';g2.globalAlpha=1;
+  const a=Math.atan2(vy,vx);
+  g2.globalCompositeOperation='lighter';g2.globalAlpha=.8;spot(gl,x-Math.cos(a)*(L1+1),y-Math.sin(a)*(L1+1),r*(RM.matches?1:.9+.2*Math.sin(t/37+x)));g2.globalCompositeOperation='source-over';g2.globalAlpha=1;
+  g2.save();g2.translate(x,y);g2.rotate(a);
   g2.drawImage(c,-L1+2,-c.h/2,c.w,c.h);g2.restore();
 }
 function fire2(b,x,y,r,t){
@@ -825,7 +843,7 @@ function drawBase(b,t){
   put(A.base,x,y,28,24);
   // de raketten die nog over zijn: twee rekken van vijf
   const c=bigBomb?A.stockBig:A.stock;
-  for(let n=0;n<b.ammo;n++)g2.drawImage(c,x-16.5+(n%5)*7.3,n<5?y-8.4:y-15.9,c.w,c.h);
+  for(let n=0;n<b.ammo;n++)put(c,x-16.5+(n%5)*7.3,n<5?y-8.4:y-15.9,0,0);
   g2.fillStyle=leeg?'#ff5a4a':'#7be08f';for(const s of [-1,1]){g2.beginPath();g2.arc(x+s*20.3,y-12,1.2,0,TAU);g2.fill();}
 }
 function label(s,x,y,font,col,o=3){g2.font=font;g2.textAlign='center';g2.textBaseline='middle';g2.lineJoin='round';g2.lineWidth=o;g2.strokeStyle='rgba(4,9,17,.85)';g2.strokeText(s,x,y);g2.fillStyle=col;g2.fillText(s,x,y);}
@@ -840,7 +858,7 @@ function ververs(t){
     V={n:0,af:d(),nieuw:d(),lucht:d(),lucht2:d()};}
   const q=RM.matches?0:t/1000,fw=X1-X0,E=dpr*fx,F=dpr*fy,scherm=Math.min(cv.height,Math.ceil((GROUND+8)*K+F));
   // [y0,y1] in beeldpunten: alleen dat stuk van de kade en de skyline
-  const kade=(g,y0,y1)=>{g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,y0,cv.width,y1-y0);g.clip();g.setTransform(K,0,0,K,E,F);g.drawImage(A.fg,X0,A.fgY,A.fg.width/K,A.fg.height/K);g.restore();};
+  const kade=(g,y0,y1)=>{g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(0,y0,cv.width,y1-y0);g.clip();g.drawImage(A.fg,Math.round(X0*K+E),Math.round(A.fgY*K+F));g.restore();};
   const wolken=([y,w,h,v,a])=>{const g=V.lucht2.g;g.setTransform(K,0,0,K,E,F);g.globalAlpha=a;const o=(q*v)%w;for(let x=X0-((X0+o)%w+w)%w;x<X1;x+=w)g.drawImage(CLOUD,1,0,512,170,x,y,w,h);g.globalAlpha=1;};
   const lucht=[()=>{const g=V.lucht2.g;g.setTransform(1,0,0,1,0,0);g.drawImage(A.bg,0,0);},
     ()=>wolken([Y0-20,760,-Y0+230,3.2,.62]),
@@ -874,8 +892,8 @@ function teken(t){
   duur+=(Math.min(200,t-vorige)-duur)*.05;vorige=t;
   if(!V||(!still&&(duur<30||++beeldNr%3===0)))ververs(t);
   const sh=still?0:shake*shake*3.5,sx=Math.sin(t/19)*sh*K,sy=Math.cos(t/23)*sh*K;
-  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(V.af,0,0);if(sh)ctx.drawImage(V.af,sx,sy);
-  ctx.setTransform(K,0,0,K,dpr*fx+sx,dpr*fy+sy);
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(V.af,0,0);if(sh)ctx.drawImage(V.af,Math.round(sx),Math.round(sy));
+  E=dpr*fx+sx;F=dpr*fy+sy;ctx.setTransform(K,0,0,K,E,F);
   // vuurlicht op de skyline, alleen waar het schijnt
   const lit=blasts.filter(b=>b.r>2);
   if(lit.length){
@@ -897,8 +915,8 @@ function teken(t){
   // grote koepel: vager naarmate hij treffers opvangt, flitst bij een treffer, getal bovenop
   if(dome>0){
     const f=Math.min(1,dome/DOME_HITS);
-    ctx.globalAlpha=domeHit>0?1:.45+.45*f+(still?0:.06*Math.sin(t/300));ctx.drawImage(A.dome,FW/2-DOME_RX-4,GROUND-DOME_RY-4,A.dome.w,A.dome.h);
-    if(domeHit>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=domeHit*2.5;ctx.drawImage(A.dome,FW/2-DOME_RX-4,GROUND-DOME_RY-4,A.dome.w,A.dome.h);ctx.globalCompositeOperation='source-over';}
+    ctx.globalAlpha=domeHit>0?1:.45+.45*f+(still?0:.06*Math.sin(t/300));put(A.dome,FW/2,GROUND,DOME_RX+4,DOME_RY+4);
+    if(domeHit>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=domeHit*2.5;put(A.dome,FW/2,GROUND,DOME_RX+4,DOME_RY+4);ctx.globalCompositeOperation='source-over';}
     ctx.globalAlpha=1;label(dome,FW/2,GROUND-DOME_RY-13,'400 15px Bungee, Impact, sans-serif','#8ff5e8');
   }
   // wegtrekkende rook
@@ -919,9 +937,9 @@ function teken(t){
   // bommenwerpers
   for(const p of planes){
     ctx.globalAlpha=clamp(Math.min(p.x+34,FW+34-p.x)/24,0,1);
-    ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.v),1);
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.sign(p.v),1);recht=false;
     ctx.globalCompositeOperation='lighter';spot(frozen?GLOW.koud:GLOW.vuur,-17,0,8);ctx.globalCompositeOperation='source-over';
-    ctx.drawImage(A.plane[+frozen],-20,-10,40,18);if(!frozen&&(still||t%900<450))spot(GLOW.rood,-14.5,-9,6);ctx.restore();ctx.globalAlpha=1;
+    ctx.drawImage(A.plane[+frozen],-20,-10,40,18);if(!frozen&&(still||t%900<450))spot(GLOW.rood,-14.5,-9,6);ctx.restore();recht=true;ctx.globalAlpha=1;
   }
   // eigen raketten, met een richtkruis op het doel
   for(const m of missiles){
@@ -940,7 +958,7 @@ function teken(t){
     ctx.globalAlpha=1;
   }
   // capsules schommelen aan hun parachute
-  for(const c of caps){ctx.save();ctx.translate(c.x,c.y);if(!still)ctx.rotate(Math.sin(c.sw*1.3)*.1);put(A.cap[c.type],0,0,20,36);ctx.restore();}
+  for(const c of caps){ctx.save();ctx.translate(c.x,c.y);recht=false;if(!still)ctx.rotate(Math.sin(c.sw*1.3)*.1);put(A.cap[c.type],0,0,20,36);ctx.restore();recht=true;}
   // vonken
   ctx.lineCap='round';ctx.lineWidth=1.7;
   for(const p of parts){ctx.globalAlpha=clamp(p.t*2,0,1);ctx.strokeStyle=p.col;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.045,p.y-p.vy*.045);ctx.stroke();}
@@ -970,7 +988,7 @@ function teken(t){
   const sl=slots();
   if(!sl.length)label('Bonussen komen hier',FW/2,SLOT_Y+SLOT_H/2,'400 12px Outfit, system-ui, sans-serif','#a9b8c6',0.01);
   for(const s of sl){
-    ctx.drawImage(A.key[s.k],s.x-2,SLOT_Y-2,SLOT_W+4,SLOT_H+6);
+    put(A.key[s.k],s.x,SLOT_Y,2,2);
     if(inv[s.k]>1){ctx.fillStyle='#0b0f1d';ctx.strokeStyle='#d9e2ea';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x+SLOT_W-5,SLOT_Y+5,8,0,TAU);ctx.fill();ctx.stroke();
       ctx.fillStyle='#f4f0e6';ctx.font='600 11px Outfit, system-ui, sans-serif';ctx.fillText(inv[s.k],s.x+SLOT_W-5,SLOT_Y+5.5);}
   }
