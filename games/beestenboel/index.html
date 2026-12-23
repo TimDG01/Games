@@ -263,7 +263,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.70"></script>
+<script src="../../version.js?v=13.71"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1732,15 +1732,16 @@ function nogTeDoen(m){ // een beeldje dat nog niet getekend is
   return null;
 }
 function volgendWerk(){
-  const w=S.T&&plaatjes.m&&nogTeDoen(plaatjes.m);if(w)return w;if(bonusNu&&S.state!=='play')return null;
+  const w=S.T&&plaatjes.m&&nogTeDoen(plaatjes.m);if(w)return w;if(bonusNu&&S.state!=='play')return winkelWerk();
+  if(S.state==='play'){const w=winkelWerk();if(w)return w;}   // het volgende level heeft dan nog tijd
   const st=!S.T&&B.stand&&B.stand.T?B.stand:null,n=st?st.n:S.T&&S.state==='play'&&S.n===B.level?S.n+1:B.level;
   if(!straks||straks.n!==n||straks.k!==plaatSleutel(straks.f,n))return()=>{const T=st?st.T:vers(n);zetAr(T);const f=dierMaat(T);straks={n,f,k:plaatSleutel(f,n),T:st?null:T,m:{},sp:{sl:spulSleutel(f)},nodig:[...T.bel,...T.wacht].reduce((u,b)=>{if(b.glans)u.glansbel=glansbel;if(b.tape)u.tape=tape;if(b.wil>=0)u.balbel=balbel;return u;},{bel:g=>zeepbel(g,false)})};if(plaatjes.k===straks.k)straks.m=plaatjes.m;};
   for(const s of soortenVan(n))if(!straks.m[s]){const q=straks;return()=>(q.m[s]=levelDier(plaatMaat(q.f),s,n)).rust[0];}
   for(const k in straks.nodig)if(!straks.sp[k]){const q=straks;return()=>q.sp[k]=vlak(Math.max(20,q.f*3*dpr),q.nodig[k]);}
-  return nogTeDoen(straks.m);
+  return winkelWerk()||nogTeDoen(straks.m);
 }
 function vooruit(t){
-  if(licht||t-werkT<Math.max(50,werkD*12)||vluchten.length||snipper.length||pofs.length||nacht||S.state==='play'&&(druk||stil<25||t-zet<600))return;
+  if(licht||t-werkT<Math.max(50,werkD*(S.state==='play'?6:3))||vluchten.length||snipper.length||pofs.length||nacht||S.state==='play'&&(druk||stil<25||t-zet<600))return;
   const w=volgendWerk();if(w){const a=nu(),c=w();if(c&&c.getContext)proefvel.getContext('2d').drawImage(c,0,0,1,1);werkD=nu()-a;}else werkD=100;werkT=t;
 }
 function plaatje(s){
@@ -2075,25 +2076,44 @@ $('koopnee').addEventListener('click',()=>{$('koop').hidden=true;});
 let tab='dieren';
 function openWinkel(t){pakketVan=null;tab=t||tab;$('winkel').hidden=false;toonWinkel();$('waren').scrollTop=0;$('winkel').focus({preventScroll:true});}
 const proefjes={};
-function proef(c,soort,id){
-  const g=c.getContext('2d');let p=proefjes[soort+id];
-  if(!p){p=proefjes[soort+id]=mk(330,213);const d=p.getContext('2d');d.save();d.beginPath();d.rect(0,0,330,213);d.clip();
-    const pl=soort==='plek'?id:DIEREN[id].plek;d.translate(0,soort==='plek'?-420*PLEKKEN[pl].blik:-207);PLEKKEN[pl].teken(d,330,420,rng(11));d.restore();
-    if(soort==='dier'){[0,4,1].forEach((s,i)=>{d.drawImage(DIEREN[id].teken(140,s,[{hoed:'kroon',k1:'#e8303a',nek:'strik',k2:'#2f7be8'},{hoed:'muts',k1:'#2f7be8',nek:'sjaal',k2:'#e8303a'},{hoed:'bloem',k1:'#ff6fb0'}][i]).rust[0],[-4,194,86][i],[34,34,66][i],140,140);});}
-  }
-  g.drawImage(p,0,0);
+/* Elk voorbeeld ontstaat in stapjes: proefStap en potStap geven het volgende stuk werk, of niets als het klaar is.
+   vooruit() doet dat op rustige momenten, zodat de winkel meteen met beelden opent; wat dan nog niet klaar is, komt er na het openen bij. */
+const PROEFPAK=[{hoed:'kroon',k1:'#e8303a',nek:'strik',k2:'#2f7be8'},{hoed:'muts',k1:'#2f7be8',nek:'sjaal',k2:'#e8303a'},{hoed:'bloem',k1:'#ff6fb0'}],proefDier={};
+function proefPlek(pl,y){const p=mk(330,213),d=p.getContext('2d');d.save();d.beginPath();d.rect(0,0,330,213);d.clip();d.translate(0,y);PLEKKEN[pl].teken(d,330,420,rng(11));d.restore();return p;}
+function proefStap(soort,id){
+  if(proefjes[soort+id])return null;
+  if(soort==='plek')return()=>proefjes[soort+id]=proefPlek(id,-420*PLEKKEN[id].blik);
+  const u=proefDier[id]||(proefDier[id]=[]),i=u.length;if(i<3)return()=>u[i]=DIEREN[id].teken(140,[0,4,1][i],PROEFPAK[i]).rust[0];
+  return()=>{const p=proefPlek(DIEREN[id].plek,-207),d=p.getContext('2d');u.forEach((im,i)=>d.drawImage(im,[-4,194,86][i],[34,34,66][i],140,140));delete proefDier[id];return proefjes[soort+id]=p;};
 }
-let potBlad=null;
-function potProef(c,d,k){ // een pot met drie dieren erin, op zijn eigen achtergrond
-  if(!potBlad){potBlad=new Image();potBlad.src='potten/winkel.webp?v=1344';}
-  potBlad.decode().then(()=>{if(!c.isConnected)return;
-    const g=c.getContext('2d'),id='pot'+d;let v=proefjes[id];
-    if(!v){v=proefjes[id]={pl:mk(330,213),im:DIEREN[d].teken(150,4,kostuum(d,4,3)).rust[0]};const e=v.pl.getContext('2d'),pl=DIEREN[d].plek;e.beginPath();e.rect(0,0,330,213);e.clip();e.translate(0,-207);PLEKKEN[pl].teken(e,330,420,rng(11));}
+function proef(c,soort,id){let w;while((w=proefStap(soort,id)))w();c.getContext('2d').drawImage(proefjes[soort+id],0,0);}
+let potBlad=null,potBladOk=false;
+function haalPotBlad(){ // de plaat met alle potten, helemaal uitgepakt
+  if(!potBlad){const im=potBlad=new Image();im.src='potten/winkel.webp?v=1344';im.ja=im.decode();im.ja.then(()=>{potBladOk=true;},()=>{if(potBlad===im)potBlad=null;});}
+  return potBlad.ja;
+}
+function potStap(d,k){ // een pot met drie dieren erin, op zijn eigen achtergrond
+  const id='pot'+d,v=proefjes[id];if(proefjes[id+'-'+k])return null;
+  if(!v)return()=>{const im=DIEREN[d].teken(150,4,kostuum(d,4,3)).rust[0];proefjes[id]={pl:proefPlek(DIEREN[d].plek,-207),im};return im;};
+  return()=>{const c=proefjes[id+'-'+k]=mk(330,213),g=c.getContext('2d');
     g.drawImage(v.pl,0,0);g.fillStyle='rgba(6,24,56,.35)';g.fillRect(0,0,330,213);g.save();g.translate(80,196);g.scale(170/330,170/330);hout(g,-.03*330,0,1.06*330,14,'#d99a5a',rng(5));g.restore();
     const P=POTTEN[k],bw=170,dik=bw*DIK[d];g.save();g.translate(165,196);
     if(!P){g.translate(-85,-.83*170);g.scale(170,170);komAchter(g,d);[[.3,.6],[.7,.62],[.5,.38]].forEach(([x,y])=>g.drawImage(v.im,x-.27,y-.27,.54,.54));komVoor(g,d);}
     else{const S=bw*P.schaal,n=Object.keys(POTTEN).indexOf(k)*2,laag=s=>g.drawImage(potBlad,(n+s)%12*180+.5,Math.floor((n+s)/12)*180+.5,179,179,-S/2,-S/2,S,S);g.translate(0,-S*P.voet);laag(0);P.vis.forEach(([x,y])=>g.drawImage(v.im,x/100*S-dik/2,y/100*S-dik/2,dik,dik));laag(1);}
-    g.restore();}).catch(()=>{potBlad=null;});
+    g.restore();return c;};
+}
+function potProef(c,d,k){
+  const klaar=()=>{let w;while((w=potStap(d,k)))w();c.getContext('2d').drawImage(proefjes['pot'+d+'-'+k],0,0);
+    if(d!==B.dier)delete proefjes['pot'+d+'-'+k];};   // enkel de potten van je eigen dier blijven bewaard, dat spaart geheugen
+  if(proefjes['pot'+d+'-'+k]||potBladOk)klaar();else haalPotBlad().then(()=>{if(c.isConnected)klaar();}).catch(()=>{});
+}
+/* het eerste voorbeeld voor de winkel dat nog niet klaar is */
+function winkelWerk(){
+  if(!potBladOk)haalPotBlad().catch(()=>{});
+  for(const k in DIEREN){const w=proefStap('dier',k);if(w)return w;}
+  if(potBladOk)for(const k of[...Object.keys(POTKEUS[B.dier]),...Object.keys(UNIEK)]){const w=potStap(B.dier,k);if(w)return w;}
+  for(const k in PLEKKEN){const w=proefStap('plek',k);if(w)return w;}
+  return null;
 }
 function pakketProef(c,k){ // enkele dieren uit het pakket naast elkaar, op hun eigen achtergrond
   const P=PAKKET[k],d=DIEREN[P.dier],g=c.getContext('2d');let p=proefjes['pakket'+k];
@@ -2127,7 +2147,7 @@ function toonWinkel(){
   if(tab==='hulp')for(const[k,u]of Object.entries(HULP))h+=`<div class="waar">${svg(u.svg)}<b>${u.naam}</b><p>${u.tekst}<br>Je hebt er ${B[k]}.</p><button data-hulpkoop="${k}" ${B.munten<u.prijs?'disabled':''}><i class="munt"></i>${u.prijs}</button></div>`;
   $('waren').innerHTML=h+'</div>';
   // de voorbeelden één voor één tekenen, zodat de winkel meteen opent
-  const potrij=[...$('waren').querySelectorAll('[data-pot]')];(function volg(){const c=potrij.shift();if(!c||!c.isConnected)return;potProef(c,...c.dataset.pot.split('-'));setTimeout(volg,0);})();
+  const potrij=[...$('waren').querySelectorAll('[data-pot]')];(function volg(){const c=potrij.shift();if(!c||!c.isConnected)return;potProef(c,...c.dataset.pot.split('-'));potrij[0]&&proefjes['pot'+potrij[0].dataset.pot]?volg():setTimeout(volg,0);})();
   [...$('waren').querySelectorAll('[data-pakket]')].forEach((c,i)=>setTimeout(()=>{if(c.isConnected)pakketProef(c,c.dataset.pakket);},i*30));
   const rij=[...$('waren').querySelectorAll('[data-proef]')];(function volg(){const c=rij.shift();if(!c||!c.isConnected)return;proef(c,...c.dataset.proef.split(':'));proefjes[rij[0]&&rij[0].dataset.proef.replace(':','')]?volg():setTimeout(volg,0);})();
 }

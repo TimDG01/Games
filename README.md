@@ -115,6 +115,7 @@ Mijlpalen vervangen dat kistje: elk 100e level een gouden kist (`GOUD`), elk 100
 De mooie lay-out tekent zware dingen maar één keer. Hou je daaraan als je er iets bij tekent:
 
 - Beeldjes van een dier ontstaan pas als ze nodig zijn (`uit`, `lui`). `vooruit()` tekent op rustige momenten de rest, en de dieren van het volgende level (`straks`), zodat een level zonder haperen begint.
+- Ook de voorbeelden in de winkel worden zo vooraf getekend (`winkelWerk`).
 - Wat stilstaat (plank, kaartjes, rij) staat op een laag via `laag_()`. Hangt het uitzicht van iets nieuws af, zet dat dan in `sl`, anders blijft de oude tekening staan.
 - Een bel die helemaal achter de rij zit, wordt overgeslagen.
 
