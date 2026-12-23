@@ -34,6 +34,8 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .cell:focus-visible{outline:3px solid var(--fg)}
 #next{font-family:var(--display);font-size:18px;border:0;padding:12px 18px;cursor:pointer;visibility:hidden}
 #next.show{visibility:visible}
+.plat .stage{gap:10px}
+.plat.zij #next{position:absolute;top:50%;left:calc(50% + var(--half) + 16px);right:calc(env(safe-area-inset-right,0px) + 16px);max-width:190px;margin:0 auto}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
@@ -161,7 +163,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.78"></script>
+<script src="../../version.js?v=13.79"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -229,8 +231,17 @@ function beep(f,d=0.09,type='triangle',v=0.12){
 function fit(){
   const availW=Math.min(innerWidth-24,520), availH=innerHeight-160-$('wrap').querySelector('.top').offsetHeight;
   const gap=N>5?5:N>3?6:8, st=document.documentElement.style;
-  const cell=Math.floor(Math.min((availW-gap*(N-1))/N,(availH-gap*(N-1))/N,140));
-  st.setProperty('--n',N);st.setProperty('--gap',gap+'px');st.setProperty('--cell',Math.max(32,cell)+'px');
+  let cell=Math.max(32,Math.floor(Math.min((availW-gap*(N-1))/N,(availH-gap*(N-1))/N,140)));
+  // liggende gsm: alles dichter op elkaar, en bij een groot veld staat de knop ernaast
+  const w=$('wrap'),plat=innerWidth>innerHeight&&innerHeight<=520,cs=getComputedStyle(w);let zij=false;
+  if(plat){
+    const vrij=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-w.querySelector('.top').offsetHeight-$('best').offsetHeight-8-24-10;
+    const past=h=>Math.floor((h-gap*(N-1))/N),onder=past(vrij-10-$('next').offsetHeight);
+    zij=onder<Math.min(cell,32);cell=Math.min(cell,zij?past(vrij):onder);
+    st.setProperty('--half',(N*(cell+gap)-gap)/2+'px');
+  }
+  w.classList.toggle('plat',plat);w.classList.toggle('zij',zij);
+  st.setProperty('--n',N);st.setProperty('--gap',gap+'px');st.setProperty('--cell',cell+'px');
   beeld.maat();
 }
 addEventListener('resize',fit);
@@ -464,7 +475,7 @@ function tekenWisser(){ // bordenwisser: houten greep op een laag vilt
   balk(g,0,0,w,18,false,.55);g.fillStyle='rgba(20,8,0,.3)';g.fillRect(10,8,58,2.5);g.fillStyle='rgba(255,225,180,.3)';g.fillRect(10,10.5,58,1);g.restore();
 }
 function tekenScene(){
-  const r=id=>$(id).getBoundingClientRect(),top=r('sx').top,next=r('next').bottom,ruim=W>=700;
+  const r=id=>$(id).getBoundingClientRect(),top=r('sx').top,next=Math.max(r('next').bottom,r('board').bottom),ruim=W>=700;
   const b=document.querySelector('.top').getBoundingClientRect(),los=W>=900,bw=los?Math.min(W-90,1060):W,f=los?22:ruim?14:8;
   const bx=(W-bw)/2,by=los?Math.max(0,b.top-34):0,ix=bx+f,ft=los?f:Math.max(7,b.top-5),iy=by+ft;
   const goot=Math.round(Math.max(next+8,Math.min(next+36,H-30),H-(los?66:58))),gh=Math.min(22,Math.max(9,H-goot)),iw=bw-2*f,ih=goot-iy;

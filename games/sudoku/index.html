@@ -174,7 +174,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .tools button i{font-style:normal;font-size:18px;line-height:1.1}
 /* liggende telefoon: het raster links over de volle hoogte, alles om te bedienen rechts */
 @media (orientation:landscape) and (max-height:520px){
-  #wrap{display:grid;grid-template:44px 24px 1fr auto auto/auto minmax(0,420px);justify-content:center;column-gap:24px;justify-items:center}
+  #wrap{display:grid;grid-template:44px 24px 1fr auto auto/auto minmax(0,420px);justify-content:center;column-gap:24px;justify-items:center;
+  padding-left:calc(env(safe-area-inset-left,0px) + 12px);padding-right:calc(env(safe-area-inset-right,0px) + 12px)}
   .stage{grid-area:1/1/-1/2;width:auto}
   .top{grid-area:1/2;width:100%}
   #best{grid-area:2/2}
@@ -237,7 +238,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.78"></script>
+<script src="../../version.js?v=13.79"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,.tools svg').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -324,11 +325,12 @@ for(let i=0;i<81;i++){
 const pad=$('pad'), padBtns=[];
 for(let d=1;d<=9;d++){const b=document.createElement('button');b.dataset.d=d;b.innerHTML=d+'<small></small>';pad.appendChild(b);padBtns.push(b);}
 
-const liggend=matchMedia('(orientation:landscape) and (max-height:520px)');
+// telkens opnieuw vragen: Safari geeft op een bewaard matchMedia-object tijdens 'resize' nog de vorige stand
+const liggend=()=>matchMedia('(orientation:landscape) and (max-height:520px)').matches;
 /* de maat van de vakjes volgt uit de ruimte die er is */
 let maat=0;
 function fit(){
-  const w=$('wrap'),lig=liggend.matches;
+  const w=$('wrap'),lig=liggend();
   const used=w.querySelector('.top').offsetHeight+$('best').offsetHeight+w.querySelector('.tools').offsetHeight+pad.offsetHeight+60;
   const size=lig?Math.floor(Math.min((innerHeight-34)/9,(innerWidth-390)/9,56)):Math.floor(Math.min((Math.min(innerWidth,520)-28)/9,(innerHeight-used)/9,56));
   maat=Math.max(26,size);document.documentElement.style.setProperty('--cell',maat+'px');
@@ -746,7 +748,7 @@ function bureau(g,W,H){
 const lijn=(g,x,y,b,d)=>{g.fillStyle=DRUK;g.fillRect(x,y,b,d);};
 let sceneNu='';
 function tekenScene(){
-  const vk=s=>document.querySelector(s).getBoundingClientRect(),W=innerWidth,H=innerHeight,s=DPR(),q=board.getBoundingClientRect(),lig=liggend.matches,sl=[W,H,s,q.left,q.top,q.width].join();
+  const vk=s=>document.querySelector(s).getBoundingClientRect(),W=innerWidth,H=innerHeight,s=DPR(),q=board.getBoundingClientRect(),lig=liggend(),sl=[W,H,s,q.left,q.top,q.width].join();
   if(sl===sceneNu)return;sceneNu=sl;
   const c=$('scene');c.width=W*s;c.height=H*s;const g=c.getContext('2d');g.scale(s,s);
   bureau(g,W,H);

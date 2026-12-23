@@ -32,6 +32,10 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .n6{color:#4fd1c5}
 .n7{color:#f4f0e6}
 .mode{margin-top:12px;display:flex;width:100%;max-width:320px}
+.zij .mode{position:absolute;top:calc(50% + 30px);left:calc(50% + var(--half) + 16px);right:calc(env(safe-area-inset-right,0px) + 12px);
+  width:auto;max-width:none;margin:0;transform:translateY(-50%);flex-direction:column;align-items:center}
+.zij .mode button{flex:none;width:100%;max-width:140px}
+.zij .mode button + button{margin-top:6px}
 .mode button{flex:1;font-family:var(--body);font-weight:600;font-size:16px;cursor:pointer}
 .home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
@@ -168,7 +172,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 
-<script src="../../version.js?v=13.78"></script>
+<script src="../../version.js?v=13.79"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -209,15 +213,21 @@ function dims(l){
   const L=LEVELS[l], wide=innerWidth>innerHeight;
   return wide?[L.rows,L.cols]:[L.cols,L.rows];
 }
-// hoe groot een vakje is bij zoveel kolommen en rijen
-function celmaat(cols,rows){
-  const top=$('wrap');
+// hoe groot een vakje is bij zoveel kolommen en rijen; ernaast: met Graven en Vlag naast het veld in plaats van eronder
+function pasmaat(cols,rows,ernaast){
+  const top=$('wrap'),st=getComputedStyle(top),knop=$('dig').offsetHeight;
+  const rand=parseFloat(st.paddingTop)+parseFloat(st.paddingBottom)-26;   // de veilige randen van het toestel
   const availW=Math.min(innerWidth-24,900), availH=innerHeight-top.querySelector('.top').offsetHeight-$('best').offsetHeight-
-    top.querySelector('.mode').offsetHeight-60;
-  return Math.max(18,Math.floor(Math.min((availW-4)/cols-2,(availH-4)/rows-2,46)));
+    knop-60-Math.max(0,rand-6)+(ernaast?knop+12:0);
+  return Math.floor(Math.min((availW-4)/cols-2,(availH-4)/rows-2,46));
 }
+// op een liggende gsm zouden de vakjes van een groot veld anders te klein worden, of onder de knoppen verdwijnen
+const naast=(cols,rows)=>innerWidth>innerHeight&&pasmaat(cols,rows,false)<18;
+const celmaat=(cols,rows)=>Math.max(18,pasmaat(cols,rows,naast(cols,rows)));
 function fit(){
+  const zij=naast(cols,rows);$('wrap').classList.toggle('zij',zij);
   cell=celmaat(cols,rows);document.documentElement.style.setProperty('--cell',cell+'px');
+  if(zij)document.documentElement.style.setProperty('--half',(cols*(cell+2)+2)/2+'px');
   board.style.gridTemplateColumns=`repeat(${cols},var(--cell))`;
   beeld.maat();
 }
@@ -512,7 +522,7 @@ function paintGround(){ // de weide achter alles, met gereedschap in de lege rui
   const above=b.top-EDGE-y0,below=y1-b.bottom-EDGE,side=b.left-EDGE;
   if(above>=66)lay(c,detector,w/2,y0+above/2,Math.min(1.25,above/82,w/330),-.05,R);
   if(below>=66)lay(c,spade,w/2,b.bottom+EDGE+below/2,Math.min(1.25,below/82,w/330),.06,R);
-  if(side>=95){const k=Math.min(1.35,side/110,(h-y0-20)/330),y=(y0+h)/2;lay(c,detector,side/2,y,k,-1.45,R);lay(c,spade,w-side/2,y,k,-1.68,R);}
+  if(side>=95){const k=Math.min(1.35,side/110,(h-y0-20)/330),y=(y0+h)/2;lay(c,detector,side/2,y,k,-1.45,R);if(!$('wrap').classList.contains('zij'))lay(c,spade,w-side/2,y,k,-1.68,R);}
 }
 
 /* ---------- het veld: vellen met aarde, losse graszoden, vlag, mijn en krater, per celmaat ---------- */
