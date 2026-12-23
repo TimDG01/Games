@@ -216,7 +216,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.23"></script>
+<script src="../../version.js?v=13.24"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1138,7 +1138,7 @@ function resume(o){
 }
 $('go').addEventListener('click',newGame);
 $('again').addEventListener('click',newGame);
-$('restart').addEventListener('click',newGame);
+$('restart').addEventListener('click',()=>{if(state==='play'&&moves&&!confirm('Nieuw spel beginnen? Je huidige spel gaat verloren.'))return;newGame();});
 $('cont').addEventListener('click',()=>{const o=load();o?resume(o):newGame();});
 $('change').addEventListener('click',()=>{$('over').hidden=true;$('cont').hidden=true;$('go').className='';$('start').hidden=false;$('go').focus();});
 
