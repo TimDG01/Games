@@ -5,32 +5,89 @@
 <title>Codekraker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
 <style>
 /* Layout: tellers bovenaan, de pogingen in het midden, kleuren en knoppen onderaan, panelen erover.
    Op een laag, liggend scherm staan de kleuren en knoppen rechts naast het veld.
-   Het scherm is de voorkant van een oude kluis: gehamerde lak (#scene) met daarin een stalen deur (#deur) waarin de gaten
-   zijn geboord. Alles wat stilstaat, wordt één keer op canvas getekend; pinnen en lampjes zijn kant-en-klare plaatjes (--p0, --lx ...). */
-:root{
-  --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
+   Eerst wat beide lay-outs delen, daarna elk apart. Moet ook op oudere browsers werken: geen inset, geen padding-inline */
+:root{--bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
   --body:'Outfit', system-ui, -apple-system, sans-serif;
   --peg:36px; --key:44px;
-  color-scheme:dark;
-}
+  color-scheme:dark;}
 *{box-sizing:border-box}
-html,body{background:#1a2322;color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+html,body{color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
+  padding:12px 12px 14px; /* voor browsers zonder max() */
   padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
 .top{width:100%;max-width:520px;height:44px;flex:none;display:grid;grid-template-columns:40px 1fr 1fr 40px 40px;align-items:center;gap:6px}
-.stat{text-align:center;line-height:1;height:44px;padding-top:5px;border-radius:5px;border:2px solid;border-color:#e2c57a #8a6a2c #6d5120 #c9a658;
-  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 32%,transparent 74%,rgba(0,0,0,.4)),#171511;box-shadow:inset 1px 2px 5px #000,1px 2px 4px rgba(0,0,0,.6)}
-.stat b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:#fbf0d2;font-variant-numeric:tabular-nums}
-.stat span{display:block;margin-top:1px;font-size:10px;font-weight:600;color:#dcc88f;letter-spacing:.14em;text-transform:uppercase}
-#scene{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#best{flex:none;margin-top:6px;font-size:13px;line-height:16px;color:#efe3c0;text-shadow:0 1px 2px #000;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+.stat{text-align:center;line-height:1}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{letter-spacing:.14em;text-transform:uppercase}
+#best{flex:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .main{flex:1;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.stage{flex:1;min-height:0;min-width:0;display:grid;place-items:center;position:relative}
+.stage{flex:1;min-height:0;min-width:0;display:grid;place-items:center}
+#board{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:calc(var(--peg) * .5 + 3px);border:0}
+.row.new .fb i{animation:pop .3s ease-out backwards}
+.row.new .fb i:nth-child(2){animation-delay:.07s}
+.row.new .fb i:nth-child(3){animation-delay:.14s}
+.row.new .fb i:nth-child(4){animation-delay:.21s}
+.row.new .fb i:nth-child(5){animation-delay:.28s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}}
+.slot{width:var(--peg);height:var(--peg);flex:none;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:inherit}
+.row.cur .slot{cursor:pointer}
+.peg{width:100%;height:100%;pointer-events:none}
+/* het antwoord: groen lampje = juiste kleur op de juiste plek, wit lampje = juiste kleur op een andere plek */
+.fb{display:grid;grid-template-columns:repeat(var(--fc),calc(var(--peg) * .36));gap:3px;margin-left:4px;flex:none}
+.fb i{width:calc(var(--peg) * .36);height:calc(var(--peg) * .36);border-radius:50%}
+.controls{flex:none;display:flex;flex-direction:column;gap:10px;align-items:center}
+#palette{display:flex;gap:6px;justify-content:center}
+.key{width:var(--key);height:var(--key);border-radius:50%;border:0;padding:0;background:none;cursor:pointer}
+.actions{display:flex;gap:8px;width:100%;max-width:340px}
+.actions button{font-family:var(--display);font-size:16px;border:0;border-radius:4px;padding:12px 10px;cursor:pointer}
+#del{flex:none}
+#check{flex:1}
+.actions button:disabled{cursor:default}
+.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;text-decoration:none;font-size:20px}
+.home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.restart{width:40px;height:40px;border-radius:4px;border:0;font-size:20px;cursor:pointer;padding:0}
+/* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
+.home{position:relative;z-index:5}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
+.overlay[hidden]{display:none}
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:340px;width:100%;text-align:center;
+  display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
+.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
+#code{display:flex;gap:6px;justify-content:center;--peg:34px}
+.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
+  padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
+.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.levels{display:flex;gap:6px}
+.levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
+.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
+#leveltext{font-size:14px}
+.panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
+.panel > button.link:active{transform:none}
+</style>
+<!-- alleen voor de mooie lay-out -->
+<style id="stijl-mooi">
+/* Het scherm is de voorkant van een oude kluis: gehamerde lak (#scene) met daarin een stalen deur (#deur) waarin de gaten
+   zijn geboord. Alles wat stilstaat, wordt één keer op canvas getekend; pinnen en lampjes zijn kant-en-klare plaatjes (--p0, --lx ...). */
+html,body{background:#1a2322}
+.stat{height:44px;padding-top:5px;border-radius:5px;border:2px solid;border-color:#e2c57a #8a6a2c #6d5120 #c9a658;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 32%,transparent 74%,rgba(0,0,0,.4)),#171511;box-shadow:inset 1px 2px 5px #000,1px 2px 4px rgba(0,0,0,.6)}
+.stat b{font-size:20px;color:#fbf0d2}
+.stat span{display:block;margin-top:1px;font-size:10px;font-weight:600;color:#dcc88f}
+#scene{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#best{margin-top:6px;line-height:16px;color:#efe3c0;text-shadow:0 1px 2px #000}
+.stage{position:relative}
 /* de deur draait bij winst open om de scharnieren links; --dw en --dx zijn de breedte en de linkerkant ten opzichte van het bord */
 #deur{position:relative;transform-origin:var(--dx,0) 50%;transition:transform .3s ease-out}
 #deurvlak,#binnen,#gloed,.draai,.grendel{position:absolute;pointer-events:none}
@@ -49,78 +106,36 @@ html,body{background:#1a2322;color:var(--fg);margin:0;overflow:hidden;font-famil
 /* niet gekraakt: de deur blijft op slot en er flitst even een alarmlicht */
 .fout #deur{animation:rammel .42s}
 @keyframes rammel{15%,55%{transform:translateX(-4px)}35%,75%{transform:translateX(4px)}90%{transform:translateX(-1px)}}
-#alarm{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(225,30,20,.6))}
+#alarm{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(225,30,20,.6))}
 .fout #alarm{animation:alarm .7s}
 @keyframes alarm{20%,65%{opacity:1}42%{opacity:.15}}
-#board{position:relative;display:flex;flex-direction:column;gap:4px}
-.row{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:calc(var(--peg) * .5 + 3px);border:0}
+#board{position:relative}
 .row.cur{background:linear-gradient(100deg,rgba(255,205,110,.36),rgba(255,176,60,.14));box-shadow:0 0 0 2px #f3cf7c inset,0 0 0 3px rgba(40,24,4,.8),1px 3px 6px 2px rgba(0,0,0,.4)}
-.row.new .fb i{animation:pop .3s ease-out backwards}
-.row.new .fb i:nth-child(2){animation-delay:.07s}.row.new .fb i:nth-child(3){animation-delay:.14s}
-.row.new .fb i:nth-child(4){animation-delay:.21s}.row.new .fb i:nth-child(5){animation-delay:.28s}
-@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}}
-.slot{width:var(--peg);height:var(--peg);flex:none;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center;color:inherit}
-.row.cur .slot{cursor:pointer}
+.slot{background:none}
 .row.cur .slot.sel{box-shadow:0 0 0 2px #22160a,0 0 0 4px var(--accent),inset 0 0 calc(var(--peg) * .3) rgba(255,179,71,.75)}
 /* het plaatje van een pin is ruimer dan de pin zelf, zodat de slagschaduw erop past (zie pin()) */
-.peg{width:100%;height:100%;position:relative;display:block;pointer-events:none}
+.peg{position:relative;display:block}
 .peg::before{content:'';position:absolute;inset:-14%;background:var(--p) center/100% 100% no-repeat}
 .slot.vers .peg{animation:indrukken .2s cubic-bezier(.4,0,.6,1)}
 @keyframes indrukken{0%{transform:translate(-3%,-16%) scale(1.32);opacity:.5}62%{transform:scale(.93)}82%{transform:scale(1.03)}}
-/* het antwoord: groen lampje = juiste kleur op de juiste plek, wit lampje = juiste kleur op een andere plek */
-.fb{display:grid;grid-template-columns:repeat(var(--fc),calc(var(--peg) * .36));gap:3px;margin-left:4px;flex:none}
-.fb i{width:calc(var(--peg) * .36);height:calc(var(--peg) * .36);border-radius:50%;position:relative}
+.fb i{position:relative}
 .fb i.x::before,.fb i.o::before{content:'';position:absolute;inset:-60%;background:var(--lx) center/100% 100% no-repeat}
 .fb i.o::before{background-image:var(--lo)}
-.controls{flex:none;display:flex;flex-direction:column;gap:10px;align-items:center}
-#palette{display:flex;gap:6px;justify-content:center}
 .key .peg{transition:transform .12s}
-.key{width:var(--key);height:var(--key);border-radius:50%;border:0;padding:0;background:none;cursor:pointer}
 .key:active .peg{transform:translate(1%,3%) scale(.9)}
-.actions{display:flex;gap:8px;width:100%;max-width:340px}
-.actions button{font-family:var(--display);font-size:16px;border:0;border-radius:4px;padding:12px 10px;cursor:pointer}
 /* stalen en messing drukknoppen */
 .home,.top .sndbtn,.restart,#del{color:var(--fg);text-shadow:0 1px 2px #000;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 45%,rgba(0,0,0,.25)),
   repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),#474e50;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -2px 0 rgba(0,0,0,.45),0 0 0 1px #0c1110,2px 4px 5px rgba(0,0,0,.55)}
-#del{flex:none}
-#check{flex:1;color:#241500;text-shadow:0 1px 0 rgba(255,246,205,.55);
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(90,55,0,.06) 1px 2px,transparent 2px 3px),linear-gradient(112deg,#dcb24f,#ffe49a 28%,#e0b250 55%,#f3cf7a 76%,#c2913a);
-  box-shadow:inset 1px 1px 0 #fff3c4,inset -1px -2px 0 rgba(90,55,0,.6),0 0 0 1px #1c1204,2px 4px 5px rgba(0,0,0,.55)}
+#check{color:#241500;text-shadow:0 1px 0 rgba(255,246,205,.55);background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(90,55,0,.06) 1px 2px,transparent 2px 3px),linear-gradient(112deg,#dcb24f,#ffe49a 28%,#e0b250 55%,#f3cf7a 76%,#c2913a);box-shadow:inset 1px 1px 0 #fff3c4,inset -1px -2px 0 rgba(90,55,0,.6),0 0 0 1px #1c1204,2px 4px 5px rgba(0,0,0,.55)}
 .actions button:active:not(:disabled){transform:translate(1px,2px);box-shadow:inset 1px 2px 3px rgba(0,0,0,.45),0 0 0 1px #0c1110}
-.actions button:disabled{cursor:default}
 #del:disabled{color:#b4bab8;background-color:#363c3d}
 #check:disabled{color:#d8c89c;text-shadow:0 1px 1px #000;background:linear-gradient(112deg,#4f4223,#655532 28%,#4b3e20 60%,#42361b);
   box-shadow:inset 1px 1px 0 rgba(255,235,170,.3),inset -1px -2px 0 rgba(0,0,0,.4),0 0 0 1px #14100a,1px 2px 3px rgba(0,0,0,.5)}
-.home{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;text-decoration:none;font-size:20px}
-.home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.restart{width:40px;height:40px;border-radius:4px;border:0;font-size:20px;cursor:pointer;padding:0}
-/* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
-.home{position:relative;z-index:5}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
-.overlay[hidden]{display:none}
-.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:340px;width:100%;text-align:center;
-  display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
-.panel h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
-.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
 .hero{display:block;width:240px;height:92px;max-width:100%;margin:-6px auto -4px}
-.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
-.big{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
-#code{display:flex;gap:6px;justify-content:center;--peg:34px}
 #code{align-self:center;padding:8px 14px;border-radius:30px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(115deg,#a5abad,#7d8385 40%,#8f9597 60%,#5d6264);
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(0,0,0,.5),2px 4px 6px rgba(0,0,0,.5)}
 #code .slot{background:radial-gradient(circle at 42% 38%,#0c0e0f 55%,#33383a)}
-.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
-  padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
-.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
-button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.levels{display:flex;gap:6px}
-.levels button{flex:1;font-family:var(--display);font-size:13px;padding:10px 2px;color:var(--fg);background:transparent;border:2px solid #2f3860;border-radius:4px;cursor:pointer}
-.levels button[aria-pressed="true"]{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
-#leveltext{font-size:14px}
-.panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
-.panel > button.link:active{transform:none}
-
 /* laag scherm (telefoon op zijn kant): kleuren en knoppen naast het veld, en compactere panelen */
 @media (orientation:landscape) and (max-height:520px){
   #best{display:none}
@@ -145,15 +160,62 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .panel > button{padding:11px 18px}
   .big{font-size:44px}
 }
-@media (max-height:560px) and (orientation:portrait){
-  .hero{display:none}
-}
+@media (max-height:560px) and (orientation:portrait){  .hero{display:none}}
 @media (prefers-reduced-motion:reduce){
   #deur,.draai,.grendel{transition:none!important}
   .row.new .fb i,.slot.vers .peg,.open #gloed,.fout #deur,.fout #alarm{animation:none!important}
   .open #gloed{opacity:.35}
 }
 </style>
+<!-- alleen voor de klassieke lay-out: vlakke kleuren, niets op canvas -->
+<style id="stijl-licht">
+html,body{background:var(--bg)}
+.stat b{font-size:26px}
+.stat span{font-size:11px;color:var(--muted)}
+#best{margin-top:8px;color:var(--muted)}
+.row.cur{background:var(--panel);box-shadow:0 0 0 2px #2f3860 inset}
+.slot{background:#232b4a;box-shadow:inset 0 2px 0 #171d36}
+.row.cur .slot{background:#2f3860}
+.row.cur .slot.sel{box-shadow:0 0 0 2px var(--accent)}
+.peg{border-radius:50%;background:var(--c);box-shadow:inset 0 calc(var(--peg) * -.09) 0 rgba(11,15,29,.25), inset 0 2px 0 rgba(255,255,255,.3);display:grid;place-items:center}
+.fb i{background:#232b4a}
+.key .peg{--peg:var(--key)}
+#del{color:var(--fg);background:#2a3358;box-shadow:0 4px 0 #1a2140}
+#check{color:var(--bg-deep);background:var(--accent);box-shadow:0 4px 0 #b86e14}
+.home{background:rgba(29,36,64,.7);color:var(--fg)}
+.restart{background:rgba(29,36,64,.7);color:var(--fg)}
+#code .slot{background:none;box-shadow:none}
+/* laag scherm (telefoon op zijn kant): kleuren en knoppen naast het veld, en compactere panelen */
+@media (orientation:landscape) and (max-height:520px){
+  #best{display:none}
+  .main{flex-direction:row;max-width:none;align-items:stretch;gap:16px;margin-top:6px}
+  .controls{width:212px;justify-content:center}
+  #palette{flex-wrap:wrap}
+  .actions{flex-direction:column}
+  .panel{padding:14px 18px;gap:8px;max-width:440px}
+  .panel h1{font-size:24px}
+  .panel p{font-size:14px;line-height:1.3}
+  .intro,#start .ver{display:none}
+  .levels button{padding:7px 2px}
+  #leveltext{font-size:13px}
+  .big{font-size:36px}
+  .panel > button{padding:10px 18px;font-size:18px}
+}
+.peg svg{display:block;width:62%;height:62%;fill:rgba(11,15,29,.38)}
+.fb i.x{background:#7bd88f}
+.fb i.o{background:var(--fg)}
+.key:active{transform:scale(.92)}
+.actions button:active{transform:translateY(3px);box-shadow:0 1px 0 #1a2140}
+#check:active{box-shadow:0 1px 0 #b86e14}
+.actions button:disabled{opacity:.4;transform:none}
+@media (max-height:620px) and (orientation:portrait){
+  .panel{padding:18px 18px;gap:10px}
+  .panel p{font-size:14px;line-height:1.35}
+  .big{font-size:44px}
+}
+#scene,#binnen,#gloed,#deurvlak,.draai,#alarm,.hero{display:none}
+</style>
+<script>(function(s){s.parentNode.removeChild(s);})(document.getElementById(licht?'stijl-mooi':'stijl-licht'));</script>
 </head><body>
 
 <div id="wrap">
@@ -219,7 +281,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.58"></script>
+<script src="../../version.js?v=13.59"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -233,20 +295,20 @@ const LEVELS={
 };
 /* elke kleur heeft ook een eigen vorm, zodat je ze zonder kleur uit elkaar houdt */
 const COLORS=[
-  {c:'#e8433c',name:'rood',  d:'M5 2.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z'},
-  {c:'#3d8ff0',name:'blauw', d:'M5 2 8.3 7.6H1.7z'},
-  {c:'#3fb653',name:'groen', d:'M2.7 2.7h4.6v4.6H2.7z'},
-  {c:'#ffd83a',name:'geel',  d:'M5 1.6l1 2.2 2.4.3-1.8 1.6.5 2.4L5 6.9 2.9 8.1l.5-2.4-1.8-1.6L4 3.8z'},
-  {c:'#9c62ea',name:'paars', d:'M5 1.7 8.3 5 5 8.3 1.7 5z'},
-  {c:'#ff8a26',name:'oranje',d:'M4 2h2v2h2v2H6v2H4V6H2V4h2z'},
-  {c:'#25c4bd',name:'turkoois',d:'M5 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM5 3.7a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 1 1 0-2.6z'},
-  {c:'#f58cc8',name:'roze',  d:'M1.8 3.9h6.4v2.2H1.8z'},
+  {c:'#e8433c',licht:'#ff7a7a',name:'rood',  d:'M5 2.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z'},
+  {c:'#3d8ff0',licht:'#6cb6ff',name:'blauw', d:'M5 2 8.3 7.6H1.7z'},
+  {c:'#3fb653',licht:'#7bd88f',name:'groen', d:'M2.7 2.7h4.6v4.6H2.7z'},
+  {c:'#ffd83a',licht:'#ffe066',name:'geel',  d:'M5 1.6l1 2.2 2.4.3-1.8 1.6.5 2.4L5 6.9 2.9 8.1l.5-2.4-1.8-1.6L4 3.8z'},
+  {c:'#9c62ea',licht:'#b48cff',name:'paars', d:'M5 1.7 8.3 5 5 8.3 1.7 5z'},
+  {c:'#ff8a26',licht:'#ff9a52',name:'oranje',d:'M4 2h2v2h2v2H6v2H4V6H2V4h2z'},
+  {c:'#25c4bd',licht:'#4fd1c5',name:'turkoois',d:'M5 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM5 3.7a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 1 1 0-2.6z'},
+  {c:'#f58cc8',licht:'#e58fd0',name:'roze',  d:'M1.8 3.9h6.4v2.2H1.8z'},
 ];
-const pegHTML=k=>`<span class="peg" style="--p:var(--p${k})"></span>`;
+if(licht)for(const k of COLORS)k.c=k.licht;
 const bestKey=l=>'codekraker-record-'+l+(dup?'-dubbel':'');
 
 let level='normaal',dup=false; try{const l=localStorage.getItem('codekraker-level');if(LEVELS[l])level=l;dup=localStorage.getItem('codekraker-dubbel')==='1'}catch(e){}
-let L,code,rows,cur,sel,state='start',t0=0,elapsed=0,timer=null,overTimer=null,best=0,fresh=-1,vers=-1;
+let L,code,rows,cur,sel,state='start',t0=0,elapsed=0,timer=null,overTimer=null,best=0,fresh=-1,vers=-1,rijen=[];
 
 function readBest(l){try{return +localStorage.getItem(bestKey(l))||0}catch(e){return 0}}
 const tries=n=>n===1?'1 poging':n+' pogingen';
@@ -302,29 +364,32 @@ function fit(){
   root.setProperty('--peg',peg+'px');
   const pal=$('palette'), perRow=pal.clientWidth<300&&getComputedStyle(pal).flexWrap==='wrap'?4:L.colors;
   root.setProperty('--key',Math.max(26,Math.min(46,Math.floor((pal.parentNode.clientWidth-(perRow-1)*6)/perRow)))+'px');
-  teken();
+  beeld.maat();
 }
 addEventListener('resize',()=>{if(L)fit()});
 
 function render(){
-  const fc=Math.ceil(L.n/2);
-  let h='';
+  const fc=Math.ceil(L.n/2), nieuw=[];
   for(let r=0;r<L.tries;r++){
     const done=rows[r], isCur=r===rows.length&&(state==='ready'||state==='play');
     const g=done?done.g:isCur?cur:Array(L.n).fill(null);
-    let label='Poging '+(r+1);
+    let h='', label='Poging '+(r+1);
     if(done)label+=': '+done.g.map(k=>COLORS[k].name).join(', ')+'. '+done.x+' op de juiste plek, '+done.o+' op een andere plek';
     h+=`<div class="row${isCur?' cur':''}${r===fresh?' new':''}" aria-label="${label}">`;
     g.forEach((k,i)=>{
-      const inner=k==null?'':pegHTML(k);
+      const inner=k==null?'':beeld.pin(k);
       h+=isCur?`<button class="slot${i===sel?' sel':''}${i===vers?' vers':''}" data-i="${i}" aria-label="Plek ${i+1}${k==null?', leeg':': '+COLORS[k].name}">${inner}</button>`
               :`<span class="slot">${inner}</span>`;
     });
     h+=`<span class="fb" style="--fc:${fc}">`;
     for(let i=0;i<L.n;i++)h+=`<i class="${done?(i<done.x?'x':i<done.x+done.o?'o':''):''}"></i>`;
-    h+='</span></div>';
+    nieuw.push(h+'</span></div>');
   }
-  $('board').innerHTML=h;vers=-1;
+  // alleen de rijen die veranderd zijn, krijgen een nieuw element
+  const b=$('board');
+  if(b.children.length!==nieuw.length)b.innerHTML=nieuw.join('');
+  else nieuw.forEach((h,r)=>{if(h!==rijen[r]){const d=document.createElement('div');d.innerHTML=h;b.replaceChild(d.firstChild,b.children[r]);}});
+  rijen=nieuw;vers=-1;
   $('turn').textContent=Math.min(rows.length+1,L.tries)+'/'+L.tries;
   $('check').disabled=!(state==='ready'||state==='play')||cur.includes(null);
   $('del').disabled=!(state==='ready'||state==='play')||cur.every(k=>k==null);
@@ -334,8 +399,8 @@ function reset(){
   clearInterval(timer);clearTimeout(overTimer);timer=null;
   L=LEVELS[level];code=makeCode();rows=[];cur=Array(L.n).fill(null);sel=0;elapsed=0;state='ready';fresh=-1;
   $('time').textContent=0;
-  $('palette').innerHTML=[...Array(L.colors).keys()].map(k=>`<button class="key" data-k="${k}" aria-label="${COLORS[k].name}">${pegHTML(k)}</button>`).join('');
-  $('stage').classList.remove('open');$('wrap').classList.remove('fout');draai();
+  $('palette').innerHTML=[...Array(L.colors).keys()].map(k=>`<button class="key" data-k="${k}" aria-label="${COLORS[k].name}">${beeld.pin(k)}</button>`).join('');
+  beeld.nieuw();
   render();fit();
 }
 
@@ -367,7 +432,7 @@ function check(){
   if(!playing()||cur.includes(null))return;
   const s=score(cur,code);
   rows.push({g:cur.slice(),x:s.x,o:s.o});fresh=rows.length-1;
-  cur=Array(L.n).fill(null);sel=0;draai();
+  cur=Array(L.n).fill(null);sel=0;beeld.poging();
   if(s.x===L.n)return finish(true);
   if(rows.length===L.tries)return finish(false);
   beep(300,0.07,'square',0.06);
@@ -383,12 +448,12 @@ function finish(won){
   if(won)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,0.12),200+k*110));
   else [330,262,196].forEach((f,k)=>setTimeout(()=>beep(f,0.18,'sawtooth',0.07),200+k*160));
   $('overtitle').textContent=won?'Code gekraakt!':'Niet gekraakt';
-  $('code').innerHTML=code.map(k=>`<span class="slot">${pegHTML(k)}</span>`).join('');
+  $('code').innerHTML=code.map(k=>`<span class="slot">${beeld.pin(k)}</span>`).join('');
   $('code').setAttribute('aria-label','De code: '+code.map(k=>COLORS[k].name).join(', '));
   $('final').hidden=!won;$('final').textContent=n;
   $('overmsg').textContent=won?(n===1?'poging':'pogingen')+' · '+elapsed+' s'+(rec?' · nieuw record!':''):'Dit was de code. Probeer het nog eens!';
-  won?kluisOpen():$('wrap').classList.add('fout');
-  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},won?(kalm.matches?900:1750):700);
+  const wacht=won?beeld.wint():beeld.mis();
+  overTimer=setTimeout(()=>{$('over').hidden=false;$('again').focus();},wacht);
 }
 
 $('board').addEventListener('click',e=>{const s=e.target.closest('button.slot');if(s)tapSlot(+s.dataset.i);});
@@ -410,7 +475,24 @@ $('again').addEventListener('click',start);
 $('restart').addEventListener('click',()=>{$('over').hidden=true;reset();});
 $('change').addEventListener('click',()=>{$('over').hidden=true;$('start').hidden=false;$('go').focus();});
 
-/* ---------- uiterlijk: alles wordt met code getekend, het licht komt van linksboven ---------- */
+/* ---------- het beeld ----------
+   De regels zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Het spel kent enkel dit:
+   pin(k)     html van een pin met kleur k
+   maat()     de maat van het bord is bekend of veranderd
+   nieuw()    een nieuw spel begint
+   poging()   er is een poging gecontroleerd (rows is al bijgewerkt)
+   wint(), mis()  het spel is gedaan; geeft terug na hoeveel ms het eindscherm mag komen */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+function lichtBeeld(){ // pinnen en lampjes zijn gewone elementen met een vlakke kleur
+  return {
+    pin:k=>`<span class="peg" style="--c:${COLORS[k].c}"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="${COLORS[k].d}"/></svg></span>`,
+    maat(){},nieuw(){},poging(){},wint:()=>900,mis:()=>700,
+  };
+}
+
+function mooiBeeld(){
+/* ---------- alles wordt met code getekend, het licht komt van linksboven ---------- */
 const kalm=matchMedia('(prefers-reduced-motion:reduce)');
 const TAU=Math.PI*2, dpr=()=>Math.min(2,window.devicePixelRatio||1);
 /* vaste reeks toevalsgetallen, zodat krassen en vlekken bij elke tekening op dezelfde plek zitten */
@@ -618,8 +700,8 @@ function tekenKast(){
   if(W>620&&H>=520)bies(12,86,W-24,H-98,10,1.4);
 }
 
-/* wat er in de kluis ligt; wordt pas getekend als de deur voor het eerst opengaat */
-let binnenKlaar=false;
+/* wat er in de kluis ligt; wordt op een rustig moment getekend, zodat de deur vlot opengaat */
+let binnenKlaar=false,binnenTimer=0;
 function staaf(g,x,y,b){ // goudstaaf met de voorkant naar ons toe; x,y = linksonder
   const h=b*.34,i=b*.1,d=b*.16;
   g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+3,y-1,b+3,3);
@@ -632,10 +714,11 @@ function munten(g,x,y,r,n){
     g.beginPath();g.ellipse(q,v,r,r*.36,0,0,TAU);g.fillStyle=verloop(g,q-r,0,q+r,0,'#a86f12','#ffdf78','#b57a17','#7d4f0a');g.fill();
     g.beginPath();g.ellipse(q,v-r*.24,r,r*.36,0,0,TAU);g.fillStyle=verloop(g,q-r,v,q+r,v,'#fff0ad','#f0bf45','#d39a28');g.fill();g.strokeStyle='rgba(110,66,4,.55)';g.lineWidth=.7;g.stroke();}
 }
+function toonBinnen(){tekenBinnen();$('binnen').hidden=$('gloed').hidden=false;}
 function tekenBinnen(){
-  if(binnenKlaar)return; binnenKlaar=true;
+  clearTimeout(binnenTimer);if(binnenKlaar)return; binnenKlaar=true;
   const {dw,dh,x,y}=geo,st=$('stage').getBoundingClientRect(),w=dw-2,h=dh-2,g=doek($('binnen'),w,h);
-  for(const id of['binnen','gloed']){const c=$(id);c.hidden=false;c.style.left=x+1-st.left+'px';c.style.top=y+1-st.top+'px';}
+  for(const id of['binnen','gloed']){const c=$(id);c.style.left=x+1-st.left+'px';c.style.top=y+1-st.top+'px';}
   $('gloed').style.width=w+'px';$('gloed').style.height=h+'px';
   const d=Math.min(34,w*.09);
   g.fillStyle='#17120b';g.fillRect(0,0,w,h);
@@ -671,7 +754,7 @@ function draai(){
   $('schijf').style.transform=`rotate(${n*(n%2?-58:43)}deg)`;$('wiel').style.transform='';
 }
 function kluisOpen(){
-  tekenBinnen();$('stage').classList.add('open');$('wiel').style.transform='rotate(200deg)';
+  toonBinnen();$('stage').classList.add('open');$('wiel').style.transform='rotate(200deg)';
   if(kalm.matches)return;
   const st=$('stage').getBoundingClientRect();
   for(let i=0;i<16;i++){ // goudstof
@@ -710,20 +793,30 @@ function teken(){
   $('deur').style.setProperty('--dx',-kant+'px');st.style.perspective=Math.max(1300,dw*2.6)+'px';
   tekenDeur();tekenKast();
   binnenKlaar=false;$('binnen').hidden=$('gloed').hidden=true;
-  if(st.classList.contains('open'))tekenBinnen();
+  clearTimeout(binnenTimer);
+  if(st.classList.contains('open'))toonBinnen();else binnenTimer=setTimeout(tekenBinnen,700);
 }
 texturen();plaatjes();tekenHero();
 // de gegraveerde cijfers nog eens tekenen zodra het lettertype er is
 try{Promise.all([document.fonts.load('14px Bungee'),document.fonts.load('600 14px Outfit')]).then(()=>{sleutel='';fit();tekenHero();}).catch(()=>{});}catch(e){}
+return {
+  pin:k=>`<span class="peg" style="--p:var(--p${k})"></span>`,
+  maat:teken,poging:draai,
+  nieuw(){$('stage').classList.remove('open');$('wrap').classList.remove('fout');draai();},
+  wint(){kluisOpen();return kalm.matches?900:1750;},
+  mis(){$('wrap').classList.add('fout');return 700;},
+};
+}
 
 setLevel(level);reset();
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js codekraker
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js codekraker, en met --klassiek voor licht
+const plaat=naam=>(licht?'klassiek/':'')+naam;
 SITE_HELP([
   ['De bedoeling'],
-  ['kleuren','Kies je kleuren','De computer verstopt een kleurcode. Tik op kleuren om een rij te vullen. Elke kleur heeft ook haar eigen vorm, zodat je ze goed uit elkaar houdt.','breed'],
-  ['controleer','Controleer','Is je rij vol, tik dan hier. Je ziet meteen hoe goed ze was. Fout gelegd? Tik op een vakje om het leeg te maken.','breed'],
+  [plaat('kleuren'),'Kies je kleuren','De computer verstopt een kleurcode. Tik op kleuren om een rij te vullen. Elke kleur heeft ook haar eigen vorm, zodat je ze goed uit elkaar houdt.','breed'],
+  [plaat('controleer'),'Controleer','Is je rij vol, tik dan hier. Je ziet meteen hoe goed ze was. Fout gelegd? Tik op een vakje om het leeg te maken.','breed'],
   ['De lampjes'],
-  ['rijen','Groen en wit','<b>Groen</b>: een juiste kleur op de juiste plek. <b>Wit</b>: een juiste kleur, maar op een andere plek. Blijft een lampje uit, dan zit er een kleur niet in de code.','breed'],
+  [plaat('rijen'),'Groen en wit','<b>Groen</b>: een juiste kleur op de juiste plek. <b>Wit</b>: een juiste kleur, maar op een andere plek. Blijft een lampje uit, dan zit er een kleur niet in de code.','breed'],
   ['','Let op','De lampjes staan niet in volgorde. Je weet dus hoeveel er juist zijn, maar niet welke.'],
   ['Moeilijkheid'],
   ['','Drie niveaus','Makkelijk: 4 plekken en 6 kleuren. Normaal: 4 plekken en 8 kleuren. Moeilijk: 5 plekken, 8 kleuren en 12 pogingen in plaats van 10.'],
