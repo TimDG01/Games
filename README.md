@@ -45,6 +45,9 @@ wisselen van app; bij de eerste tik na het terugkomen (en bij het aanzetten van 
 `AudioContext` onder. Een game mag zijn `ac` dus gewoon bewaren, maar maak geluidsknopen (`createGain` enz.) per geluid
 opnieuw: bewaarde knopen horen bij de oude.
 
+Record: is een hogere score beter, zet dan onderaan de game `SITE_RECORD(()=>state!=='start'&&state!=='over'&&['<sleutel>',score]);`.
+Dan telt je score ook als je midden in een potje stopt.
+
 ## Reservebestand
 
 De knop "Mijn spullen" op de landingspagina bewaart alles wat in `localStorage` staat in één versleuteld bestand

@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.17';
+const SITE_VERSION = '13.18';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -49,6 +49,23 @@ const SITE_VERSION = '13.17';
   addEventListener('pageshow',check);
   addEventListener('storage',check);
 })();
+
+// Record ook bewaren als je midden in een potje stopt (terug naar het overzicht, andere app, app weg). Een game roept dit
+// één keer aan met een functie die [sleutel, score] geeft tijdens een potje, en anders niets. Alleen voor records waarbij
+// meer beter is. De game houdt zelf zijn oude record in het geheugen, dus "nieuw record!" op het eindscherm blijft kloppen.
+// Geeft een functie terug om ook op een ander moment te bewaren, bijvoorbeeld bij opnieuw beginnen.
+function SITE_RECORD(stand){
+  const bewaar=()=>{
+    try{
+      const r=stand();
+      if(r&&r[1]>0&&r[1]>(+localStorage.getItem(r[0])||0))localStorage.setItem(r[0],r[1]);
+    }catch(e){}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)bewaar();});
+  addEventListener('pagehide',bewaar);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.home'))bewaar();},true);
+  return bewaar;
+}
 
 // Geen zoom bij dubbel tikken. iPhones negeren user-scalable=no, en touch-action: manipulation is niet altijd genoeg.
 // Daarom: komt er snel een tweede korte tik, dan annuleren we Safari's zoom en sturen we zelf de klik door,

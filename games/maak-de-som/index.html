@@ -209,7 +209,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -826,12 +826,14 @@ function start(){
 }
 $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
-$('restart').addEventListener('click',()=>{state='start';sel=-1;aim='';render();$('start').hidden=false;$('go').focus();});
+$('restart').addEventListener('click',()=>{bewaarRecord();state='start';sel=-1;aim='';render();$('start').hidden=false;$('go').focus();});
 
 makeArt();
 setMode(mode);
 newGame();state='start';render();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawScene();drawPlate();});
+// ook als je midden in een potje stopt, telt je score voor het record
+const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(mode),score]);
 </script>
 
 </body></html>

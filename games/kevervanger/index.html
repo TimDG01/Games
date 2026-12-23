@@ -143,7 +143,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -1269,6 +1269,8 @@ hud();
 requestAnimationFrame(frame);
 setInterval(()=>{if(state==='menu'){for(const b of bugs){b.x+=b.vx*0.03;b.y+=b.vy*0.03;b.ph+=0.03*b.sp;
   if(b.x<1+b.r||b.x>cols-1-b.r)b.vx=-b.vx;if(b.y<1+b.r||b.y>rows-1-b.r)b.vy=-b.vy;}}},30);
+// ook als je midden in een potje stopt, telt je score voor het record
+SITE_RECORD(()=>state!=='start'&&state!=='over'&&state!=='menu'&&['kevervanger-best',score]);
 </script>
 
 </body></html>

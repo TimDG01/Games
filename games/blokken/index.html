@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d'), bg=document.getElementById('bg');
 const $=id=>document.getElementById(id);
@@ -692,7 +692,7 @@ if(document.fonts)document.fonts.ready.then(wake);
 $('go').addEventListener('click',newGame);
 $('resume').addEventListener('click',resume);
 $('again').addEventListener('click',newGame);
-$('menu').addEventListener('click',()=>{if(state==='play'){save();state='pause';}showStart();});
+$('menu').addEventListener('click',()=>{if(state==='play'){save();bewaarRecord();state='pause';}showStart();});
 function showStart(){
   const s=loadSave();$('resume').hidden=!s;
   if(s)$('resume').textContent='Verder spelen · '+s.score+' punten';
@@ -703,6 +703,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 // achter het startscherm al een leeg veld tonen
 grid=new Array(N*N).fill(0);tray=[null,null,null];score=0;
 showStart();wake();
+// ook als je midden in een potje stopt, telt je score voor het record
+const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&['blokken-best',score]);
 </script>
 
 </body></html>

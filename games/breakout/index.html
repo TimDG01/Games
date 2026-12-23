@@ -110,7 +110,7 @@ button[hidden]{display:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -636,6 +636,8 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 reset();state='start';requestAnimationFrame(frame);
+// ook als je midden in een potje stopt, telt je score voor het record
+SITE_RECORD(()=>state!=='start'&&state!=='over'&&['breakout-best',score]);
 </script>
 
 </body></html>

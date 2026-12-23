@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -827,6 +827,8 @@ $('again').addEventListener('click',start);
 let again=0;
 addEventListener('resize',()=>{resize();clearTimeout(again);again=setTimeout(paint,140);});
 reset();state='start';paint();makePictures();requestAnimationFrame(loop);
+// ook als je midden in een potje stopt, telt je score voor het record
+SITE_RECORD(()=>state!=='start'&&state!=='over'&&['bubbels-best',score]);
 </script>
 
 </body></html>

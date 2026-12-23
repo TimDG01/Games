@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -522,6 +522,8 @@ function frame(t){
   paintFruit(c,'appel',7.75,1.5,1.25);
 }
 reset();requestAnimationFrame(frame);
+// ook als je midden in een potje stopt, telt je score voor het record
+SITE_RECORD(()=>state!=='start'&&state!=='over'&&[LEVELS[level].key,score]);
 </script>
 
 </body></html>

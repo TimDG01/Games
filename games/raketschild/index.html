@@ -24,7 +24,9 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .stat{text-align:center;line-height:1;text-shadow:0 1px 2px #04070e,0 0 8px #04070e}
 /* de lucht achter de tellers is altijd donker, ook als er een wolk langskomt */
 #wrap::before{content:'';position:absolute;inset:0 0 auto;height:110px;z-index:1;pointer-events:none;background:linear-gradient(rgba(4,8,15,.8),rgba(4,8,15,.45) 60%,transparent)}
-.top,.overlay{z-index:2}
+.overlay{z-index:2}
+/* geen z-index op .top zelf: dan zou de terugknop er niet meer boven de pop-ups uit komen */
+.top>*{position:relative;z-index:1}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:#c3cdd9;letter-spacing:.14em;text-transform:uppercase}
 #cities{color:#8cc8ff}
@@ -135,7 +137,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.17"></script>
+<script src="../../version.js?v=13.18"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -955,6 +957,8 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 resize();reset();state='start';requestAnimationFrame(loop);
+// ook als je midden in een potje stopt, telt je score voor het record
+SITE_RECORD(()=>state!=='start'&&state!=='over'&&[bestKey(level),score]);
 </script>
 
 </body></html>
