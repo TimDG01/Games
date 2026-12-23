@@ -133,7 +133,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.47"></script>
+<script src="../../version.js?v=13.48"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -298,7 +298,7 @@ function makeSprites(px){
 function paint(cv,w,h,fn){cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d');g.scale(3,3);fn(g)}
 
 /* ---------- spel ---------- */
-const cv=$('board'),ctx=cv.getContext('2d');
+const cv=$('board');let ctx=cv.getContext('2d');
 // klassieke modus (knop op de landingspagina): geen wiegende bloemen, minder pixels en alleen tekenen als er iets verandert
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 let wakker=0;
@@ -489,15 +489,7 @@ function tile(c,now,num){
   }
   ctx.restore();
 }
-let last=0;
-function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!L||!vw)return;
-  if(licht&&now>wakker&&!drag&&!blooms.length&&!parts.length&&!won&&!(no===1&&!daily&&!moved))return;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
-  ctx.save();
-  if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
+function bak(now){
   const each=f=>{for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++)if(L.kind[y*L.W+x]>=0)f(ox+x*cell,oy+y*cell,x,y,y*L.W+x)};
   // houten rand in de vorm van het figuur
   each((x,y)=>box(x-7,y-3,cell+14,cell+15,12,'#1d5a3340'));
@@ -513,7 +505,34 @@ function frame(now){
       if(q>0){box(px+1,py+1,cell-2,cell-2,cell*.2,KINDS[L.kind[k]].bg);bud(px+cell/2,py+cell/2,L.kind[k],q,x,y,now)}
     }else if(L.rock[k])rockAt(px,py);else if(L.belt[k])beltAt(px,py,L.belt[k],now);
   });
-  for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
+}
+// klassieke modus: het bord en de getallen staan klaar op een eigen doek, zodat slepen ook op een oude telefoon vlot gaat
+let laag=null,laagBij='',letters=0;
+function stilleLaag(now){
+  // zolang een getal beweegt staat alleen het bord op de laag; geeft terug of de getallen er ook op staan
+  const stil=tiles.every(c=>!(c.wob&&now-c.wob<300)&&!(c.seen&&now<c.seen));
+  const bij=[no,daily,cell,ox,oy,vw,vh,dpr,stil?letters+'/'+tiles.map(c=>drag&&drag.c===c?'':c.x+'.'+c.y+(c.q?'?':'')).join():'bord'].join('|');
+  if(bij!==laagBij){
+    laagBij=bij;if(!laag)laag=document.createElement('canvas');
+    laag.width=cv.width;laag.height=cv.height;
+    const echt=ctx;ctx=laag.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    bak(now);if(stil)for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
+    ctx=echt;
+  }
+  ctx.drawImage(laag,0,0,vw,vh);return stil;
+}
+let last=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!L||!vw)return;
+  if(licht&&now>wakker&&!drag&&!blooms.length&&!parts.length&&!won&&!(no===1&&!daily&&!moved))return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+  ctx.save();
+  if(now-shake<350&&!calm)ctx.translate(Math.sin((now-shake)/18)*5*(1-(now-shake)/350),0);
+  // klassiek: alles wat stilstaat in één keer plakken; bij het winnen beweegt het hele figuur
+  if(!licht||won){bak(now);for(const c of tiles)if(!drag||drag.c!==c)tile(c,now)}
+  else if(!stilleLaag(now))for(const c of tiles)if(!drag||drag.c!==c)tile(c,now);
   blooms=blooms.filter(b=>{if(now-b.t<bloomTime(b))return true;pluck(b);return false});
   for(const b of blooms)bed(b,now);
   if(drag){
@@ -566,6 +585,7 @@ paint($('art'),230,115,g=>{
 new ResizeObserver(layout).observe($('stage'));
 begin(best+1);show('start');state='play';
 requestAnimationFrame(frame);
+if(licht&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{letters=1;wek()});
 // handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js bloemperk
 SITE_HELP([
   ['De bedoeling'],
