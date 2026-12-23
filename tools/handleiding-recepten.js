@@ -72,7 +72,7 @@ module.exports={
     await open();await p.evaluate(()=>{newGame();const c=COLORS;grid.fill(0);
       for(let x=0;x<8;x++)if(x<3||x>4){grid[6*8+x]=c[(x*3)%8];}for(let x=0;x<8;x++)if(x!==3)grid[7*8+x]=c[(x*5+1)%8];
       const s=q=>SHAPES.find(s=>JSON.stringify(s.cells)===JSON.stringify(q));
-      tray=[{sh:s([[0,0],[1,0],[0,1]]),col:c[5]},{sh:s([[0,0],[1,0],[2,0]]),col:c[3]},{sh:s([[0,0],[1,0],[0,1],[1,1]]),col:c[1]}];fresh=1;
+      tray=[{sh:s([[0,0],[1,0],[0,1]]),col:c[5]},{sh:s([[0,0],[1,0],[2,0]]),col:c[3]},{sh:s([[0,0],[1,0],[0,1],[1,1]]),col:c[1]}];beeld.pak();
       const sh=tray[0].sh;drag={k:0,lift:0,x:bx+(3+sh.W/2)*cs,y:by+(6+sh.H/2)*cs,id:99,t:1};wake();});
     await wacht(400);const g=await p.evaluate(()=>[bx,by,cs,trayY,slotW]);
     await knip('lijn',g[0]-8,g[1]+g[2]*4.6,g[2]*8+16,g[2]*3.6);

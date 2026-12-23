@@ -5,8 +5,14 @@
 <title>Blokken</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+document.documentElement.className=licht?'licht':'mooi';
+</script>
 <style>
-/* Layout: score bovenaan, speelveld 8×8 in het midden, drie blokken eronder, panelen erover */
+/* Layout: score bovenaan, speelveld 8×8 in het midden, drie blokken eronder, panelen erover. Wat maar in één lay-out geldt, staat bij .mooi of .licht.
+   Moet ook op oudere browsers werken: geen inset, geen padding-inline */
 :root{
   --bg:#141a2e; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#9097b5; --accent:#ffb347; --panel:#1d2440;
   --display:'Bungee', Impact, 'Arial Black', sans-serif;
@@ -14,27 +20,17 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{background:#0d2622;color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
+html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;touch-action:none}
-#c{position:absolute;inset:0;display:block;width:100%;height:100%}
-#bg{position:absolute;left:-10px;top:-10px;display:block}
-.top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12px);margin:0 auto;padding:0 12px;max-width:520px;height:64px;
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none}
+#c{position:absolute;top:0;right:0;bottom:0;left:0;display:block;width:100%;height:100%}
+.top{position:absolute;left:0;right:0;top:12px;top:calc(env(safe-area-inset-top,0px) + 12px);margin:0 auto;padding:0 12px;max-width:520px;height:64px;
   display:grid;grid-template-columns:86px 1fr 86px;align-items:center;gap:6px;pointer-events:none}
-/* scorebordje: leisteen met een messing randje, net als de knoppen */
-.stat,.home,.menu,.top .sndbtn{background:linear-gradient(155deg,#3a4348,#22292d 55%,#1a2023);border:1px solid #b08d4a;
-  box-shadow:0 0 0 1px #14100a,3px 5px 9px rgba(0,0,0,.55),inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 2px rgba(0,0,0,.6)}
-.stat{justify-self:center;min-width:128px;padding:6px 14px 7px;border-radius:6px;text-align:center;line-height:1}
-#score{display:block;font-family:var(--display);font-weight:400;font-size:clamp(30px,8.6vw,38px);font-variant-numeric:tabular-nums;color:#fff6df;text-shadow:0 2px 2px #000}
-#best{display:block;margin-top:3px;font-size:12px;color:#e6d3a0;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
-.home,.menu,.top .sndbtn{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:6px;color:var(--fg);text-decoration:none;font-size:20px;padding:0;cursor:pointer}
-.top .sndbtn{font-size:17px}
-.menu:active,.top .sndbtn:active{box-shadow:0 0 0 1px #14100a,inset 0 2px 6px rgba(0,0,0,.8)}
 .home:focus-visible,.menu:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 /* de terugknop blijft boven de pop-ups, zodat je altijd naar het overzicht kunt */
 .home{position:relative;z-index:5}
 .right{display:flex;justify-content:flex-end;gap:6px}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding-inline:16px;background:rgba(11,15,29,.62)}
+.overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(11,15,29,.62)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:28px 24px;max-width:320px;width:100%;text-align:center;
   display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -47,16 +43,41 @@ html,body{background:#0d2622;color:var(--fg);margin:0;overflow:hidden;font-famil
 .panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 .panel > button.alt{background:transparent;color:var(--fg);border:2px solid var(--accent);box-shadow:none;font-size:16px;padding:10px}
 .panel > button[hidden]{display:none}
-.hero{display:block;width:100%;max-width:268px;height:auto;aspect-ratio:268/88;margin:0 auto;position:static}
-@media (max-height:660px){.panel{padding:20px 22px;gap:11px}}
-@media (max-height:460px){
-  .panel{padding:12px 20px;gap:7px;max-width:470px}
-  .panel h1{font-size:22px}.panel p{font-size:14px;line-height:1.3}.big{font-size:40px}
-  .panel > button{padding:9px 18px;font-size:18px}.panel > button.alt{padding:7px;font-size:14px}
-  .hero{width:158px}
-  .panel:has(#resume:not([hidden])) .hero{display:none}
-}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+
+/* ---- mooi: slijperij op een tafel van groen marmer; #bg is alles wat stilstaat ---- */
+.mooi,.mooi body{background:#0d2622}
+.mooi #bg{position:absolute;left:-10px;top:-10px;display:block}
+/* scorebordje: leisteen met een messing randje, net als de knoppen */
+.mooi .stat,.mooi .home,.mooi .menu,.mooi .top .sndbtn{background:linear-gradient(155deg,#3a4348,#22292d 55%,#1a2023);border:1px solid #b08d4a;
+  box-shadow:0 0 0 1px #14100a,3px 5px 9px rgba(0,0,0,.55),inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 2px rgba(0,0,0,.6)}
+.mooi .stat{justify-self:center;min-width:128px;padding:6px 14px 7px;border-radius:6px;text-align:center;line-height:1}
+.mooi #score{display:block;font-family:var(--display);font-weight:400;font-size:8.6vw;font-size:clamp(30px,8.6vw,38px);font-variant-numeric:tabular-nums;color:#fff6df;text-shadow:0 2px 2px #000}
+.mooi #best{display:block;margin-top:3px;font-size:12px;color:#e6d3a0;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.mooi .home,.mooi .menu,.mooi .top .sndbtn{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:6px;color:var(--fg);text-decoration:none;font-size:20px;padding:0;cursor:pointer}
+.mooi .top .sndbtn{font-size:17px}
+.mooi .menu:active,.mooi .top .sndbtn:active{box-shadow:0 0 0 1px #14100a,inset 0 2px 6px rgba(0,0,0,.8)}
+.mooi .hero{display:block;width:100%;max-width:268px;height:auto;aspect-ratio:268/88;margin:0 auto;position:static}
+@media (max-height:660px){
+  .mooi .panel{padding:20px 22px;gap:11px}
+}
+@media (max-height:460px){
+  .mooi .panel{padding:12px 20px;gap:7px;max-width:470px}
+  .mooi .panel h1{font-size:22px}
+  .mooi .panel p{font-size:14px;line-height:1.3}
+  .mooi .big{font-size:40px}
+  .mooi .panel > button:not(.snd){padding:9px 18px;font-size:18px}
+  .mooi .panel > button.alt:not(.snd){padding:7px;font-size:14px}
+  .mooi .hero{width:158px}
+  .mooi .panel:has(#resume:not([hidden])) .hero{display:none}
+}
+
+/* ---- licht: vlakke kleuren ---- */
+.licht #bg,.licht .hero{display:none}
+.licht .stat{text-align:center;line-height:1}
+.licht #score{display:block;font-family:var(--display);font-weight:400;font-size:10vw;font-size:clamp(36px,10vw,52px);font-variant-numeric:tabular-nums}
+.licht #best{display:block;margin-top:4px;font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.licht .home,.licht .menu{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:4px;background:rgba(29,36,64,.7);color:var(--fg);text-decoration:none;font-size:20px;border:0;padding:0;cursor:pointer}
 </style>
 </head><body>
 
@@ -90,9 +111,9 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.53"></script>
+<script src="../../version.js?v=13.54"></script>
 <script>
-const cv=document.getElementById('c'), ctx=cv.getContext('2d'), bg=document.getElementById('bg');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
 
@@ -124,7 +145,7 @@ const TOTALW=SHAPES.reduce((a,s)=>a+s.w,0);
 function randShape(){let q=Math.random()*TOTALW;for(const s of SHAPES){if((q-=s.w)<=0)return s;}return SHAPES[0];}
 
 /* ---------- toestand ---------- */
-let grid,tray,score,combo,sinceClear,best=0,state='start',fx=[],texts=[],drag=null,shake=0;
+let grid,tray,score,combo,sinceClear,best=0,state='start',texts=[],drag=null,shake=0;
 try{best=+localStorage.getItem('blokken-best')||0}catch(e){}
 $('best').textContent='Record '+best;
 
@@ -162,6 +183,419 @@ function beep(f,d=0.07,type='triangle',v=0.09){
     o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
 }
 
+/* ---------- maten ---------- */
+let W,H,dpr,cs,bx,by,trayY,slotW,tcs;
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const top=$('top').getBoundingClientRect().bottom+16, bottom=28;
+  const avH=H-top-bottom;
+  // het veld krijgt ongeveer 8 delen, de lade eronder ongeveer 3,6 delen
+  cs=Math.floor(Math.min((Math.min(W,560)-24)/N,avH/(N+3.6)));
+  bx=Math.round((W-cs*N)/2);by=Math.round(top+(avH-cs*(N+3.6))/2);
+  trayY=by+cs*N+cs*1.8;slotW=Math.min(W-24,cs*N+40)/3;tcs=Math.min(cs*0.5,slotW/5.4);
+  beeld.maat();
+}
+addEventListener('resize',()=>{resize();wake();});
+// een iPhone meldt het draaien soms voor de pagina zelf mee gedraaid is: daarom kijken we het af en toe na
+setInterval(()=>{if(innerWidth!==W||innerHeight!==H){resize();wake();}},400);
+
+function slotCenter(k){return [W/2+(k-1)*slotW,trayY];}
+
+/* ---------- spelverloop ---------- */
+function newGame(){
+  grid=new Array(N*N).fill(0);score=0;combo=0;sinceClear=0;texts=[];
+  newTray();begin();
+}
+function begin(){
+  $('start').hidden=true;$('over').hidden=true;state='play';
+  drag=null;beeld.nieuw();wake();
+  $('score').textContent=score;save();
+  if(!tray.some(p=>p&&canPlaceAnywhere(p.sh)))gameOver();
+}
+function resume(){
+  const s=loadSave();if(!s)return newGame();
+  grid=s.grid;score=s.score;combo=s.combo||0;sinceClear=s.sinceClear||0;texts=[];
+  tray=s.tray.map(p=>p&&SHAPES[p.i]?{sh:SHAPES[p.i],col:p.col}:null);
+  if(tray.every(p=>!p))newTray();
+  begin();
+}
+
+function place(k,gx,gy){
+  const p=tray[k];
+  for(const [x,y] of p.sh.cells)grid[(gy+y)*N+gx+x]=p.col;
+  tray[k]=null;
+  let pts=p.sh.cells.length;
+  // volle rijen en kolommen zoeken
+  const rows=[],cols=[];
+  for(let i=0;i<N;i++){
+    let r=true,c=true;
+    for(let j=0;j<N;j++){if(!grid[i*N+j])r=false;if(!grid[j*N+i])c=false;}
+    if(r)rows.push(i);if(c)cols.push(i);
+  }
+  const lines=rows.length+cols.length;
+  if(lines){
+    // combo blijft lopen zolang je binnen 3 zetten opnieuw een lijn maakt
+    combo=sinceClear<3&&combo>0?combo+1:1;sinceClear=0;
+    const clear=new Set();
+    for(const r of rows)for(let j=0;j<N;j++)clear.add(r*N+j);
+    for(const c of cols)for(let j=0;j<N;j++)clear.add(j*N+c);
+    beeld.vol(clear,rows,cols,gx+(p.sh.W-1)/2,gy+(p.sh.H-1)/2);
+    for(const i of clear)grid[i]=0;
+    const bonus=10*lines*lines*combo;pts+=bonus;
+    let msg=lines>1?lines+' lijnen!':'';
+    if(combo>1)msg=(msg?msg+' ':'')+'Combo ×'+combo;
+    if(grid.every(v=>!v)){pts+=300;msg='Bord leeg! +300';}
+    if(msg)texts.push({text:msg,t:1.3});
+    texts.push({text:'+'+bonus,t:1,small:true,x:bx+(gx+p.sh.W/2)*cs,y:by+(gy+p.sh.H/2)*cs});
+    shake=Math.min(0.25,0.08*lines);
+    [523,659,784,1047].slice(0,Math.min(4,lines+combo)).forEach((f,i)=>setTimeout(()=>beep(f,0.1),i*70));
+  }else{sinceClear++;if(sinceClear>=3)combo=0;beep(330,0.05);}
+  score+=pts;$('score').textContent=score;
+  if(tray.every(t=>!t)){newTray();beeld.lade();}
+  wake();
+  save();
+  if(!tray.some(t=>t&&canPlaceAnywhere(t.sh)))setTimeout(gameOver,600);
+}
+
+function gameOver(){
+  if(state!=='play')return;
+  state='over';drag=null;wake();clearSave();beep(130,0.4,'sawtooth',0.07);
+  const rec=score>best;
+  if(rec){best=score;try{localStorage.setItem('blokken-best',best)}catch(e){}}
+  $('best').textContent='Record '+best;
+  $('final').textContent=score;
+  $('overmsg').textContent=(score===1?'punt':'punten')+(rec&&score>0?' · nieuw record!':'');
+  setTimeout(()=>{$('over').hidden=false;$('again').focus();},500);
+}
+
+/* ---------- slepen ---------- */
+// waar het blok op het veld zou landen, gerekend vanaf zijn linkerbovenhoek
+function target(d){
+  const sh=tray[d.k].sh;
+  const left=d.x-sh.W*cs/2, topY=d.y-sh.H*cs/2;
+  const gx=Math.round((left-bx)/cs), gy=Math.round((topY-by)/cs);
+  return fits(sh,gx,gy)?[gx,gy]:null;
+}
+$('wrap').addEventListener('pointerdown',e=>{
+  if(state!=='play'||e.target.closest('.overlay,.home,.menu,.sndbtn'))return;
+  for(let k=0;k<3;k++){
+    if(!tray[k])continue;
+    const [sx,sy]=slotCenter(k);
+    if(Math.abs(e.clientX-sx)<slotW/2&&Math.abs(e.clientY-sy)<cs*1.8){
+      e.preventDefault();
+      // op een telefoon hangt het blok boven je vinger, zodat je het blijft zien
+      const lift=e.pointerType==='mouse'?0:cs*1.2+tray[k].sh.H*cs/2;
+      drag={k,lift,x:e.clientX,y:e.clientY-lift,id:e.pointerId};
+      beeld.pak();beep(520,0.03);wake();
+      return;
+    }
+  }
+});
+addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){drag.x=e.clientX;drag.y=e.clientY-drag.lift;wake();}});
+addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  const t=target(d);wake();
+  if(t){beeld.leg(d,t);place(d.k,t[0],t[1]);}
+  else beeld.terug(d);
+});
+addEventListener('pointercancel',()=>{drag=null;wake();});
+
+/* ---------- tekenen ---------- */
+const kind=col=>Math.max(0,COLORS.indexOf(col));
+let bits=[],beams=[],snap={},glint=null,fly=null,fresh=1,dim=0;
+// steen op zijn plek: x,y is de linkerbovenhoek van een vakje van s breed
+function tile(x,y,s,col,maat='c',alpha=1,dull=false){
+  ctx.globalAlpha=alpha;ctx.drawImage(sprite(kind(col),maat,dull),x-s*.2,y-s*.2,s*1.4,s*1.4);ctx.globalAlpha=1;
+}
+function piece(p,cx,cy,s,maat,dull){
+  const x0=cx-p.sh.W*s/2,y0=cy-p.sh.H*s/2;
+  for(const [x,y] of p.sh.cells)tile(x0+x*s,y0+y*s,s,p.col,maat,1,dull);
+}
+function shadowOf(sh){   // zachte slagschaduw van een heel blok, één keer per keer oppakken getekend
+  const [c,g]=layer((sh.W+2)*cs,(sh.H+2)*cs,dpr),off=(sh.W+4)*cs;
+  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=cs*.28*dpr;g.shadowOffsetX=off*dpr;g.beginPath();
+  for(const [x,y] of sh.cells)g.rect((x+1)*cs-off,(y+1)*cs,cs,cs);
+  g.fill();return c;
+}
+function shards(x,y,col){   // splinters als een steen uit elkaar spat
+  if(calm.matches||bits.length>260)return;
+  const K=GEMS[kind(col)];
+  for(let i=0;i<5;i++){const a=Math.random()*TAU,v=cs*(1.5+Math.random()*4.5);
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-cs*2.4,r:cs*(.05+Math.random()*.1),a,va:(Math.random()-.5)*16,c:rgb(tone(K,.35+Math.random()*.6)),t:.5+Math.random()*.35});}
+}
+
+function draw(dt){   // geeft terug of er nog iets beweegt
+  let busy=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  let ox=0,oy=0;if(shake>0){shake-=dt;if(shake>0&&!calm.matches){ox=(Math.random()-.5)*8*shake/.25;oy=(Math.random()-.5)*8*shake/.25;}busy=true;}
+  bg.style.transform=cv.style.transform=ox||oy?`translate(${ox}px,${oy}px)`:'';
+
+  // voorbeeld van waar het blok landt, plus lijnen die zouden verdwijnen
+  let ghost=null,glow=new Set();
+  if(drag){
+    const t=target(drag);
+    if(t){
+      const sh=tray[drag.k].sh;ghost={gx:t[0],gy:t[1],sh,col:tray[drag.k].col};
+      const g2=grid.slice();for(const [x,y] of sh.cells)g2[(t[1]+y)*N+t[0]+x]=1;
+      for(let i=0;i<N;i++){
+        let r=true,c=true;for(let j=0;j<N;j++){if(!g2[i*N+j])r=false;if(!g2[j*N+i])c=false;}
+        if(r)for(let j=0;j<N;j++)glow.add(i*N+j);
+        if(c)for(let j=0;j<N;j++)glow.add(j*N+i);
+      }
+    }
+  }
+  if(state==='over'&&dim<1){dim=calm.matches?1:Math.min(1,dim+dt/.9);busy=true;}
+  for(let i=0;i<N*N;i++){
+    if(!grid[i])continue;
+    let x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs,s=cs;
+    const p=snap[i];
+    if(p){p.t+=dt/.13;if(p.t>=1)delete snap[i];else{const k=1-out(p.t);x+=p.dx*k;y+=p.dy*k;busy=true;}}
+    tile(x,y,s,glow.has(i)?ghost.col:grid[i]);
+    if(dim>0){const a=clamp(dim*2-Math.floor(i/N)/N,0,1);if(a>0)tile(x,y,s,grid[i],'c',a,true);}
+  }
+  if(ghost){
+    const K=GEMS[kind(ghost.col)];
+    for(const [x,y] of ghost.sh.cells){
+      const X=bx+(ghost.gx+x)*cs,Y=by+(ghost.gy+y)*cs;
+      tile(X,Y,cs,ghost.col,'c',.45);
+      ctx.strokeStyle=rgb(K[2],.95);ctx.lineWidth=Math.max(1.5,cs*.045);box(ctx,X+cs*.06,Y+cs*.06,cs*.88,cs*.88,cs*.1);ctx.stroke();
+    }
+    if(glow.size){   // volle lijn licht alvast op
+      ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,226,150,.2)';
+      for(const i of glow)ctx.fillRect(bx+(i%N)*cs,by+Math.floor(i/N)*cs,cs,cs);
+      ctx.globalCompositeOperation='source-over';
+    }
+  }
+
+  // lichtstreep over een volle lijn
+  if(beams.length){
+    ctx.globalCompositeOperation='lighter';
+    for(const b of beams){
+      b.t+=dt/.42;const k=out(clamp(b.t,0,1)),a=(1-clamp(b.t,0,1))*.85,l=cs*N,m=clamp(b.m,0,1)*l,x0=m*(1-k),x1=mix(m,l,k),h=cs*(.9-.6*k);
+      ctx.save();ctx.translate(bx,by);if(b.col)ctx.transform(0,1,1,0,0,0);
+      const y=(b.i+.5)*cs,q=ctx.createLinearGradient(0,y-h/2,0,y+h/2);
+      q.addColorStop(0,'rgba(255,214,120,0)');q.addColorStop(.5,`rgba(255,246,214,${a})`);q.addColorStop(1,'rgba(255,214,120,0)');
+      ctx.fillStyle=q;ctx.fillRect(x0,y-h/2,x1-x0,h);ctx.restore();
+    }
+    ctx.globalCompositeOperation='source-over';beams=beams.filter(b=>b.t<1);busy=true;
+  }
+  // weggespeelde stenen: even oplichten, dan krimpen en uit elkaar spatten
+  for(const f of fx){
+    busy=true;
+    if(f.d>0){f.d-=dt;tile(bx+f.x*cs,by+f.y*cs,cs,f.col);continue;}
+    if(!f.b){f.b=1;shards(bx+(f.x+.5)*cs,by+(f.y+.5)*cs,f.col);}
+    f.t-=dt;const k=clamp(f.t/.3,0,1),s=calm.matches?cs:cs*(.35+.75*k),x=bx+(f.x+.5)*cs,y=by+(f.y+.5)*cs;
+    tile(x-s/2,y-s/2,s,f.col,'c',k);
+    if(!calm.matches)star(ctx,x,y,cs*(1.1-.7*k)*.6,k);
+  }
+  fx=fx.filter(f=>f.t>0);
+
+  // lade
+  if(fresh<1){fresh=calm.matches?1:Math.min(1,fresh+dt/.45);busy=true;}
+  for(let k=0;k<3;k++){
+    const p=tray[k];if(!p||(drag&&drag.k===k))continue;
+    let [x,y]=slotCenter(k),s=tcs;const dull=!canPlaceAnywhere(p.sh);
+    if(fly&&fly.k===k){fly.t+=dt/.2;if(fly.t>=1)fly=null;else{const q=out(fly.t);x=mix(fly.x,x,q);y=mix(fly.y,y,q);s=mix(cs*.92,tcs,q);busy=true;}}
+    else if(fresh<1){const q=clamp(fresh*1.9-k*.45,0,1);if(!q)continue;const e=1+2.2*(q-1)**3+1.2*(q-1)**2;s*=mix(.5,1,e);y-=(1-e)*cs*.8;}
+    piece(p,x,y,s,s>tcs*1.3?'c':'t',dull);
+  }
+
+  // splinters
+  if(bits.length){
+    for(const b of bits){
+      b.t-=dt;b.vy+=cs*16*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;
+      const c=Math.cos(b.a)*b.r,s=Math.sin(b.a)*b.r;ctx.globalAlpha=clamp(b.t*4,0,1);ctx.fillStyle=b.c;
+      ctx.beginPath();ctx.moveTo(b.x+c*1.3,b.y+s*1.3);ctx.lineTo(b.x-s*.8,b.y+c*.8);ctx.lineTo(b.x-c,b.y-s);ctx.lineTo(b.x+s*.6,b.y-c*.6);ctx.fill();
+    }
+    ctx.globalAlpha=1;bits=bits.filter(b=>b.t>0);busy=true;
+  }
+
+  // af en toe fonkelt er een steen
+  if(glint){
+    glint.t+=dt/.7;
+    if(glint.t>=1||!grid[glint.i])glint=null;
+    else{const a=Math.sin(glint.t*Math.PI);star(ctx,bx+(glint.i%N+.3)*cs,by+(Math.floor(glint.i/N)+.28)*cs,cs*.42*a,a);busy=true;}
+  }
+
+  // het blok dat je sleept: komt uit de lade omhoog en zweeft boven het veld
+  if(drag){
+    const p=tray[drag.k];drag.t=Math.min(1,(drag.t||0)+dt/.12);if(drag.t<1)busy=true;
+    const q=calm.matches?1:out(drag.t),[sx,sy]=slotCenter(drag.k),s=mix(tcs,cs*.92,q),x=mix(sx,drag.x,q),y=mix(sy,drag.y,q);
+    if(!drag.sch)drag.sch=shadowOf(p.sh);
+    const z=s/cs;ctx.globalAlpha=q;ctx.drawImage(drag.sch,x-(p.sh.W/2+1)*s+cs*.2*q,y-(p.sh.H/2+1)*s+cs*.34*q,(p.sh.W+2)*cs*z,(p.sh.H+2)*cs*z);ctx.globalAlpha=1;
+    piece(p,x,y,s,'c');
+  }
+
+  // teksten
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='rgba(12,14,12,.92)';
+  for(const t of texts){
+    t.t-=dt;busy=true;ctx.globalAlpha=clamp(t.t*2,0,1);
+    let z=Math.round(cs*(t.small?.5:.7));const font=()=>{ctx.font=`400 ${z}px Bungee, Impact, sans-serif`;};font();
+    const w=ctx.measureText(t.text).width;if(w>W-24){z*=(W-24)/w;font();}
+    ctx.lineWidth=z*.22;
+    let x=bx+cs*N/2,y=by-cs*.1-(1.3-t.t)*20;
+    if(t.small){x=t.x;y=t.y-(1-t.t)*30;}
+    ctx.strokeText(t.text,x,y);ctx.fillStyle=t.small?'#fff6df':'#ffc45e';ctx.fillText(t.text,x,y);
+  }
+  ctx.globalAlpha=1;
+  texts=texts.filter(t=>t.t>0);
+  return busy;
+}
+
+/* ---------- het beeld ----------
+   De regels zijn voor beide lay-outs dezelfde; alleen het tekenen is dubbel. Het spel kent enkel dit:
+   maat()                        het scherm heeft een nieuwe maat
+   nieuw()                       een nieuw of hervat potje
+   lade()                        er liggen drie nieuwe blokken in de lade
+   pak() · leg(d,t) · terug(d)   blok d opgepakt · op vakje t gelegd · losgelaten waar het niet past
+   vol(clear,rows,cols,mx,my)    deze vakjes verdwijnen (grid is nog de oude stand); mx,my is het midden van het gelegde blok
+   teken(dt)                     teken alles en geef terug of er nog iets beweegt; daarna slaapt het beeld tot wake() */
+const beeld=licht?lichtBeeld():mooiBeeld();
+
+// alleen tekenen als er iets beweegt; wake() zet de lus weer aan
+let last=0,raf=0;
+function loop(t){const dt=Math.max(0,Math.min((t-last)/1000,.05));last=t;raf=0;if(beeld.teken(dt))raf=requestAnimationFrame(loop);}
+function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}}
+if(document.fonts)document.fonts.ready.then(wake);
+
+$('go').addEventListener('click',newGame);
+$('resume').addEventListener('click',resume);
+$('again').addEventListener('click',newGame);
+$('menu').addEventListener('click',()=>{if(state==='play'){save();bewaarRecord();state='pause';wake();}showStart();});
+function showStart(){
+  const s=loadSave();$('resume').hidden=!s;
+  if(s)$('resume').textContent='Verder spelen · '+s.score+' punten';
+  $('start').hidden=false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+
+// achter het startscherm al een leeg veld tonen
+grid=new Array(N*N).fill(0);tray=[null,null,null];score=0;
+resize();showStart();wake();
+// ook als je midden in een potje stopt, telt je score voor het record
+const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&['blokken-best',score]);
+// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js blokken
+const plaat=n=>(licht?'klassiek/':'')+n;
+SITE_HELP([
+  ['De bedoeling'],
+  [plaat('lade'),'Drie blokken','Onderaan liggen drie blokken. Sleep ze een voor een op het veld. Draaien kan niet. Zijn ze alle drie gelegd, dan krijg je drie nieuwe.','breed'],
+  [plaat('lijn'),'Maak een lijn vol','Een volle rij of een volle kolom verdwijnt. Ze lichten al op voor je loslaat. Hier verdwijnen er twee tegelijk.','breed'],
+  ['Punten'],
+  ['','Meer lijnen tegelijk','Voor elk vakje dat je legt, krijg je 1 punt. Eén lijn geeft 10 punten, twee lijnen tegelijk al 40 en drie lijnen 90.'],
+  ['','Combo','Maak je binnen 3 beurten weer een lijn, dan loopt je combo op en tellen de punten dubbel, driedubbel en meer.'],
+  ['','Alles leeg','Maak je het hele veld leeg, dan krijg je 300 punten extra.'],
+  ['Wanneer is het gedaan?'],
+  [plaat('vol'),'Niets past meer','Een blok dat nergens past, wordt grijs. Past geen enkel blok meer, dan is het spel gedaan. Hou dus een groot stuk vrij.'],
+]);
+
+/* ---------- licht: vlakke kleuren, voor tragere toestellen ---------- */
+function lichtBeeld(){
+let fx=[];
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(v+amt*255)));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function tile(x,y,s,col,alpha=1){
+  const p=Math.max(1,s*0.06), r=s*0.16;
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(x+p,y+p,s-2*p,s-2*p,r):ctx.rect(x+p,y+p,s-2*p,s-2*p);ctx.fill();
+  ctx.fillStyle=shade(col,0.18);ctx.fillRect(x+p+r*0.6,y+p+s*0.08,s-2*p-r*1.2,s*0.12);
+  ctx.fillStyle=shade(col,-0.22);ctx.fillRect(x+p+r*0.6,y+s-p-s*0.12,s-2*p-r*1.2,s*0.08);
+  ctx.globalAlpha=1;
+}
+
+const laag=document.createElement('canvas');let laagBij='';
+function stil(glow,ghost){
+  // veld
+  ctx.fillStyle='#0b0f1d';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx-6,by-6,cs*N+12,cs*N+12,8):ctx.rect(bx-6,by-6,cs*N+12,cs*N+12);ctx.fill();
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    ctx.fillStyle='#1a2140';const p=Math.max(1,cs*0.06);
+    ctx.fillRect(bx+x*cs+p,by+y*cs+p,cs-2*p,cs-2*p);
+  }
+  for(let i=0;i<N*N;i++){
+    const x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs;
+    if(grid[i])tile(x,y,cs,glow.has(i)&&ghost?ghost.col:grid[i]);
+  }
+  // lade
+  for(let k=0;k<3;k++){
+    const p=tray[k];if(!p||(drag&&drag.k===k))continue;
+    const [sx,sy]=slotCenter(k), ok=state!=='play'||canPlaceAnywhere(p.sh);
+    const ox2=sx-p.sh.W*tcs/2, oy2=sy-p.sh.H*tcs/2;
+    for(const [x,y] of p.sh.cells)tile(ox2+x*tcs,oy2+y*tcs,tcs,ok?p.col:'#3a4266',ok?1:0.7);
+  }
+}
+
+function draw(dt){   // geeft terug of er nog iets beweegt
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  // voorbeeld van waar het blok landt, plus lijnen die zouden verdwijnen
+  let ghost=null,glow=new Set();
+  if(drag){
+    const t=target(drag);
+    if(t){
+      const sh=tray[drag.k].sh;ghost={gx:t[0],gy:t[1],sh,col:tray[drag.k].col};
+      const g2=grid.slice();for(const [x,y] of sh.cells)g2[(t[1]+y)*N+t[0]+x]=1;
+      for(let i=0;i<N;i++){
+        let r=true,c=true;for(let j=0;j<N;j++){if(!g2[i*N+j])r=false;if(!g2[j*N+i])c=false;}
+        if(r)for(let j=0;j<N;j++)glow.add(i*N+j);
+        if(c)for(let j=0;j<N;j++)glow.add(j*N+i);
+      }
+    }
+  }
+  const schudt=shake>0;
+  if(schudt){
+    shake-=dt;const ox=(Math.random()-0.5)*8*shake/0.25,oy=(Math.random()-0.5)*8*shake/0.25;
+    ctx.fillStyle='#141a2e';ctx.fillRect(0,0,W,H);ctx.translate(ox,oy);stil(glow,ghost);
+  }else{
+    // veld, stenen en lade staan stil op een eigen doek, dat alleen verandert als er iets verandert
+    const bij=[W,H,dpr,state==='play',drag?drag.k:'',ghost?ghost.col+[...glow]:'',grid,tray.map(p=>p&&p.col+p.sh.cells)].join('|');
+    if(bij!==laagBij){
+      laagBij=bij;laag.width=cv.width;laag.height=cv.height;const echt=ctx;ctx=laag.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle='#141a2e';ctx.fillRect(0,0,W,H);stil(glow,ghost);ctx=echt;
+    }
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(laag,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  if(ghost)for(const [x,y] of ghost.sh.cells)tile(bx+(ghost.gx+x)*cs,by+(ghost.gy+y)*cs,cs,ghost.col,0.4);
+
+  // weggespeelde vakjes krimpen weg
+  for(const f of fx){
+    f.t-=dt;const k=Math.max(0,f.t/0.45),s=cs*k;
+    tile(bx+f.x*cs+(cs-s)/2,by+f.y*cs+(cs-s)/2,s,f.col,k);
+  }
+  fx=fx.filter(f=>f.t>0);
+
+  // het blok dat je sleept
+  if(drag){
+    const p=tray[drag.k], s=cs*0.92;
+    const ox2=drag.x-p.sh.W*s/2, oy2=drag.y-p.sh.H*s/2;
+    for(const [x,y] of p.sh.cells)tile(ox2+x*s,oy2+y*s,s,p.col,0.95);
+  }
+
+  // teksten
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const t of texts){
+    t.t-=dt;ctx.globalAlpha=Math.max(0,Math.min(1,t.t*2));
+    if(t.small){ctx.fillStyle='#f4f0e6';ctx.font=`400 ${Math.round(cs*0.5)}px Bungee, Impact, sans-serif`;ctx.fillText(t.text,t.x,t.y-(1-t.t)*30);}
+    else{ctx.fillStyle='#ffb347';ctx.font=`400 ${Math.round(cs*0.7)}px Bungee, Impact, sans-serif`;ctx.fillText(t.text,bx+cs*N/2,by-cs*0.1-(1.3-t.t)*20);}
+  }
+  ctx.globalAlpha=1;
+  texts=texts.filter(t=>t.t>0);
+  return schudt||fx.length>0||texts.length>0;
+}
+return {
+maat(){},lade(){},pak(){},leg(){},terug(){},
+nieuw(){fx=[];},
+vol(clear){for(const i of clear)fx.push({x:i%N,y:Math.floor(i/N),col:grid[i],t:0.45});},
+teken:draw,
+};
+}
+
+/* ---------- mooi ---------- */
+function mooiBeeld(){
+const bg=$('bg');
 /* ---------- wereld: tafelblad van groen marmer, kader van kalksteen, leisteen met uitgeholde vakjes, lade van notenhout ---------- */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, out=t=>1-(1-t)**3;
@@ -238,7 +672,7 @@ const CUTS=(()=>{
     e1=chamfer(.93,.36),e2=chamfer(.7,.27),e3=chamfer(.46,.18),ci=poly(16,.6,Math.PI/16),hx=poly(6,.64),
     tr=[[0,-.68],[.64,.44],[-.64,.44]],st=poly(8,[.78,.33]);
   const o2=[...o,[0,-.93],[0,.93],[-.93,0],[.93,0]].sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0]));
-  const two=T=>T.flatMap((p,i)=>{const q=T[(i+1)%T.length];return [p,[(p[0]+q[0])/2,(p[1]+q[1])/2]];});
+  const two=T=>[].concat(...T.map((p,i)=>{const q=T[(i+1)%T.length];return [p,[(p[0]+q[0])/2,(p[1]+q[1])/2]];}));
   return [
     {o,f:[...band(o2,p8,.42),...heart(two(p8))],t:p8},
     {o,f:[...band(o2,dia,.42),...heart(two(dia),-.2,.08)],t:dia},
@@ -413,133 +847,8 @@ function drawHero(){   // illustratie boven de titel: een hoekje van het veld
   star(g,53,17,11,.95);star(g,196,53,8,.9);
 }
 
-/* ---------- maten ---------- */
-let W,H,dpr,cs,bx,by,trayY,slotW,tcs;
-function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;
-  const top=$('top').getBoundingClientRect().bottom+16, bottom=28;
-  const avH=H-top-bottom;
-  // het veld krijgt ongeveer 8 delen, de lade eronder ongeveer 3,6 delen
-  cs=Math.floor(Math.min((Math.min(W,560)-24)/N,avH/(N+3.6)));
-  bx=Math.round((W-cs*N)/2);by=Math.round(top+(avH-cs*(N+3.6))/2);
-  trayY=by+cs*N+cs*1.8;slotW=Math.min(W-24,cs*N+40)/3;tcs=Math.min(cs*0.5,slotW/5.4);
-  buildScene();
-}
-addEventListener('resize',()=>{resize();wake();});resize();drawHero();
-
-function slotCenter(k){return [W/2+(k-1)*slotW,trayY];}
-
-/* ---------- spelverloop ---------- */
-function newGame(){
-  grid=new Array(N*N).fill(0);score=0;combo=0;sinceClear=0;fx=[];texts=[];
-  newTray();begin();
-}
-function begin(){
-  $('start').hidden=true;$('over').hidden=true;state='play';
-  bits=[];beams=[];snap={};glint=fly=drag=null;dim=0;fresh=0;shake=0;wake();
-  $('score').textContent=score;save();
-  if(!tray.some(p=>p&&canPlaceAnywhere(p.sh)))gameOver();
-}
-function resume(){
-  const s=loadSave();if(!s)return newGame();
-  grid=s.grid;score=s.score;combo=s.combo||0;sinceClear=s.sinceClear||0;fx=[];texts=[];
-  tray=s.tray.map(p=>p&&SHAPES[p.i]?{sh:SHAPES[p.i],col:p.col}:null);
-  if(tray.every(p=>!p))newTray();
-  begin();
-}
-
-function place(k,gx,gy){
-  const p=tray[k];
-  for(const [x,y] of p.sh.cells)grid[(gy+y)*N+gx+x]=p.col;
-  tray[k]=null;
-  let pts=p.sh.cells.length;
-  // volle rijen en kolommen zoeken
-  const rows=[],cols=[];
-  for(let i=0;i<N;i++){
-    let r=true,c=true;
-    for(let j=0;j<N;j++){if(!grid[i*N+j])r=false;if(!grid[j*N+i])c=false;}
-    if(r)rows.push(i);if(c)cols.push(i);
-  }
-  const lines=rows.length+cols.length;
-  if(lines){
-    // combo blijft lopen zolang je binnen 3 zetten opnieuw een lijn maakt
-    combo=sinceClear<3&&combo>0?combo+1:1;sinceClear=0;
-    const clear=new Set();
-    for(const r of rows)for(let j=0;j<N;j++)clear.add(r*N+j);
-    for(const c of cols)for(let j=0;j<N;j++)clear.add(j*N+c);
-    // de stenen springen weg vanaf de plek waar je het blok neerlegde
-    const mx=gx+(p.sh.W-1)/2,my=gy+(p.sh.H-1)/2;
-    for(const i of clear){const x=i%N,y=Math.floor(i/N);fx.push({x,y,col:grid[i],t:0.3,d:calm.matches?0:Math.hypot(x-mx,y-my)*0.035});grid[i]=0;delete snap[i];}
-    if(!calm.matches){for(const i of rows)beams.push({i,m:(mx+.5)/N,t:0});for(const i of cols)beams.push({i,m:(my+.5)/N,t:0,col:1});}
-    const bonus=10*lines*lines*combo;pts+=bonus;
-    let msg=lines>1?lines+' lijnen!':'';
-    if(combo>1)msg=(msg?msg+' ':'')+'Combo ×'+combo;
-    if(grid.every(v=>!v)){pts+=300;msg='Bord leeg! +300';}
-    if(msg)texts.push({text:msg,t:1.3});
-    texts.push({text:'+'+bonus,t:1,small:true,x:bx+(gx+p.sh.W/2)*cs,y:by+(gy+p.sh.H/2)*cs});
-    shake=Math.min(0.25,0.08*lines);
-    [523,659,784,1047].slice(0,Math.min(4,lines+combo)).forEach((f,i)=>setTimeout(()=>beep(f,0.1),i*70));
-  }else{sinceClear++;if(sinceClear>=3)combo=0;beep(330,0.05);}
-  score+=pts;$('score').textContent=score;
-  if(lines&&!calm.matches&&$('score').animate)$('score').animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:260,easing:'ease-out'});
-  if(tray.every(t=>!t)){newTray();fresh=0;}
-  wake();
-  save();
-  if(!tray.some(t=>t&&canPlaceAnywhere(t.sh)))setTimeout(gameOver,600);
-}
-
-function gameOver(){
-  if(state!=='play')return;
-  state='over';drag=null;wake();clearSave();beep(130,0.4,'sawtooth',0.07);
-  const rec=score>best;
-  if(rec){best=score;try{localStorage.setItem('blokken-best',best)}catch(e){}}
-  $('best').textContent='Record '+best;
-  $('final').textContent=score;
-  $('overmsg').textContent=(score===1?'punt':'punten')+(rec&&score>0?' · nieuw record!':'');
-  setTimeout(()=>{$('over').hidden=false;$('again').focus();},500);
-}
-
-/* ---------- slepen ---------- */
-// waar het blok op het veld zou landen, gerekend vanaf zijn linkerbovenhoek
-function target(d){
-  const sh=tray[d.k].sh;
-  const left=d.x-sh.W*cs/2, topY=d.y-sh.H*cs/2;
-  const gx=Math.round((left-bx)/cs), gy=Math.round((topY-by)/cs);
-  return fits(sh,gx,gy)?[gx,gy]:null;
-}
-$('wrap').addEventListener('pointerdown',e=>{
-  if(state!=='play'||e.target.closest('.overlay,.home,.menu,.sndbtn'))return;
-  for(let k=0;k<3;k++){
-    if(!tray[k])continue;
-    const [sx,sy]=slotCenter(k);
-    if(Math.abs(e.clientX-sx)<slotW/2&&Math.abs(e.clientY-sy)<cs*1.8){
-      e.preventDefault();
-      // op een telefoon hangt het blok boven je vinger, zodat je het blijft zien
-      const lift=e.pointerType==='mouse'?0:cs*1.2+tray[k].sh.H*cs/2;
-      drag={k,lift,x:e.clientX,y:e.clientY-lift,id:e.pointerId};
-      fly=null;fresh=1;beep(520,0.03);wake();
-      return;
-    }
-  }
-});
-addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){drag.x=e.clientX;drag.y=e.clientY-drag.lift;wake();}});
-addEventListener('pointerup',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const d=drag;drag=null;
-  const t=target(d);wake();
-  if(t){
-    // het blok glijdt vanaf je vinger in de vakjes
-    const sh=tray[d.k].sh;
-    if(!calm.matches)for(const [x,y] of sh.cells)snap[(t[1]+y)*N+t[0]+x]={dx:d.x-sh.W*cs/2-bx-t[0]*cs,dy:d.y-sh.H*cs/2-by-t[1]*cs,t:0};
-    place(d.k,t[0],t[1]);
-  }else if(!calm.matches)fly={k:d.k,x:d.x,y:d.y,t:0};
-});
-addEventListener('pointercancel',()=>{drag=null;wake();});
-
-/* ---------- tekenen ---------- */
 const kind=col=>Math.max(0,COLORS.indexOf(col));
-let bits=[],beams=[],snap={},glint=null,fly=null,fresh=1,dim=0;
+let fx=[],bits=[],beams=[],snap={},glint=null,fly=null,fresh=1,dim=0;
 // steen op zijn plek: x,y is de linkerbovenhoek van een vakje van s breed
 function tile(x,y,s,col,maat='c',alpha=1,dull=false){
   ctx.globalAlpha=alpha;ctx.drawImage(sprite(kind(col),maat,dull),x-s*.2,y-s*.2,s*1.4,s*1.4);ctx.globalAlpha=1;
@@ -561,9 +870,45 @@ function shards(x,y,col){   // splinters als een steen uit elkaar spat
     bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-cs*2.4,r:cs*(.05+Math.random()*.1),a,va:(Math.random()-.5)*16,c:rgb(tone(K,.35+Math.random()*.6)),t:.5+Math.random()*.35});}
 }
 
+// waar het gesleepte blok is, t ver na het oppakken
+function zweeft(t){const q=calm.matches?1:out(t),[sx,sy]=slotCenter(drag.k);return {q,s:mix(tcs,cs*.92,q),x:mix(sx,drag.x,q),y:mix(sy,drag.y,q)};}
+/* Stenen en lade die stilstaan, staan op een eigen doek. Per beeld zetten we alleen de plekken terug waar net iets stond of nu iets komt:
+   het scherm is verdeeld in vakjes van TEGEL breed, en merk() duidt een rechthoek aan. */
+const TEGEL=16,vast=document.createElement('canvas');
+let vastBij='',vuil=null,vuilWas=null,TX=0,TY=0;   // vuilWas: de vakjes van het vorige beeld; null is alles
+function merk(x0,y0,x1,y1){
+  x0=Math.max(0,Math.floor(x0/TEGEL));x1=Math.min(TX-1,Math.floor(x1/TEGEL));y0=Math.max(0,Math.floor(y0/TEGEL));y1=Math.min(TY-1,Math.floor(y1/TEGEL));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)vuil[y*TX+x]=1;
+}
+function herstel(ghost,glow,dt){
+  const bij=[W,H,dpr,drag?drag.k:'',glow.size?ghost.col+[...glow]:'',grid,tray.map(p=>p&&p.col+p.sh.cells)].join('|');
+  if(bij!==vastBij){
+    vastBij=bij;vuilWas=null;vast.width=cv.width;vast.height=cv.height;
+    const echt=ctx;ctx=vast.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    for(let i=0;i<N*N;i++)if(grid[i])tile(bx+(i%N)*cs,by+Math.floor(i/N)*cs,cs,glow.has(i)?ghost.col:grid[i]);
+    for(let k=0;k<3;k++){const p=tray[k];if(p&&!(drag&&drag.k===k)){const [x,y]=slotCenter(k);piece(p,x,y,tcs,'t',!canPlaceAnywhere(p.sh));}}
+    ctx=echt;
+  }
+  TX=Math.ceil(W/TEGEL);TY=Math.ceil(H/TEGEL);vuil=new Uint8Array(TX*TY);
+  const rand=cs*.25+2;
+  if(ghost){const x=bx+ghost.gx*cs,y=by+ghost.gy*cs;merk(x-rand,y-rand,x+ghost.sh.W*cs+rand,y+ghost.sh.H*cs+rand);}
+  for(const i of glow){const x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs;merk(x-1,y-1,x+cs+1,y+cs+1);}
+  if(glint){const x=bx+(glint.i%N+.3)*cs,y=by+(Math.floor(glint.i/N)+.28)*cs,q=cs*.42+2;merk(x-q,y-q,x+q,y+q);}
+  if(drag){const {s,x,y}=zweeft(Math.min(1,(drag.t||0)+dt/.12)),sh=tray[drag.k].sh,a=(sh.W/2+1)*s+2,b=(sh.H/2+1)*s+2;merk(x-a,y-b,x+a+cs*.2,y+b+cs*.34);}
+  for(const t of texts){const z=cs*.8+4,y=t.small?t.y-(1-t.t)*30:by-cs*.1-(1.3-t.t)*20;merk(0,y-z-2,W,y+z+2);}
+  ctx.setTransform(1,0,0,1,0,0);
+  if(!vuilWas){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(vast,0,0);}
+  else for(let y=0;y<TY;y++)for(let x=0;x<TX;x++){
+    if(!vuil[y*TX+x]&&!vuilWas[y*TX+x])continue;
+    const van=x;while(x<TX&&(vuil[y*TX+x]||vuilWas[y*TX+x]))x++;
+    const l=Math.round(van*TEGEL*dpr),t=Math.round(y*TEGEL*dpr),w=Math.min(cv.width,Math.round(x*TEGEL*dpr))-l,h=Math.min(cv.height,Math.round((y+1)*TEGEL*dpr))-t;
+    if(w>0&&h>0){ctx.clearRect(l,t,w,h);ctx.drawImage(vast,l,t,w,h,l,t,w,h);}
+  }
+  vuilWas=vuil;ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
 function draw(dt){   // geeft terug of er nog iets beweegt
   let busy=false;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   let ox=0,oy=0;if(shake>0){shake-=dt;if(shake>0&&!calm.matches){ox=(Math.random()-.5)*8*shake/.25;oy=(Math.random()-.5)*8*shake/.25;}busy=true;}
   bg.style.transform=cv.style.transform=ox||oy?`translate(${ox}px,${oy}px)`:'';
 
@@ -581,8 +926,12 @@ function draw(dt){   // geeft terug of er nog iets beweegt
       }
     }
   }
+  // sleep je alleen een blok rond, dan zetten we enkel terug wat het blok bedekte; bij al de rest tekenen we alles
+  const deel=state!=='over'&&shake<=0&&fresh>=1&&!fly&&!fx.length&&!beams.length&&!bits.length&&!Object.keys(snap).length;
+  if(deel)herstel(ghost,glow,dt);
+  else{vuilWas=null;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);}
   if(state==='over'&&dim<1){dim=calm.matches?1:Math.min(1,dim+dt/.9);busy=true;}
-  for(let i=0;i<N*N;i++){
+  if(!deel)for(let i=0;i<N*N;i++){
     if(!grid[i])continue;
     let x=bx+(i%N)*cs,y=by+Math.floor(i/N)*cs,s=cs;
     const p=snap[i];
@@ -629,7 +978,7 @@ function draw(dt){   // geeft terug of er nog iets beweegt
 
   // lade
   if(fresh<1){fresh=calm.matches?1:Math.min(1,fresh+dt/.45);busy=true;}
-  for(let k=0;k<3;k++){
+  if(!deel)for(let k=0;k<3;k++){
     const p=tray[k];if(!p||(drag&&drag.k===k))continue;
     let [x,y]=slotCenter(k),s=tcs;const dull=!canPlaceAnywhere(p.sh);
     if(fly&&fly.k===k){fly.t+=dt/.2;if(fly.t>=1)fly=null;else{const q=out(fly.t);x=mix(fly.x,x,q);y=mix(fly.y,y,q);s=mix(cs*.92,tcs,q);busy=true;}}
@@ -657,7 +1006,7 @@ function draw(dt){   // geeft terug of er nog iets beweegt
   // het blok dat je sleept: komt uit de lade omhoog en zweeft boven het veld
   if(drag){
     const p=tray[drag.k];drag.t=Math.min(1,(drag.t||0)+dt/.12);if(drag.t<1)busy=true;
-    const q=calm.matches?1:out(drag.t),[sx,sy]=slotCenter(drag.k),s=mix(tcs,cs*.92,q),x=mix(sx,drag.x,q),y=mix(sy,drag.y,q);
+    const {q,s,x,y}=zweeft(drag.t);
     if(!drag.sch)drag.sch=shadowOf(p.sh);
     const z=s/cs;ctx.globalAlpha=q;ctx.drawImage(drag.sch,x-(p.sh.W/2+1)*s+cs*.2*q,y-(p.sh.H/2+1)*s+cs*.34*q,(p.sh.W+2)*cs*z,(p.sh.H+2)*cs*z);ctx.globalAlpha=1;
     piece(p,x,y,s,'c');
@@ -679,44 +1028,31 @@ function draw(dt){   // geeft terug of er nog iets beweegt
   return busy;
 }
 
-// alleen tekenen als er iets beweegt; wake() zet de lus weer aan
-let last=0,raf=0;
-function loop(t){const dt=clamp((t-last)/1000,0,.05);last=t;raf=0;if(draw(dt))raf=requestAnimationFrame(loop);}
-function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}}
 setInterval(()=>{
   if(document.hidden||state!=='play'||drag||calm.matches)return;
-  const f=grid.flatMap((v,i)=>v?[i]:[]);if(f.length){glint={i:f[Math.floor(Math.random()*f.length)],t:0};wake();}
+  const f=grid.map((v,i)=>v?i:-1).filter(i=>i>=0);if(f.length){glint={i:f[Math.floor(Math.random()*f.length)],t:0};wake();}
 },2600);
-if(document.fonts)document.fonts.ready.then(wake);
-
-$('go').addEventListener('click',newGame);
-$('resume').addEventListener('click',resume);
-$('again').addEventListener('click',newGame);
-$('menu').addEventListener('click',()=>{if(state==='play'){save();bewaarRecord();state='pause';}showStart();});
-function showStart(){
-  const s=loadSave();$('resume').hidden=!s;
-  if(s)$('resume').textContent='Verder spelen · '+s.score+' punten';
-  $('start').hidden=false;
+document.addEventListener('visibilitychange',()=>{vuilWas=null;vastBij='';});   // na het wisselen van app kan het beeld weg zijn
+drawHero();
+return {
+maat:buildScene,
+nieuw(){fx=[];bits=[];beams=[];snap={};glint=fly=null;dim=0;fresh=0;shake=0;},
+lade(){fresh=0;},
+pak(){fly=null;fresh=1;},
+leg(d,t){   // het blok glijdt vanaf je vinger in de vakjes
+  const sh=tray[d.k].sh;
+  if(!calm.matches)for(const [x,y] of sh.cells)snap[(t[1]+y)*N+t[0]+x]={dx:d.x-sh.W*cs/2-bx-t[0]*cs,dy:d.y-sh.H*cs/2-by-t[1]*cs,t:0};
+},
+terug(d){if(!calm.matches)fly={k:d.k,x:d.x,y:d.y,t:0};},
+vol(clear,rows,cols,mx,my){   // de stenen springen weg vanaf de plek waar je het blok neerlegde
+  for(const i of clear){const x=i%N,y=Math.floor(i/N);fx.push({x,y,col:grid[i],t:0.3,d:calm.matches?0:Math.hypot(x-mx,y-my)*0.035});delete snap[i];}
+  if(calm.matches)return;
+  for(const i of rows)beams.push({i,m:(mx+.5)/N,t:0});for(const i of cols)beams.push({i,m:(my+.5)/N,t:0,col:1});
+  if($('score').animate)$('score').animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:260,easing:'ease-out'});
+},
+teken:draw,
+};
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-
-// achter het startscherm al een leeg veld tonen
-grid=new Array(N*N).fill(0);tray=[null,null,null];score=0;
-showStart();wake();
-// ook als je midden in een potje stopt, telt je score voor het record
-const bewaarRecord=SITE_RECORD(()=>state!=='start'&&state!=='over'&&['blokken-best',score]);
-// handleiding achter de knop op het startscherm; plaatjes: tools/handleiding-platen.js blokken
-SITE_HELP([
-  ['De bedoeling'],
-  ['lade','Drie blokken','Onderaan liggen drie blokken. Sleep ze een voor een op het veld. Draaien kan niet. Zijn ze alle drie gelegd, dan krijg je drie nieuwe.','breed'],
-  ['lijn','Maak een lijn vol','Een volle rij of een volle kolom verdwijnt. Ze lichten al op voor je loslaat. Hier verdwijnen er twee tegelijk.','breed'],
-  ['Punten'],
-  ['','Meer lijnen tegelijk','Voor elk vakje dat je legt, krijg je 1 punt. Eén lijn geeft 10 punten, twee lijnen tegelijk al 40 en drie lijnen 90.'],
-  ['','Combo','Maak je binnen 3 beurten weer een lijn, dan loopt je combo op en tellen de punten dubbel, driedubbel en meer.'],
-  ['','Alles leeg','Maak je het hele veld leeg, dan krijg je 300 punten extra.'],
-  ['Wanneer is het gedaan?'],
-  ['vol','Niets past meer','Een blok dat nergens past, wordt grijs. Past geen enkel blok meer, dan is het spel gedaan. Hou dus een groot stuk vrij.'],
-]);
 </script>
 
 </body></html>
