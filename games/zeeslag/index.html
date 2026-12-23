@@ -82,8 +82,8 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 @keyframes glint{to{transform:translate3d(-340px,-340px,0)}}
 #fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #wrap{--top:10px;--steel:84px;
-  padding:var(--top) 12px 8px;   /* voor browsers die max() niet kennen */
-  padding:calc(env(safe-area-inset-top,0px) + var(--top)) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
+  padding:calc(env(safe-area-inset-top,0px) + var(--top)) 12px calc(env(safe-area-inset-bottom,0px) + 8px) 12px}
+@supports (width:max(1px,2px)){#wrap{padding:calc(env(safe-area-inset-top,0px) + var(--top)) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}}
 /* het brugpaneel: grijs geverfd scheepsstaal met klinknagels */
 #wrap::before,#wrap::after{content:'';position:absolute;left:0;right:0;top:0;pointer-events:none}
 #wrap::before{height:calc(env(safe-area-inset-top,0px) + var(--steel));
@@ -193,7 +193,8 @@ button.c{cursor:crosshair}
 <style id="stijl-licht">
 /* ---- licht: vlakke kleuren, elk vakje is een gekleurd blokje en er wordt niets op een canvas getekend ---- */
 :root{--bg:#141a2e;--water:#22305a;--ship:#6f7fb8;--hit:#ff7a7a;--sunk:#b8434f}
-#wrap{padding:12px 12px 14px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
+#wrap{padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 14px) 12px}
+@supports (width:max(1px,2px)){#wrap{padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}}
 .stat b{font-size:26px}
 .stat span{font-size:11px;color:var(--muted);letter-spacing:.14em}
 #best{margin-top:8px;font-size:13px;color:var(--muted);letter-spacing:.14em}
@@ -301,7 +302,7 @@ button.c{cursor:pointer}
   </div>
 </div>
 
-<script src="../../version.js?v=13.77"></script>
+<script src="../../version.js?v=13.78"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas,#sea').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -452,7 +453,7 @@ function cpuPick(){
   }
   // makkelijk: schiet in het wilde weg, en zoekt maar soms verder naast een treffer
   if(open.length&&Math.random()<.6){
-    const near=[...new Set(open.flatMap(i=>around(i,false)))].filter(i=>me.shot[i]===NONE);
+    const near=[...new Set([].concat(...open.map(i=>around(i,false))))].filter(i=>me.shot[i]===NONE);
     if(near.length)return near[rnd(near.length)];
   }
   return free[rnd(free.length)];
