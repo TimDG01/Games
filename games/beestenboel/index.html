@@ -181,7 +181,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.24"></script>
+<script src="../../version.js?v=13.25"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -1097,7 +1097,8 @@ const VIER={
     dwarrel(42,4200,i=>{const m=[9,13,20][i%3];return[prent('vlok',m,sneeuwvlok),m];});
     for(let i=0;i<n+1;i++){const m=e*.13;hang(180+i*110,W*i/n,H*(.2+.3*((i*.618)%1)),m,prent('kbal'+K[(i+3)%7]+(i+1)%4,m,g=>FEESTFIG.kerstbal[1](g,K[(i+3)%7],(i+1)%4)),.6);}
     for(let i=0;i<n;i++){const m=e*[.29,.24,.32,.25,.28][i%5]*(Z.lig?.82:1);hang(80+[2,0,3,1,4][i%5]*150+Math.floor(i/5)*90,W*(i+.5)/n,H*hoog[i],m,prent('kbal'+K[i%7]+i%4,m,g=>FEESTFIG.kerstbal[1](g,K[i%7],i%4)));}
-    slinger();const E=1319,G=1568,C=1047,D=1175;wijs([[0,E],[1,E],[2,E],[4,E],[5,E],[6,E],[8,E],[9,G],[10,C],[11.500,D],[12,E]],.19);
+    slinger();const E=1319,G=1568,C=1047,D=1175;const lied=[[0,E],[1,E],[2,E],[4,E],[5,E],[6,E],[8,E],[9,G],[10,C],[11.500,D],[12,E]];
+    wijs(S.n%10?lied.slice(0,6):lied,.19);   // het hele wijsje alleen na elk tiende level, anders wordt het snel veel
   },
   pompoen(){ // pompoenen springen op, spookjes stijgen, vleermuizen vliegen
     donker_=[26,8,44,.7];nachtTot=nacht+7600;const e=Math.min(W,H*(Z.lig?1.100:.62));
