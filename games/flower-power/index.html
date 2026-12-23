@@ -76,6 +76,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   #wrap>*{max-width:none}
   .stage{grid-column:1;grid-row:1/4}.top,.tip,.bar{grid-column:2}.lvl{font-size:18px}
   .bar{flex-wrap:wrap}.bar button,.bar #hint{height:48px;flex:1 1 40%}
+  .geengap .bar{margin-left:-5px;margin-right:-5px;margin-bottom:-10px}.geengap .bar>*{margin:0 5px 10px!important}   /* zonder gap: oude browsers */
   .overlay{padding:8px}
   .home{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:10px}
   .panel{max-width:520px;gap:7px;padding:12px 18px 10px}.panel h1{font-size:34px}.panel h2{font-size:25px}.panel p{font-size:14px}
@@ -167,7 +168,7 @@ if(!licht)document.documentElement.className='mooi';
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.82"></script>
+<script src="../../version.js?v=13.83"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);

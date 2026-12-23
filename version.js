@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.82';
+const SITE_VERSION = '13.83';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -91,6 +91,7 @@ function SITE_KENTGAP(){
   document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
     try{
       if(SITE_KENTGAP())return;
+      document.documentElement.classList.add('geengap');   // voor een rij die afbreekt: die regelt de game zelf (zie .bar in Bloemperk)
       const loop=blad=>{
         for(let i=blad.cssRules.length-1;i>=0;i--){
           const r=blad.cssRules[i];
@@ -315,6 +316,43 @@ window.SITE_SOUND=(function(){
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pas);
   });
   addEventListener('resize',pas);
+})();
+
+// Klassieke modus op een smal scherm: wordt de balk bovenaan te vol (veel levens, een hoge score), dan komt er "♥×6" in plaats van een
+// rij hartjes, en als dat niet volstaat kleinere letters. Zolang alles past, verandert er niets.
+(function(){
+  let klassiek=false;try{klassiek=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+  if(!klassiek||!/\/games\/(alien-invasie|breakout|kevervanger)\//.test(location.pathname))return;
+  document.addEventListener('DOMContentLoaded',()=>{
+    const top=document.querySelector('.top'),lv=document.getElementById('lives');if(!top||!lv)return;
+    const st=document.createElement('style');
+    // Kevervanger heeft vier getallen naast elkaar: daar krijgt eerst elk getal zoveel plaats als het nodig heeft
+    const vier=top.querySelectorAll('.stat').length>3,trap=vier?['breed','vol','vol2']:['vol','vol2'];
+    st.textContent='.top.breed{grid-template-columns:44px repeat(4,minmax(max-content,1fr)) 44px 44px}'+
+      '.top.vol .stat b{font-size:'+(vier?14:17)+'px}.top.vol .stat span{font-size:9px;letter-spacing:.02em}'+
+      '.top.vol2 .stat b{font-size:12px}.top.vol2 .stat span{font-size:8px;letter-spacing:0}';
+    document.head.appendChild(st);
+    let vol='',kort='';
+    const past=()=>{
+      const r=top.getBoundingClientRect(),k=top.querySelector('.sndbtn').getBoundingClientRect();
+      if(k.right>r.right-8)return false;
+      return Array.from(top.querySelectorAll('.stat b')).every(b=>b.scrollWidth<=b.clientWidth+1);
+    };
+    const zie=new MutationObserver(kijk);
+    function kijk(){
+      if(lv.textContent!==kort)vol=lv.textContent;
+      kort='';if(lv.textContent!==vol)lv.textContent=vol;
+      trap.forEach(k=>top.classList.remove(k));
+      if(!past()){
+        if(vol.length>2){kort=vol[0]+'×'+vol.length;lv.textContent=kort;}
+        for(const k of trap){if(past())break;top.classList.add(k);}
+      }
+      zie.takeRecords();
+    }
+    zie.observe(top,{childList:true,characterData:true,subtree:true});
+    addEventListener('resize',kijk);kijk();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kijk);
+  });
 })();
 
 // Handleiding. Een game roept onderaan SITE_HELP([...]) aan en krijgt dan een knop "Handleiding" op het start- en pauzescherm.

@@ -263,7 +263,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.82"></script>
+<script src="../../version.js?v=13.83"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2181,6 +2181,7 @@ document.querySelectorAll('[data-kaart]').forEach(b=>b.addEventListener('click',
 /* zelf schuiven met de vinger, want version.js houdt gewoon scrollen in de games tegen */
 for(const id of['waren','velden']){
   const e=$(id);let r=null;
+  addEventListener('pointerdown',()=>{r=null;},true);   // elke nieuwe tik stopt het uitglijden, ook op een ander tabblad
   e.addEventListener('pointerdown',v=>{if(v.pointerType!=='mouse')r={id:v.pointerId,y:v.clientY,t:v.timeStamp,v:0};});
   addEventListener('pointermove',v=>{if(!r||r.los||v.pointerId!==r.id)return;const d=r.y-v.clientY,t=Math.max(1,v.timeStamp-r.t);e.scrollTop+=d;r.v=r.v*.6+d/t*.4;r.y=v.clientY;r.t=v.timeStamp;});
   const los=v=>{if(!r||r.los||v.pointerId!==r.id)return;const q=r;q.los=true;let y=e.scrollTop,l=nu();if(v.timeStamp-q.t>80)q.v=0;(function glij(){if(r!==q)return;const n=nu(),d=Math.min(40,n-l);l=n;y+=q.v*d;q.v*=Math.pow(.997,d);e.scrollTop=y;if(Math.abs(q.v)>.02)requestAnimationFrame(glij);})();};

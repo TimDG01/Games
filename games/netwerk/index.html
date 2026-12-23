@@ -124,6 +124,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   .title b,.clock svg{display:none}
   .clock{padding:0 10px}
   .bar button{flex:1 1 40%;height:48px}
+  .geengap .bar{margin-left:-5px;margin-right:-5px;margin-bottom:-10px}.geengap .bar>*{margin:0 5px 10px!important}   /* zonder gap: oude browsers */
   .moves{flex:1 1 100%;height:40px;flex-direction:row;gap:6px;order:-1}
   .moves span{margin-top:0}
   .overlay .panel{max-width:560px}
@@ -311,7 +312,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.82"></script>
+<script src="../../version.js?v=13.83"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
