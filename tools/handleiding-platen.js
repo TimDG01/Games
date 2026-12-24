@@ -24,7 +24,7 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
     const map=path.join(ROOT,'games',naam,'handleiding',klassiek?'klassiek':'');fs.mkdirSync(map,{recursive:true});
     const bewaar=async(plaat,data)=>fs.writeFileSync(path.join(map,plaat+'.webp'),Buffer.from(data.split(',')[1],'base64'));
     const h={
-      p,open:async(ms=700)=>{await p.goto(basis+naam+'/');if(klassiek&&KLASSIEK[naam])await p.addScriptTag({content:KLASSIEK[naam]});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(ms);},
+      p,open:async(ms=700)=>{await p.goto(basis+naam+'/');if(klassiek&&KLASSIEK[naam])await p.addScriptTag({content:KLASSIEK[naam]});await p.evaluate(()=>{SITE_UITLEG.uit=true;return document.fonts.ready;});await p.waitForTimeout(ms);},
       // knip een rechthoek uit het scherm; breedte = breedte van het plaatje in pixels
       knip:async(plaat,x,y,b,hg,breedte=b/hg>1.2?840:216)=>{
         const s=(await p.screenshot({clip:{x,y,width:b,height:hg}})).toString('base64');

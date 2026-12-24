@@ -44,9 +44,10 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 /* moeilijk level: vlammetjes bij het nummer, en een bord bij de start */
 #levelknop{position:relative}#vlammen{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center}.pil.lastig,.pil.heel{padding-bottom:4px}#vlammen svg{width:17px;height:21px;filter:drop-shadow(0 0 4px rgba(255,150,40,.8))}#vlammen svg + svg{margin-left:-3px}
 .pil.lastig{background:linear-gradient(#d9661c,#7e2c08)}.pil.heel{background:linear-gradient(#d0263f,#6b0a24)}
-#lastig{position:fixed;left:50%;z-index:3;width:86vw;width:min(86vw,350px);padding:44px 18px 18px;border-radius:20px;text-align:center;pointer-events:none;color:#fff;transform:translate(-50%,-50%);
-  background:linear-gradient(#e8741f,#9c3a0c);border:3px solid #ffd27a;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(70,16,0,.4),0 12px 30px rgba(0,0,0,.55);animation:bordje 3.4s both}
-#lastig.heel #lastigvlam{top:-60px}#lastig.heel{background:linear-gradient(#d52a45,#6d0a26);animation-duration:4.2s}
+#lastig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:rgba(8,14,34,.45)}
+#lastigbord{position:absolute;left:50%;width:86vw;width:min(86vw,350px);padding:44px 18px 18px;border-radius:20px;text-align:center;color:#fff;transform:translate(-50%,-50%);
+  background:linear-gradient(#e8741f,#9c3a0c);border:3px solid #ffd27a;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(70,16,0,.4),0 12px 30px rgba(0,0,0,.55);animation:bordje .4s both}
+#lastig.heel #lastigvlam{top:-60px}#lastig.heel #lastigbord{background:linear-gradient(#d52a45,#6d0a26)}
 #lastig[hidden]{display:none}
 #lastigvlam{position:absolute;left:0;right:0;top:-42px;display:flex;justify-content:center;align-items:flex-end}
 #lastigvlam svg{width:62px;height:78px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transform-origin:50% 100%;animation:flakker .5s infinite alternate}
@@ -54,8 +55,9 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 #lastigkop{font-family:var(--display);font-size:25px;line-height:1.1;text-shadow:0 3px 0 rgba(70,16,0,.6)}
 #lastigtekst{margin-top:8px;font-size:16px;font-weight:600;line-height:1.3;text-wrap:balance}
 @keyframes flakker{from{transform:scale(1,.95) skewX(-2deg)}to{transform:scale(.96,1.06) skewX(2deg)}}
-@keyframes bordje{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}12%,90%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
-@media (prefers-reduced-motion:reduce){#lastig,#lastigvlam svg{animation:none}}
+@keyframes bordje{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}100%{opacity:1;transform:translate(-50%,-50%)}}
+#lastigstart{margin-top:16px;min-width:170px;padding:12px 26px;border:0;border-radius:12px;cursor:pointer;font:400 20px/1.1 var(--display);color:#4a1a00;background:linear-gradient(#ffe7a6,#ffc04a 55%,#ee9a22);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),0 4px 0 #6b2c04}#lastigstart:active{transform:translateY(3px);box-shadow:0 1px 0 #6b2c04}#lastigstart:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#lastigbord,#lastigvlam svg{animation:none}}
 .stage{flex:1;min-height:0;width:100%;margin:2px 0 8px}
 .bar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:9px;gap:9px;width:100%;max-width:440px}
 .hulp{position:relative;height:62px;border:0;border-radius:14px;color:#3a1c02;font:600 12px/1 var(--body);padding:5px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
@@ -189,7 +191,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 .licht #v-hulp button:disabled{background:#2a3358;box-shadow:none}.licht .waar button.heb{background:#3a5492;box-shadow:0 3px 0 #1a2a54}.licht .waar button:disabled{background:rgba(0,0,0,.3);box-shadow:none}
 .licht #bericht,.licht .waar,.licht .panel{box-shadow:none}.licht .vol{background:#16294f}
 .licht .munt{background:#f0bc42;box-shadow:inset 0 0 0 2px #b57a18}.licht .parel{background:#ece4f6;box-shadow:inset 0 0 0 2px #a99cc8}
-.licht .waar.uniek{background:#3a3270}.licht #vlammen svg,.licht #lastigvlam svg{filter:none;animation:none}.licht #lastig{background:#c85a16;box-shadow:none}.licht #lastig.heel{background:#a81c38}.licht #lastigkop{text-shadow:none}
+.licht .waar.uniek{background:#3a3270}.licht #vlammen svg,.licht #lastigvlam svg{filter:none;animation:none}.licht #lastigbord{background:#c85a16;box-shadow:none}.licht #lastig.heel #lastigbord{background:#a81c38}.licht #lastigstart{background:#ffc04a;box-shadow:none}.licht #lastigkop{text-shadow:none}
 .licht .munt.hop,.licht .parel.hop,.licht #kist.dicht canvas,.licht #buit{animation:none}.licht #stralen{display:none}.licht #buit svg{filter:none}.licht #buit b{text-shadow:0 2px 0 #3a1c02}
 /* oudere browsers zonder ruimte (gap) in een flexrij: zie geengap in de code */
 .geengap .top > * + *,.geengap .rij > * + *,.geengap .tabs > * + *,.geengap .kopje > * + *,.geengap .big > * + *{margin-left:8px}.geengap .top > * + *{margin-left:5px}.geengap #figuren > * + *{margin-left:4px}
@@ -218,7 +220,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <linearGradient id="vlamin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc83a"/><stop offset="1" stop-color="#fff6c8"/></linearGradient>
   <symbol id="vlam" viewBox="0 0 32 40"><path d="M17 1.500C18.500 8 26 12 28.500 20.500 31.500 31 25 38.500 16 38.500S.800 31.500 3.200 21.500C4.200 17.500 6.500 15 7.500 11.500 10 13 11 15.500 11.200 18 15.500 13.500 17.500 8 17 1.500Z" fill="url(#vlamuit)" stroke="#7a1206" stroke-width="1.600" stroke-linejoin="round"/><path d="M17 17.500C18 22 22.500 24 22.500 29.500 22.500 34 19.500 36.300 16 36.300S9.300 34 9.300 29.800C9.300 27.300 10.500 25.800 11.500 24 12.700 25 13.200 26 13.400 27.200 15.800 24.800 17.200 21.500 17 17.500Z" fill="url(#vlamin)"/></symbol>
 </defs></svg>
-<div id="lastig" role="status" hidden><div id="lastigvlam"></div><div id="lastigkop"></div><div id="lastigtekst"></div></div>
+<div id="lastig" role="dialog" aria-labelledby="lastigkop" aria-describedby="lastigtekst" hidden><div id="lastigbord"><div id="lastigvlam"></div><div id="lastigkop"></div><div id="lastigtekst"></div><button id="lastigstart">Start</button></div></div>
 
 <div class="overlay" id="start"><div class="panel">
   <canvas id="prent" width="840" height="390" aria-hidden="true"></canvas>
@@ -261,7 +263,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1649,7 +1651,7 @@ const FEESTMEER={kerstboom:'kerstbomen',kerstbal:'kerstballen',vuurpijl:'vuurpij
 const figNaam=()=>FEESTFIG[S.T.feest]?FEESTFIG[S.T.feest][0]:FIGUREN[figuur()][0];
 const figuren=()=>FEESTMEER[S.T.feest]||FIGUREN[figuur()][1];
 const doel=()=>S.T.doel===undefined?3:S.T.doel;
-const VRAAG=60,NIEUWTJE={2:'Wil geen kom het dier? Dan wacht het in de rij.',75:'Een bel met tape! Het getal zegt hoeveel kommen je nog moet vullen.',17:'Wie zit er achter het vraagteken? Tik erop, dan zie je het.',30:'Een bel op slot! Maak de bel met de sleutel leeg.',151:'Een glitterbel gaat pas open als ze op de bodem ligt.',250:'Twee dieren in een netje gaan samen naar boven. Zorg voor genoeg plaats!',403:'Een dier in een kooitje! Pak de dieren met een houten sleutel.',602:'Een dichte bal: vul een kom met het dier dat erop staat.'};
+const VRAAG=60;
 const wezen=s=>({s,fase:Math.random()*100,nw:0});
 /* plaatsen in een bel, in dierbreedtes vanaf het midden */
 const PLAATS=n=>{if(n<2)return[[0,0]];if(n===2)return[[-.32,-.3],[.32,.32]];const u=[],r=[0,0,0,.52,.66,.8,.88][Math.min(6,n)];for(let i=0;i<Math.min(n,5);i++){const a=-1.57+(n===4?.6:.25)+i*6.283/Math.min(n,5);u.push([Math.cos(a)*r,Math.sin(a)*r]);}if(n>5)u.push([0,0]);return u;};
@@ -1667,26 +1669,34 @@ function begin(n,stand){
   rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=krimp=gezien=0;
   meet();T.bel.forEach((b,i)=>belErin(b,i));if(rustig.matches)for(let i=0;i<500;i++)natuur();
   toonHulp();
-  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':n===1?'Tik op een dier dat een kom wil hebben.':n===8?`Tik ook op de ${doel()} ${figuren()}, voor hun bel leeg is! Dat geeft extra munten en parels.`:n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:NIEUWTJE[n]||'',6500);
-  toonGraad(n);if(!stand&&graad(n))kondigAan(n);else $('lastig').hidden=true;
+  // deze tekst blijft staan tot de eerste tik
+  meld(stand?'':B.bonus&&!B.bonus.af&&n<B.bonus.van?bonusTelt(n)?`Speel dit level uit voor ${BONUS} munten!`:'Dit level geeft geen extra munten. Kies een ander level vanaf '+BONUSVAN+'.':n===1?'Tik op een dier dat een kom wil hebben.':n===15?`Soms zijn het er 5! Tik op alle ${figuren()}, voor hun bel leeg is.`:'',0);
+  toonGraad(n);$('lastig').hidden=true;SITE_UITLEG.weg();
+  const bord=()=>{if(!stand&&graad(n)&&S.T===T&&S.state==='play')kondigAan(n);};
+  if(!SITE_UITLEG(nieuwIn(T,n),bord))bord();
   if(T.dood)setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},600);
   bewaar();
 }
-/* moeilijke levels: 1 vlam voor elk 10e level, 3 vlammen als je allicht een hulpje nodig hebt. Een bord bij de start, en vlammetjes bij het nummer zolang het level duurt */
+/* wat er in dit level zit en misschien nog uitgelegd moet worden (SITE_UITLEG in version.js onthoudt wat al uitgelegd is) */
+function nieuwIn(T,n){
+  const b=T.bel.concat(T.wacht),is=f=>b.some(f);
+  return[n===2&&'rij',is(b=>b.d.includes(SCHELP))&&'schelp',is(b=>b.q&&b.q.length)&&'vraag',is(b=>b.slot)&&'slot',is(b=>b.tape)&&'tape',is(b=>b.glans)&&'glitter',
+    is(b=>b.paar)&&'netje',is(b=>b.kooi)&&'kooi',is(b=>b.kooi)&&'houtsleutel',is(b=>b.wil>=0)&&'bal'];
+}
+/* moeilijke levels: 1 vlam voor elk 10e level, 3 vlammen als je allicht een hulpje nodig hebt. Een bord bij de start dat blijft staan tot je op Start tikt, en vlammetjes bij het nummer zolang het level duurt */
 const graad=n=>{const R=recept(n);return R.boost?2:R.zwaar?1:0;};
 const vlammen=g=>'<svg viewBox="0 0 32 40" aria-hidden="true"><use href="#vlam"/></svg>'.repeat(g>1?3:g);
 function toonGraad(n){const g=graad(n);$('levelknop').classList.toggle('lastig',g===1);$('levelknop').classList.toggle('heel',g===2);$('vlammen').innerHTML=vlammen(g);
   $('levelknop').setAttribute('aria-label',['','Lastig level. ','Heel lastig level. '][g]+'Levels bekijken');}
-let lastigT=0;
 function kondigAan(n){
-  const g=graad(n),e=$('lastig');clearTimeout(lastigT);e.hidden=true;e.className=g>1?'heel':'';e.style.top=Math.round(Z.lig?H/2:Z.water.y0+(Z.water.y1-Z.water.y0)*.45)+'px';
+  const g=graad(n),e=$('lastig');e.hidden=true;e.className=g>1?'heel':'';$('lastigbord').style.top=Math.round(Z.lig?H/2:Z.water.y0+(Z.water.y1-Z.water.y0)*.45)+'px';
   $('lastigvlam').innerHTML=vlammen(g);$('lastigkop').textContent=g>1?'Heel lastig level!':'Lastig level!';
   $('lastigtekst').textContent=(g>1?'Hier heb je allicht een hulpje nodig.':'Denk goed na voor je tikt.')+(n===B.level?' Winnen geeft extra munten en parels, en een hulpje.':'');
-  void e.offsetWidth;e.hidden=false;lastigT=setTimeout(()=>e.hidden=true,g>1?4200:3400);
+  e.hidden=false;$('lastigstart').focus({preventScroll:true});
   toon(196,196,.3,'triangle',.16);toon(262,262,.3,'triangle',.16,.16);toon(g>1?370:392,g>1?370:392,.55,'triangle',.18,.32);
 }
-let meldT=0;
-function meld(t,ms=3500){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);if(t)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}
+let meldT=0,tot1=false;
+function meld(t,ms=3500){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);tot1=!!t&&!ms;if(t&&ms)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}   // ms 0: blijft tot de volgende tik
 
 /* indeling: bovenaan kommen op een plank en de rij, daaronder het water. Op een liggend scherm staan ze naast elkaar */
 let gemeten='';   // de maten waarmee de indeling berekend is
@@ -1831,7 +1841,7 @@ function verwerk(ev){
     else if(e.e==='onthul'){if(b){const m=S.T.bel.find(x=>x.id===e.b);if(m&&m.d[e.j]>=0){b.v[e.j]={...wezen(m.d[e.j]),nw:t+120};toon(700,1400,.16,'triangle',.08,.1);}}}
     else if(e.e==='nieuw')b.v[e.j]={...wezen(e.s),nw:t+180};
     else if(e.e==='schelp'){const p=b?waar(b,e.j,t):{x:W/2,y:H/2};if(b)b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:650,x0:p.x,y0:p.y,m0:F,op:1});toon(900,1800,.25,'triangle',.12);}
-    else if(e.e==='kwijt'){if(b){const p=waar(b,e.j,t);b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:1100,x0:p.x,y0:p.y,m0:F,zinkt:1});}toon(500,160,.35,'triangle',.1,.1);meld(`Je bent een ${figNaam()} kwijt! Tik erop voor de bel leeg is.`);}
+    else if(e.e==='kwijt'){if(b){const p=waar(b,e.j,t);b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:1100,x0:p.x,y0:p.y,m0:F,zinkt:1});}toon(500,160,.35,'triangle',.1,.1);meld(`Je bent een ${figNaam()} kwijt! Tik erop voor de bel leeg is.`,6000);}
     else if(e.e==='vol'){const f=laatste(e.k);f.duur=rustig.matches?0:kommen[e.k].fasen.length>2?230:640;f.eind=Math.max(...f.aan)+(f.duur?f.duur+90:60);const na=f.eind-420-t;setTimeout(()=>{ROEP[B.dier]();glinster(komIn(e.k),18);},Math.max(0,na));}
     else if(e.e==='bestel'){const f=laatste(e.k);const st=f.eind===Infinity?t:f.eind;if(f.eind===Infinity)f.eind=t;kommen[e.k].fasen.push({s:e.s,start:st,aan:[],dieren:[],eind:Infinity});}
     else if(e.e==='uitrij')vertrekt(rij,e);
@@ -1855,7 +1865,7 @@ function na(ev){ // na elke zet: is het gedaan, bijna vol of vast?
 }
 function tik(x,y){
   if(nacht&&S.state==='gewonnen'&&nu()-nacht>400){wint();return;}   // niet wachten tot de viering klaar is
-  if(S.state!=='play')return;const T=S.T,t=nu();if(licht)wek();if(T.dood){toonVast();return;}
+  if(S.state!=='play')return;if(tot1)meld('');const T=S.T,t=nu();if(licht)wek();if(T.dood){toonVast();return;}
   for(let k=T.kom.length;k<4;k++)if(Math.abs(x-Z.k[k].x)<Z.bw/2&&y>Z.k[k].y-6&&y<Z.k[k].y+Z.bw){vraagKoop('kom');return;}
   if(T.plek<MAXPLEK&&x>Z.px-4&&x<Z.px+Z.plus+8&&y>Z.ry-6&&y<Z.ry+Z.rh){vraagKoop('plek');return;}
   if(y<(Z.lig?62:Z.ry+Z.rh))return;   // niet vlak onder de knoppen
@@ -1863,8 +1873,8 @@ function tik(x,y){
   for(const b of T.bel){const v=bellen.get(b.id);if(!v)continue;if(dicht(b)){if(Math.hypot(x-v.x,y-v.y)<v.r*.9&&!(best&&bd<F*.3)){best=[b,-1];bd=F*.3;}continue;}
     b.d.forEach((s,j)=>{if(s<0)return;const p=waar(v,j,t),d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=[b,j];}});}
   if(!best)return;const[b,j]=best,v=bellen.get(b.id);
-  if(j<0){v.schud=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.');toon(170,120,.14,'square',.06);return;}
-  if(b.kooi&&b.kooi.j===j){v.schud=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`);toon(170,120,.14,'square',.06);return;}
+  if(j<0){v.schud=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.',6000);toon(170,120,.14,'square',.06);return;}
+  if(b.kooi&&b.kooi.j===j){v.schud=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`,6000);toon(170,120,.14,'square',.06);return;}
   if(v.slotTot>t||(v.sleutels||[]).some(k=>k.j===j&&k.t>t)){v.schud=t;return;}   // de sleutel is nog onderweg
   const ev=tikDier(T,b,j);
   if(!ev&&b.q&&b.q.includes(j)){b.q=b.q.filter(x=>x!==j);verwerk([{e:'onthul',b:b.id,j}]);schudRij=t;meld('Dit dier past nu niet, en de rij is vol.');bewaar();return;}
@@ -2647,6 +2657,7 @@ if(licht){
 }
 
 /* ---------- bediening ---------- */
+$('lastigstart').addEventListener('click',()=>{$('lastig').hidden=true;});
 $('bord').addEventListener('pointerdown',e=>tik(e.clientX,e.clientY));
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['koop','winkel','kaart','vast'])if(!$(id).hidden){$(id).hidden=true;return;}});
 $('restart').addEventListener('click',()=>{if($('start').hidden&&$('winkel').hidden)opnieuw();$('restart').blur();});

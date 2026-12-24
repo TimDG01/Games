@@ -151,7 +151,7 @@ button.link:active{transform:none}
   </div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -663,6 +663,15 @@ $('resume').addEventListener('click',togglePause);
 $('quit').addEventListener('click',()=>{$('paused').hidden=true;gameOver(false);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
 
+// iets nieuws in beeld: het spel staat stil tot de speler op Oké tikt (zie SITE_UITLEG in version.js)
+function leer(namen,opt){
+  if(state==='play'&&SITE_UITLEG(namen,()=>{state='play';last=performance.now();},opt)){state='uitleg';keys.clear();drag=null;}
+}
+function nieuws(){
+  leer(bugs.filter(b=>b.type!=='kever').map(b=>b.type).concat(guards.length?'wachter':[]),{tel:true});
+  for(const it of items)leer(['p-'+it.type],{erbij:POWERS[it.type].good?'Vlieg ertegen om het te pakken.':'Vlieg er niet tegen!',tel:true});
+}
+
 /* ---------- startscherm ---------- */
 function buildLevels(){
   const grid=$('lvlgrid');grid.innerHTML='';
@@ -918,7 +927,7 @@ function frame(t){
   const dt=Math.max(0,Math.min((t-last)/1000,0.05));last=t;
   // een iPhone meldt het draaien soms voor de pagina zelf mee gedraaid is
   if(innerWidth!==W||innerHeight!==H)resize();
-  if(state==='play'){update(dt);fxHud();}
+  if(state==='play'){update(dt);fxHud();nieuws();}
   beeld.teken(t,dt);
   requestAnimationFrame(frame);
 }

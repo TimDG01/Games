@@ -134,7 +134,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -315,12 +315,17 @@ const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1
 function begin(n,isDaily=false){
   daily=isDaily;no=n;
   L=makeLevel(daily?{shape:rng(n)()*(SHAPES.length-3)+3|0,flip:n%2===1,max:9,fill:.66,tries:6,hard:true,rocks:2,arrows:4,unknown:3,belts:1}:config(n),n*7919+17);
-  restart();hide();
+  restart();hide();setTimeout(nieuws);
 }
 function restart(){
   tiles=L.tiles.map(c=>({...c}));blooms=[];hearts=3;drag=null;parts=[];won=0;badRect=null;used=false;moved=false;note='';state='play';
   $('lvl').textContent=daily?'Perk van de dag':'Level '+no;
   layout();hud();
+}
+// staat er voor het eerst een bijzonder vakje in de tuin, dan komt er uitleg die blijft staan tot je op Oké tikt
+function nieuws(){
+  if(!$('start').hidden)return;
+  SITE_UITLEG([L.rock.some(Boolean)&&'kei',tiles.some(c=>c.dirs)&&'pijl',tiles.some(c=>c.q)&&'vraag',L.belt.some(Boolean)&&'band']);
 }
 const TIPS={1:'Sleep vanaf een getal over de lege vakjes. Bij een 3 vul je 3 vakjes, het getal telt mee.',2:'Klopt het aantal? Dan verdwijnt het perk en zijn de vakjes weer vrij.',3:'Past een getal nog niet? Haal eerst iets anders weg.',
   9:'Over een kei kun je niet slepen.',12:'Pijlen: dit getal groeit alleen die kant op.',18:'Een ? laat zijn getal zien als er iets naast bloeit.',26:'Een loopband duwt je perk één vakje verder, de pijl achterna.'};

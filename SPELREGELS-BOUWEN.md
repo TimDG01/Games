@@ -19,6 +19,13 @@ Leer je iets nieuws, zet het er dan bij: één regel, bij het juiste onderdeel.
 - [ ] Komt er in de mooie lay-out iets bij, dan krijgt klassiek een lichte tekening ervan.
 - [ ] Verschilt de stijl veel, gebruik dan twee stijlbladen (`stijl-mooi` en `stijl-licht`) en verwijder er meteen één. Een klasse als voorvoegsel verandert welke regel voorgaat.
 
+## Uitleg bij iets nieuws
+
+- [ ] Verschijnt er tijdens het spelen voor het eerst iets nieuws (een vijand, een capsule, een bijzonder vakje), leg het dan uit met `SITE_UITLEG`. Het spel staat stil en de uitleg blijft staan tot de speler op **Oké** tikt. Dit geldt voor elk spel, mooi en klassiek.
+- [ ] Laat tekst die je moet lezen nooit vanzelf verdwijnen. Alleen korte meldingen ("Combo ×2") mogen dat.
+- [ ] Beweegt alles meteen weer, geef dan `tel:true` mee: na Oké telt het spel af van 3.
+- [ ] Een testscript zet `SITE_UITLEG.uit=true`, anders blijft het op een kaartje wachten.
+
 ## Snelheid
 
 - [ ] Teken wat stilstaat één keer, op een eigen laag. Teken daarna alleen wat verandert, en niets als er niets beweegt.

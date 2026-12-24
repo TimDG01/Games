@@ -109,7 +109,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
@@ -333,6 +333,11 @@ function update(dt){
       if(shot.y<ceil+R||hits(shot.x,shot.y)){const s=shot;shot=null;snap(s);}
     }
   }
+}
+
+// iets nieuws in beeld: het spel staat stil tot de speler op Oké tikt (zie SITE_UITLEG in version.js)
+function nieuws(){
+  if(state==='play'&&SITE_UITLEG([cur&&cur.type,next&&next.type,misses>0&&'plafond'],()=>{state='play';}))state='uitleg';
 }
 
 /* ---------- besturing ---------- */
@@ -991,7 +996,7 @@ return{maat,teken,begin:niets,level:niets,wissel:niets,land:niets,schot:niets,on
 let last=performance.now(),telling=0;
 function loop(t){
   const dt=Math.min((t-last)/1000,0.033);last=t;
-  if(state==='play')update(dt);
+  if(state==='play'){update(dt);if(!shot)nieuws();}
   if(!(++telling%20)&&!maatKlopt())resize();
   beeld.teken(t,dt);
   requestAnimationFrame(loop);

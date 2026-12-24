@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '13.92';
+const SITE_VERSION = '13.93';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -378,6 +378,7 @@ window.SITE_SOUND=(function(){
 // Elk stuk is ['Tussenkop'] of [plaatje, titel, tekst] met optioneel 'breed' voor een plaatje over de volle breedte.
 // Een plaatje is de naam van een bestand in handleiding/<naam>.webp naast de game (zie tools/handleiding-platen.js), of ''.
 function SITE_HELP(stukken){
+  SITE_HELP.stukken=stukken;
   let blad=null, terug=null, vinger=null;
   const maak=()=>{
     const st=document.createElement('style');
@@ -456,3 +457,93 @@ function SITE_HELP(stukken){
   };
 }
 for(const ev of['keydown','keyup'])addEventListener(ev,e=>{if(SITE_HELP.toets)SITE_HELP.toets(e);},true);
+
+// Uitleg bij iets nieuws. Verschijnt er in een game voor het eerst een nieuw element, dan roept de game
+//   SITE_UITLEG(['wesp','jager'],klaar,{erbij:'Vlieg ertegen.',tel:true})
+// Er komt dan een kaartje dat blijft staan tot de speler op Oké tikt; daarna volgt klaar(). Geeft true terug als er een kaartje komt: zet het
+// spel dan zelf stil. Alles al eens uitgelegd? Dan gebeurt er niets en krijg je false, dus je mag dit gerust elk beeld vragen.
+// Een naam is die van het plaatje in de handleiding: titel en tekst komen daaruit, zodat ze maar op één plaats staan.
+// erbij: een extra zin onder de tekst. tel: na Oké nog 3, 2, 1 aftellen, voor spellen waarin alles meteen weer beweegt.
+// Wat uitgelegd is, staat in localStorage als uitleg-<naam van de map>. Testscripts zetten SITE_UITLEG.uit=true.
+const SITE_UITLEG=(function(){
+  const sleutel='uitleg-'+(location.pathname.match(/\/games\/([^/]+)/)||[])[1];
+  let gezien={},vel=null,rij=[],nr=0,open=0,klaar=null,opt={},cijfer=null,klok=0,tel=0,vinger=null;
+  try{for(const k of JSON.parse(localStorage.getItem(sleutel))||[])gezien[k]=1;}catch(e){}
+  const zoek=naam=>(SITE_HELP.stukken||[]).find(s=>s[1]&&s[0].split('/').pop()===naam);
+  const maak=()=>{
+    const st=document.createElement('style'),L='@media (max-height:520px) and (min-width:480px)';
+    st.textContent='#nieuw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4900;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px;'+
+        'background:rgba(8,11,24,.66);color:#f4f0e6;font-family:var(--gidstekst,Outfit,system-ui,sans-serif);font-weight:400;text-align:center;outline:none;cursor:default}'+
+      '#nieuw[hidden]{display:none}#nieuw *{box-sizing:border-box}'+
+      '#nieuw .kaartje{width:100%;max-width:340px;padding:16px;border-radius:16px;background:linear-gradient(#25316a,#131b38);border:2px solid #ffb347;box-shadow:0 14px 36px rgba(0,0,0,.55);animation:nieuw .22s ease-out}'+
+      '@keyframes nieuw{from{transform:scale(.88);opacity:0}}@media (prefers-reduced-motion:reduce){#nieuw .kaartje{animation:none}}'+
+      '#nieuw .soort{font-size:15px;font-weight:600;color:#ffb347;margin-bottom:10px}'+
+      '#nieuw img{display:block;width:116px;height:116px;margin:0 auto 12px;object-fit:cover;border-radius:10px;background:rgba(0,0,0,.25)}'+
+      '#nieuw .breed img{width:100%;height:auto;max-height:34vh;object-fit:contain}'+
+      '#nieuw h2{margin:0 0 6px;font:var(--gidsdikte,400) 21px/1.2 var(--gidskop,Bungee,Impact,sans-serif);color:#fff;letter-spacing:0}'+
+      '#nieuw p{margin:0 0 6px;font-size:17px;line-height:1.4;color:#d8def2}#nieuw p b{color:#fff;font-weight:600}#nieuw p:empty{display:none}'+
+      '#nieuw button{display:block;width:100%;margin:14px 0 4px;padding:13px;border:0;border-radius:6px;cursor:pointer;font:var(--gidsdikte,400) 19px/1.2 var(--gidskop,Bungee,Impact,sans-serif);color:#0b0f1d;background:#ffb347;box-shadow:0 4px 0 #b86e14}'+
+      '#nieuw button:focus-visible{outline:3px solid #f4f0e6;outline-offset:2px}'+
+      // gekanteld: plaatje links, tekst rechts
+      L+'{#nieuw .kaartje{max-width:560px;display:flex;align-items:center;text-align:left}#nieuw .beeld{flex:none;margin-right:16px}#nieuw .beeld:empty{display:none}#nieuw .tekst{flex:1;min-width:0}#nieuw img{margin:0}#nieuw .breed img{width:210px;max-height:200px}#nieuw .soort{margin-bottom:4px}#nieuw p{font-size:16px}#nieuw button{margin-top:10px;padding:10px}}'+
+      '#nieuwtel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1500;display:flex;align-items:center;justify-content:center;pointer-events:none;font:var(--gidsdikte,400) 96px/1 var(--gidskop,Bungee,Impact,sans-serif);color:#ffd591;text-shadow:0 4px 0 rgba(0,0,0,.5),0 0 24px rgba(0,0,0,.7)}#nieuwtel[hidden]{display:none}';
+    document.head.appendChild(st);
+    vel=document.createElement('div');vel.id='nieuw';vel.hidden=true;vel.setAttribute('role','dialog');vel.setAttribute('aria-modal','true');vel.setAttribute('aria-label','Iets nieuws');
+    vel.innerHTML='<div class="kaartje"><div class="beeld"></div><div class="tekst"><div class="soort"></div><h2></h2><p></p><p></p><button type="button">Oké</button></div></div>';
+    cijfer=document.createElement('div');cijfer.id='nieuwtel';cijfer.hidden=true;
+    document.body.appendChild(vel);document.body.appendChild(cijfer);
+    vel.querySelector('button').onclick=verder;
+    // de game eronder merkt niets van aanrakingen op het kaartje
+    for(const ev of['click','mousedown','mouseup','pointerdown','pointermove','pointerup'])vel.addEventListener(ev,e=>e.stopPropagation());
+    // ligt er na het aftellen al een vinger op het veld, dan geven we die door, zodat hij niet eerst weer omhoog moet
+    addEventListener('pointerdown',e=>{if(tel&&e.pointerType==='touch')vinger=e;},true);
+    addEventListener('pointermove',e=>{if(vinger&&e.pointerId===vinger.pointerId)vinger=e;},true);
+    for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(vinger&&e.pointerId===vinger.pointerId)vinger=null;},true);
+    document.addEventListener('visibilitychange',()=>{if(tel)aftellen();});
+  };
+  const toon=()=>{
+    const s=rij[nr],q=c=>vel.querySelector(c),p=vel.querySelectorAll('p');
+    q('.kaartje').className='kaartje '+(s[4]||'');
+    q('.soort').textContent='Nieuw!'+(rij.length>1?' '+(nr+1)+' van '+rij.length:'');
+    q('.beeld').innerHTML=s[1]?'<img alt="" src="handleiding/'+s[1]+'.webp?v='+SITE_VERSION+'">':'';
+    q('h2').textContent=s[2];p[0].innerHTML=s[3];p[1].textContent=opt.erbij||'';
+    const k=q('.kaartje');k.style.animation='none';void k.offsetWidth;k.style.animation='';
+    vel.hidden=false;open=performance.now();q('button').focus({preventScroll:true});
+  };
+  function verder(){
+    if(vel.hidden||performance.now()-open<500)return;   // wie net nog op het spel aan het tikken was, tikt het kaartje niet per ongeluk weg
+    gezien[rij[nr][0]]=1;try{localStorage.setItem(sleutel,JSON.stringify(Object.keys(gezien)))}catch(e){}
+    if(++nr<rij.length)return toon();
+    vel.hidden=true;vel.querySelector('button').blur();
+    if(opt.tel){vinger=null;aftellen();}else af();
+  }
+  function aftellen(){
+    clearInterval(klok);tel=3;cijfer.textContent=tel;cijfer.hidden=false;
+    if(document.hidden)return;   // andere app: opnieuw aftellen als je terug bent
+    klok=setInterval(()=>{if(--tel){cijfer.textContent=tel;return;}clearInterval(klok);cijfer.hidden=true;af();},500);
+  }
+  function af(){
+    const f=klaar,v=vinger;klaar=vinger=null;if(f)f();
+    if(!v)return;
+    const el=document.elementFromPoint(v.clientX,v.clientY);
+    if(el&&!el.closest('button,a'))el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:v.pointerId,pointerType:'touch',isPrimary:v.isPrimary,buttons:1,clientX:v.clientX,clientY:v.clientY}));
+  }
+  const api=(namen,dan,o)=>{
+    if(api.uit||klaar)return false;
+    let nieuw=null;for(const n of namen)if(!gezien[n]&&zoek(n))(nieuw=nieuw||[]).indexOf(n)<0&&nieuw.push(n);
+    if(!nieuw)return false;
+    // "Vanaf level 5." hoort in de handleiding, niet op het kaartje: je bent er al
+    rij=nieuw.map(n=>{const s=zoek(n);return[n,s[0],s[1],s[2].replace(/^Vanaf level \d+\. | Ze komen erbij vanaf level \d+\./,''),s[3]];});
+    nr=0;klaar=dan||(()=>{});opt=o||{};if(!vel)maak();toon();return true;
+  };
+  // loslaten van een toets mag wel naar de game, anders blijft die toets daar ingedrukt
+  api.toets=e=>{
+    if(!klaar||e.type!=='keydown'||e.ctrlKey||e.metaKey||e.altKey)return;
+    e.stopImmediatePropagation();
+    if(['Enter',' ','Escape'].indexOf(e.key)>=0){e.preventDefault();if(!e.repeat&&!vel.hidden)verder();}
+  };
+  // een spel dat opnieuw begint terwijl er nog een kaartje openstaat
+  api.weg=()=>{if(!klaar)return;klaar=vinger=null;clearInterval(klok);tel=0;vel.hidden=cijfer.hidden=true;};
+  addEventListener('keydown',api.toets,true);
+  return api;
+})();

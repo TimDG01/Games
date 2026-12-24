@@ -122,7 +122,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);
@@ -416,6 +416,15 @@ function resume(){if(state!=='paused')return;state='play';$('paused').hidden=tru
 $('pausebtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();state==='paused'?resume():pause();});
 $('resume').addEventListener('click',resume);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+
+// iets nieuws in beeld: het spel staat stil tot de speler op Oké tikt (zie SITE_UITLEG in version.js)
+function leer(namen,opt){
+  if(state==='play'&&SITE_UITLEG(namen,()=>{state='play';last=performance.now();},opt)){state='uitleg';holding=false;keyDir=0;keyFire=false;}
+}
+function nieuws(){
+  if(ufo&&ufo.x>20&&ufo.x<FW-SP.ufo.w-20)leer(['ufo'],{tel:true});
+  if(drops.length)leer(drops.map(d=>'c-'+d.type),{erbij:'Vlieg tegen de capsule om ze te pakken.',tel:true});
+}
 
 // besturing: vinger of muis volgen, zolang je drukt schiet het schip vanzelf
 function aim(e){if(player)player.x=(e.clientX-fx)/S;}
@@ -1098,7 +1107,7 @@ return{maat,teken,knal,tik:niets,stapje:niets,vuur:niets,schaaf:niets,brokkel:ni
 let last=performance.now(),telling=0;
 function loop(t){
   const dt=Math.min((t-last)/1000,0.033);last=t;
-  if(state==='play')update(dt);
+  if(state==='play'){update(dt);nieuws();}
   if(state!=='paused'){beeld.tik(dt);   // bij pauze blijven ook de vonkjes stilstaan
     for(const p of parts){p.x+=p.vx*dt;p.vy+=(p.g||0)*dt;p.y+=p.vy*dt;p.t-=dt;if(p.va)p.a+=p.va*dt;}
     parts=(parts||[]).filter(p=>p.t>0);
@@ -1122,7 +1131,7 @@ SITE_HELP([
   [gids+'rood','30 punten','De rode inktvis.'],
   [gids+'paars','20 punten','De paarse krab.'],
   [gids+'blauw','10 punten','De blauwe octopus.'],
-  [gids+'ufo','50 tot 300 punten','De ufo vliegt soms bovenaan voorbij. Raak hem snel!'],
+  [gids+'ufo','Ufo: 50 tot 300 punten','De ufo vliegt soms bovenaan voorbij. Raak hem snel!'],
   ['Capsules'],
   ['','Vang ze op','Een geraakte alien laat soms een capsule vallen. Vlieg ertegen om ze te pakken.'],
   [gids+'c-drie','Driedubbel','Je schiet 8 seconden lang drie schoten tegelijk.'],

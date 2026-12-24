@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
@@ -233,10 +233,11 @@ setLevel(level);
 const BASE_X=[28,200,372], CITY_X=[76,116,156,244,284,324];
 let state='start',score,wave,cities,bases,enemies,planes,missiles,blasts,caps,parts,flash,banner,bannerText,bannerSub;
 let toSpawn,spawnT,planeT,capT,capLeft,tally,nextCity,pendingCity,bigBomb,megaT,fastT,freezeT,dome=0,domeHit=0;
+let gesplitst=false;   // er is net een raket gesplitst: tijd voor de uitleg
 let inv={}, cross={x:FW/2,y:300,show:false}, keyX=0, keyY=0;
 
 function reset(){
-  score=0;wave=1;dome=0;nextCity=10000;pendingCity=0;parts=[];flash=null;inv={};ghosts=[];smoke=[];shake=lichtflits=0;
+  score=0;wave=1;gesplitst=false;dome=0;nextCity=10000;pendingCity=0;parts=[];flash=null;inv={};ghosts=[];smoke=[];shake=lichtflits=0;
   cities=CITY_X.map(x=>({x,alive:true,shield:false}));
   $('score').textContent=0;newWave();
 }
@@ -399,7 +400,7 @@ function update(dt){
     const vaart=1+1.5*clamp(-e.y/50,0,1);
     e.x+=e.vx*vaart*dt;e.y+=e.vy*vaart*dt;
     if(e.split&&e.y>=e.splitY){
-      e.split=false;
+      e.split=false;gesplitst=true;
       const n=1+(rnd()<0.4?1:0);
       for(let i=0;i<n;i++){launchEnemy(e.x,e.y,false);}
       beep(500,0.06,'square',0.03);
@@ -476,6 +477,16 @@ function resume(){if(state!=='paused')return;state='play';$('paused').hidden=tru
 $('pausebtn').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();state==='paused'?resume():pause();});
 $('resume').addEventListener('click',resume);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+
+// iets nieuws in beeld: het spel staat stil tot de speler op Oké tikt (zie SITE_UITLEG in version.js)
+function leer(namen,opt){
+  if(state==='play'&&SITE_UITLEG(namen,()=>{state='play';last=performance.now();},opt)){state='uitleg';keyX=keyY=0;}
+}
+function nieuws(){
+  leer([gesplitst&&'splits',planes.some(p=>p.x>20&&p.x<FW-20)&&'vliegtuig',enemies.some(e=>e.smart&&e.y>40)&&'slim',caps.some(c=>c.y>40)&&'capsule',dome>0&&'koepel'],{tel:true});
+  gesplitst=false;
+  for(const k in inv)if(inv[k])leer(['b-'+k],{erbij:'Tik onderaan op het vakje als je dit wilt gebruiken.',tel:true});
+}
 
 // vakjes met bonussen in de grond, gecentreerd
 const SLOT_W=44, SLOT_GAP=4, SLOT_Y=GROUND+10, SLOT_H=40;
@@ -1187,6 +1198,7 @@ let last=performance.now(),beurt=0;
 function loop(t){
   const dt=Math.min((t-last)/1000,0.033);last=t;
   if(state==='play'||state==='over')update(dt);   // na game over vallen de laatste raketten nog uit
+  if(state==='play')nieuws();
   if(state!=='paused'){
     if(flash&&(flash.t-=dt)<=0)flash=null;
     for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.t-=dt;}
@@ -1207,7 +1219,10 @@ SITE_HELP([
   [gids+'spel','Tik voor de raket','Tik waar jouw raket moet ontploffen. Ze heeft tijd nodig om er te komen, dus mik een beetje vóór de vallende raket. Een ontploffing kan er meer tegelijk pakken.','breed'],
   [gids+'basis','Je drie bases','Elke basis heeft 10 raketten per golf (8 op Hell). De dichtste basis die er nog heeft, schiet. Schiet dus niet zomaar in het rond.'],
   ['','Wanneer is het gedaan?','Als al je steden weg zijn. Voor elke stad en elke raket die je overhoudt, krijg je extra punten. Bij elke 10.000 punten krijg je een stad terug.'],
-  ['','Het wordt lastiger','Later komen er raketten die zich splitsen, vliegtuigen en slimme raketten die ontwijken.'],
+  ['Later wordt het lastiger'],
+  [gids+'splits','Splitsende raket','Deze raket valt onderweg uit elkaar in twee of drie raketten. Schiet haar vroeg kapot.'],
+  [gids+'vliegtuig','Vliegtuig','Vliegt voorbij en laat raketten vallen. Neerschieten geeft 100 punten.'],
+  [gids+'slim','Slimme raket','Ontwijkt je ontploffingen. Mik dus vlak bij haar. Ze geeft 125 punten.'],
   ['Bonussen'],
   [gids+'capsule','Schiet de capsule','Aan een parachute hangt een bonus. Schiet ze kapot en je hebt hem.'],
   [gids+'vakjes','Gebruik hem wanneer jij wilt','Je bonussen staan onderaan. Tik erop als je ze nodig hebt. Het cijfer zegt hoeveel je er hebt.','breed'],

@@ -212,6 +212,10 @@ module.exports={
     const G=await p.evaluate(()=>GROUND);await veld('spel',0,G-300,400,306);
     await p.evaluate(()=>{enemies=[];blasts=[];missiles=[];parts=[];inv={schild:1,bom:2,ijs:1,vul:1};});await wacht(200);await veld('vakjes',60,G-40,280,96);
     await p.evaluate(()=>{caps=[{x:200,y:300,type:'ijs',vx:0,vy:0,t:0}];});await wacht(200);await veld('capsule',200-34,300-46,68,68);await veld('basis',200-45,G-62,90,90);
+    await p.evaluate(()=>{caps=[];planes=[{x:200,y:300,v:60,dropT:9,drops:0}];});await wacht(200);await veld('vliegtuig',200-30,300-30,60,60);
+    await p.evaluate(()=>{planes=[];enemies=[];launchEnemy(200,200,true);const e=enemies[0];e.x=200;e.y=300;});await wacht(200);await veld('slim',200-26,300-26,52,52);
+    await p.evaluate(()=>{enemies=[];for(const x of[150,200,250]){launchEnemy(200,300);const e=enemies[enemies.length-1];e.tx=x;e.ty=420;aim(e);e.x=x;e.y=x===200?372:366;}launchEnemy(200,190);const a=enemies[3];a.tx=200;a.ty=300;aim(a);a.x=200;a.y=300;});await wacht(200);await veld('splits',200-72,300-72,144,144);
+    await p.evaluate(()=>{enemies=[];});
     await p.evaluate(()=>{caps=[];dome=10;});await wacht(200);await veld('koepel',0,G-170,400,200);
     for(const k of['schild','bom','mega','snel','ijs','vul','stad','flits'])await teken('b-'+k,k=>{const o=document.createElement('canvas');o.width=o.height=216;const g=o.getContext('2d');g.fillStyle='#0f1730';g.fillRect(0,0,216,216);const c=(window.slotKey||beeld.vakje)(k),z=180/c.width;g.drawImage(c,18,108-c.height*z/2,180,c.height*z);return o.toDataURL('image/webp',.88);},k);
   },

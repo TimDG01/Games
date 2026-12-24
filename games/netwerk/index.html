@@ -313,7 +313,7 @@ html,body{background:var(--bg)}
   </div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(licht)document.querySelectorAll('canvas').forEach(e=>e.remove());   // die horen bij de mooie lay-out
@@ -551,6 +551,8 @@ function openMenu(){
 function start(){
   level=picked;try{localStorage.setItem('netwerk-level',level)}catch(e){}
   best=readBest(level);
+  // Expert werkt anders: eerst uitleg, en pas na Oké begint de tijd te lopen
+  if(level==='expert'&&SITE_UITLEG(['randen'],start))return;
   $('start').hidden=true;$('over').hidden=true;reset();
 }
 

@@ -89,6 +89,13 @@ node tools/handleiding-platen.js <naam>
 node tools/handleiding-platen.js --klassiek <naam>   # voor de klassieke modus, in handleiding/klassiek/
 ```
 
+## Uitleg bij iets nieuws
+
+`SITE_UITLEG(['wesp','jager'],klaar,{erbij:'…',tel:true})` in `version.js` toont een kaartje met een knop Oké voor alles uit die lijst wat de speler nog nooit zag, en roept daarna `klaar` aan.
+De naam is die van het plaatje in de handleiding: titel en tekst komen daaruit, dus een nieuw element heeft een stuk met een plaatje in `SITE_HELP` nodig.
+Geeft het `true` terug, zet het spel dan zelf stil (`state='uitleg'`). In de actiespellen kijkt `nieuws()` elk beeld of er iets nieuws in beeld is.
+Wat uitgelegd is, staat per spel in `localStorage` als `uitleg-<naam>`. Beestenboel kijkt bij de start van een level (`nieuwIn`), en het bord bij een lastig level blijft staan tot de speler op Start tikt.
+
 ## Flower Power
 
 Flower Power is het eerste Bloemperk (versie 10.0, commit `be5bcc1`): verdeel het hele veld in rechthoeken met elk één getal. Bloemperk kreeg daarna andere regels.

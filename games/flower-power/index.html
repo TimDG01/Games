@@ -168,7 +168,7 @@ if(!licht)document.documentElement.className='mooi';
 </div></div>
 </div>
 
-<script src="../../version.js?v=13.92"></script>
+<script src="../../version.js?v=13.93"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -377,13 +377,18 @@ function colours(){
 function begin(n,isDaily=false){
   daily=isDaily;no=n;
   L=daily?makeLevel({W:7,H:9,max:10,rocks:3,belts:2,arrows:3,unknown:2},n):makeLevel(config(n),n*7919+17);
-  colours();restart();hide();
+  colours();restart();hide();setTimeout(nieuws);
 }
 function restart(){
   beds=L.clues.map(()=>null);hearts=3;drag=null;parts=[];won=0;badRect=null;used=false;moved=false;state='play';
   L.clues.forEach((c,i)=>{if(c.n===1&&!c.q)beds[i]={...L.sol[i],t:performance.now(),lock:true}});
   $('lvl').textContent=daily?'Dagperk':'Level '+no;
   layout();hud();
+}
+// ligt er voor het eerst een bijzonder vakje, dan komt er uitleg die blijft staan tot je op Oké tikt
+function nieuws(){
+  if(!$('start').hidden)return;
+  SITE_UITLEG([L.rock.some(Boolean)&&'kei',L.clues.some(c=>c.dirs)&&'pijl',L.belt.some(Boolean)&&'band',L.clues.some(c=>c.q)&&'vraag']);
 }
 const TIPS={1:'Sleep vanaf een getal tot het perk zoveel vakjes telt.',2:'Een 4 kan een rij van 4 zijn, of een vierkant van 2 × 2.',3:'Niet goed? Tik op een perk om het weg te halen.',
   7:'Staat een getal in het midden? Begin dan in een hoek van het perk.',10:'Keien blijven liggen: bouw je perken eromheen.',
