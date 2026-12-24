@@ -156,4 +156,7 @@ De regels staan in `stap`, `trek`, `zoekLus` en `sluit`. Verander je daar iets o
 node tools/vuurvliegjes-levels.js   # hoe vaak een trage en een vlotte speler winnen, en hoeveel tijd er overblijft
 ```
 
+Verdiensten per level zitten rond 25 tot 40 munten: 5 plus 5 per ster, lussen vanaf 3 (`sluit`), de ketting (`ket`, hoogstens 6) en het gouden slot (`slot`, 5 seconden na de winst, hoogstens 6).
+Level, sterren en munten staan al vast als het slot begint. Na verlies krijgt de volgende poging er seconden bij (`B.pech`).
+
 Een plek is één schildering (`schilder`, licht: `lichtePlek`), een nachtvlinder een regel in `MOTTEN` (de volgorde telt: het album bewaart het nummer, dus voeg achteraan toe, per zes).

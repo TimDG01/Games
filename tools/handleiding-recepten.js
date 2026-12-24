@@ -269,6 +269,8 @@ module.exports={
     await beeld(18,()=>{L.potten=[{k:0,nodig:4,totaal:9},{k:1,nodig:7,totaal:7},{k:2,nodig:0,totaal:8}];});await knip('potjes',10,58,370,62);
     await beeld(18,()=>{L.potten=[];tijd=L.vol*.45;});await knip('nacht',5,108,380,48);
     await beeld(3,()=>{kring(195,330,98,66,1);for(const[x,y,r]of[[150,320,.6],[195,300,-.5],[238,325,1],[172,360,2.4],[220,362,-2]])dier(0,x,y,r);effecten=[{lus:draad.slice(),mx:195,my:330,t:.08}];tekst('5 in één lus!',195,330,1.5,30);tekst('+3 munten, +3 seconden',195,358,1.5,15,'#ffe9b8');teksten.forEach(q=>q.l=.3);draad=[];});await veld('veel',15,240,360,180);
+    await beeld(4,()=>{kring(255,330,70,58,.85);for(const[x,y,r]of[[230,315,.6],[272,310,-.5],[250,352,1]])dier(0,x,y,r);effecten=[{lus:Array.from({length:40},(_,i)=>({x:105+Math.cos(i/40*6.283)*62,y:335+Math.sin(i/40*6.283)*56})),mx:105,my:335,t:.05}];tekst('Ketting ×3  +1',120,275,1.4,20,'#9fe8ff');teksten.forEach(q=>q.l=.3);});await veld('ketting',15,240,360,180);
+    await beeld(4,()=>{kring(195,330,92,66,.9);for(const[x,y,r]of[[155,320,.6],[200,300,-.5],[240,332,1],[185,362,2.4],[60,290,1],[330,300,-1],[320,380,2],[75,385,.3]])dier(4,x,y,r);});await veld('goud',15,240,360,180);
     const een=async(naam,f,m=64)=>{await beeld(3,f);await veld(naam,200-m/2,300-m/2,m,m);};
     await een('geel',()=>dier(0,200,300,.5));await een('blauw',()=>dier(1,200,300,.5));await een('roze',()=>dier(2,200,300,.4));await een('groen',()=>dier(3,200,300,.5));
     await een('slaper',()=>dier(0,198,306,.2,true));await een('koningin',()=>{koningin={x:200,y:302,r:.2};},96);

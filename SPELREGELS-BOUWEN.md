@@ -53,6 +53,8 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Roep `matchMedia` telkens opnieuw aan, of gebruik `innerWidth` en `innerHeight`. Een bewaard antwoord klopt tijdens het draaien niet in Safari.
 - [ ] Hou knoppen weg van de veilige randen, en de grens voor gekanteld gelijk in stijl en script.
 - [ ] Sleep je iets dat boven de vinger hangt, controleer dan of de onderste rij haalbaar is met de vinger binnen het scherm. Met een muis zie je dat niet: test met `pointerType` `touch`.
+- [ ] Een tik die een uitglijdende lijst stopt, mag niets kiezen of kopen. En vang een dubbele tik op als elke tik iets koopt (`rem` en `gekocht` in Vuurvliegjes).
+- [ ] Pauze of van app wisselen telt nooit als het loslaten van de vinger: gooi een half gebaar gewoon weg.
 - [ ] Geluid: vraag eerst `SITE_SOUND.on` en maak geluidsknopen per geluid opnieuw. Bewaarde knopen zwijgen na het wisselen van app.
 
 ## Afwerking

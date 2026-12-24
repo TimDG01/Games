@@ -9,12 +9,12 @@ const {chromium}=require('playwright'),path=require('path');
  const p=await browser.newPage({viewport:{width,height}});p.on('pageerror',e=>console.log('FOUT',e.message));
  await p.goto('file://'+path.join(__dirname,'../games/vuurvliegjes/index.html'));
  const uit=await p.evaluate(()=>{
-  window.requestAnimationFrame=()=>0;const res=[];const lv=[1,2,3,4,5,7,8,10,12,15,18,20,22,25,30,35,40,50,60,75,100,150,200,300];
+  window.requestAnimationFrame=()=>0;const res=[];SITE_UITLEG.uit=true;const lv=[1,2,3,4,5,7,8,10,12,15,18,20,22,25,30,35,40,50,60,75,100,150,200,300];
   function potje(n,sk){hoogste=2;B.hulp={};B.munten=0;begin(n);leer=false;state='play';let fout=0,lus=0,som=0;const dt=1/60;let wacht=.6;
    const st=()=>{if(state==='play')stap(dt);for(const v of vluchten)v.t+=dt;};
    while(state==='play'&&klok<400){
     if(wacht>0){wacht-=dt;st();continue;}
-    const need=d=>L.potten.some(p=>p.k===d.k&&p.nodig>0);let best=null;
+    const need=d=>d.k===4||L.potten.some(p=>p.k===d.k&&p.nodig>0);let best=null;
     const c=dieren.filter(need).concat(koningin?[koningin]:[],knoppen.filter(b=>b.dicht<=0));
     for(const d of c)for(const r of[40,55,70])for(const[ox,oy]of[[0,0],[25,0],[-25,0],[0,25],[0,-25]]){const x=d.x+ox,y=d.y+oy;let v=0;
       for(const e of dieren)if(need(e)&&Math.hypot(e.x-x,e.y-y)<r-10)v+=e.slaapt?.6:1;
