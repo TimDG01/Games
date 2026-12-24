@@ -326,7 +326,7 @@ module.exports={
         for(let j=0;j<n;j++){const a=x+j*s,y=30+(150-s)/2;tegel(g,'kussen',a,y,s,k,zaad(i+j),true);if(w==='d')g.drawImage(beeldje('pinguin','geen',s),a,y);else{g.save();g.translate(a+s/2,y+s/2);kruis(g,s,'kussen');g.restore();}}
         g.font='600 34px Outfit, sans-serif';g.textAlign='center';g.fillStyle='#3a2414';g.fillText(t,x+n*s/2,222);});
       return c.toDataURL('image/webp',.85);});
-    await breed('vanzelf',420,[{x:225,y:20,s:76,kol:5,k:'0011100311223112234422444',m:'..x...xxx.xxDxx.xxx...x..'}]);
+    await breed('zelf',420,[{x:225,y:20,s:76,kol:5,k:'0011100311223112234422444',m:'..x...xxx.xxDxx.xxx...x..'}]);
     await teken('hartjes',()=>{const c=doek(840,170),g=c.getContext('2d');grond(g,840,170,'kussen');for(let i=0;i<3;i++)hartje(g,270+i*150,88,52,i<2);return c.toDataURL('image/webp',.85);});
     await breed('kleintje',290,[{x:260,y:21,s:80,kol:4,k:'332233221322',m:'........o...'}]);
     await breed('lijn',290,[{x:180,y:21,s:80,kol:6,k:'333222444222333777',m:'......oooxxx......'}]);

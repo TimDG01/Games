@@ -69,9 +69,11 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 #tip{position:absolute;z-index:8;background:linear-gradient(#25316a,#131b38);border:2px solid var(--accent);border-radius:14px;padding:12px 14px;
   box-shadow:0 10px 28px rgba(0,0,0,.5);display:flex;align-items:center}
 #tip[hidden]{display:none}
+#tip small{display:block;margin-top:4px;font-size:14px;color:#b9c3e6}
 #tip p{flex:1;margin:0 12px 0 0;font-size:17px;line-height:1.35}
 #tip button{flex:none;font:400 17px/1 var(--display);color:var(--bg-deep);background:var(--accent);border:0;border-radius:6px;padding:13px 14px;box-shadow:0 4px 0 #b86e14;cursor:pointer}
 .dwars #tip{flex-direction:column;padding:10px}.dwars #tip p{margin:0 0 10px;font-size:15px;line-height:1.3}
+@media (max-height:340px){.dwars #tip p{font-size:14px;line-height:1.2;margin-bottom:7px}.dwars #tip button{padding:9px 14px}.dwars #tip small{font-size:13px}}
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(12,10,22,.5)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:22px 22px 18px;max-width:330px;width:100%;text-align:center;
@@ -116,7 +118,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .ding.aan{border-color:var(--accent)}
 .ding.duur .prijs{color:#98a0bd}
 @media (min-width:560px){.blad > *{max-width:860px}.rooster{grid-template-columns:repeat(6,minmax(0,1fr))}.rooster.groot{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:345px){.pil{font-size:12px}#top{grid-column-gap:5px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
+@media (max-width:345px){#tip{padding:9px 10px}#tip p{font-size:15px;line-height:1.25;margin-right:8px}#tip button{padding:11px 10px;font-size:15px}.pil{font-size:12px}#top{grid-column-gap:5px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
 @media (max-height:640px){.panel{padding:14px 18px 12px;gap:8px}.panel h1{font-size:24px}#pic,#klaarpic{width:70%;margin:0 auto}.panel p{font-size:15px}}
 @media (orientation:landscape) and (max-height:480px) and (min-width:560px){
   .panel{max-width:470px;padding:12px 20px 10px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.3}
@@ -196,7 +198,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.99"></script>
+<script src="../../version.js?v=14.0"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -706,7 +708,7 @@ const KLANK={
 };
 
 /* ---------- het spel ---------- */
-let state='start',P=null,G=null,kruisjes=[],dier=[],dicht=[],harten=3,kleurVan=[],pittig=false;   // dicht: vakjes waar door een dier geen ander meer kan
+let state='start',P=null,G=null,kruisjes=[],dier=[],dicht=[],harten=3,kleurVan=[],pittig=false;   // dicht: vakjes waar door een dier geen ander meer kan; de speler zet daar zelf kruisjes
 const maxHart=3,isPittig=l=>l>=20&&l%10===0;
 function puzzel(l){
   const L=LEVELS.split(' '),n=L.length;let i=l-1,sym=0;
@@ -731,7 +733,7 @@ function begin(l,oud){
     kruisjes=oud.kruis.split('').map(Number);dier=oud.dier.split('').map((x,i)=>+x&&P.opl[Math.floor(i/n)]===i%n?1:0);harten=kl(Math.floor(+oud.hart)||0,0,maxHart);
     if(dier.reduce((a,b)=>a+b,0)>=n){kruisjes.fill(0);dier.fill(0);harten=maxHart;}
   }
-  kiesKleuren();sluiten();anim={};tips=null;$('tip').hidden=true;rood={};cursor=-1;sleep=null;laatsteTik={i:-1,t:0};
+  kiesKleuren();sluiten();anim={};tips=null;spoor=[];$('tip').hidden=true;rood={};cursor=-1;sleep=null;laatsteTik={i:-1,t:0};
   $('lvl').textContent='Level '+l;$('lvl').style.fontSize=l>999?'13px':'';$('lvl').style.color=pittig?'#ffb347':'';
   mixen();maat(true);zegStandaard();
 }
@@ -753,21 +755,24 @@ function speel(l,oud){
   wek();
 }
 // een kruisje zetten of wissen; geeft terug of er iets veranderde
-function zetKruis(i,aan,stilletjes){
-  if(dier[i]||dicht[i]||!!kruisjes[i]===aan)return false;
-  kruisjes[i]=aan?1:0;if(aan&&!licht)anim[i]={s:'kruis',t:0};if(!stilletjes)aan?KLANK.kruis():KLANK.wis();wek();return true;
+function zetKruis(i,aan){
+  if(dier[i]||!!kruisjes[i]===aan)return false;
+  kruisjes[i]=aan?1:0;if(aan&&!licht)anim[i]={s:'kruis',t:0};aan?KLANK.kruis():KLANK.wis();wek();return true;
 }
 function zetDier(i,gratis){
   if(state!=='play'||dier[i])return;
-  if(dicht[i]){anim[i]={s:'schud',t:0};KLANK.niet();zeg('Hier kan geen dier meer staan.');wek();return;}
+  if(dicht[i]){   // dat zie je op het bord, dus het kost geen hartje; de dieren die in de weg zitten schudden mee
+    kruisjes[i]=1;anim[i]={s:'schud',t:0};for(let j=0;j<P.n*P.n;j++)if(dier[j]&&ziet(P,i,j))anim[j]={s:'schud',t:0};
+    KLANK.niet();zeg('Hier kan het niet, door het dier dat schudt.');bewaar();wek();return;
+  }
   if(!goed(i)){
     kruisjes[i]=1;harten--;rood[i]=1;anim[i]={s:'schud',t:0};KLANK.fout();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
     standLaag='';zeg(harten?'Oei, daar past het niet. Nog '+harten+(harten===1?' hartje.':' hartjes.'):'Oei!');bewaar();wek();
     if(!harten){state='op';setTimeout(()=>{if(state==='op')opgebruikt();},700);}
     return;
   }
-  dier[i]=1;kruisjes[i]=0;const oud=dicht.slice();sluiten();const n=gevonden(),r=Math.floor(i/P.n),c=i%P.n;
-  if(!licht){anim[i]={s:'dier',t:0};for(let j=0;j<P.n*P.n;j++)if(dicht[j]&&!oud[j]&&!kruisjes[j])anim[j]={s:'kruis',t:-.05-.035*Math.max(Math.abs(Math.floor(j/P.n)-r),Math.abs(j%P.n-c))};}
+  dier[i]=1;kruisjes[i]=0;sluiten();const n=gevonden();
+  if(!licht)anim[i]={s:'dier',t:0};
   KLANK.dier(n);standLaag='';zegStandaard();wek();
   if(n>=P.n){gewonnen();return;}
   bewaar();
@@ -824,7 +829,7 @@ function tipTekst(s){
   return s.a==='kleur'?'Deze <b>'+TEL[s.m]+' kleuren</b> passen samen maar in '+TEL[s.m]+' '+MEER[s.b]+'. Andere kleuren kunnen daar dus niet staan.'
     :'In deze <b>'+TEL[s.m]+' '+MEER[s.a]+'</b> zijn samen maar '+TEL[s.m]+' kleuren vrij. Die kleuren zitten dus hier, en niet ergens anders.';
 }
-let tips=null;   // wat de lamp aanwijst: {om, weg, zet}
+let tips=null,spoor=[];   // tips: wat de lamp aanwijst {om, weg, zet}; spoor: vakjes die daarna omrand blijven tot de speler er een kruisje zet
 function hulpje(id){
   if(state!=='play'||tips)return;
   const n=P.n*P.n;let mis=[];for(let i=0;i<n;i++)if(kruisjes[i]&&goed(i))mis.push(i);
@@ -843,15 +848,17 @@ function hulpje(id){
   let s;
   if(mis.length)s={soort:'mis',om:[mis[0]],weg:[],mis:mis[0]};
   else s=volgendeStap(P,dier.map((d,i)=>d||(!dicht[i]&&!kruisjes[i])?1:0),dier);
-  if(!s||!betaal('lamp'))return;
+  if(!s)return;
+  const weer=spoor.some(i=>!kruisjes[i]&&!dier[i]&&(s.weg||[]).indexOf(i)>=0);   // dezelfde tip nog eens bekijken kost niets
+  if(!weer&&!betaal('lamp'))return;
   tips={s,om:s.om,weg:s.weg||[]};KLANK.tip();
-  $('tip').querySelector('p').innerHTML=s.soort==='mis'?'Dit kruisje klopt niet: hier kan nog wél een dier staan. Bij Oké veeg ik het weg.':tipTekst(s);
+  $('tip').querySelector('p').innerHTML=s.soort==='mis'?'Dit kruisje klopt niet: hier kan nog wél een dier staan. Bij Oké veeg ik het weg.':tipTekst(s)+(s.weg?' Zet er zelf kruisjes.':'')+(dicht.some((d,i)=>d&&!kruisjes[i])?' <small>De vage kruisjes volgen uit de dieren die er al staan.</small>':'');
   $('tip').hidden=false;plaatsTip();wek();
 }
 $('tip').querySelector('button').onclick=()=>{
   if(!tips)return;const s=tips.s;tips=null;$('tip').hidden=true;
   if(s.soort==='mis')kruisjes[s.mis]=0;
-  for(const i of s.weg||[])zetKruis(i,true,true);KLANK.kruis();
+  spoor=s.weg||[];KLANK.kruis();
   bewaar();wek();
 };
 document.querySelectorAll('#hulp button').forEach(b=>b.onclick=()=>{b.blur();hulpje(b.dataset.hulp);});
@@ -884,15 +891,17 @@ function maat(){
   const c=$('bord');c.width=Math.round(bm*dpr);c.height=Math.round(bm*dpr);const s=$('stand');s.width=Math.round(sb*dpr);s.height=Math.round(sh*dpr);
   achtergrond();if(P)maakBord();standLaag='';hulpKnoppen();if(tips)plaatsTip();wek();
 }
-function plaatsTip(){   // op een plek waar het kaartje de aangewezen vakjes niet verbergt
-  const t=$('tip'),s=t.style,alle=tips.om.concat(tips.weg),n=P.n;s.top=s.bottom=s.left=s.right='auto';
-  if(dwars){
-    const c=alle.map(i=>i%n),links=Math.min.apply(null,c)>n-1-Math.max.apply(null,c),b=Math.max(200,plek.sb);s.width=b+'px';
-    if(links)s.left=Math.max(8,plek.x-12-b)+'px';else s.left=Math.min(W-b-8,plek.x+bm+10)+'px';s.top=Math.max(8,(H-t.offsetHeight)/2)+'px';return;
+function plaatsTip(){   // op de plek waar het kaartje het minst van de aangewezen vakjes verbergt
+  const t=$('tip'),s=t.style,n=P.n,b=dwars?Math.max(W<620?180:200,plek.sb):Math.min(W-(W<350?8:20),480);s.width=b+'px';
+  const h=t.offsetHeight,kan=[],onder=Math.min(plek.y+bm+8,H-h-6),boven=topY+6;
+  if(dwars)for(const y of[(H-h)/2,6,H-h-6])for(const x of[Math.max(6,plek.x-12-b),Math.min(W-b-6,plek.x+bm+10)])kan.push([x,y]);
+  else for(const y of[onder,Math.max(boven,plek.y-h-6),boven,H-h-6])kan.push([(W-b)/2,y]);
+  let best=null,min=1e9;
+  for(const[x,y]of kan){
+    let m=0;for(const i of tips.om.concat(tips.weg)){const a=plek.x+rand+(i%n)*vm,c=plek.y+rand+Math.floor(i/n)*vm,p=Math.min(x+b,a+vm)-Math.max(x,a),q=Math.min(y+h,c+vm)-Math.max(y,c);if(p>2&&q>2)m+=p*q;}
+    if(m<min){min=m;best=[x,y];}
   }
-  const b=Math.min(W-20,480);s.width=b+'px';s.left=(W-b)/2+'px';const h=t.offsetHeight,onder=Math.min(plek.y+bm+8,H-h-8),r=alle.map(i=>Math.floor(i/n));
-  const laagste=plek.y+rand+(Math.max.apply(null,r)+1)*vm,hoogst=plek.y+rand+Math.min.apply(null,r)*vm;
-  s.top=(onder>=laagste-4||hoogst<h+topY+8?onder:Math.max(topY+6,Math.min(plek.y-h-6,hoogst-h-4)))+'px';
+  s.left=best[0]+'px';s.top=best[1]+'px';
 }
 let grondStand='';
 function achtergrond(){
@@ -950,7 +959,8 @@ function tekenBord(deel){
     let beeld=null;
     if(tips&&tips.weg.indexOf(i)>=0)beeld=kruisBeeld.rood;
     else if(dier[i])beeld=beeldje(snoetVan(i),B.hoed,m,knip.i===i||a&&a.s==='dans'&&a.t>.1&&a.t<.75);
-    else if(rood[i])beeld=kruisBeeld.rood;else if(kruisjes[i]||dicht[i])beeld=kruisBeeld[kruisjes[i]?0:1];
+    else if(rood[i])beeld=kruisBeeld.rood;else if(kruisjes[i])beeld=kruisBeeld[0];else if(tips&&dicht[i])beeld=kruisBeeld[1];   // vaag: alleen zolang de lamp iets uitlegt
+    if(!tips&&!kruisjes[i]&&!dier[i]&&spoor.indexOf(i)>=0){g.beginPath();g.roundRect(x+m*.07,y+m*.07,m*.86,m*.86,m*.18);g.strokeStyle='#fffaf0';g.lineWidth=m*.11;g.stroke();g.strokeStyle='#e0263e';g.lineWidth=m*.055;g.stroke();}
     if(i===cursor){g.strokeStyle='#ffffff';g.lineWidth=m*.06;g.beginPath();g.roundRect(x+m*.04,y+m*.04,m*.92,m*.92,m*.2);g.stroke();}
     if(!beeld)continue;
     if(!a){g.drawImage(beeld,x,y);continue;}
@@ -1116,13 +1126,13 @@ SITE_HELP([
   ['De bedoeling'],
   [gids+'regels','Geef elk dier zijn plek','In elke <b>kleur</b>, elke <b>rij</b> en elke <b>kolom</b> zit precies één dier. En dieren raken elkaar nooit, ook niet schuin.','breed'],
   [gids+'tikken','Tikken','Tik op een vakje voor een <b>kruisje</b>: daar zit zeker geen dier. Tik snel <b>twee keer</b> voor een <b>dier</b>. Nog een tik haalt een kruisje weer weg, en met slepen zet je er veel na elkaar.','breed'],
-  [gids+'vanzelf','Kruisjes vanzelf','Staat een dier goed, dan komen er vanzelf kruisjes in zijn kleur, rij en kolom en rond hem.','breed'],
+  [gids+'zelf','Kruisjes zet je zelf','Staat een dier goed, dan kan er geen ander meer in zijn kleur, rij en kolom, en ook niet vlak rond hem. Zet daar zelf kruisjes. Met slepen gaat dat snel.','breed'],
   [gids+'hartjes','Drie hartjes','Zet je een dier op een verkeerde plek, dan ben je een hartje kwijt. Een fout kruisje kost niets. Zijn je hartjes op, dan begin je het level opnieuw of koop je een hartje bij.','breed'],
   ['Slim zoeken'],
   [gids+'kleintje','Begin met kleine kleuren','Een kleur met weinig vakjes geeft het snelst een dier. Je hoeft nooit te gokken: elk bord heeft maar één oplossing.','breed'],
-  [gids+'lijn','Alles op één rij','Ligt een kleur helemaal in één rij of kolom, dan zit het dier van die rij in die kleur. De andere vakjes van de rij krijgen een kruisje.','breed'],
+  [gids+'lijn','Alles op één rij','Ligt een kleur helemaal in één rij of kolom, dan zit het dier van die rij in die kleur. Zet dan kruisjes in de andere vakjes van die rij.','breed'],
   ['Hulpjes'],
-  [gids+'lamp','Lamp','Toont de volgende stap en legt uit waarom. Staat er een fout kruisje, dan wijst ze dat eerst aan.'],
+  [gids+'lamp','Lamp','Toont de volgende stap en legt uit waarom. Waar een rode rand blijft staan, zet je zelf een kruisje. Staat er een fout kruisje, dan wijst ze dat eerst aan.'],
   [gids+'gom','Gom','Veegt alle foute kruisjes weg. Klopt alles, dan kost het je niets.'],
   [gids+'loep','Vergrootglas','Zoekt meteen een dier voor je en zet het op zijn plek.'],
   ['Munten'],
