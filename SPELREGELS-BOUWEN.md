@@ -16,6 +16,7 @@ Leer je iets nieuws, zet het er dan bij: één regel, bij het juiste onderdeel.
 - [ ] Eén tastbare wereld per spel, met echte materialen, licht en schaduw. Zeeslag is het voorbeeld. Bloemperk is bewust een getekende tuin.
 - [ ] Het startpaneel volgt de huisstijl: donkerblauw, Bungee, oranje knop, een tekening uit het spel boven de titel en hoogstens één zin uitleg.
 - [ ] Eén spel met twee lay-outs, mooi en klassiek. De regels staan er één keer in, alleen het tekenen is dubbel. Voorbeeld: `beeld` in Vier op een Rij en Blokken.
+- [ ] Echte 3D-beelden kun je vooraf laten tekenen (zie `tools/ijskar/`) en als vellen meegeven. Dat is mooier en tijdens het spelen lichter dan alles live tekenen.
 - [ ] Komt er in de mooie lay-out iets bij, dan krijgt klassiek een lichte tekening ervan.
 - [ ] Verschilt de stijl veel, gebruik dan twee stijlbladen (`stijl-mooi` en `stijl-licht`) en verwijder er meteen één. Een klasse als voorvoegsel verandert welke regel voorgaat.
 

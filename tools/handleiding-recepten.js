@@ -279,6 +279,29 @@ module.exports={
     await een('knop',()=>knoppen.push({x:200,y:296,open:0,dicht:0,fase:0}),92);await een('ster',()=>{ster={x:188,y:316,vx:-40,vy:60};},92);
   },
 
+  ijskar:async({p,open,wacht,knip,rond})=>{
+    await open(1500);
+    // zet het spel stil met deze klanten: [dier, wens, soort], en eventueel een ijsje in de houder
+    const zet=async(n,klanten,h,f)=>{await p.evaluate(([n,klanten,h,f])=>{document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);hoogste=n;B.munten=140;geld(0);begin(n);state='pauze';plaats=klanten.map(()=>null);
+      klanten.forEach(([d,o,soort,t],i)=>{const nr=VOLK.findIndex(v=>v[0]===d);vel('dier-'+d);plaats[i]={d:nr,o:Object.assign({b:'hoorn',s:[],soft:null,saus:null,top:null},o),soort:soort||'gewoon',gast:nr>=DIEREN.length,t:t||.8,max:1,fase:'wacht',ft:2,x:0,kant:1,kijk:0,schud:0,ijs:null,adem:0};});
+      if(h)houders[0]=Object.assign(leegIjs(),h);meet();if(f)(0,eval)('('+f+')')();wek();},[n,klanten,h,f&&f.toString()]);await wacht(500);await p.evaluate(()=>{alles();});await wacht(200);};
+    const wolk=async(naam,i,m=1.45)=>{const r=await p.evaluate(i=>[plaats[i].x,Z.yWens,Z.wensW,Z.wensH],i);const b=r[3]*m;await knip(naam,Math.max(0,r[0]-b/2),r[1]-6,b,b);};
+    await zet(5,[['konijn',{s:[0,1]}],['beer',{b:'beker',s:[2],top:0}]],{b:'hoorn',s:[0]});const z=await p.evaluate(()=>({y:Z.yWens,o:innerHeight}));await knip('spel',0,z.y-12,390,z.o-z.y+8,640);
+    await zet(5,[['konijn',{s:[0,1]},'',.62]]);await wolk('geduld',0);
+    await p.evaluate(()=>{verdiend=Math.round(L.doel[1]*1.1);toonBalk();});await wacht(500);await knip('sterren',4,56,280,46);
+    await zet(5,[['konijn',{s:[0,1]}]]);const vak=async(naam,k,m)=>{const r=await p.evaluate(k=>{const v=Z.vakken.find(v=>v.k===k);return[v.x+v.w/2,v.y+v.h/2]},k);await knip(naam,Math.min(390-m,Math.max(0,r[0]-m/2)),r[1]-m/2,m,m);};await vak('bak','bak',74);
+    await zet(3,[['panda',{b:'beker',s:[1,0]}]]);await wolk('beker',0);
+    await zet(4,[['varken',{s:[1],top:0}]]);await wolk('strooisel',0);
+    await zet(6,[['vos',{s:[0],saus:0}]]);await wolk('saus',0);
+    await zet(8,[['kat',{soft:'vanille'}]],{b:'hoorn',soft:'vanille',vul:.9},()=>{giet={i:0,k:9};});const m=await p.evaluate(()=>[Z.mach.x,Z.mach.y,houderX(0)]);const mb=Math.min(390,m[2]+70-m[0]);await knip('softijs',Math.max(0,m[0]-2),m[1]-mb+100,mb,mb,216);
+    await zet(10,[['koning',{s:[1,2],top:1}]]);await wolk('gast',0);
+    await zet(14,[['uil',{s:[1,2]},'geheugen']]);await wolk('geheugen',0);
+    await zet(17,[['hond',{s:[2]}]],null,()=>{bij={w:0,t:2,x:plaats[0].x-38,y:wensY()+92,weg:0};});await wolk('bij',0);
+    await zet(20,[['kikker',{verras:3}]]);await wolk('verras',0);
+    await zet(24,[['tijger',{s:[1]}]],{b:'hoorn',s:[1,0],oud:6});const h=await p.evaluate(()=>[houderX(0),houderY()]);await knip('hitte',h[0]-55,h[1]-104,110,110);
+    await rond('schep','#h-schep',58);await rond('bel','#h-bel',58);
+  },
+
   zeeslag:async({p,open,wacht,knip,rond})=>{
     await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(1500);
     const own=await p.evaluate(()=>{const q=$('own').getBoundingClientRect();return[q.left,q.top,q.width]});await knip('vloot',own[0]-8,own[1]+own[2]*.42,own[2]+16,own[2]*.58);await rond('schud','.setupbar',380,64);
