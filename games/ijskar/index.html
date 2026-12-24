@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.97"></script>
+<script src="../../version.js?v=13.98"></script>
 <script>document.write('<script src="beeld/beelden.js?v='+SITE_VERSION+'"><\/script>')</script>
 <script>
 const $=id=>document.getElementById(id);
@@ -305,7 +305,7 @@ function maakLevel(n){
   const K=Math.round(4+8*groei(22)+(druk?2:0)),maxBol=n<2?1:n<12?2:3;
   const L={n,druk,feest,smaken:keuze,tops,sauzen,beker,soft,hitte:n>=NIEUW.hitte&&(n===NIEUW.hitte||n%6===0),bij:n>=NIEUW.bij&&(n===NIEUW.bij||r()<.45),
     tegelijk:n<3?1:n<11?2:3,pauze:(n<3?1:2.2-1.5*groei(30))*(druk?.6:1),geduld:(30-15*groei(48))*(druk?.92:1),wensen:[]};
-  const volk=DIEREN.map((d,i)=>i);let vorige=-1;
+  const volk=DIEREN.map((d,i)=>i);const vorige=[];
   let gast=-1;const wie=GASTEN.map((g,i)=>i).filter(i=>n>=GASTEN[i][2]);
   if(wie.length&&(feest||n===5||r()<.34)){const nog=wie.filter(i=>B.gasten.indexOf(GASTEN[i][0])<0);const l=nog.length&&(feest||n===5||r()<.7)?nog:wie;gast=l[Math.floor(r()*l.length)];}
   const gastBij=Math.floor(K*(.4+r()*.5));
@@ -321,7 +321,7 @@ function maakLevel(n){
     if(sauzen.length&&!o.verras&&(sauzen.some(s=>SAUZEN[s].van===n)&&eerst||r()<.18+.25*groei(30)))o.saus=sauzen[Math.floor(r()*sauzen.length)];
     if(tops.length&&!o.verras&&(tops.some(s=>TOPS[s].van===n)&&eerst||r()<.25+.30*groei(30)))o.top=(eerst&&tops.find(t=>TOPS[t].van===n))||tops[Math.floor(r()*tops.length)];
     if(o.top===undefined)o.top=tops[0];
-    let d;do d=Math.floor(r()*volk.length);while(d===vorige);vorige=d;
+    let d;do d=Math.floor(r()*volk.length);while(vorige.indexOf(d)>=0);vorige.push(d);if(vorige.length>3)vorige.shift();   // geen twee dezelfde naast elkaar
     if(i===gastBij&&gast>=0){d=DIEREN.length+gast;soort=soort==='geheugen'?'gewoon':soort;}
     L.wensen.push({d,o,soort,gast:d>=DIEREN.length});
   }
