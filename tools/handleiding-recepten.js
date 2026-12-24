@@ -302,6 +302,39 @@ module.exports={
     await rond('schep','#h-schep',58);await rond('bel','#h-bel',58);
   },
 
+  snoetjes:async({open,teken})=>{
+    await open();
+    // bordjes naast elkaar: kleur per vakje, en per vakje x (kruisje), r (rood kruisje), D (dier), o (aangewezen) of .
+    const breed=(naam,h,lijst)=>teken(naam,([h,lijst])=>{
+      const c=doek(840,h),g=c.getContext('2d');grond(g,840,h,'kussen');
+      for(const{x,y,s,kol,k,m,dier}of lijst){
+        const n=m.length/kol,p=s*.16;g.save();if(!licht){g.shadowColor='rgba(24,10,4,.5)';g.shadowBlur=14;g.shadowOffsetY=6;}g.fillStyle='#6d4726';g.beginPath();g.roundRect(x-p,y-p,kol*s+2*p,n*s+2*p,p*1.6);g.fill();g.restore();g.lineWidth=p*.6;g.strokeStyle='#c99a63';g.stroke();
+        for(let i=0;i<m.length;i++){const a=x+i%kol*s,b=y+Math.floor(i/kol)*s;tegel(g,'kussen',a,b,s,KLEUR[+k[i]],zaad(i+3),true);
+          if(m[i]==='D')g.drawImage(beeldje(dier||'pinguin','geen',Math.round(s)),a,b);
+          if(m[i]==='x'||m[i]==='r'){g.save();g.translate(a+s/2,b+s/2);kruis(g,s,'kussen');if(m[i]==='r'){g.strokeStyle='#e0263e';g.lineWidth=s*.08;const l=s*.19;g.beginPath();g.moveTo(-l,-l);g.lineTo(l,l);g.moveTo(l,-l);g.lineTo(-l,l);g.stroke();}g.restore();}
+          if(m[i]==='o'||m[i]==='D'&&dier==='vos'){g.strokeStyle='#fff';g.lineWidth=s*.08;g.beginPath();g.roundRect(a+s*.05,b+s*.05,s*.9,s*.9,s*.19);g.stroke();g.strokeStyle='#ffb347';g.lineWidth=s*.035;g.stroke();}}
+      }
+      return c.toDataURL('image/webp',.85);
+    },[h,lijst]);
+    await breed('regels',270,[
+      {x:36,y:27,s:72,kol:3,k:'003033333',m:'Dx.x.....'},
+      {x:312,y:27,s:72,kol:3,k:'152437608',m:'.x.xDx.x.',dier:'poes'},
+      {x:588,y:27,s:72,kol:3,k:'777767777',m:'xxxxDxxxx',dier:'kuiken'}]);
+    await teken('tikken',()=>{
+      const c=doek(840,250),g=c.getContext('2d');grond(g,840,250,'kussen');
+      [['1 tik',KLEUR[3],'x'],['2 tikken',KLEUR[1],'d'],['slepen',KLEUR[2],'s']].forEach(([t,k,w],i)=>{const x=[60,300,540][i],n=w==='s'?2:1,s=w==='s'?120:150;
+        for(let j=0;j<n;j++){const a=x+j*s,y=30+(150-s)/2;tegel(g,'kussen',a,y,s,k,zaad(i+j),true);if(w==='d')g.drawImage(beeldje('pinguin','geen',s),a,y);else{g.save();g.translate(a+s/2,y+s/2);kruis(g,s,'kussen');g.restore();}}
+        g.font='600 34px Outfit, sans-serif';g.textAlign='center';g.fillStyle='#3a2414';g.fillText(t,x+n*s/2,222);});
+      return c.toDataURL('image/webp',.85);});
+    await breed('vanzelf',420,[{x:225,y:20,s:76,kol:5,k:'0011100311223112234422444',m:'..x...xxx.xxDxx.xxx...x..'}]);
+    await teken('hartjes',()=>{const c=doek(840,170),g=c.getContext('2d');grond(g,840,170,'kussen');for(let i=0;i<3;i++)hartje(g,270+i*150,88,52,i<2);return c.toDataURL('image/webp',.85);});
+    await breed('kleintje',290,[{x:260,y:21,s:80,kol:4,k:'332233221322',m:'........o...'}]);
+    await breed('lijn',290,[{x:180,y:21,s:80,kol:6,k:'333222444222333777',m:'......oooxxx......'}]);
+    for(const id of['lamp','gom','loep'])await teken(id,id=>{const c=doek(216,216),g=c.getContext('2d');g.fillStyle='#f0e2c8';g.fillRect(0,0,216,216);g.translate(108,108);g.scale(1.75,1.75);HULPBEELD[id](g);return c.toDataURL('image/webp',.85);},id);
+    await teken('pittig',()=>{const c=doek(216,216),g=c.getContext('2d');g.fillStyle='#f0e2c8';g.fillRect(0,0,216,216);tegel(g,'kussen',2,2,212,KLEUR[0],zaad(2),true);g.translate(108,116);snoet(g,'tijger','goud',196);return c.toDataURL('image/webp',.85);});
+    await teken('winkel',()=>{const c=doek(840,230),g=c.getContext('2d');grond(g,840,230,'juweel');['konijn','leeuw','panda','eenhoorn','poes'].forEach((d,i)=>{const x=20+i*160;tegel(g,['kussen','snoep','hout','juweel','zee'][i],x,35,160,KLEUR[[3,2,7,4,1][i]],zaad(i),true);g.drawImage(beeldje(d,['strik','goud','bloem','geen','zilver'][i],160),x,35);});return c.toDataURL('image/webp',.85);});
+  },
+
   zeeslag:async({p,open,wacht,knip,rond})=>{
     await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(1500);
     const own=await p.evaluate(()=>{const q=$('own').getBoundingClientRect();return[q.left,q.top,q.width]});await knip('vloot',own[0]-8,own[1]+own[2]*.42,own[2]+16,own[2]*.58);await rond('schud','.setupbar',380,64);

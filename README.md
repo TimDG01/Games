@@ -176,3 +176,17 @@ node tools/ijskar-levels.js   # sterren, weggelopen klanten en munten voor een t
 De beelden zijn 3D-tekeningen uit `tools/ijskar/`: een dier is een regel in `dieren.h`, een smaak in `ijs.h`, een kar of versiering in `kar.h`, een plek in `plekken.h`.
 `tools/ijskar/maak.sh` tekent alles opnieuw (een minuut of tien) en legt de vellen en `beelden.js` in `games/ijskar/beeld/`. De losse beelden blijven in `/tmp`; na een nieuwe container moet dus eerst alles opnieuw.
 Klassiek gebruikt dezelfde beelden, vooraf op maat gezet, zonder deining en vonken, en tekent alleen als er iets verandert.
+
+## Snoetjes
+
+Eén dier per kleur, rij en kolom, en dieren raken elkaar niet. De 500 borden staan als tekst in `LEVELS` (kleur per vakje, dan de kolom van het dier per rij); daarna komen
+dezelfde borden terug, gedraaid of gespiegeld (`puzzel`). `volgendeStap` redeneert zoals een speler en gokt nooit: de lamp haalt er haar uitleg uit, en `tools/snoetjes-levels.js` meet er
+de moeilijkheid mee. Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan alle borden:
+
+```
+node tools/snoetjes-levels.js          # controleren
+node tools/snoetjes-levels.js --maak   # nieuwe borden maken (halve minuut); spelers krijgen dan andere levels
+```
+
+Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
+`LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.

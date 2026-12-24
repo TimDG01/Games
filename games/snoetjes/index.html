@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Snoetjes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
+<style>
+/* Lagen van onder naar boven: #bg (de achtergrond, één keer getekend), #bord, knoppen, #fx (confetti), tipkaart, panelen.
+   Het script zet alles op zijn plaats (maat). Moet ook op oudere browsers werken: geen inset, geen max() zonder gewone regel ervoor */
+:root{
+  --bg:#d9c3a2; --bg-deep:#0b0f1d; --fg:#f4f0e6; --muted:#a3aac6; --accent:#ffb347; --panel:#1d2440;
+  --display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --body:'Outfit', system-ui, -apple-system, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none}
+#bg,#fx{position:absolute;top:0;left:0;display:block;width:100%;height:100%}
+#fx{pointer-events:none;z-index:3}
+#fx[hidden]{display:none}
+#veilig{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#top,#stand,#bord,#strook,#hulp{position:absolute}
+#bord{display:block;cursor:pointer;touch-action:none}
+#stand{display:block}
+#top{display:grid;grid-template-columns:42px 42px 1.2fr 1fr 42px;align-items:center;grid-column-gap:7px;height:44px}
+.home,#top .sndbtn,#top .rond{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:0;padding:0;
+  background:rgba(29,38,74,.86);color:var(--fg);text-decoration:none;font-size:19px;line-height:1;cursor:pointer;font-family:var(--body)}
+#top .rond{position:relative}   /* een button is in oude browsers geen grid, dus hier zelf in het midden zetten */
+#top .rond i{position:absolute;left:50%;top:50%;margin:-6px 0 0 -8px;width:16px;height:12px;border:solid var(--fg);border-width:3px 0}
+#top .rond i:after{content:'';position:absolute;left:0;right:0;top:1.5px;height:3px;background:var(--fg)}
+.home:focus-visible,#top .rond:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+#top .sndbtn{order:1}.dwars #top .sndbtn{order:0}
+.home{position:relative;z-index:5}   /* de terugknop blijft boven de pop-ups */
+.pil{height:36px;border-radius:18px;background:rgba(29,38,74,.86);display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.munt{display:inline-block;flex:none;width:1.1em;height:1.1em;border-radius:50%;margin-right:.35em;vertical-align:-.18em;
+  background:radial-gradient(circle at 35% 30%,#fff3bd,#f6c23f 45%,#b97a14);box-shadow:inset 0 0 0 .09em rgba(255,240,180,.7)}
+.hop .munt{animation:hop .35s}
+@keyframes hop{40%{transform:scale(1.45)}}
+#strook{display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;line-height:1.25;font-weight:600}
+#strook span{padding:7px 16px;border-radius:18px;background:rgba(29,38,74,.86)}
+#strook span:empty{display:none}
+#hulp{display:flex;justify-content:center;align-items:center}
+#hulp button{position:relative;border:0;padding:0;margin:0 9px;border-radius:18px;background:linear-gradient(#fffaf0,#ead9bd);box-shadow:0 4px 0 #b89a6c,0 7px 14px rgba(40,24,8,.32);cursor:pointer;
+  width:72px;height:72px}
+#hulp button[hidden]{display:none}
+#hulp button:active{transform:translateY(3px);box-shadow:0 1px 0 #b89a6c}
+#hulp canvas{position:absolute;left:11%;top:11%;width:78%;height:78%}
+#hulp b{position:absolute;top:-7px;right:-7px;min-width:26px;height:26px;border-radius:13px;padding:0 6px;background:#d8325c;color:#fff;font:600 15px/26px var(--body);text-align:center}
+#hulp b.koop{background:#33407a;font-size:13px;white-space:nowrap}
+.dwars #hulp button{width:44px;height:44px;margin:0 4px;border-radius:12px}
+.dwars #hulp b{top:-9px;right:-6px;min-width:20px;height:20px;font-size:12px;line-height:20px;padding:0 4px}
+.dwars #hulp b.koop{font-size:11px}
+.dwars #hulp b .munt{display:none}
+.dwars #strook{font-size:14px}.dwars #strook span{padding:6px 9px;border-radius:12px}
+.dwars #top{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:flex-start;height:auto}
+.dwars #top>*{margin-bottom:8px}
+.dwars #top .pil{width:100%;font-size:14px;height:32px}
+.dwars #top .home,.dwars #top .rond,.dwars #top .sndbtn{width:38px;height:38px}
+/* tip van de lamp: blijft staan tot je op Oké tikt */
+#tip{position:absolute;z-index:8;background:linear-gradient(#25316a,#131b38);border:2px solid var(--accent);border-radius:14px;padding:12px 14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.5);display:flex;align-items:center}
+#tip[hidden]{display:none}
+#tip p{flex:1;margin:0 12px 0 0;font-size:17px;line-height:1.35}
+#tip button{flex:none;font:400 17px/1 var(--display);color:var(--bg-deep);background:var(--accent);border:0;border-radius:6px;padding:13px 14px;box-shadow:0 4px 0 #b86e14;cursor:pointer}
+.dwars #tip{flex-direction:column;padding:10px}.dwars #tip p{margin:0 0 10px;font-size:15px;line-height:1.3}
+.overlay{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(12,10,22,.5)}
+.overlay[hidden]{display:none}
+.panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:22px 22px 18px;max-width:330px;width:100%;text-align:center;
+  display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--bg-deep)}
+.panel h1{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.08;margin:0}
+.panel p{margin:0;color:var(--muted);font-size:16px;line-height:1.4}
+.panel p b{color:var(--fg);font-weight:600}
+.panel p:empty{display:none}
+.ver{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.panel > button{font-family:var(--display);font-size:20px;color:var(--bg-deep);background:var(--accent);border:0;border-radius:4px;
+  padding:13px 16px;cursor:pointer;box-shadow:0 5px 0 #b86e14}
+.panel > button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+.panel > button[disabled]{opacity:.45}
+.twee{display:flex;gap:10px}
+.twee button,.panel > button.zacht{flex:1;font-family:var(--display);font-size:15px;color:var(--fg);background:#33407a;border:0;border-radius:4px;padding:12px 8px;cursor:pointer;box-shadow:0 4px 0 #1c2650}
+.twee button:active{transform:translateY(3px);box-shadow:0 1px 0 #1c2650}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+#pic,#klaarpic{display:block;width:100%;height:auto;border-radius:6px}
+.doel{font-size:15px;line-height:1.3;color:#ffe2ac}
+.doel:empty{display:none}
+.doel i{display:block;height:8px;border-radius:4px;background:#33407a;margin-top:6px;overflow:hidden}.doel i b{display:block;height:100%;border-radius:4px;background:var(--accent)}
+/* winkel: volledig scherm, de lijst schuift met de vinger (zie rol in het script) */
+.blad{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#1f2a55,#10172e);
+  padding:12px 14px 0;padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.blad[hidden]{display:none}
+.blad > *{width:100%;max-width:560px}
+.blad header{flex:none;display:flex;align-items:center;padding-bottom:12px}
+.blad h2{flex:1;margin:0;font:400 22px/1.1 var(--display)}
+.blad header .pil{padding:0 14px;margin-right:10px;background:rgba(0,0,0,.28)}
+.blad .dicht{flex:none;width:44px;height:44px;border:0;border-radius:8px;font-size:19px;color:var(--fg);background:#33407a;cursor:pointer}
+.tabs{flex:none;display:flex;padding-bottom:12px}
+.tabs button{flex:1;margin:0 3px;padding:10px 2px;border:0;border-radius:8px;background:rgba(255,255,255,.09);color:#cfd6ee;font:600 15px/1.1 var(--body);cursor:pointer}
+.tabs button.aan{background:var(--accent);color:var(--bg-deep)}
+.rol{flex:1;min-height:0;overflow:hidden;padding:2px 2px 30px}
+.rol > p{margin:0 2px 12px;color:#cfd6ee;font-size:16px;line-height:1.4}
+.rooster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:9px}
+.rooster.groot{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ding{display:block;width:100%;text-align:center;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.07);color:var(--fg);padding:6px 5px 10px;font:600 16px/1.25 var(--body);cursor:pointer}
+.ding canvas{display:block;width:100%;border-radius:8px;margin-bottom:5px}
+.ding small{display:block;font:400 14px/1.3 var(--body);color:#cfd6ee;margin-top:1px}
+.ding .prijs{display:block;margin-top:6px;font:400 15px/1 var(--display);color:#ffd98a}
+.ding.aan{border-color:var(--accent)}
+.ding.duur .prijs{color:#98a0bd}
+@media (min-width:560px){.blad > *{max-width:860px}.rooster{grid-template-columns:repeat(6,minmax(0,1fr))}.rooster.groot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:345px){.pil{font-size:12px}#top{grid-column-gap:5px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
+@media (max-height:640px){.panel{padding:14px 18px 12px;gap:8px}.panel h1{font-size:24px}#pic,#klaarpic{width:70%;margin:0 auto}.panel p{font-size:15px}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .panel{max-width:470px;padding:12px 20px 10px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.3}
+  .panel > button{padding:9px 14px;font-size:18px}.twee button,.panel > button.zacht{padding:9px 8px}#pic{display:none}#klaarpic{width:42%}
+  #klaar .snd,#op .snd{display:none}   /* het luidsprekertje staat ook in de balk */
+  .blad{padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
+}
+@media (orientation:landscape) and (max-height:380px) and (min-width:560px){.panel{padding:8px 16px;gap:6px}.panel h1{font-size:19px}#klaarpic{width:34%}}
+@media (prefers-reduced-motion:reduce){.hop .munt{animation:none}}
+</style>
+</head><body>
+
+<div id="wrap">
+  <canvas id="bg"></canvas><div id="veilig"></div>
+  <div id="top">
+    <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
+    <button class="rond" id="menu" aria-label="Menu"><i></i></button>
+    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
+    <div class="pil" id="lvl">Level 1</div>
+    <div class="pil" id="beurs"><span class="munt"></span><span class="geld">0</span></div>
+  </div>
+  <canvas id="stand" role="img"></canvas>
+  <canvas id="bord" tabindex="0" aria-label="Speelbord. Pijltjes om te bewegen, spatie voor een kruisje, Enter voor een dier."></canvas>
+  <div id="strook"><span aria-live="polite"></span></div>
+  <div id="hulp">
+    <button data-hulp="loep" aria-label="Vergrootglas"><canvas width="168" height="168"></canvas><b></b></button>
+    <button data-hulp="lamp" aria-label="Lamp"><canvas width="168" height="168"></canvas><b></b></button>
+    <button data-hulp="gom" aria-label="Gom"><canvas width="168" height="168"></canvas><b></b></button>
+  </div>
+  <canvas id="fx" hidden></canvas>
+  <div id="tip" hidden><p></p><button>Oké</button></div>
+
+  <div class="overlay" id="start">
+    <div class="panel">
+      <canvas id="pic" width="560" height="236" aria-hidden="true"></canvas>
+      <h1>Snoetjes</h1>
+      <p>Geef elk diertje zijn eigen kleur, zonder dat ze elkaar raken.</p>
+      <button id="go">Start</button>
+      <div class="twee"><button data-open="winkel">Winkel</button></div>
+      <div class="ver">Versie <span id="ver"></span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="paused" hidden>
+    <div class="panel">
+      <h1>Menu</h1>
+      <button id="verder">Verder spelen</button>
+      <div class="twee"><button id="herbegin">Opnieuw</button><button data-open="winkel">Winkel</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="klaar" hidden>
+    <div class="panel">
+      <canvas id="klaarpic" width="560" height="236" aria-hidden="true"></canvas>
+      <h1 id="klaarkop"></h1>
+      <p id="loon"></p>
+      <div class="doel"></div>
+      <button id="volgende">Volgende level</button>
+      <div class="twee"><button data-open="winkel">Winkel</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="op" hidden>
+    <div class="panel">
+      <canvas id="oppic" width="300" height="160" style="display:block;width:150px;height:80px;margin:0 auto" aria-hidden="true"></canvas>
+      <h1>Geen hartjes meer</h1>
+      <p id="optekst"></p>
+      <button id="opnieuw">Opnieuw proberen</button>
+      <button id="hartje" class="zacht"></button>
+    </div>
+  </div>
+
+  <div class="blad" id="winkel" hidden>
+    <header><h2>Winkel</h2><div class="pil"><span class="munt"></span><span class="geld">0</span></div><button class="dicht" aria-label="Sluiten">&#10005;</button></header>
+    <div class="tabs"></div>
+    <div class="rol"></div>
+  </div>
+</div>
+
+<script src="../../version.js?v=13.99"></script>
+<script>
+const $=id=>document.getElementById(id);
+try{$('ver').textContent=SITE_VERSION}catch(e){}
+const TAU=Math.PI*2,kl=(v,a,b)=>v<a?a:v>b?b:v,rnd=Math.random;
+// toeval met een vast begin: kleuren en achtergronden zien er telkens hetzelfde uit
+const zaad=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+
+/* ---------- wat er te koop is ---------- */
+// hoed: waar een hoedje op de kop komt [x, y, schaal]
+const DIEREN=[
+  {id:'pinguin',naam:'Pim',soort:'pinguïn',prijs:0,hoed:[0,-33,1]},
+  {id:'poes',naam:'Saar',soort:'poes',prijs:0,hoed:[0,-29,.9]},
+  {id:'kuiken',naam:'Piep',soort:'kuiken',prijs:60,hoed:[0,-31,1]},
+  {id:'hond',naam:'Bas',soort:'hond',prijs:100,hoed:[0,-31,1]},
+  {id:'konijn',naam:'Floor',soort:'konijn',prijs:120,hoed:[0,-12,.8]},
+  {id:'varken',naam:'Truus',soort:'varken',prijs:150,hoed:[0,-31,.95]},
+  {id:'kikker',naam:'Kwik',soort:'kikker',prijs:180,hoed:[0,-23,.56]},
+  {id:'beer',naam:'Bram',soort:'beer',prijs:200,hoed:[0,-32,.95]},
+  {id:'vos',naam:'Rikkie',soort:'vos',prijs:240,hoed:[0,-27,.85]},
+  {id:'koe',naam:'Bella',soort:'koe',prijs:260,hoed:[0,-31,.8]},
+  {id:'schaap',naam:'Wolletje',soort:'schaap',prijs:280,hoed:[0,-33,.9]},
+  {id:'uil',naam:'Oscar',soort:'uil',prijs:300,hoed:[0,-31,.85]},
+  {id:'koala',naam:'Kiki',soort:'koala',prijs:330,hoed:[0,-31,.95]},
+  {id:'aap',naam:'Momo',soort:'aap',prijs:360,hoed:[0,-33,1]},
+  {id:'panda',naam:'Bo',soort:'panda',prijs:400,hoed:[0,-32,.95]},
+  {id:'tijger',naam:'Tijn',soort:'tijger',prijs:440,hoed:[0,-31,.9]},
+  {id:'leeuw',naam:'Leon',soort:'leeuw',prijs:500,hoed:[0,-34,1]},
+  {id:'draak',naam:'Vonk',soort:'draakje',prijs:600,hoed:[0,-30,.8]},
+  {id:'eenhoorn',naam:'Luna',soort:'eenhoorn',prijs:700,hoed:[17,-24,.62]},
+  {id:'kroon',naam:'Gouden kroon',soort:'',prijs:450},
+  {id:'diamant',naam:'Kroon met diamant',soort:'',prijs:900},
+];
+const HOEDEN=[
+  {id:'geen',naam:'Niets',prijs:0},
+  {id:'strik',naam:'Strikje',prijs:80},{id:'feest',naam:'Feesthoedje',prijs:120},{id:'bloem',naam:'Bloemenkrans',prijs:180},
+  {id:'muts',naam:'Kerstmuts',prijs:200},{id:'zilver',naam:'Zilveren tiara',prijs:350},{id:'goud',naam:'Gouden kroontje',prijs:500},{id:'edel',naam:'Koningskroon',prijs:800},
+];
+const BORDEN=[
+  {id:'kussen',naam:'Kussens',prijs:0},{id:'snoep',naam:'Snoepwinkel',prijs:200},{id:'hout',naam:'Houten blokken',prijs:300},
+  {id:'zee',naam:'Onder water',prijs:450},{id:'kerst',naam:'Kerst',prijs:550},{id:'juweel',naam:'Schatkamer',prijs:900},
+];
+const HULP=[
+  {id:'loep',naam:'Vergrootglas',uitleg:'Zoekt een dier voor je',prijs:50,van:7},
+  {id:'lamp',naam:'Lamp',uitleg:'Toont de volgende stap en waarom',prijs:25,van:3},
+  {id:'gom',naam:'Gom',uitleg:'Veegt foute kruisjes weg',prijs:15,van:5},
+];
+
+/* ---------- tekengereedschap ---------- */
+const doek=(b,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b));c.height=Math.max(1,Math.round(h));return c;};
+const hex=(k,a)=>{const n=parseInt(k.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+const meng=(a,b,f)=>{const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16),m=s=>Math.round((p>>s&255)*(1-f)+(q>>s&255)*f);return '#'+((1<<24)+(m(16)<<16)+(m(8)<<8)+m(0)).toString(16).slice(1);};
+function gloed(g,x,y,r,k,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,hex(k,a));q.addColorStop(.4,hex(k,a*.45));q.addColorStop(1,hex(k,0));g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);}
+function ei(g,x,y,a,b,r){g.beginPath();g.ellipse(x,y,a,b,r||0,0,TAU);}
+const twee=(g,f)=>{for(const z of[-1,1]){g.save();g.scale(z,1);f(z);g.restore();}};
+// kleur voor een ronde vorm: licht van boven, donkerder naar de rand. Klassiek: één vlakke kleur
+function rond(g,x,y,r,k,diep){
+  if(licht)return k;
+  const q=g.createRadialGradient(x,y-r*.45,r*.05,x,y,r*1.08);q.addColorStop(0,meng(k,'#ffffff',.38));q.addColorStop(.45,k);q.addColorStop(1,meng(k,diep||'#2a1030',.42));return q;
+}
+const bol=(g,x,y,a,b,k,r,diep)=>{ei(g,x,y,a,b,r);g.fillStyle=rond(g,x,y,Math.max(a,b),k,diep);g.fill();};
+// korte haartjes langs de rand, zodat de vacht zacht oogt
+function vacht(g,x,y,a,b,k,l,van,tot){
+  if(licht)return;
+  const r=zaad(Math.round(a*7+b*3));g.lineCap='round';
+  for(let i=0;i<150;i++){
+    const h=van===undefined?i/150*TAU:van+(tot-van)*i/150,f=.8+r()*.2,c=Math.cos(h),s=Math.sin(h);
+    g.strokeStyle=hex(meng(k,s<-.1?'#ffffff':'#2a1030',r()*.35),.55);g.lineWidth=.7;
+    g.beginPath();g.moveTo(x+c*a*f,y+s*b*f);g.lineTo(x+c*(a*f+(l||4))+(r()-.5)*3,y+s*(b*f+(l||4))+1.5);g.stroke();
+  }
+}
+function oog(g,x,y,r,k,dicht){
+  if(dicht){g.strokeStyle='#1c1420';g.lineWidth=r*.36;g.lineCap='round';g.beginPath();g.arc(x,y-r*.25,r*.8,.35,Math.PI-.35);g.stroke();return;}
+  ei(g,x,y,r,r*1.08);g.fillStyle='#140d16';g.fill();
+  if(!licht){const q=g.createRadialGradient(x,y+r*.5,0,x,y+r*.1,r*.95);q.addColorStop(0,meng(k,'#ffffff',.25));q.addColorStop(.7,k);q.addColorStop(1,'#140d16');g.fillStyle=q;ei(g,x,y+r*.08,r*.86,r*.92);g.fill();ei(g,x,y,r*.5,r*.56);g.fillStyle='#0b070c';g.fill();}
+  g.fillStyle='#fff';ei(g,x-r*.32,y-r*.38,r*.32,r*.34);g.fill();ei(g,x+r*.34,y+r*.36,r*.15,r*.15);g.fill();
+}
+const ogen=(g,x,y,r,k,d)=>{oog(g,-x,y,r,k,d);oog(g,x,y,r,k,d);};
+const wangen=(g,x,y,r,k)=>{for(const z of[-1,1]){if(licht){g.fillStyle=hex(k||'#ff7f94',.45);ei(g,x*z,y,r*.7,r*.5);g.fill();}else gloed(g,x*z,y,r,k||'#ff6f88',.6);}};
+function lijn(g,k,b,f){g.strokeStyle=k;g.lineWidth=b;g.lineCap=g.lineJoin='round';g.beginPath();f(g);g.stroke();}
+const mond=(g,x,y,b,k)=>lijn(g,k||'#3a1f24',1.7,()=>{g.moveTo(x-b,y);g.quadraticCurveTo(x-b*.5,y+b*.75,x,y);g.quadraticCurveTo(x+b*.5,y+b*.75,x+b,y);});
+function neus(g,x,y,a,b,k){g.beginPath();g.moveTo(x-a,y-b*.5);g.quadraticCurveTo(x,y-b*1.2,x+a,y-b*.5);g.quadraticCurveTo(x+a*.7,y+b*.7,x,y+b);g.quadraticCurveTo(x-a*.7,y+b*.7,x-a,y-b*.5);g.closePath();g.fillStyle=k;g.fill();
+  if(!licht){g.fillStyle='rgba(255,255,255,.55)';ei(g,x-a*.2,y-b*.5,a*.4,b*.2);g.fill();}}
+// puntoor, wijst naar buiten; wordt met twee() gespiegeld
+function puntoor(g,k,binnen,x,y,h,b,schuin){
+  g.save();g.translate(x,y);g.rotate(schuin);
+  const p=s=>{g.beginPath();g.moveTo(-b*s,6);g.quadraticCurveTo(-b*.55*s,-h*.7*s,0,-h*s);g.quadraticCurveTo(b*.65*s,-h*.6*s,b*s,6);g.closePath();};
+  p(1);g.fillStyle=licht?k:rond(g,0,-h*.3,h*.9,k);g.fill();p(.62);g.fillStyle=binnen;g.fill();g.restore();
+}
+const snorharen=(g,x,y,k)=>twee(g,()=>{for(const d of[-3,1.5,6])lijn(g,k||'rgba(255,255,255,.75)',.9,()=>{g.moveTo(x,y+d*.5);g.quadraticCurveTo(x+11,y+d*.8-1,x+20,y+d*1.7);});});
+const strepen=(g,k,b,l)=>{for(const[a,c,d,e]of l)lijn(g,k,b,()=>{g.moveTo(a,c);g.quadraticCurveTo((a+d)/2,(c+e)/2+1,d,e);});};
+
+/* ---------- de dieren ---------- */
+// Elk kopje past in een vak van 100 bij 100 rond (0,0). d: ogen dicht
+const KOP={
+  pinguin(g,d){
+    lijn(g,'#242a3a',3,()=>{g.moveTo(0,-36);g.quadraticCurveTo(-3,-45,-9,-45);g.moveTo(1,-36);g.quadraticCurveTo(2,-46,7,-47);});
+    bol(g,0,0,41,39,'#39425a',0,'#05060c');vacht(g,0,0,41,39,'#39425a',2.5);
+    g.beginPath();g.moveTo(0,-14);g.bezierCurveTo(6,-28,32,-26,32,-1);g.bezierCurveTo(33,24,18,35,0,35);g.bezierCurveTo(-18,35,-33,24,-32,-1);g.bezierCurveTo(-32,-26,-6,-28,0,-14);g.fillStyle=licht?'#ffffff':(q=>{q.addColorStop(0,'#ffffff');q.addColorStop(.65,'#f3f3f8');q.addColorStop(1,'#bcc2d6');return q;})(g.createRadialGradient(0,-4,4,0,4,38));g.fill();
+    wangen(g,22,13,11);ogen(g,15,0,8.2,'#6a4326',d);
+    g.beginPath();g.moveTo(-10,10);g.quadraticCurveTo(0,1,10,10);g.quadraticCurveTo(0,24,-10,10);g.fillStyle=licht?'#ff9a1f':rond(g,0,11,11,'#ff9d22','#a03c00');g.fill();
+    lijn(g,'rgba(140,60,0,.6)',1.2,()=>{g.moveTo(-9,10.5);g.quadraticCurveTo(0,14.5,9,10.5);});
+  },
+  poes(g,d,k){
+    const c=k||'#f2a04a';twee(g,()=>puntoor(g,c,'#f7b3b0',24,-20,27,15,.32));
+    bol(g,0,3,42,36,c);vacht(g,0,3,42,36,c,4);
+    strepen(g,hex('#b8601c',.75),4.4,[[0,-31,0,-17],[-10,-30,-7,-19],[10,-30,7,-19],[-40,2,-29,4],[40,2,29,4],[-38,12,-28,12],[38,12,28,12]]);
+    bol(g,-8.5,17,12,10,'#fff6ea',0,'#b08a6a');bol(g,8.5,17,12,10,'#fff6ea',0,'#b08a6a');bol(g,0,25,9,7,'#fff6ea',0,'#b08a6a');
+    wangen(g,27,16,10);ogen(g,17,0,8.6,'#4fae4a',d);neus(g,0,11,4.6,4,'#e8697c');mond(g,0,16,7);snorharen(g,17,17);
+  },
+  kuiken(g,d){
+    const c='#ffd23a';lijn(g,'#f0ae1c',3.4,()=>{g.moveTo(0,-35);g.quadraticCurveTo(-2,-45,-10,-46);g.moveTo(1,-35);g.quadraticCurveTo(1,-47,3,-49);g.moveTo(2,-35);g.quadraticCurveTo(5,-44,12,-44);});
+    bol(g,0,1,41,39,c,0,'#b05a00');vacht(g,0,1,41,39,c,4.5);wangen(g,25,12,12,'#ff7a3c');ogen(g,16,-2,8,'#5a3414',d);
+    g.beginPath();g.moveTo(-10,10);g.quadraticCurveTo(0,0,10,10);g.quadraticCurveTo(0,15,-10,10);g.fillStyle=licht?'#ff8c1a':rond(g,0,8,11,'#ff8c1a','#a03c00');g.fill();
+    g.beginPath();g.moveTo(-8,12.5);g.quadraticCurveTo(0,16.5,8,12.5);g.quadraticCurveTo(0,26,-8,12.5);g.fillStyle='#d8640c';g.fill();
+  },
+  hond(g,d){
+    const c='#e9c08c';bol(g,0,1,37,38,c);vacht(g,0,1,37,38,c,3);
+    g.save();ei(g,0,1,37,38);g.clip();bol(g,18,-4,17,21,'#8a5430',.2);g.restore();
+    twee(g,()=>{g.beginPath();g.moveTo(20,-31);g.bezierCurveTo(44,-36,52,-8,45,17);g.bezierCurveTo(41,28,31,24,31,10);g.bezierCurveTo(32,-6,28,-16,20,-31);g.fillStyle=licht?'#7c4826':rond(g,38,-4,32,'#8a5430');g.fill();});
+    bol(g,0,17,19,15,'#fff3e2',0,'#a07850');wangen(g,26,14,9);ogen(g,15,-3,8.2,'#6b3d1c',d);neus(g,0,9,7,6,'#2a1a1c');
+    g.beginPath();g.moveTo(-5,21);g.lineTo(5,21);g.quadraticCurveTo(6,33,0,33);g.quadraticCurveTo(-6,33,-5,21);g.fillStyle='#f0708a';g.fill();lijn(g,'#c84a66',1.1,()=>{g.moveTo(0,22);g.lineTo(0,29);});mond(g,0,18,9);
+  },
+  konijn(g,d){
+    const c='#e6dcd6';twee(g,()=>{g.save();g.translate(14,-20);g.rotate(.2);bol(g,0,-9,9.5,21,c);ei(g,0,-7,5,15);g.fillStyle='#f4a9b4';g.fill();g.restore();});
+    bol(g,0,12,37,31,c);vacht(g,0,12,37,31,c,4.5);bol(g,-7.5,23,10.5,9,'#ffffff',0,'#a89a98');bol(g,7.5,23,10.5,9,'#ffffff',0,'#a89a98');
+    g.fillStyle='#ffffff';g.fillRect(-4.4,28,8.8,9);lijn(g,'#c8b8b8',1,()=>{g.moveTo(0,28);g.lineTo(0,37);});
+    wangen(g,24,22,10);ogen(g,16,8,8.2,'#7a3a58',d);neus(g,0,17,4.4,3.8,'#ee7f92');mond(g,0,21.5,6.5);snorharen(g,15,23,'rgba(120,100,110,.5)');
+  },
+  varken(g,d){
+    const c='#f7a6b4';bol(g,0,2,41,37,c,0,'#8a2850');
+    twee(g,()=>{g.beginPath();g.moveTo(12,-31);g.quadraticCurveTo(28,-48,41,-38);g.quadraticCurveTo(44,-22,31,-14);g.quadraticCurveTo(24,-26,12,-31);g.fillStyle=licht?'#ee8a9e':rond(g,30,-28,18,'#f08da2','#8a2850');g.fill();});
+    wangen(g,28,14,11,'#ff4f7a');ogen(g,18,-3,7.4,'#4a6a9a',d);bol(g,0,14,17,12.5,'#ffbcc6',0,'#b04a68');
+    g.fillStyle='#9a3a56';for(const z of[-1,1]){ei(g,z*6,14,3,4.6);g.fill();}lijn(g,'#9a3a56',1.8,()=>{g.moveTo(-8,30);g.quadraticCurveTo(0,35,8,30);});
+  },
+  kikker(g,d){
+    const c='#7cc94a';twee(g,()=>bol(g,20,-22,16,16,c,0,'#12482a'));bol(g,0,8,43,31,c,0,'#12482a');
+    ei(g,0,25,27,12);g.fillStyle=licht?'#d9f0a8':hex('#eefac0',.75);g.fill();
+    for(const z of[-1,1]){ei(g,z*20,-22,11.5,11.5);g.fillStyle='#fffdf0';g.fill();oog(g,z*19,-21,8.2,'#c98a1a',d);}
+    wangen(g,31,12,10);g.fillStyle='#2f6a24';for(const z of[-1,1]){ei(g,z*4,3,1.5,1.9);g.fill();}lijn(g,'#24541e',2.4,()=>{g.moveTo(-25,11);g.quadraticCurveTo(0,30,25,11);});
+    g.fillStyle=hex('#3f8a2a',.6);for(const[x,y,r]of[[-30,-4,3],[-24,2,2],[30,-5,2.6],[0,-12,3],[7,-8,1.8]]){ei(g,x,y,r,r*.8);g.fill();}
+  },
+  beer(g,d,k,snuit){
+    const c=k||'#a86a3c';twee(g,()=>{bol(g,28,-27,14,14,c);ei(g,28,-26,8,8);g.fillStyle=meng(c,'#ffd8b8',.5);g.fill();});
+    bol(g,0,3,42,37,c);vacht(g,0,3,42,37,c,4);bol(g,0,17,18,14,snuit||'#f2d6b0',0,'#8a5a34');
+    wangen(g,28,14,10);ogen(g,16,-2,7.8,'#5a3216',d);neus(g,0,10,6.6,5.4,'#2c1816');lijn(g,'#3a1f1c',1.7,()=>{g.moveTo(0,15);g.lineTo(0,19);});mond(g,0,19,7.5);
+  },
+  vos(g,d){
+    const c='#ee7a2c';twee(g,()=>{puntoor(g,c,'#fbe3cf',26,-18,31,15,.3);g.save();g.translate(26,-18);g.rotate(.3);g.beginPath();g.moveTo(-6,-20);g.quadraticCurveTo(-2,-28,0,-31);g.quadraticCurveTo(4,-26,7,-19);g.closePath();g.fillStyle='#3a1c18';g.fill();g.restore();});
+    g.beginPath();g.moveTo(0,-32);g.bezierCurveTo(30,-32,46,-8,44,8);g.bezierCurveTo(32,16,18,36,0,38);g.bezierCurveTo(-18,36,-32,16,-44,8);g.bezierCurveTo(-46,-8,-30,-32,0,-32);g.fillStyle=rond(g,0,0,43,c);g.fill();vacht(g,0,-2,42,30,c,3.5,Math.PI,TAU);
+    twee(g,()=>{g.beginPath();g.moveTo(2,32);g.bezierCurveTo(3,16,14,10,24,10);g.bezierCurveTo(34,10,40,9,44,8);g.bezierCurveTo(33,16,18,36,0,38);g.closePath();g.fillStyle=licht?'#fff8ee':(q=>{q.addColorStop(0,'#ffffff');q.addColorStop(1,'#e2cbb8');return q;})(g.createLinearGradient(0,8,0,38));g.fill();});
+    ogen(g,17,-1,8,'#8a5a16',d);wangen(g,29,14,8);neus(g,0,27,6,5.6,'#2a1618');mond(g,0,32.5,5);
+  },
+  koe(g,d){
+    twee(g,()=>{lijn(g,licht?'#e8d8b0':'#d8c090',7,()=>{g.moveTo(20,-28);g.quadraticCurveTo(30,-32,29,-43);});lijn(g,'#f7ecd0',3,()=>{g.moveTo(21,-30);g.quadraticCurveTo(28,-33,28,-42);});
+      g.save();g.translate(38,-16);g.rotate(.25);bol(g,0,0,14,8.5,'#4a3832');ei(g,-1,1,8,4.5);g.fillStyle='#f0a9ae';g.fill();g.restore();});
+    bol(g,0,0,35,37,'#faf5ee',0,'#8a7468');g.save();ei(g,0,0,35,37);g.clip();bol(g,20,-12,18,22,'#4a3832',.3);bol(g,-30,18,12,15,'#4a3832');g.restore();
+    ogen(g,16,-5,7.8,'#5a3216',d);bol(g,0,19,25,16,'#f8b9b8',0,'#a85060');wangen(g,28,8,8);
+    g.fillStyle='#a8505e';for(const z of[-1,1]){ei(g,z*10,15,3,4,z*.3);g.fill();}lijn(g,'#a8505e',1.9,()=>{g.moveTo(-9,25);g.quadraticCurveTo(0,30,9,25);});
+  },
+  schaap(g,d){
+    const w='#fbf6ec';twee(g,()=>{g.save();g.translate(35,2);g.rotate(.4);bol(g,0,0,13,7.5,'#c9a88e');g.restore();});
+    for(let i=0;i<13;i++){const a=i/13*TAU-.2;bol(g,Math.cos(a)*30,-2+Math.sin(a)*29,12.5,12.5,w,0,'#9a8a86');}
+    bol(g,0,6,26,28,'#e2c4a8',0,'#7a5040');for(const[x,y,r]of[[-15,-21,10],[0,-25,12],[15,-21,10],[-7,-16,8],[8,-16,8]])bol(g,x,y,r,r,w,0,'#a89a94');
+    wangen(g,17,17,9);ogen(g,12,4,7.2,'#5a3a22',d);neus(g,0,17,4.6,3.8,'#a0646a');mond(g,0,22,6);
+  },
+  uil(g,d){
+    const c='#9a6a44';twee(g,()=>puntoor(g,c,meng(c,'#2a1030',.3),24,-22,22,11,.42));
+    bol(g,0,2,41,38,c);vacht(g,0,2,41,38,c,3.5);
+    twee(g,()=>{bol(g,16.5,-3,19,20,'#f6e3c4',.1,'#a87c50');if(!licht)for(let i=0;i<22;i++){const a=i/22*TAU;lijn(g,'rgba(150,104,60,.4)',1,()=>{g.moveTo(16.5+Math.cos(a)*11,-3+Math.sin(a)*12);g.lineTo(16.5+Math.cos(a)*17,-3+Math.sin(a)*18);});}});
+    for(const z of[-1,1]){ei(g,z*15.5,-2,11.6,11.6);g.fillStyle=d?'#e8c790':'#ffb21e';g.fill();}ogen(g,15.5,-2,8.6,'#6a3a10',d);
+    g.beginPath();g.moveTo(-6,7);g.quadraticCurveTo(0,1,6,7);g.quadraticCurveTo(4,17,0,21);g.quadraticCurveTo(-4,17,-6,7);g.fillStyle=licht?'#f29a22':rond(g,0,8,12,'#f7a62e','#8a3a00');g.fill();
+    for(let r=0;r<2;r++)for(let i=-2+r;i<=2-r;i++)lijn(g,hex('#f0d2a8',.85),1.9,()=>{g.moveTo(i*9-3.4,25+r*6);g.quadraticCurveTo(i*9,30+r*6,i*9+3.4,25+r*6);});
+  },
+  koala(g,d){
+    const c='#a7afbe';twee(g,()=>{bol(g,33,-18,16,17,c);vacht(g,33,-18,16,17,c,5);ei(g,33,-15,9,10);g.fillStyle='#f3c9d0';g.fill();});
+    bol(g,0,4,36,35,c);vacht(g,0,4,36,35,c,3.5);wangen(g,24,18,10);ogen(g,17,0,7.4,'#5a3a22',d);
+    bol(g,0,11,8.5,13,'#3b3a48',0,'#08070c');if(!licht){g.fillStyle='rgba(255,255,255,.35)';ei(g,-2,4,3,3.6);g.fill();}lijn(g,'#4a4452',1.7,()=>{g.moveTo(-7,28);g.quadraticCurveTo(0,33,7,28);});
+  },
+  aap(g,d){
+    const c='#8a5636',v='#f4cfa6';twee(g,()=>{bol(g,38,2,12,13,c);ei(g,38,3,7,8);g.fillStyle='#eab48c';g.fill();});
+    bol(g,0,0,37,38,c);vacht(g,0,0,37,38,c,3.5);
+    g.beginPath();g.moveTo(0,-13);g.bezierCurveTo(6,-26,30,-24,28,-4);g.bezierCurveTo(27,4,30,10,27,19);g.bezierCurveTo(22,36,-22,36,-27,19);g.bezierCurveTo(-30,10,-27,4,-28,-4);g.bezierCurveTo(-30,-24,-6,-26,0,-13);g.fillStyle=licht?v:rond(g,0,6,32,v,'#a0603c');g.fill();
+    wangen(g,20,14,10);ogen(g,13,-3,7.8,'#5a3216',d);g.fillStyle='#8a4c38';for(const z of[-1,1]){ei(g,z*3.4,10,1.7,2.2);g.fill();}
+    g.beginPath();g.moveTo(-12,18);g.quadraticCurveTo(0,21,12,18);g.quadraticCurveTo(8,31,0,31);g.quadraticCurveTo(-8,31,-12,18);g.fillStyle='#8c2f3e';g.fill();ei(g,0,28,5.5,3);g.fillStyle='#f0788c';g.fill();
+  },
+  panda(g,d){
+    const w='#fbfaf6',z='#33303c';twee(g,()=>bol(g,29,-26,14,14,z,0,'#050408'));bol(g,0,3,42,37,w,0,'#7d7488');vacht(g,0,3,42,37,w,4);
+    twee(g,()=>bol(g,17,0,11.5,14,z,.5,'#050408'));if(d)for(const q of[-1,1])lijn(g,'#cfc8d8',2.4,()=>g.arc(q*16,-3,6,.35,Math.PI-.35));else ogen(g,16,-1,7.4,'#7a4a24',d);
+    wangen(g,30,16,10);bol(g,0,18,13,10,'#ffffff',0,'#a89aa8');neus(g,0,13,5.6,4.4,'#221a24');mond(g,0,20,6);
+  },
+  tijger(g,d){
+    const c='#f58f2a';twee(g,()=>{bol(g,28,-26,13,13,c);ei(g,28,-25,7,7);g.fillStyle='#fff0de';g.fill();});
+    bol(g,0,3,42,37,c);vacht(g,0,3,42,37,c,4);for(const z of[-1,1]){ei(g,z*16,-11,9,6);g.fillStyle='#fff3e2';g.fill();}
+    strepen(g,'#3a1f16',4.6,[[0,-33,0,-18],[-11,-32,-6,-24],[11,-32,6,-24],[-41,-2,-29,0],[41,-2,29,0],[-41,9,-30,9],[41,9,30,9],[-36,20,-27,18],[36,20,27,18]]);
+    bol(g,-8.5,18,13,11,'#fff7ec',0,'#b08a6a');bol(g,8.5,18,13,11,'#fff7ec',0,'#b08a6a');bol(g,0,27,10,7,'#fff7ec',0,'#b08a6a');
+    ogen(g,16.5,0,8,'#c98a12',d);neus(g,0,11,6,5,'#e0607a');mond(g,0,17.5,8);snorharen(g,18,18);
+  },
+  leeuw(g,d){
+    for(const[n,r,b,k]of[[15,34,14,'#9a4a18'],[13,30,13,'#c9691f']])for(let i=0;i<n;i++){const a=i/n*TAU+(n>14?0:.2);g.save();g.translate(Math.cos(a)*r,1+Math.sin(a)*r*.97);g.rotate(a);bol(g,0,0,b,b*.72,k);g.restore();}
+    const c='#f6bd55';twee(g,()=>{bol(g,23,-21,8.5,8.5,c);ei(g,23,-20.5,4.6,4.6);g.fillStyle='#f3a08a';g.fill();});
+    bol(g,0,4,31,29,c);vacht(g,0,4,31,29,c,2.5);bol(g,-7,16,10.5,9,'#fff3dc',0,'#b08a5a');bol(g,7,16,10.5,9,'#fff3dc',0,'#b08a5a');bol(g,0,23,8,6,'#fff3dc',0,'#b08a5a');
+    wangen(g,22,14,8);ogen(g,13,1,7.4,'#7a4a14',d);neus(g,0,10,5.4,4.6,'#7a3426');mond(g,0,16,6.5);
+  },
+  draak(g,d){
+    const c='#3fb58a';twee(g,()=>{g.beginPath();g.moveTo(13,-28);g.quadraticCurveTo(16,-44,28,-48);g.quadraticCurveTo(30,-36,25,-24);g.closePath();g.fillStyle=licht?'#ffe0a0':rond(g,22,-36,14,'#ffe0a0','#a8641c');g.fill();
+      g.beginPath();g.moveTo(32,-10);g.quadraticCurveTo(46,-22,50,-14);g.quadraticCurveTo(46,-10,49,-2);g.quadraticCurveTo(43,0,46,9);g.quadraticCurveTo(38,10,32,8);g.closePath();g.fillStyle=licht?'#f58a4a':rond(g,40,-4,16,'#ff9a52','#a02c1c');g.fill();});
+    for(const[x,y,h]of[[-7,-33,8],[0,-35,12],[7,-33,8]]){g.beginPath();g.moveTo(x-5,y+4);g.lineTo(x,y-h);g.lineTo(x+5,y+4);g.fillStyle='#ff8a46';g.fill();}
+    bol(g,0,0,37,36,c,0,'#0a3448');if(!licht)for(let i=0;i<16;i++){const r=i%4,x=-14+r*9+(i>>2)%2*4.5,y=-29+(i>>2)*6;lijn(g,'rgba(200,255,220,.35)',1.2,()=>{g.arc(x,y,4,.3,Math.PI-.3);});}
+    bol(g,0,18,27,17,'#a6e6b8',0,'#1f7a68');wangen(g,29,8,9);ogen(g,16,-5,8.6,'#d8a012',d);
+    g.fillStyle='#1c6a5a';for(const z of[-1,1]){ei(g,z*8,12,2.4,3.2,z*.4);g.fill();}lijn(g,'#1c5a50',2.1,()=>{g.moveTo(-15,21);g.quadraticCurveTo(0,32,15,21);});g.fillStyle='#fff';for(const z of[-1,1]){g.beginPath();g.moveTo(z*7,25);g.lineTo(z*9,30.5);g.lineTo(z*11.5,23.4);g.fill();}
+  },
+  eenhoorn(g,d){
+    const w='#fdf7ff',m=['#ff8fb8','#ffc86a','#8fe0b0','#86c4ff','#c79bff'];
+    m.forEach((k,i)=>bol(g,-30-i*1.6+(i%2)*4,-20+i*12,12,10,k,.5));twee(g,()=>puntoor(g,w,'#ffc4d8',23,-16,23,10,.36));
+    bol(g,0,6,35,34,w,0,'#8a74b0');m.slice(0,4).forEach((k,i)=>bol(g,-16+i*8,-22+Math.abs(i-1)*2.5,9,11,k,-.5+i*.25));
+    g.beginPath();g.moveTo(-6.5,-27);g.lineTo(1,-50);g.lineTo(7,-26);g.quadraticCurveTo(0,-22,-6.5,-27);g.fillStyle=licht?'#ffd45a':(q=>{q.addColorStop(0,'#fff2b8');q.addColorStop(.5,'#ffd050');q.addColorStop(1,'#c07a18');return q;})(g.createLinearGradient(-6,0,7,0));g.fill();
+    for(let i=0;i<3;i++)lijn(g,'rgba(170,100,20,.55)',1.3,()=>{g.moveTo(-4.6+i*1.7,-31-i*5.6);g.lineTo(5-i*1.3,-34-i*5.6);});
+    bol(g,0,24,21,13,'#ffdbe8',0,'#b070a0');wangen(g,26,16,10,'#ff6fa8');ogen(g,16,4,8.4,'#7a4ac8',d);
+    if(!d)twee(g,()=>lijn(g,'#2a1a30',1.6,()=>{g.moveTo(22,-1);g.lineTo(27,-4);g.moveTo(23.5,2);g.lineTo(28.5,1);}));
+    g.fillStyle='#b0648c';for(const z of[-1,1]){ei(g,z*6,21,1.8,2.4);g.fill();}lijn(g,'#b0648c',1.8,()=>{g.moveTo(-7,28);g.quadraticCurveTo(0,33,7,28);});
+  },
+  kroon(g){g.save();g.translate(0,20);g.scale(1.75,1.75);HOED.goud(g);g.restore();},
+  diamant(g){g.save();g.translate(0,22);g.scale(1.7,1.7);HOED.edel(g);g.restore();},
+};
+// Hoedjes staan met hun onderkant op (0,0) en zijn ongeveer 44 breed
+const metaal=(g,a,b,c,d)=>{if(licht)return b;const q=g.createLinearGradient(-22,0,22,0);q.addColorStop(0,c);q.addColorStop(.25,a);q.addColorStop(.5,b);q.addColorStop(.72,a);q.addColorStop(1,d);return q;};
+function steen(g,x,y,r,k){ei(g,x,y,r,r*1.15);g.fillStyle=licht?k:(q=>{q.addColorStop(0,'#ffffff');q.addColorStop(.35,k);q.addColorStop(1,meng(k,'#000000',.5));return q;})(g.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r*1.2));g.fill();}
+function kroonvorm(g,h,punten,vul,rand){
+  const n=punten*2;g.beginPath();g.moveTo(-20,2);for(let i=0;i<=n;i++){const x=-22+44*i/n;g.lineTo(x,i%2?-h*.42:-h*(i===n/2?1:.86));}g.lineTo(20,2);g.quadraticCurveTo(0,8,-20,2);g.closePath();g.fillStyle=vul;g.fill();g.strokeStyle=rand;g.lineWidth=1;g.lineJoin='round';g.stroke();
+}
+const HOED={
+  strik(g){g.save();g.translate(17,2);g.rotate(.35);twee(g,()=>{g.beginPath();g.moveTo(0,0);g.bezierCurveTo(8,-13,20,-13,19,0);g.bezierCurveTo(20,13,8,12,0,0);g.fillStyle=licht?'#e8437a':rond(g,11,0,14,'#ef4f86');g.fill();lijn(g,'rgba(130,10,60,.5)',1.2,()=>{g.moveTo(4,0);g.lineTo(13,-3);g.moveTo(4,1);g.lineTo(12,5);});});bol(g,0,0,5,5.5,'#ff7aa6');g.restore();},
+  feest(g){
+    g.beginPath();g.moveTo(-15,2);g.lineTo(3,-32);g.lineTo(17,2);g.quadraticCurveTo(1,9,-15,2);g.closePath();g.fillStyle=licht?'#4a8fe8':metaal(g,'#7ab8ff','#4a8fe8','#2a5cb0','#24509a');g.fill();g.save();g.clip();
+    for(const[y,k]of[[-22,'#ffd23e'],[-11,'#ff6f9a'],[0,'#ffd23e']])lijn(g,k,4.5,()=>{g.moveTo(-20,y+5);g.quadraticCurveTo(2,y+9,22,y-1);});g.restore();
+    for(let i=0;i<9;i++){const a=i/9*TAU;lijn(g,['#ffd23e','#ff6f9a','#fff'][i%3],2.2,()=>{g.moveTo(3,-32);g.lineTo(3+Math.cos(a)*7,-32+Math.sin(a)*7);});}
+  },
+  bloem(g){
+    const k=['#ff7fa8','#ffffff','#ffc93e','#b58cff','#ff9a5c'];lijn(g,'#4f9a48',4,()=>{g.moveTo(-26,8);g.quadraticCurveTo(0,-9,26,8);});
+    for(let i=0;i<5;i++){const f=(i-2)/2,x=f*24,y=f*f*7-1,r=i===2?4.6:4;for(let j=0;j<5;j++){const a=j/5*TAU+i;bol(g,x+Math.cos(a)*r,y+Math.sin(a)*r,r*.95,r*.95,k[i]);}ei(g,x,y,r*.7,r*.7);g.fillStyle=i===2?'#e8722a':'#ffd84a';g.fill();}
+  },
+  muts(g){
+    g.beginPath();g.moveTo(-22,2);g.bezierCurveTo(-20,-24,2,-34,18,-27);g.bezierCurveTo(28,-22,33,-12,31,-3);g.bezierCurveTo(26,-10,22,-10,21,2);g.closePath();g.fillStyle=licht?'#d8283a':rond(g,2,-10,28,'#e0303f','#5a0418');g.fill();
+    bol(g,31,0,6.5,6.5,'#ffffff',0,'#8a94b8');vacht(g,31,0,5.5,5.5,'#ffffff',2);g.beginPath();g.roundRect(-26,-3,51,11,5.5);g.fillStyle=licht?'#ffffff':(q=>{q.addColorStop(0,'#ffffff');q.addColorStop(1,'#c4cbe0');return q;})(g.createLinearGradient(0,-3,0,8));g.fill();vacht(g,0,2.5,25,4,'#f4f6ff',2);
+  },
+  zilver(g){
+    g.beginPath();g.moveTo(-23,6);g.quadraticCurveTo(-18,-7,-8,-9);g.quadraticCurveTo(-3,-12,0,-24);g.quadraticCurveTo(3,-12,8,-9);g.quadraticCurveTo(18,-7,23,6);g.quadraticCurveTo(0,-3,-23,6);g.closePath();g.fillStyle=metaal(g,'#ffffff','#c4cde0','#8a94ac','#7a84a0');g.fill();g.strokeStyle='#6d7690';g.lineWidth=.9;g.stroke();
+    steen(g,0,-10,4,'#6fc3ff');steen(g,-11,-3.5,2.6,'#ff8fc0');steen(g,11,-3.5,2.6,'#ff8fc0');steen(g,0,-24,2.2,'#e8f6ff');
+  },
+  goud(g){
+    kroonvorm(g,27,3,metaal(g,'#fff0a8','#f6bf34','#b8761a','#a8661a'),'#8a5210');g.beginPath();g.moveTo(-20.5,-4);g.quadraticCurveTo(0,2,20.5,-4);g.lineTo(20,2);g.quadraticCurveTo(0,8,-20,2);g.closePath();g.fillStyle=licht?'#d8941c':'rgba(150,84,10,.45)';g.fill();
+    for(const[x,y]of[[-22,-23],[-7.3,-23],[7.3,-23],[22,-23]])steen(g,x,y,2.8,'#ffe27a');steen(g,0,1.5,3.2,'#e8304a');steen(g,-12,0,2.4,'#3f8ae8');steen(g,12,0,2.4,'#3f8ae8');
+  },
+  edel(g){
+    g.beginPath();g.moveTo(-17,-2);g.quadraticCurveTo(-22,-22,0,-24);g.quadraticCurveTo(22,-22,17,-2);g.closePath();g.fillStyle=licht?'#a82848':rond(g,0,-12,20,'#c43058','#3a0418');g.fill();
+    const m=metaal(g,'#fff4bc','#f8c63e','#b8761a','#a8661a');for(const x of[-1,0,1]){g.strokeStyle=m;g.lineWidth=4;g.beginPath();g.moveTo(x*20,-2);g.quadraticCurveTo(x*24,-24,0,-26);g.stroke();}
+    g.beginPath();g.moveTo(-22,-6);g.quadraticCurveTo(0,0,22,-6);g.lineTo(21,3);g.quadraticCurveTo(0,9,-21,3);g.closePath();g.fillStyle=m;g.fill();g.strokeStyle='#8a5210';g.lineWidth=.9;g.stroke();
+    g.beginPath();g.moveTo(0,-40);g.lineTo(7.5,-32);g.lineTo(0,-23);g.lineTo(-7.5,-32);g.closePath();g.fillStyle='#a8ecff';g.fill();if(!licht){g.fillStyle='#ffffff';g.beginPath();g.moveTo(0,-40);g.lineTo(2.4,-32);g.lineTo(-7.5,-32);g.closePath();g.fill();g.fillStyle='#5cc0ea';g.beginPath();g.moveTo(2.4,-32);g.lineTo(7.5,-32);g.lineTo(0,-23);g.closePath();g.fill();}g.strokeStyle='#4aa0c8';g.lineWidth=.8;g.beginPath();g.moveTo(0,-40);g.lineTo(7.5,-32);g.lineTo(0,-23);g.lineTo(-7.5,-32);g.closePath();g.stroke();
+    steen(g,0,1,3.4,'#4fd08a');steen(g,-12,-.6,2.6,'#e8304a');steen(g,12,-.6,2.6,'#e8304a');
+  },
+};
+const dierVan=id=>DIEREN.find(d=>d.id===id)||DIEREN[0];
+// Een kopje met zijn hoedje, gecentreerd op 0,0; m is de maat van het vak
+function snoet(g,id,hoed,m,dicht){
+  const d=dierVan(id),h=d.hoed&&hoed&&hoed!=='geen'?HOED[hoed]:null;
+  g.save();g.scale(m/100,m/100);
+  if(h){g.translate(0,8);g.scale(.88,.88);}   // plaats maken voor het hoedje
+  KOP[d.id](g,dicht);
+  if(h){g.translate(d.hoed[0],d.hoed[1]);g.scale(d.hoed[2],d.hoed[2]);h(g);}
+  g.restore();
+}
+const beeldjes={};let beeldTel=0;   // kant-en-klare beeldjes op ware grootte
+function beeldje(id,hoed,m,dicht){
+  const s=[id,hoed,m,dicht?1:0].join();
+  if(!beeldjes[s]){
+    if(++beeldTel>400){for(const k in beeldjes)delete beeldjes[k];beeldTel=1;}
+    const c=beeldjes[s]=doek(m,m),g=c.getContext('2d');g.translate(m/2,m/2);
+    if(!licht){g.save();g.translate(0,m*.38);g.scale(1,.26);gloed(g,0,0,m*.42,'#1a0c14',.55);g.restore();}
+    snoet(g,id,hoed,m*.92,dicht);
+  }
+  return beeldjes[s];
+}
+
+/* ---------- borden ---------- */
+const KLEUR=['#ee6b5b','#f6c638','#5cc79d','#54b2ea','#4562c6','#b993f0','#8a3f9e','#f8a5c6','#3d8a4c','#a8764c'];
+// per bord: kleuren aanpassen, lade (rand rond het bord) en achtergrond
+const STIJL={
+  kussen:{k:k=>k,lade:['#c99a63','#8c5c30'],bodem:'#6d4726'},
+  snoep:{k:k=>meng(k,'#ff4f9a',.07),lade:['#fff6fb','#f0a8c8'],bodem:'#f7d3e2'},
+  hout:{k:k=>meng(k,'#8a5a30',.16),lade:['#9a6a3e','#5c3a1c'],bodem:'#3f2815'},
+  zee:{k:k=>meng(k,'#2a8ac8',.1),lade:['#e9d3a0','#b4905a'],bodem:'#0d4a72'},
+  kerst:{k:k=>meng(k,'#8a1020',.04),lade:['#b8283a','#6e0f20'],bodem:'#3a0812'},
+  juweel:{k:k=>meng(k,'#ffffff',.02),lade:['#f0c860','#8a5a14'],bodem:'#1a1030'},
+};
+const vak=(g,x,y,b,h,r)=>{g.beginPath();g.roundRect(x,y,b,h,r);};
+// Eén vakje van s bij s op (x,y). r: vast toeval; boven: true als erboven een andere kleur ligt
+function tegel(g,stijl,x,y,s,kleur,r,boven){
+  const k=STIJL[stijl].k(kleur),m=s*.035,a=x+m,b=y+m,w=s-2*m,rr=s*(stijl==='zee'?.26:stijl==='juweel'?.12:.2);let q;
+  if(licht){vak(g,a,b,w,w,s*.14);g.fillStyle=k;g.fill();return;}
+  g.save();g.shadowColor='rgba(20,8,10,.5)';g.shadowBlur=s*.07;g.shadowOffsetY=s*.045;vak(g,a,b,w,w,rr);g.fillStyle=k;g.fill();g.restore();
+  g.save();vak(g,a,b,w,w,rr);g.clip();
+  if(stijl==='kussen'){
+    q=g.createRadialGradient(x+s*.5,y+s*.38,s*.05,x+s*.5,y+s*.5,s*.72);q.addColorStop(0,meng(k,'#ffffff',.32));q.addColorStop(.5,k);q.addColorStop(1,meng(k,'#2a1030',.42));g.fillStyle=q;g.fillRect(x,y,s,s);
+    g.lineWidth=Math.max(.5,s*.012);for(let i=0;i<13;i++){g.strokeStyle=i%2?'rgba(255,255,255,.07)':'rgba(40,10,30,.07)';const t=i/12*s;g.beginPath();g.moveTo(x+t,y);g.lineTo(x+t,y+s);g.moveTo(x,y+t);g.lineTo(x+s,y+t);g.stroke();}
+    for(const[cx,cy]of[[0,0],[1,0],[0,1],[1,1]]){const px=x+cx*s,py=y+cy*s;g.strokeStyle='rgba(40,8,30,.2)';g.lineWidth=s*.02;for(const f of[.25,.65]){g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+(cx?-1:1)*s*(.05+f*.12),py+(cy?-1:1)*s*(.17-f*.12),px+(cx?-1:1)*s*(.13+f*.13),py+(cy?-1:1)*s*(.26-f*.13));g.stroke();}}
+    g.setLineDash([s*.055,s*.045]);g.lineWidth=Math.max(.8,s*.017);vak(g,x+s*.105,y+s*.105,s*.79,s*.79,s*.14);g.strokeStyle=hex(meng(k,'#ffffff',.6),.8);g.stroke();g.setLineDash([]);
+  }else if(stijl==='snoep'){
+    q=g.createLinearGradient(0,y,0,y+s);q.addColorStop(0,meng(k,'#ffffff',.3));q.addColorStop(.45,k);q.addColorStop(1,meng(k,'#5a0040',.32));g.fillStyle=q;g.fillRect(x,y,s,s);
+    gloed(g,x+s*.5,y+s*.95,s*.5,meng(k,'#ffffff',.6),.55);q=g.createLinearGradient(0,y+s*.06,0,y+s*.42);q.addColorStop(0,'rgba(255,255,255,.75)');q.addColorStop(1,'rgba(255,255,255,.05)');g.fillStyle=q;vak(g,x+s*.13,y+s*.09,s*.74,s*.3,s*.14);g.fill();
+    g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<9;i++){const h=r();ei(g,x+s*(.1+r()*.8),y+s*(.45+r()*.45),s*.008+h*s*.009,s*.008+h*s*.009);g.fill();}
+  }else if(stijl==='hout'){
+    q=g.createLinearGradient(0,y,0,y+s);q.addColorStop(0,meng(k,'#fff0d0',.24));q.addColorStop(1,meng(k,'#2a1004',.2));g.fillStyle=q;g.fillRect(x,y,s,s);
+    for(let i=0;i<11;i++){const yy=y+s*(i+r()*.7)/11,d=(r()-.5)*s*.1;g.strokeStyle=r()<.5?'rgba(50,20,4,.17)':'rgba(255,235,200,.13)';g.lineWidth=s*(.008+r()*.018);g.beginPath();g.moveTo(x,yy);g.bezierCurveTo(x+s*.3,yy+d,x+s*.7,yy-d,x+s,yy+d*.4);g.stroke();}
+    if(r()<.22){const px=x+s*(.2+r()*.6),py=y+s*(.2+r()*.6);for(const f of[1,.6,.3]){g.strokeStyle='rgba(50,20,4,.3)';g.lineWidth=s*.012;ei(g,px,py,s*.1*f,s*.065*f);g.stroke();}}
+    g.lineWidth=s*.05;vak(g,a+s*.02,b+s*.02,w-s*.04,w-s*.04,rr*.85);g.strokeStyle='rgba(255,240,210,.25)';g.stroke();q=g.createLinearGradient(0,y+s*.8,0,y+s);q.addColorStop(0,'rgba(30,8,0,0)');q.addColorStop(1,'rgba(30,8,0,.38)');g.fillStyle=q;g.fillRect(x,y+s*.8,s,s*.2);
+  }else if(stijl==='zee'){
+    q=g.createRadialGradient(x+s*.5,y+s*.62,s*.06,x+s*.5,y+s*.5,s*.7);q.addColorStop(0,meng(k,'#ffffff',.42));q.addColorStop(.55,k);q.addColorStop(1,meng(k,'#04284a',.48));g.fillStyle=q;g.fillRect(x,y,s,s);
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=s*.045;g.lineCap='round';g.beginPath();g.arc(x+s*.31,y+s*.31,s*.18,Math.PI*1.02,Math.PI*1.42);g.stroke();
+    g.lineWidth=s*.014;for(let i=0;i<3;i++){const h=s*(.02+r()*.03);g.strokeStyle='rgba(255,255,255,.55)';ei(g,x+s*(.62+r()*.26),y+s*(.12+r()*.7),h,h);g.stroke();}
+    vak(g,a,b,w,w,rr);g.strokeStyle='rgba(220,248,255,.6)';g.lineWidth=s*.035;g.stroke();
+  }else if(stijl==='kerst'){
+    q=g.createLinearGradient(x,y,x+s,y+s);q.addColorStop(0,meng(k,'#ffffff',.24));q.addColorStop(.5,k);q.addColorStop(1,meng(k,'#1a0418',.34));g.fillStyle=q;g.fillRect(x,y,s,s);
+    g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=s*.014;const px=x+s*(.3+r()*.4),py=y+s*(.5+r()*.28),l=s*(.1+r()*.06);for(let i=0;i<6;i++){const h=i/6*TAU,c=Math.cos(h),d=Math.sin(h);g.beginPath();g.moveTo(px,py);g.lineTo(px+c*l,py+d*l);g.moveTo(px+c*l*.6,py+d*l*.6);g.lineTo(px+Math.cos(h+.5)*l*.9,py+Math.sin(h+.5)*l*.9);g.moveTo(px+c*l*.6,py+d*l*.6);g.lineTo(px+Math.cos(h-.5)*l*.9,py+Math.sin(h-.5)*l*.9);g.stroke();}
+    vak(g,a+s*.02,b+s*.02,w-s*.04,w-s*.04,rr*.9);g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=s*.03;g.stroke();
+  }else{
+    const f=s*.2,A=[a,b],B=[a+w,b],C=[a+w,b+w],D=[a,b+w],E=[a+f,b+f],F=[a+w-f,b+f],G=[a+w-f,b+w-f],H=[a+f,b+w-f];
+    for(const[p,t]of[[[A,B,F,E],meng(k,'#ffffff',.5)],[[A,E,H,D],meng(k,'#ffffff',.18)],[[B,C,G,F],meng(k,'#100020',.22)],[[D,H,G,C],meng(k,'#100020',.45)]]){g.beginPath();p.forEach((u,i)=>g[i?'lineTo':'moveTo'](u[0],u[1]));g.closePath();g.fillStyle=t;g.fill();}
+    q=g.createLinearGradient(E[0],E[1],G[0],G[1]);q.addColorStop(0,meng(k,'#ffffff',.4));q.addColorStop(.48,k);q.addColorStop(.5,meng(k,'#ffffff',.14));q.addColorStop(1,meng(k,'#100020',.16));g.fillStyle=q;g.fillRect(E[0],E[1],F[0]-E[0],H[1]-E[1]);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=Math.max(.6,s*.012);g.strokeRect(E[0],E[1],F[0]-E[0],H[1]-E[1]);gloed(g,x+s*.24,y+s*.24,s*.14,'#ffffff',.9);
+  }
+  g.restore();
+  if(stijl==='kerst'&&boven){   // sneeuw op de bovenrand van een kleur
+    g.save();g.shadowColor='rgba(20,20,60,.4)';g.shadowBlur=s*.04;g.shadowOffsetY=s*.02;q=g.createLinearGradient(0,y-s*.03,0,y+s*.22);q.addColorStop(0,'#ffffff');q.addColorStop(1,'#cfdcf4');g.fillStyle=q;
+    g.beginPath();g.moveTo(a+s*.02,b+s*.1);g.quadraticCurveTo(a,b-s*.03,a+rr*.8,b-s*.03);g.lineTo(a+w-rr*.8,b-s*.03);g.quadraticCurveTo(a+w,b-s*.03,a+w-s*.02,b+s*.1);
+    let px=a+w-s*.02;for(let i=0;i<4;i++){const nx=px-(w-s*.04)/4;g.quadraticCurveTo((px+nx)/2,b+s*(.13+r()*.13),nx,b+s*(.07+r()*.03));px=nx;}g.closePath();g.fill();g.restore();
+  }
+}
+function lade(g,stijl,x,y,b,p){   // de bak waar de vakjes in liggen; p: breedte van de rand
+  const S=STIJL[stijl];let q;
+  if(licht){vak(g,x,y,b,b,p*1.4);g.fillStyle=S.lade[0];g.fill();vak(g,x+p*.55,y+p*.55,b-p*1.1,b-p*1.1,p);g.fillStyle=S.bodem;g.fill();return;}
+  g.save();g.shadowColor='rgba(24,10,4,.55)';g.shadowBlur=p*1.5;g.shadowOffsetY=p*.55;vak(g,x,y,b,b,p*1.7);q=g.createLinearGradient(x,y,x+b*.4,y+b);q.addColorStop(0,meng(S.lade[0],'#ffffff',.25));q.addColorStop(.35,S.lade[0]);q.addColorStop(1,S.lade[1]);g.fillStyle=q;g.fill();g.restore();
+  g.save();vak(g,x,y,b,b,p*1.7);g.clip();const r=zaad(77);
+  if(stijl==='kussen'||stijl==='hout')for(let i=0;i<60;i++){const t=r()*b,h=(r()-.5)*p;g.strokeStyle='rgba(60,26,6,'+(.05+r()*.14)+')';g.lineWidth=p*(.03+r()*.06);g.beginPath();g.moveTo(x,y+t);g.bezierCurveTo(x+b*.3,y+t+h,x+b*.7,y+t-h,x+b,y+t+h*.5);g.stroke();}
+  if(stijl==='snoep')for(let i=-10;i<44;i++){g.fillStyle=i%2?'rgba(238,90,140,.85)':'rgba(255,255,255,0)';const t=i*b/28;g.beginPath();g.moveTo(x+t,y);g.lineTo(x+t+b/28,y);g.lineTo(x+t+b/28-b*.3,y+b);g.lineTo(x+t-b*.3,y+b);g.fill();}
+  if(stijl==='zee')for(let i=0;i<900;i++){g.fillStyle=r()<.5?'rgba(120,80,30,.25)':'rgba(255,250,230,.35)';g.fillRect(x+r()*b,y+r()*b,1.2,1.2);}
+  g.restore();vak(g,x+p*.14,y+p*.14,b-p*.28,b-p*.28,p*1.55);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=p*.12;g.stroke();
+  const i=p*.62;vak(g,x+i,y+i,b-2*i,b-2*i,p*1.1);q=g.createLinearGradient(0,y,0,y+b);q.addColorStop(0,meng(S.bodem,'#000000',.45));q.addColorStop(.06,S.bodem);q.addColorStop(1,meng(S.bodem,'#ffffff',.08));g.fillStyle=q;g.fill();
+}
+// De achtergrond achter het bord
+const LICHTGROND={kussen:'#d8bf9c',snoep:'#f9c9dc',hout:'#8fae6c',zee:'#1c79a8',kerst:'#1f4a3a',juweel:'#33205c'};
+function grond(g,b,h,stijl){
+  const r=zaad(stijl.length*31+stijl.charCodeAt(1)),u=Math.min(b,h)/390;let q;
+  if(licht){g.fillStyle=LICHTGROND[stijl];g.fillRect(0,0,b,h);return;}
+  const vul=(...k)=>{q=g.createLinearGradient(0,0,0,h);k.forEach((c,i)=>q.addColorStop(i/(k.length-1),c));g.fillStyle=q;g.fillRect(0,0,b,h);};
+  const rand=(k,a)=>{q=g.createRadialGradient(b/2,h*.42,Math.min(b,h)*.3,b/2,h/2,Math.hypot(b,h)*.56);q.addColorStop(0,hex(k,0));q.addColorStop(1,hex(k,a));g.fillStyle=q;g.fillRect(0,0,b,h);};
+  if(stijl==='kussen'){   // geweven linnen kleed met een rij blokjes
+    vul('#ecdcc0','#dcc49e');const d=3.2*u;for(let y=0;y<h;y+=d){g.fillStyle='rgba(120,82,40,'+(.05+r()*.07)+')';g.fillRect(0,y,b,d*.45);}for(let x=0;x<b;x+=d){g.fillStyle='rgba(255,250,236,'+(.06+r()*.12)+')';g.fillRect(x,0,d*.45,h);}
+    for(const f of[.12,.2,.8,.88]){g.fillStyle='rgba(196,104,84,.16)';g.fillRect(b*f-9*u,0,18*u,h);g.fillRect(0,h*f-9*u,b,18*u);}gloed(g,b*.2,h*.05,h*.6,'#fffbe8',.6);rand('#6a4220',.42);
+  }else if(stijl==='snoep'){
+    vul('#ffd3e4','#ffb4d0','#ff9cc4');for(let x=-h;x<b;x+=64*u){g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x,0);g.lineTo(x+32*u,0);g.lineTo(x+32*u+h*.5,h);g.lineTo(x+h*.5,h);g.fill();}
+    const k=['#ff5f8f','#ffd23e','#5fd0b0','#7ab0ff','#c08cff'];for(let i=0;i<70;i++){g.save();g.translate(r()*b,r()*h);g.rotate(r()*3);g.shadowColor='rgba(150,30,90,.3)';g.shadowBlur=3*u;g.shadowOffsetY=2*u;vak(g,-8*u,-2.4*u,16*u,4.8*u,2.4*u);g.fillStyle=k[Math.floor(r()*5)];g.fill();g.restore();}gloed(g,b*.3,0,h*.6,'#ffffff',.5);rand('#c03a80',.28);
+  }else if(stijl==='hout'){   // speelgoed op het gras
+    vul('#a6cf6a','#7bb04c','#5a9040');for(let i=0;i<2600;i++){const x=r()*b,y=r()*h,l=(6+r()*11)*u;g.strokeStyle=['rgba(60,110,30,.35)','rgba(190,225,110,.35)','rgba(40,90,30,.3)'][i%3];g.lineWidth=(1+r())*u;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(r()-.5)*5*u,y-l*.6,x+(r()-.5)*10*u,y-l);g.stroke();}
+    for(let i=0;i<26;i++){const x=r()*b,y=r()*h,s=(3+r()*2)*u;for(let j=0;j<7;j++){const a=j/7*TAU;ei(g,x+Math.cos(a)*s,y+Math.sin(a)*s,s*.7,s*.42,a);g.fillStyle='#fffdf4';g.fill();}ei(g,x,y,s*.6,s*.6);g.fillStyle='#ffc62e';g.fill();}gloed(g,b*.8,0,h*.6,'#fffbd0',.45);rand('#1c4418',.42);
+  }else if(stijl==='zee'){
+    vul('#4fc4de','#1c86b8','#0d4a80');for(let i=0;i<7;i++){const x=b*(i/6*1.2-.1);q=g.createLinearGradient(0,0,0,h*.8);q.addColorStop(0,'rgba(230,255,255,.26)');q.addColorStop(1,'rgba(230,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,0);g.lineTo(x+(14+r()*30)*u,0);g.lineTo(x+(60+r()*80)*u,h*.8);g.lineTo(x-(10+r()*30)*u,h*.8);g.fill();}
+    q=g.createLinearGradient(0,h*.88,0,h);q.addColorStop(0,'#e8cf94');q.addColorStop(1,'#b8925a');g.fillStyle=q;g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.93);g.bezierCurveTo(b*.3,h*.89,b*.6,h*.96,b,h*.91);g.lineTo(b,h);g.fill();
+    for(let i=0;i<16;i++){const x=(i<8?r()*.2:.8+r()*.2)*b,t=(90+r()*190)*u,z=r()*9;g.strokeStyle=['#2f9a6a','#1f7a5c','#58b46a'][i%3];g.lineWidth=(5+r()*5)*u;g.lineCap='round';g.beginPath();g.moveTo(x,h);for(let j=1;j<=8;j++)g.lineTo(x+Math.sin(j*.9+z)*8*u,h-t*j/8);g.stroke();}
+    for(let i=0;i<34;i++){const x=r()*b,y=r()*h*.9,s=(2+r()*r()*11)*u;q=g.createRadialGradient(x-s*.3,y-s*.4,0,x,y,s);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(.5,'rgba(210,245,255,.12)');q.addColorStop(1,'rgba(230,252,255,.55)');g.fillStyle=q;ei(g,x,y,s,s);g.fill();}rand('#04244c',.4);
+  }else if(stijl==='kerst'){
+    vul('#1f6a4c','#154a3a','#0c3029');for(let x=0;x<b+40*u;x+=40*u)for(let y=0;y<h;y+=40*u){g.fillStyle='rgba(255,255,255,.035)';if((Math.round(x/40/u)+Math.round(y/40/u))%2)g.fillRect(x,y,40*u,40*u);}
+    const K=['#ffd86a','#ff6a5a','#7ad0ff','#ffd86a','#9ae88a'];for(const[y0,d]of[[h*.015,26],[h*.965,-18]]){g.strokeStyle='#0a2018';g.lineWidth=2*u;g.beginPath();for(let i=0;i<=40;i++){const x=b*i/40,y=y0+Math.abs(Math.sin(i/40*Math.PI*3))*d*u;g[i?'lineTo':'moveTo'](x,y);}g.stroke();for(let i=1;i<16;i++){const x=b*i/16,y=y0+Math.abs(Math.sin(i/16*Math.PI*3))*d*u+6*u,k=K[i%5];gloed(g,x,y,26*u,k,.7);bol(g,x,y,4*u,6*u,k);}}
+    for(let i=0;i<120;i++){const s=(.8+r()*2.6)*u;g.fillStyle='rgba(255,255,255,'+(.25+r()*.55)+')';ei(g,r()*b,r()*h,s,s);g.fill();}rand('#031410',.5);
+  }else{
+    vul('#4a2a7c','#2a1650','#150a2c');for(let i=0;i<26;i++){g.strokeStyle='rgba(200,150,255,.05)';g.lineWidth=(20+r()*30)*u;const x=r()*b*1.3-b*.15;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+(r()-.5)*120*u,h*.3,x+(r()-.5)*120*u,h*.7,x+(r()-.5)*90*u,h);g.stroke();}
+    for(let i=0;i<46;i++){const x=r()*b,y=h*(.94+r()*.08)-Math.abs(x/b-.5)*-h*.05,s=(8+r()*5)*u;ei(g,x,y,s,s*.55,(r()-.5)*.6);q=g.createLinearGradient(x-s,y,x+s,y);q.addColorStop(0,'#a8661a');q.addColorStop(.4,'#ffe99a');q.addColorStop(1,'#c8861e');g.fillStyle=q;g.fill();g.strokeStyle='rgba(110,60,10,.7)';g.lineWidth=u;g.stroke();}
+    for(let i=0;i<60;i++){const x=r()*b,y=r()*h,s=(2+r()*9)*u;gloed(g,x,y,s,i%3?'#ffe6a0':'#d8b0ff',.8);}gloed(g,b*.5,0,h*.5,'#c890ff',.35);rand('#060214',.55);
+  }
+}
+// kruisje van vilt
+function kruis(g,s,stijl,zwak){
+  const l=s*.19;g.lineCap='round';g.globalAlpha=zwak?.72:1;
+  if(!licht){g.save();g.shadowColor='rgba(20,6,20,.6)';g.shadowBlur=s*.07;g.shadowOffsetY=s*.035;}
+  g.strokeStyle='#fffaf0';g.lineWidth=s*.115;g.beginPath();g.moveTo(-l,-l);g.lineTo(l,l);g.moveTo(l,-l);g.lineTo(-l,l);g.stroke();
+  if(!licht){g.restore();if(stijl==='kussen'){g.setLineDash([s*.04,s*.035]);g.lineCap='butt';g.strokeStyle='rgba(150,110,80,.6)';g.lineWidth=s*.014;g.beginPath();g.moveTo(-l,-l);g.lineTo(l,l);g.moveTo(l,-l);g.lineTo(-l,l);g.stroke();g.setLineDash([]);}}
+  g.globalAlpha=1;
+}
+function hartje(g,x,y,r,vol){
+  g.beginPath();g.moveTo(x,y+r*.9);g.bezierCurveTo(x-r*1.5,y-r*.1,x-r*.85,y-r*1.15,x,y-r*.4);g.bezierCurveTo(x+r*.85,y-r*1.15,x+r*1.5,y-r*.1,x,y+r*.9);g.closePath();
+  g.fillStyle=vol?(licht?'#e8325a':rond(g,x,y,r*1.15,'#f03a62','#6a0020')):'rgba(20,24,50,.35)';g.fill();
+  if(vol&&!licht){g.fillStyle='rgba(255,255,255,.65)';ei(g,x-r*.42,y-r*.4,r*.2,r*.13,-.6);g.fill();}
+}
+// tekeningen van de hulpjes, in een vak van 100 bij 100
+const HULPBEELD={
+  loep(g){g.save();g.translate(-8,-8);g.save();g.rotate(.785);lijn(g,licht?'#3f7ad8':'#2f62b8',15,()=>{g.moveTo(34,0);g.lineTo(56,0);});if(!licht)lijn(g,'rgba(255,255,255,.4)',3.5,()=>{g.moveTo(35,-3.5);g.lineTo(55,-3.5);});g.restore();
+    ei(g,0,0,30,30);g.fillStyle=licht?'#cdeefb':(q=>{q.addColorStop(0,'#f4fdff');q.addColorStop(1,'#9fd8ee');return q;})(g.createLinearGradient(-20,-26,20,26));g.fill();g.save();ei(g,0,0,28,28);g.clip();g.translate(0,4);snoet(g,B.dier==='mix'?'poes':B.dier,'geen',44);g.restore();
+    g.lineWidth=8;g.strokeStyle=licht?'#f2a52c':metaalRing(g);ei(g,0,0,31,31);g.stroke();lijn(g,'rgba(255,255,255,.8)',3.5,()=>g.arc(0,0,21,3.6,4.4));g.restore();},
+  lamp(g){if(!licht)gloed(g,0,-10,50,'#ffd84a',.75);g.beginPath();g.moveTo(-12,22);g.bezierCurveTo(-13,8,-28,2,-28,-14);g.bezierCurveTo(-28,-50,28,-50,28,-14);g.bezierCurveTo(28,2,13,8,12,22);g.closePath();g.fillStyle=licht?'#ffd84a':rond(g,0,-12,33,'#ffdc5a','#c06a10');g.fill();
+    lijn(g,'#e8781c',3,()=>{g.moveTo(-6,20);g.lineTo(-9,-8);g.lineTo(-3,-2);g.lineTo(0,-9);g.lineTo(3,-2);g.lineTo(9,-8);g.lineTo(6,20);});for(let i=0;i<3;i++){vak(g,-13+i*1.5,23+i*7,26-i*3,6,3);g.fillStyle=i%2?'#7a859c':'#a9b4c8';g.fill();}if(!licht){g.fillStyle='rgba(255,255,255,.75)';ei(g,-14,-24,5,9,.5);g.fill();}},
+  gom(g){g.save();g.rotate(-.5);vak(g,-34,-19,68,40,9);g.fillStyle=licht?'#ff8fa8':(q=>{q.addColorStop(0,'#ffb4c4');q.addColorStop(1,'#e8607e');return q;})(g.createLinearGradient(0,-19,0,21));g.fill();g.beginPath();g.rect(-8,-21,44,44);g.fillStyle=licht?'#4a7ae0':(q=>{q.addColorStop(0,'#7aa8ff');q.addColorStop(1,'#2f58b8');return q;})(g.createLinearGradient(0,-21,0,23));g.fill();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-2,-21,4,44);
+    g.translate(18,3);g.fillStyle='#fff';ei(g,0,5,6.5,5.5);g.fill();for(const[x,y]of[[-8,-2],[-3,-7],[3,-7],[8,-2]]){ei(g,x,y,2.6,3.4);g.fill();}g.restore();g.fillStyle='#d8708a';for(const[x,y]of[[-34,30],[-24,37],[-40,38]]){ei(g,x,y,2.6,2);g.fill();}},
+};
+function metaalRing(g){const q=g.createLinearGradient(-30,-30,30,30);q.addColorStop(0,'#fff0b0');q.addColorStop(.5,'#f2ac30');q.addColorStop(1,'#a8641a');return q;}
+
+/* ---------- de puzzels ---------- */
+/*LOGICA*/
+// Een puzzel: n (rijen en kolommen), k (kleur van elk vakje, 0 tot n-1) en opl (kolom van het dier in elke rij).
+const ziet=(P,a,b)=>{   // kunnen op a en b nooit samen een dier staan?
+  const n=P.n,ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+  return a!==b&&(ra===rb||ca===cb||P.k[a]===P.k[b]||(Math.abs(ra-rb)<2&&Math.abs(ca-cb)<2));
+};
+// Alle groepen waar precies één dier in moet: kleuren, rijen en kolommen, met hun vakjes
+function groepen(P){
+  const n=P.n,g=[];for(let i=0;i<n*3;i++)g.push({soort:['kleur','rij','kolom'][Math.floor(i/n)],nr:i%n,v:[]});
+  for(let i=0;i<n*n;i++){g[P.k[i]].v.push(i);g[n+Math.floor(i/n)].v.push(i);g[2*n+i%n].v.push(i);}
+  return g;
+}
+// De eenvoudigste volgende stap die je zeker weet. mag: 1 als er nog een dier kan staan. dier: 1 waar er al een staat.
+// Geeft {soort,zet} of {soort,weg:[vakjes die afvallen],om:[vakjes die het bewijzen]}, met gewicht voor de moeilijkheid. Nooit gokken.
+function volgendeStap(P,mag,dier){
+  const n=P.n,G=groepen(P).filter(g=>!g.v.some(i=>dier[i])).map(g=>({soort:g.soort,nr:g.nr,v:g.v.filter(i=>mag[i])}));
+  for(const g of G)if(g.v.length===1)return{soort:'enige',groep:g.soort,zet:g.v[0],om:g.v,gewicht:0};
+  const deel={kleur:i=>P.k[i],rij:i=>Math.floor(i/n),kolom:i=>i%n};
+  // k groepen passen samen in k andere: dan is daar geen plaats meer voor iets anders
+  const past=(a,b,m)=>{
+    const A=G.filter(g=>g.soort===a),B={};G.filter(g=>g.soort===b).forEach(g=>{B[g.nr]=g.v;});
+    let uit=null;
+    (function kies(van,gek,vak){
+      if(uit)return;
+      if(gek.length===m){
+        const weg=[];for(const x of vak)for(const i of B[x]||[])if(!gek.some(g=>g.nr===deel[a](i)))weg.push(i);
+        if(weg.length)uit={soort:m===1?'samen':'sets',a,b,m,om:[].concat.apply([],gek.map(g=>g.v)),weg,gewicht:[0,1,3,6,10][m]};
+        return;
+      }
+      for(let q=van;q<A.length;q++){const s=vak.slice();for(const i of A[q].v){const x=deel[b](i);if(s.indexOf(x)<0)s.push(x);}if(s.length<=m)kies(q+1,gek.concat([A[q]]),s);}
+    })(0,[],[]);
+    return uit;
+  };
+  const paren=[['kleur','rij'],['kleur','kolom'],['rij','kleur'],['kolom','kleur']];
+  for(const p of paren){const u=past(p[0],p[1],1);if(u)return u;}
+  let best=null;   // een vakje dat een hele groep zou blokkeren
+  for(const g of G){
+    if(g.v.length>5||(best&&g.v.length>=best.om.length))continue;
+    const weg=[];for(let i=0;i<n*n;i++)if(mag[i]&&!dier[i]&&g.v.indexOf(i)<0&&g.v.every(j=>ziet(P,i,j)))weg.push(i);
+    if(weg.length)best={soort:'raakt',groep:g.soort,om:g.v,weg,gewicht:g.v.length};
+  }
+  if(best)return best;
+  for(let m=2;m<=4;m++)for(const p of paren){const u=past(p[0],p[1],m);if(u)return u;}
+  return null;
+}
+function puzzelUit(s,sym){   // levels staan als 'kleuren,oplossing' in tekst; sym draait of spiegelt
+  const d=s.split(','),n=d[1].length,k=[],opl=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    let a=r,b=c;if(sym&1)b=n-1-b;if(sym&2)a=n-1-a;if(sym&4){const t=a;a=b;b=t;}
+    k.push(parseInt(d[0][a*n+b],36));if(+d[1][a]===b)opl[r]=c;
+  }
+  return{n,k,opl};
+}
+/*EINDE LOGICA*/
+// Gemaakt door tools/snoetjes-levels.js
+const LEVELS=/*LEVELS*/'0002212022222243332444444,20314 0011100011200112443322444,13042 1002212022322223332233324,20314 330111333311332211322444352444355444,253041 100003110003112333333335345555555555,302415 222000220100220000524433554444555444,531420 222000112200133200330000334055330005,413025 112000512022552222553224552224555522,314250 110000311023333023333333334353334355,314025 000000000111332224334444334444344445,142035 0000003110203311120331143333444333344533634444363,4136025 1111000111302211133221133332433333233336353336665,4152063 1110000111000011102331440003144066655446664444466,3146205 2201111222211132222113322111332244135254613555461,2630415 4022113422213342221334422333444443344446354446665,1425063 2000001223001125336645535664555556455555665566666,3502614 2000111222231122233114423311643311164435516655511,3624150 1222204112222433322243332324333332435333645566664,5042613 1100000111110011211001222133142222514122551111665,3025164 1110022111444214442221143322144422254446225544666,3164205 2240111224433124444314444435444455544465554466666,3605142 6600000622110062233306663300644435066655506666666,6314250 1000222104002214422221144233111443366444536644333,2046351 1110005511105555211003354111033544333355744333557733365577776655,42061753 0011111100222111522443335244453655455566555555667777776677777777,05162473 2222100022221130242213304442443366444473666657736667777366777773,75062413 2200000022077771522777775224337755547777555577765577766655577776,27153064 0011112201111122001111220031444566614555666777756777777777777777,13624705 1222223012222233722222337442333374424433744445337666653377665553,70462531 1100000511120555314205553442455564444555664665576666777766667777,51304627 4400000041000020442222234442222366444333655743336777777377777333,61574203 0000000000000001022000012222330144433331446775774467777744777777,37140526 0000004471114004721144447253344477554444755555547555446477754444,53147260 3330011133332211333322223333522233355554555555555666577555555775,36417025 4400111140001111402011114422311144441111444455554445556647777666,36240571 0000011100000141300024413300224433000444335004446650444466557744,37416205 1133220013322230333233303333334433366445333664457666664477766666,60315742 0033333100333331200333313333333433333444755534647773366477733664,17046352 0333221133332214333322243333244433332444335555446655555755555577,06425317 3300011233331122443112224435226644455266777552667666666677766666,35720461 2210066622112663222226632622263326646635766665557676665577766655,42063751 0444222204441442334444423334344455333444553364445566677455556744,04726135 3004441130244111332444113324441133444441334444513364644733666477,15203647 1111005541116255444462553444622566466555666655756666777766667777,41502736 1100077711017727111177221333777264633772666777526666675766777777,40731625 1112220033132222333322223332222233552224555554446755555467775444,62517403 2222011422221114222231142222334422223444225233446657733366777777,46157203 7777110077771111237771112337414466374444663777756677777767777777,64025713 0000111320201213202022132222233377252443755544337556444477777444,26475130 4422100044221030422200334420000344200033442255336772555366777553,64271503 000011133000011133200011333000011333000033344005553444005553464000576664008877664,150683742 1150000011500004555200445350064453556644555666445566767756667777,40316257 1110000312223333222223232222222324222233242665774426677746667777,40271536 000000001000000011050020221350522244355554444555555444665544474555574774555577778,274053168 3333300311333303552233335555333355555433555556337756663375555633,61375240 000011122000111122000112222030122225033222425000062755000066777000666677088866667,035168472 0001112200111112331116223331166633441677537416677777767777777777,24613057 0000000200001122000002253000222530044425344455556466555566655557,14603527 000000000000011100200111100200003100700005444705555664755555664775558666777778866,240583716 1100000011100000221000002213300024533000445500004555666677777776,62041375 666100000611100000611122000644662053646662055666666655666765555666775555688775555,635817042 3333120233311202336662223333622733536447355566475576677755777777,63705142 2111300322113303222113332277333422733344277555447777556477777555,52047361 100000555110000055318002255388884555388864555388665555388865555388865557888855555,316057482 1443333011433000144333274443377746677777446655774666657744466777,71630425 110000000110000000511000200511500203555544203555550000658555500688578800688888800,716853042 0000011130111124331441243444444444444444465644446666644466666677,13605247 0002211133222212332222223322522222245222265555522656677266666777,26403517 725001111725555511725455553774455553774455588777755558777768558777788888778888888,371826405 1122033341120003441255334415553645555556555565667755666677756666,41360572 110004222611114222661114442663354442666554444666655744666666774666667744666687774,318275064 1112220055122233552222335552277355547777555777765777767657766666,62473051 2111110023331113233333333333353333333544663775576677777767777777,64027513 222111000222133330244333333224333333444333353444633355446666333446676733666677783,630518247 0001111100011111520111115223311152553344555533665555555675555566,25146370 333000122333311112433112222443335555488835555888885555888866555888766665888888855,468207531 2220000032205001322250013332500155325544555555447555655575555555,57316240 0001111200111322001133223333333253443322574333227733366677333666,24753061 000000000000111020001121220033222200333444455366645445336655555336555575336685577,036158274 5000011450000124500222245332244455555446555566465555666655557766,25316074 000000331225043331825044333855544433855554463885554663885555663888755563888855555,481752630 2000011122255111222255332255553322455553222555552225555622777666,15062473 0000000001100002111103221411333244116562411165661116666611766666,31640572 000004333100444322444444332555443333555444444555888888888888868778888866888888888,308642715 1111110211112202111122224114355241445555444555556455555567777555,61742503 110223333112223333442223353444423355444433355444333555866833557888885557888888577,204637185 2220000033220100332200003322000033244000335544406555470066557770,75314206 4440011144411111422211114442211344422133444225334467755544477775,36170524 122233300142233330444233330444233330444333333444555553664455555664555788444558888,703524168 0000011100000001223311115233333152337444533377745536777453377777,27146035 200011111202311111222331111222433311224443111555443311654443311655533771655588881,381642075 0000000011110303112123031222233314333333173333351736555577765555,52461730 0022211122221111222222222222233422333334773353346775553377755533,16357402 000221111020021111222221111322221111322221114226271554226777755777777558777777788,153086247 6300015563020115633203156333335566334455666665556666655566666575,25314706 200000000222100000223330006222330006423350066477755566887775566887777566888877766,731406852 1111100011111110112200003333344033373344665777746677774477777444,75316204 2211305522213355233333552333335523445555244455756664557567777777,53042716 777770000777000001777300201733344444777748444776888554776888884776888844778888888,586147203 111000000151200444155266433155666443155666488555556668757776688757777668777777888,403861527 001111422101111422111114428111134488151444488757644888777666888777888888778888888,037461528 3300111231111112313311223333111433311114335514446355554433555774,24617305 0222222302221333222223334266663344666635446666654466666644776666,04261753 111022277111122277333322477333334477353334447353688747853668777888888777888888877,305271486 0002224400155244555552443333554433335774633357746677777767777777,02537416 660077111662077111622377114663375554666775774667775777667777777666777778666777788,261385047 2211000022111100222111003325500053555400555555005665550066667770,74205316 0000011102200001020003110223334402244444022544440004466400774466,07146352 110122222111122222112222222112222333444223333444255566444255556555557786555555586,203614857 002444411222444411222244113252244333555554443555544333555664333576683333777888333,073862415 111115500111115555211444555233444555334444455534445555565557555565557555555555558,730246158 0001111101111111111121111122222354422333546266335666667356666773,16472035 3011111233111112334112223441555244444555444555555445776655555777,13602475 444400000414400000413440002433340000434440555334444555344466555888776555888666555,618247530 0000011300001113002443130444433304444333444443554446665544777665,04261753 222211101222241111244443333444833335448885555644885555666885577688885577688887777,750416283 0000111142222155444225554422555345555577465555576655577765555777,25370416 0022221130322213333223333333333333333344555533335775566357555563,06427351 310000222311000002377702222337755522333747552637777752677778822777778222777778822,528147036 000000055222031155622234455623334455622444455655555555655575575666677775886777775,352468071 3320111133221111332222223366222236665442366654626666666666666677,35206417 100000000101100000111100220341112220344444422554442227555544467555574777577777788,526031748 1122230044112223364422226336645266633644566666664455666644445866666777886668677788686887778888887779,6025814739 100111111111111111333312211443111116444111116441115866777717866777717886777777786,146205837 330001112300111512330001552733000555733405555733755555737755866777777888777777888,248135706 0000000422130044231330445333544455355444655554446665544466554447,52036417 400000000420000001420440334444440334444444444555444466554444466755586666758886666,581642703 2233333066221333000622333356662433555667443555556745555665674556666667555866666755588869975558899999,7203146958 000000000000011011000111112333441552334445555344555555664555555684575757685577777,358247061 111111000222113300224133333224333333444333355446633357444633357446633377844633377,641527380 2244400022414433422444334444443344443333444556334445563644775666,53160472 111100666111144266111114226311114226715154666715556666755566666757666666777668866,417053826 0000000000000020000122222000012322000500333244555537384485557738468855773888855577399985559999888855,7931485062 122200000114222000144420030144220033444422233444445333444455536777444436778443336,614735802 111022222311122222334442242333444444344444454343466754333466777333666788666666688,315027468 0044441100334411200344115033444455534444555374445777766777777777,17035264 111000000111111020111111125131111555133144455111145555177786555777788555777788555,307168524 0000000011000001111144400211114443322111444442111164444551116666459911776648991177668889917666668991,7953162048 022222222002322221222322222233333222443355522666855552666822222888822277888827777,086415273 222222000112223000222323040222333446555556466555886666575888886577778886888888888,702461835 4220066642200616422336664433666644555666455556667577766677777766,46130275 331100002333111322333333322666663333466663333668655553668655853688855857888888887,637504182 4411110002443111222243332222224333522222443355222244444555224464455522776645552276644882227668888922,8493162057 220000011200101111223111111423311111445111111445111711445667777444888887888888888,571302486 314442000314442004311742224337744444535744444555774486557774486557777488577777788,615042837 0000011133022111322222113322222253744442577774225777644277722222,37516042 000000000000000010253300010553300660553333644555553664555766688555766688577766888,470281536 1133322002113322222233332222224443322225464362625546636262576666666657669666677798996677779999677777,7064285913 111133300211111333221113333111111333111113334111153444611157774881877774888877774,731684052 555220011552222001522224444533322444533222444553666644733368644766668664888888664,584271603 0000555200105552044445223344455534444555666647576666775766677777,02714635 601122222601112222633312222633312422633354442666355844776858884778888444778888844,148375206 2000000001222000010132222021013322222111355222411155559948816555998881669799988899999888889999998888,7941620385 300000211333000221333022221333000221333552244333522444333332664333777766383377777,285073641 111111000133311100223333100223333100225411110255411110557446660557888800558880000,860531724 1111130331111333311223333333334433774444733746657777465577777555,61304752 422000055442201555442221555422233555444222555442222555466622777444622277444888877,352407186 9999000111999990001133900024119390002441999900441199555006119995557616999577766699988877779999888888,4861729530 440000001440000001444222211444233318444444518466444558466468888666668878666888888,283506174 022221111222221211222222211223322111443332221443333225443663285477766285477768888,075318426 0333222203332221333322223335242233555422335554223355556633577776,07415263 444400011224401111254404433554444636554446666554646666584666666888878666888888666,580731642 2211100000222211100022222110002223311000522311144452233333645233773366557777733657777999867777799666,6413709285 442220001422200011442222331444442331444466661775446666777777886777777886777788888,573602814 333310000333311000332211100334488888333447888355747888557767788577777788777777888,752031468 2222200022222117323222773332227744442777444455774644777744447777,75302416 111222000111112200111222200113220000172220004777725564777788666877888886888888886,604285713 4443001111434311112243331111224333313112443333333244636335556666685555786668555578888855557888988555,5796183024 333311000333310050233314455333334455337778455677778855667788855777788888778888888,740268135 000111111020011111020011111220033111220433511226445511266655557867777757888887777,071536284 7700111177501111755222117555233174652535776555557765555577775555,37461520 200000111222011111222001311244000300224440000224450006222456666726456668666666668,351624708 0000000000000000000120000001112224000311244440035166440005556667775555686777575588997777558999777755,6907482513 222220244132222244132272244133772444337775554677755555667775588777788588777888888,506284137 000333222110333222433322222433366622443366525463366555466666555468877575466887777,206318574 3220011132222215332222253333665543666655636666556666667766667777,36420715 311130000313133002333333402333333444333333544333555544335555677355755677887777777,518274630 1111122000111111220011112222001172223330417263333347776366559977666665977777777799777777879977777777,7246095381 222000000522000001522000000542003300544400330544000000774440688774444688774444888,482530617 000111111301112111333112211333322211433222261443335661777333661773333611773338888,246305718 3300002230000122306022223060244233662442336554446665544466557744,25706314 111120022111122222111122222511122344551122444581124444888722664888772624888872224,524680731 0000111111020011136622201133664423333366443335666643333566664333366666733336886873993888687399988888,3627158094 130333322133333322444332225444333225454453325555555555886665755888877755888775555,207538461 000000002000001122000000222330300224333350254333355555363357755333333777333888888,257084163 0000011100001112000013120003335560044355667775556777757577777775,14753602 222113300222211330222213333222113333422233333424533333444444663444884467448888667,741503682 4444400011440000011144220000115444333316554337733655777777368777777776877777777988777777798877777799,5736209418 221111011221111111221111111241555531244555331225555551868775751868777771888877777,680724153 111111110444131222443333222433333522477355522777777566777666666777768866777778888,837206415 1111330011133332117773321177333241733533777735357776655577775555,62740531 222200000222200110222230310223333300233330004233355084276665588277766778777777788,460285317 1111222004121222224412222224443222222444322442444455554444447755444644775544894477784889947788889999,8240637159 133330422113333422133333442553344444555544444554544446754444466754448886758888666,518263704 111111001111211111111222222114462232154662227556622227888662777888662777888866677,615720483 4000011142000111422201114422013144420111644455116665511177555511,47361520 000011111002222113000222313002223333500224433552244443555544446555576666877777666,263751840 4442220011444222221344444222335444426333545546633955544666398899449699877999966989999999999999999999,6859417203 033221111333222111333222115333335515333433515336455555336465555666666575666886775,085136274 111000022511100032551110032511114333555544433555564433556664477555888877555558887,318640275 2221555042215555422235554623355546265575466665774466667746667777,73140526 000000111000003111202223111222233347666222347666265577666266577666266577866665577,362475180 0000111111005011113120505111312255544333225554666725555666675555566667555566667788555667778856666779,2407536819 000231111000233111002231113042333333446333333446663533446666663766666863766666883,283516407 000002211332222212332222222333366644355666644557766646577667646577667646877777666,475381620 0000022230100222344055223445555534444555777746657776666677777776,42603751 000222233011222233664422333664223333664443533666643555666655555776665555776665558,025746318 1111110003771111333377333332227444433322774444339277455539997777553996779995399877999999887999999998,6375249081 442222220441220000444222633444442633444222663555522633555626683755666683775566883,824713506 000044111022224411033424411003444441033444441055444444555586644777886666777888666,384271605 5111000055111000511112035166660355564403655664666666646677766666,62574130 111111100111441110114422213444443333444444433544444433544466447544884447544888444,714620583 1222223330111223330015524463331552446636155444666615555666665566666666766666666676666866666666689999,9138426057 111000022111010322111113322113333322533353664533553366535555666555775666555778888,417280635 111110003211100303221103333421333333463333333465553373466657773667757773666777783,631804257 0001134400011344220013445550734455577744555574446555747755777777,24157306 332200000333204111333244141366444441666444444664464544666466544666666557886666557,573046281 7770000000727000000172222050117223305515742335555577755555557776666555777776666587777776658799997666,7924186305 300000000300011022303000002333000002333554402355544602385554622887444662844446666,748153620 000033333000122333111122223111222333141122233446225333666675338767777388777888888,036815247 1000032214433322444333224443355544446565446665654446666577466655,30642751 000031111203033111233333444333333344355535545333555555333335556333775666377778666,160274835 7772200114777222114477722234447722533444755555544677555744467777776666977778899999998899999999999999,5736829140 000000111000000111020003111000003311004444351044444351006644355006774885000004885,081537246 300000001322200111322222555325555555325554555755555555777765555777665555777888555,682057413 1112055511120555111225553111255531111445665555556665555766667777,41305726 222011111222222111422222333445225335645555555645755555666755555666775555688885555,385716042 0000000000330000000123000000112330000011230000074755088007475558677777555867777788888777778888889777,5902814736 331100055333122255333322555343325555444445555644455555644655555666677775688677777,635248071 222222304211223344222233344222633344266666644556677444666667748666777888666668888,713580246 1100222212222222132422261344226613544226555477765577776655777777,30614275 111100000111110000112111000332100000355100004355566644355776666888777766888766666,642083751 0000022222000222212200022211143302254444000005444460005555546000544444660008844766008888888888899988,2731850946 111110000111111100112210000112660333116644434155644444166666884666666788666666888,502741368 000000000000001000220301000000333000333333004555564444777764644877666666876666666,751483620 0000011120500311205603132556633325556664555566666666676666667777,26057314 111111000111111222111122222111122223111142333555542233566542333566662737566887777,715840263 2220022222220001222232222222223366775522336687754466668775576996877777699687777799998887779999999999,3581970642 110000000111002020110002222133300555111644555111664858111668888116677888111888888,206147358 000022233100002233555552233555555443555555433555555444877545466887744446888444446,205864731 5550111155002111555524113355241135554411555444615555566175555666,37415260 111111100111455113221455133641455553644445555644555555667755577887777777888877777,720846153 1111144440277111443027744443337774444333777744444366775743336677777333997778833399777888889997788888,9508641372 100022557110025557113225557133444457644444457666845557688888877888888887888888888,314257086 000000000011100000044102230041122233441155223445555223445552263475552663477752866,425803716 0000111100011112000033220000352400033554000335556633755577777555,13647502 004433332011433332644443332644433333644443333646643555666643555666447755666847755,028647153 7770000011777707001127777744412777774434775666444477566666487755566668777796868877799988887777999988,3908625174 443330000413330000411332200433333306446335006846665666886666666888666676888666677,816405372 1111000222155103022255513322265555322426555534442675558846667575586666777558666677788888867777779888,5084729136 1111330011113330222333334443336544433665443336554434366674443366,63142750 113333003122333333222333333223337444225337444655557774665555774688877774888888874,602483175 0000000000000101000020011110002333311660233335446623335556662377759886229979998829999999892299999999,1302759486 333300001332221111322226666355224666555444446555444446555444466555774666555766668,462051738 220001111225333441255333444555334444555444664555556666555777666555777666557776688,280351647 2211110621111166211116662233166644335556773555567755566677775566,64031572 122222220112222000322222225322222555337774555777776555777666555777777555777778885,813057426 7777710044773311144472231155447333555544755555554475565555447576655588777788588877778888887777788998,7513924068 111110000111111100821111000822113440881154444888854446888877776887777766888777777,631574820 0444444414022244111422224444449224444443925444744495555474649877777666988877777698887876669988887777,0629748531 0001111100211161002111614222236146666666466556666665666667776666,17250463 111000000111110000221500044255555344555555554555555555755556555775556655775566688,420683517 0012224466511222446655522224465553332446555556646657575766665777776666577777666688877777668888777779,0263748519 224400111224433331244433333664455333664755553677777753667777553677787858666688888,480627135 111133300111133320113113220333113220433333280433333685877386685878888688888888888,736208514 0000002203000112033003323333332247333322477333557776333577733333,25740631 211110000233311300226333300666337000466337700466677705666777788667777778666777788,641308257 0000000155000000015543222051554324445555444465555588866656578886666667886666777788886677779888877777,5741386920 303333222300311222333312222333344242333344442355544442555566644585776666588886666,158073642 1110022555100022225500004233354444433335444433555547445555554766555555777555855577775588857779999888,4057293186 5000011155231111522311115523333455333344555333465555333655733666,35146072 222044411222344441222344448233344888777448888767744558667777788877777788888888888,380246157 0022222111022222212102222222270022339927222433997752246399975288688997888888899788888989998889999999,1725304968 000000000111110020411111022444311662444466662444455662446666662877766666876666666,648315720 222220001552222111522233411555333441555555441555554411555586411557888811557888811,681370524 0000000000002213002224130224443355444444556466446666666466667644,16375024 555555000555551200555511220445333255455555555555555555555566885775558888755558888,857302416 1111110442133314442233333444263335344446773554666675555555667575555666757559568677777988867777998866,6081539274 411100222441002222444442222444322222444422222644442252644422252666777755666778885,528317046 1111110000111110000011111220001113332204513322224451332222445533332666553338876653388877665599888888,6153809742 0211133502113355221113554411333544445355666455576666666766667777,03152647 440088888441111888444411882444413888444453588444455588447668588477688888447888888,248506317 5555550000555551222045522222304455577733645557777964557777996888777779888777999988879999998877999999,8579130426 111100000111111000111111220553112240553522242555522222556662222556666677866666677,536271480 620000333620010113622010133622211133662645533662665573666667573666667778666888888,271846053 0007773300117733000227334404773544047335644475556644775577777755,02463715 221000533221555533222555533445555533445555556444445566444447556444477556488877566,420716853 0000000000030000001133000240000300044555000004455500008445550000888665777088665577888865557788999555,3851697024 220000011222055011262655443266655443665555444666555544666655444666687777666887777,270864153 0000000000111000000011222200031114420003144442000315564700075566470077577777777777997788777799777777,7059413862 2003331120033331224443337774433377774663775666337776663377776663,17064253 000001111000211111302221111333222111333225444333325442663322222633227272682227777,364285071 4444410000444441100044422511004442553380664455888866655777886999979888699997998899999999989999999999,8637240591 055555555000555511004335222044435555444455557444455557446655577448665777448677777,086415372 111111200111112220111132220113332225411333355411335557111366657111866657111886777,715206483 1100333311003333111233334115533344453333455557634555776677777766,20361475 111002224331112224333311224333111124533332124533332224553637728533377728555377888,426180357 5500011111555111112255551131225555313222555433322255553369995557366999877736999988879999999999999999,4796315208 022222222000332122663322222663322225666644255668666555688688857668888557888888888,064257381 2222000000222201133322222213332242222333424222333344446237754444666785447777778844799977884479998888,4617095283 0001222201112222011322220013332244443322554332225543336653333776,13642075 111111200111122220511222223515422223515444223555442223755544622775444622778446622,735841602 0000000001000000001100022011110033221151333362145183666665558866699999886999779989999997778999999777,1842793605 800000003811000003822220003882425503888455553866558555886668555888668577888888888,514836270 111000000411110000411112333444113335445515555444555555644555555684455577688555557,635714082 3000222130222211303222213332222133334775333377756333755566337775,26314705 001111111200111141222213341822555341882533344888555554868555574888555774888777744,053684172 0111111111551111111155111111325551443332555444777655557777765557777766755777888677777886667777888999,0296418357 000222222100222222111244444531111444511544444555555667556666677666668877668888777,203174685 2222220001222240001122224443332288444773558846677758884667785588666788888888778898888878889998888888,6829405731 1111100012133330122333302223333044223633477276557772767777777777,60241753 111100000111111002361611042366666644356666644355664444375666664376666444377666844,538072416 5555510000555511002255551110225555330022555536044455556669998966696997899999999789999999999999999999,6485713902 200011113222211133211111333111111333811443335881177335886777355888777355888773355,360748251 220000000722222110722222111722322144722652144777655544777666588777778588777888888,271386405 0000000002220111222201443222000433724404557244447772264477722666,46307152 211110011222111111222255536425555536428855566888855556888888556778888566788888888,642705813 2000000044226600044126666644442226633444526666444455566644448866664444866666447488677777778899777777,6905724813 244444400222441110222444413552243333554244443554444443554446433554776633587777633,862740531 2222220000422221100044222211004442266633494622655599962666659966666866997768886899996688889999988888,7538094261 4402233144022331444223314444233544442355444443556555555755557777,27351604 550011112550111112551111222553111222557744222557774462757777467757777777777887777,368251704 3333300055332200015533322005553633344455663333445566338974756666897775668889997766888999978888999999,5730691824 110000000111150000225150330245553300445533670888566677888866677888888778888888888,820613574 000000001000000011000020111300222144300222224550222244555582664555786666557788888,274081635 0000000020000311223033113333331133433351644335556333357533333575,37142506 005555111055335511552355554522333554555555544577555555677575555777778555777888555,172486035 3311144220331444422233144442263334444446333444444654444444665444446666554788666677777888898888888899,9271406358 111111000122211100522233300555223334555533344553333336555583336755888866888888866,642571803 0000001111000001111100240311110024033111044444331166444333516444433357688443337788883337779988883777,5726480931 3300111133331141333221413333444436333444663354446333574466777744,27316405 222201111223311111223333311423333311423333311433333351436338557436668857444488855,461307285 0000000000000000000100000230310000023331440552233344555553936555595999688859997768985999996899999999,2957140836 110011222111111222111111112514132122544222222555222262777228866777222886777772886,358420716 111100000111111000111100020111300024665300044655500077658500077688888777688888887,517382064 4001111144411111444122214433331144367377446677574467777777777777,17530624 506666611500006112504466622554336662544666666555556666888887766888877888888888888,168420753 0000333111440033311144444332115444339977566444999755689999978568999997886899977786688999998888999999,1975302846 000000000000001000222111100242233100242333110442363365488666665887766655888888666,752418630 1222200000112200009914223300094472233359477525555977755555597777768859777777899977799989997999999999,9137085264 1100000011112000111122223312222233112442311111553316117711111177,20415736 000000033000011003222111333444111133441111133641111553644118853668888857668888888,352716084 1111110044111112044411111244445553224444555544446457858446667788884666778888886678888886667779988886,7253908164 541122330541122333547727333544777333554477733588877736588877666888877777888888888,824630751 550331222555311122555314422555344426555666466856666666888668766888668776888888886,258361470 0000000042000001422203314223331144333311643335116433357763337777,37241506 113332000133332220333222000333332004336662244366667544666667777666667777886777777,704286351 0000000000000000011000002222200553324222555444422255554477726656487772666688877766688777776688877797,1753620948 000022222002112222002222222000523334000556664000555664000555666000077666080006666,042683751 4444440022441444202241114422225333544442555554442255555544426667754442687775492268777949228877999992,6293750418 0001113322211333221113332211333342211553222155552221556622775566,24160573 111111110111111120144116620444316222445566666855566666888866776888877766888887666,857302461 5500022222551402222255542222225544222332544422223255542226667554222266755444446677444666687999999998,4257318096 220031111222333551242335566443355566444555566477755566477766666777778688777778888,280315746 330000022330110222333312222335522244555522224555552444655555444655577844655558844,537182046 2200001120000111222200112225551322455553225555662555666627766666,35072461 222000888223011488233344448333333488355334448355337748555666748555677788555588888,350271468 4422200111442222113344222223334442223333442282333344448833354496888335479688885597998888559999888855,5748093162 002111115032211115033222115033377755477377665777777765777777665777777777777778888,174208635 1112555500188225553088862255338846255553884666655586666675558888677775888997777788899997778999999777,8059274613 1122220011122220112222241322554466225554666655556666577566665777,60317425 110444244113444244133342244333344444634444444633444554664444855666678855667778885,205386147 0222211111522222666155222666665544433666554444366695577736669977776686977777778897777778889977777888,0936427581 000011111000111111032222111332222511333224511333244551333647555333667788333333388,142057368 000011111030000111033066211443566611445566611444556661445555566555778866555588666,186204735 0000000000011122000133250444355504644555646555556665757566677775,03641725 332201111332222111333224444333424444344444444447664554447666555477676885777777855,483027516 0000000000000001110000500221106550553333655054443366555444438664444443866674443388777733338897777333,9758631402 222000511222233511252333514553335544555555747556677777566677777566677777558667777,580471362 1111122000333111220033332222003333320000333333004453300000665730006066576666666666666696866666999988,7352906184 3300111233201122332222223332444433324445333255453336555576666555,24615730 004111122054111122554113122544433222554443442555444442555556777555556877555588877,137420586 4442111100442221111044421111104444411333444441113344444443354446664555744866666674888666667488966666,8637195024 111122220511122223551142223566144433566444433556644447566648847555668777556688777,815730264 000000011022050113442255133444455535444775555774777555776777755777777777777778877,463718205 1111110211111202111112221153344211555442165555776657577766677777,61735204 222220044112260044222260004222260304222666664252266644555556664885876666888876666,503681742 1114400033122443033311224333331225443333122554433312225333369922883336997288666699998866669998866666,7038649251 100024444133324444132224444333224466553244466753776466777776666777777886777777886,304261857 4400005551444002355144442233554455555356445555555645555577765555577766555557779985557799998887779999,2947138506 1111100053311222531112425331444455444444555564455566655555555557,63514027 000000001200003331255333311554443333555453555585555558887885568887888888888888888,180635724 3001166222300111622233311162263333316666333333346635888344667788884866977788886699888886669999886666,2584719360 002111111022211113222231313333333313436633333666653333666557333666557833666677883,163804257 000011111000011111200001313200000333204456636227755666227777677277777777278877777,150724683 2200000022224031222243312444443324444463566444635666666366667663,57163024 300000111333201144333211444333351466333355446335555466388556666887755665888755555,463175820 0000011111000203331122223333112222333331642255333164225571116625557111668555771166855597116889999711,4938150726 221111011223111115223771455223771445277774455777776665777766885777776855777778888,630258417 5551111000555511122255511122225555442333555443333355555558365555558886755955886677599888887799888888,7468319052 4444401144442021444422224433352244445552464555526677755567777755,57420613 444420031444222031444425333444555377455555777465557777665555777885857777888855577,584603172 0222244455222114455522334445552333444555233644455523366644453337767455387777779538897777959999999999,0413695728 622200003622001113662222333666222233666452537666555557665558577666658557688888577,462735081 221111110222331111233333331443333333444433553444334755664444757888444777888844444,850427163 3333320214443222114433224146332744463577746655777766777777777777,60742531 100333333111332333112222333512244333557224433757444663757884666777786666777888666,204861735 0011222222001111222203333322227778834222777883442475588884447758888644799888888877988888887999888888,1485927063 111001122111101122331111125311155525311345555333346655337746655337666855333666855,317048526 5531222200553112222055311242275538844777955588477795588447779558847776959888877799998888889999988888,8352619740 2222200022210000222222002222000342660053444605534746655347776655,53170642 000222113000222413002244443004444443774444444574464444774464664778866664777886664,273850614 0000000001000000001120000000115503001111500301111455031111445556611444555668877455888887445998888744,6803914752 111100000111100000111222000111322200111352224111152244611152274661111277881111227,625384071 000002222001112222221222223222222233244442444544644464566664466557666666557766686,135860427 3333300033333311423333314235333344355333755553637775536377756663,57140362 000000000000000011220003031222233333222243333255228333256628373252888773222888833,280641375 3300022111330342221973334422997344444499734444449977664445997766494999786699999988899999998999999999,4861573029 111110001133111111113122114553326664555366664885666666888866666888668876888888866,605382471 2222210111222221111162225555416223355544629935555469955555576999585577666988877899998988889999998888,6813950742 0000001122070714222777742237744466777554666675556666775566667775,36027514 330111222331111222331141142533144444533144444555144444555776644757778844777778444,248170635 5522201111552221133155224433335524444333552224444455522444445552266666795866688679888888669988888886,5938627041 211111000255111110225551000255533000453336777455666687458668887888888887888888888,731502486 000033342031133442333333442355553442555553644555556644555556664557656664877666664,138574620 2000111422036144223364443336644436666447556666775766677777777777,35026147 000001116000111116333112246333374446333376466353776666333776666337778866337777886,035261847 0011111133021111553302111115334241555553444111555566445555556666888588669677888899999998889999999888,0419273586 111112200111114222333114222331144422331444444774444445677844445777844445777884455,736158024 2222200001322222001132222224413222224444332444444433444774756684477775688488877968448777998888889999,5820391746 0001122201113222011133220113322200132224503332245736364477766644,13647052 111111000111111000111111200111111233111444223554446663588866683588788888588888888,726840531 2200001111200111114420222114442222334444222224444422525644449955566444955599644799999844479994444777,3704826951 111111101221113111222133333222333333222244433626254444666657744666677784666777788,720364158 000000011000000314022000344626670344666675444666675545867775555888877755888888755,372685140 0000002100440221555442223554442235554422554444226446642766666477,27504136 333111022333111022333415525334455555444455555464445555466645555744645588444445558,647135208 1100002222115550002255553044225553344444555344444455555557745557777776555777777777777877797777888999,2084619357 111222000111222020222222220222333220333343400333344405337364455777764455778866445,715368402 2002111111222221111122241111112234411111333444551533444555553366666555337755658833777555587779955555,1702586394 1111110011111120111111201312222263224222655622226666727766677777,73614205 000000000313030022333333024333334444366333444366335444666675444686675544688677744,617385042 2221000033222111553322444555534444455553466665557766665557776996665777999996887799999689999999999999,7419053862 222221110222211110422233333424222333444443333444485533464485553666685577666888877,842605173 000003311280333116288883366444883366447883336447788566777788886777778888777788888,370516824 0000000010000002100032226600322266603354766665547666665577766666,20647531 110002222010300222000333232040333332444333332464333775664877777644877777668888777,316428075 2200111111222211144423333314442233331444633355544466633355446655355444665555744468855559446688855994,3504971628 111110033111113033211113333666144385666144485667774885667778888677788888678888888,520648137 0033333333001332323311133222334133335535443333855566388885756666888779666888879966688889996668888899,0264193758 5113330255113302553113225533333355774333557746665777666657777766,63724051 001122244011111224011122224031124444031124444036664544336667444886677744888677744,047186352 2223333300222223311122222233112222333314522233334455266666447576666644777666644487766999497776669999,9735814206 333332000333322001333222211333322222222224222522224422552264422557764828777768888,683150427 111222000111222600164422603664426663666446665666666655668886665778886665888888665,614837502 0000000000011110022111003322100533444055355555557766555577755555,75204631 333000111333020111333720048333724448337774458637777558633777788667777888666777788,364157028 1133333000111443302066643333206664433333664444477365554677736566666673666688877388888888778988888877,9086425731 220011111222001113262400113662400113666404555664444555666666555666666755666686755,250837164 3333111102331111112233111511223333551112433355511244555522226655555522677777952277777892227777889999,8692041357 2220001122222211222211112211131144111333644413356444111566471155,46251703 100000000111000000241000000244050333244455533224465553444665588444468788444468888,420715368 4000223333444002211344400223334444555333444555577766555777776655887777955587777795558877779555877777,3869241750 000001111000001011000200013004000663004666666500866666557888666777886666788888866,473820615 000001111000011112000001122000471332007477322877475566877777766877788886888888888,148635720 2011133320113333221133334414333344443335446633354466637744466777,13052746 111100044111110044112220043111260443222264444252264444552664448556677888556668888,402861357 7777224440722221140077722444007775543388777564488877556688889776666888979966668899999666889999966888,9637524180 000000002000010002000513002555553022444457222447557662447557766477777666888777666,648513720 0000221111530222111153222114415332114444552211114455221111445552266114222222117482299217778229991111,3742916805 0001112200111122300110223300002533304425333366553337666533377765,02614753 412222000411222000445220005455220355465555555665555555665555888665585887666688877,724603185 2111110033224111333324444113338444444355884444455588844447758844667775888466677788866666678888966667,6307295814 111110000111122220122222222322225555322755546327775746337777766777777777887777777,624075831 000000000300000011322211116355511776335447766355477766554477767555777777885577777,683042751 1112220011155222115552335155556355545466556444665566644657666666,62573041 200011111220211111222222111222222113446651113446551773886111773888111773811111177,375814260 4777703111427777331142777733114444477331444447773144555977364444597736449999779944888999998889999999,5817039624 222000333244400313224443311244443331224444771522444477554466777444448877444444888,371520486 0000000000001100000200133000224011330032444333333244463333524466675552499967755588966755559996775555,7395184602 0011122200001122441111224433311244445555446455554666555576665555,15742630 111110000112666660222266660422233666442553666646656666666666666677777766677877766,702514863 3332211100333211110033222111003332211110333224555533222255552226675575222667777522266678789996667888,8420573691 111122200111111220111112220511442223514444428544664428776644488777666688777766888,725840316 111133300111133004155532044155332244115338444115538444775888868575888888555588888,805362714 2222222022122500225555032225553324445535647755556677775566777777,72063514 111110000115110040315142040355444444555555544555656668555666688775556888755556668,635072418 1100000000100002220211100002221310000022337000000433750008047777066844777776884499776688449999888444,5081936472 000011111011113113001123333000033333000066344055566666007576666007776666007788666,024681735 1133333302143333322214433332224443333522444335556244435555664433575576443857777644885597768885559977,8073149526 0022211100222211222332224333322245333322555533325555576655555777,16240375 100000000110000003111002003114422003114442333555533333655837733888877733888873333,715842063 2444411110222243311122224333115544433311544443431155544444446554444444677799948899999999889999999998,9716420385 111113307111223337122233337442333637422333667444455667466666677886666777888666666,713504682 331333330311335200333335220434355557444335557446555677446566667446666677466668887,816304275 0000022211222222122322222223222233332242553324445666774456777774,41736025 222200011222233313222222333222244333524443333555433333554473366554773866577788866,471620835 2222000011522222333155522233345557223334555722334495777736449557773664997778666499997888889999999999,4936817250 100003333100222333110002233110662333446665553666555555666665555677668555666888555,306817425 2201111333220014333362221433336777743333677774395367777799536777779983777777798377777779887777799988,2417580396 1110002211100222111302221333333211343322113455521736665217766655,50713642 444444400113334222111334442133334422553344442533344442553366222553766622777778882,718240536 1112000000122220000011222006043322200644322700664633770556463777665666377776666637776689993777669999,4031857269 222110011211111111224111411524443411554444411544444111555666711885666771888666677,681530472 111000000111103000133103002333333002344453302333453333364457338364447888366644888,638024157 2221000233211222332222223333322244333222463375224633777746637777,63720514 200455551204455551284444555884433355884444355888886655877666665877766665887766666,280647531 1112005333112255533315225553335525555333555557746355577777665577776666957777766699988766669888776666,5139728640 008888822051188822058883222555883642557886646577786666777786666777788866778888866,138570624 0000000000000012000002211222000322222220332444220038455466003844446700384488670798888887779999888777,8471536920'/*EINDE LEVELS*/;
+
+/* ---------- bewaren ---------- */
+const OPSLAG='snoetjes-spel';
+// kocht: gekochte dingen; hulp: voorraad van de hulpjes; bezig: het bord waar je mee bezig bent
+let B={munten:0,dier:'pinguin',hoed:'geen',bord:'kussen',kocht:[],hulp:{loep:2,lamp:3,gom:3},bezig:null};
+try{B=Object.assign(B,JSON.parse(localStorage.getItem(OPSLAG))||{})}catch(e){}
+if(!Array.isArray(B.kocht))B.kocht=[];if(!B.hulp||typeof B.hulp!=='object')B.hulp={};B.munten=+B.munten||0;
+if(B.dier!=='mix'&&!DIEREN.some(d=>d.id===B.dier))B.dier='pinguin';if(!HOEDEN.some(d=>d.id===B.hoed))B.hoed='geen';if(!STIJL[B.bord])B.bord='kussen';
+let hoogste=1;try{hoogste=Math.max(1,Math.floor(+localStorage.getItem('snoetjes-level'))||1)}catch(e){}
+function bewaar(){
+  B.bezig=P&&(state==='play'||state==='pauze'||state==='uitleg'||state==='op')?{l:P.l,kruis:kruisjes.join(''),dier:dier.join(''),hart:harten}:null;
+  try{localStorage.setItem(OPSLAG,JSON.stringify(B));localStorage.setItem('snoetjes-level',hoogste)}catch(e){}
+}
+const heeft=x=>!x.prijs||B.kocht.indexOf(x.id)>=0;
+const aantal=id=>+B.hulp[id]||0;
+function geld(n){
+  B.munten+=n;document.querySelectorAll('.geld').forEach(e=>e.textContent=B.munten);
+  if(n>0){const b=$('beurs');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');}
+}
+
+/* ---------- geluid ---------- */
+let ac=null;
+const TOON=[0,2,4,7,9,12,14,16,19,21,24,26].map(n=>349*Math.pow(2,n/12));   // vijf tonen die altijd samen passen
+function toon(f,d,v,soort,wacht,naar){
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;
+  try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(wacht||0);
+    o.type=soort||'sine';o.frequency.setValueAtTime(f,t);if(naar)o.frequency.exponentialRampToValueAtTime(naar,t+d);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const tik=(i,w)=>{const f=TOON[Math.min(i,TOON.length-1)];toon(f,.5,.1,'triangle',w);toon(f*2,.25,.03,'sine',w);};
+const KLANK={
+  kruis:()=>toon(300,.07,.09,'sine',0,210),
+  wis:()=>toon(210,.07,.07,'sine',0,300),
+  dier:n=>{toon(380,.13,.1,'sine',0,820);tik(n,.07);tik(n+2,.16);},
+  fout:()=>{toon(220,.28,.1,'triangle',0,120);toon(165,.35,.07,'triangle',.1,90);},
+  niet:()=>toon(240,.12,.05,'sine',0,200),
+  tip:()=>{tik(5);tik(8,.09);},
+  gom:()=>{for(let i=0;i<4;i++)toon(700+i*60,.06,.03,'triangle',i*.07,500);},
+  win:()=>{[0,2,3,5,7,8,10].forEach((n,i)=>tik(n,i*.1));},
+  koop:()=>{tik(4);tik(6,.07);tik(9,.14);},
+  op:()=>{[4,3,2,0].forEach((n,i)=>tik(n,i*.16));},
+};
+
+/* ---------- het spel ---------- */
+let state='start',P=null,G=null,kruisjes=[],dier=[],dicht=[],harten=3,kleurVan=[],pittig=false;   // dicht: vakjes waar door een dier geen ander meer kan
+const maxHart=3,isPittig=l=>l>=20&&l%10===0;
+function puzzel(l){
+  const L=LEVELS.split(' '),n=L.length;let i=l-1,sym=0;
+  if(i>=n){const vast=100,rest=n-vast,x=i-n;i=vast+x%rest;sym=1+Math.floor(x/rest)%7;}   // na het laatste level: dezelfde borden, gedraaid of gespiegeld
+  const q=puzzelUit(L[i],sym);q.l=l;return q;
+}
+// buurkleuren moeten goed van elkaar verschillen: probeer verdelingen en hou de beste
+function kiesKleuren(){
+  const n=P.n,r=zaad(P.l*31+7),raak=[],rgb=KLEUR.map(k=>{const v=parseInt(k.slice(1),16);return[v>>16,v>>8&255,v&255];});
+  const ver=KLEUR.map((_,a)=>KLEUR.map((_,b)=>{const x=rgb[a],y=rgb[b];return Math.sqrt(2*Math.pow(x[0]-y[0],2)+4*Math.pow(x[1]-y[1],2)+3*Math.pow(x[2]-y[2],2));}));
+  for(let i=0;i<n*n;i++)for(const j of[i%n<n-1?i+1:-1,i+n])if(j>0&&j<n*n&&P.k[i]!==P.k[j])raak.push([P.k[i],P.k[j]]);
+  let best=null,top=-1;
+  for(let p=0;p<60;p++){
+    const v=KLEUR.map((_,i)=>i);for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1)),t=v[i];v[i]=v[j];v[j]=t;}
+    let laag=1e9;for(const[a,b]of raak)laag=Math.min(laag,ver[v[a]][v[b]]);if(laag>top){top=laag;best=v;}
+  }
+  kleurVan=best;
+}
+function begin(l,oud){
+  P=puzzel(l);const n=P.n,m=n*n;kruisjes=new Array(m).fill(0);dier=new Array(m).fill(0);harten=maxHart;pittig=isPittig(l);
+  if(oud&&oud.l===l&&(oud.kruis||'').length===m&&(oud.dier||'').length===m){
+    kruisjes=oud.kruis.split('').map(Number);dier=oud.dier.split('').map((x,i)=>+x&&P.opl[Math.floor(i/n)]===i%n?1:0);harten=kl(Math.floor(+oud.hart)||0,0,maxHart);
+    if(dier.reduce((a,b)=>a+b,0)>=n){kruisjes.fill(0);dier.fill(0);harten=maxHart;}
+  }
+  kiesKleuren();sluiten();anim={};tips=null;$('tip').hidden=true;rood={};cursor=-1;sleep=null;laatsteTik={i:-1,t:0};
+  $('lvl').textContent='Level '+l;$('lvl').style.fontSize=l>999?'13px':'';$('lvl').style.color=pittig?'#ffb347':'';
+  mixen();maat(true);zegStandaard();
+}
+function sluiten(){const m=P.n*P.n;dicht=new Array(m).fill(0);for(let i=0;i<m;i++)if(dier[i])for(let j=0;j<m;j++)if(ziet(P,i,j))dicht[j]=1;}
+const goed=i=>P.opl[Math.floor(i/P.n)]===i%P.n;
+const gevonden=()=>dier.reduce((a,b)=>a+b,0);
+let mix=[];   // welk dier in welke rij komt, als alles door elkaar staat
+function mixen(){
+  const eigen=DIEREN.filter(d=>heeft(d)&&KOP[d.id]&&d.hoed),r=zaad(P?P.l*13+5:3);mix=[];
+  while(mix.length<10)mix=mix.concat(eigen.map(d=>[r(),d.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
+}
+const snoetVan=i=>B.dier==='mix'?mix[Math.floor(i/P.n)]:B.dier;
+function speel(l,oud){
+  document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);$('fx').hidden=true;confetti=[];SITE_UITLEG.weg();
+  begin(l,oud);state='play';bewaar();
+  if(harten<1){opgebruikt();return;}
+  const nieuw=['regels','tikken'];HULP.forEach(h=>{if(l>=h.van)nieuw.push(h.id);});if(pittig)nieuw.push('pittig');
+  if(SITE_UITLEG(nieuw,()=>{state='play';wek();}))state='uitleg';
+  wek();
+}
+// een kruisje zetten of wissen; geeft terug of er iets veranderde
+function zetKruis(i,aan,stilletjes){
+  if(dier[i]||dicht[i]||!!kruisjes[i]===aan)return false;
+  kruisjes[i]=aan?1:0;if(aan&&!licht)anim[i]={s:'kruis',t:0};if(!stilletjes)aan?KLANK.kruis():KLANK.wis();wek();return true;
+}
+function zetDier(i,gratis){
+  if(state!=='play'||dier[i])return;
+  if(dicht[i]){anim[i]={s:'schud',t:0};KLANK.niet();zeg('Hier kan geen dier meer staan.');wek();return;}
+  if(!goed(i)){
+    kruisjes[i]=1;harten--;rood[i]=1;anim[i]={s:'schud',t:0};KLANK.fout();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+    standLaag='';zeg(harten?'Oei, daar past het niet. Nog '+harten+(harten===1?' hartje.':' hartjes.'):'Oei!');bewaar();wek();
+    if(!harten){state='op';setTimeout(()=>{if(state==='op')opgebruikt();},700);}
+    return;
+  }
+  dier[i]=1;kruisjes[i]=0;const oud=dicht.slice();sluiten();const n=gevonden(),r=Math.floor(i/P.n),c=i%P.n;
+  if(!licht){anim[i]={s:'dier',t:0};for(let j=0;j<P.n*P.n;j++)if(dicht[j]&&!oud[j]&&!kruisjes[j])anim[j]={s:'kruis',t:-.05-.035*Math.max(Math.abs(Math.floor(j/P.n)-r),Math.abs(j%P.n-c))};}
+  KLANK.dier(n);standLaag='';zegStandaard();wek();
+  if(n>=P.n){gewonnen();return;}
+  bewaar();
+}
+let loon=0,cadeau='';
+function gewonnen(){
+  state='feest';feest=licht?.5:1.7;KLANK.win();
+  loon=P.n+harten*2+(pittig?10:0);geld(loon);cadeau='';
+  if(P.l>=hoogste)hoogste=P.l+1;
+  if(P.l%10===0){const h=HULP[(P.l/10-1)%3];B.hulp[h.id]=aantal(h.id)+1;cadeau=h.naam;hulpKnoppen();}
+  bewaar();zeg('Iedereen zit goed!');
+  if(!licht)for(let i=0;i<P.n*P.n;i++)if(dier[i])anim[i]={s:'dans',t:-.09*Math.floor(i/P.n)};
+  strooi();wek();
+}
+function volgendDoel(){
+  const koop=DIEREN.concat(HOEDEN,BORDEN).filter(x=>!heeft(x)).sort((a,b)=>a.prijs-b.prijs)[0];if(!koop)return'';
+  const m=koop.prijs-B.munten,naam=koop.naam+(koop.soort?' ('+koop.soort+')':'');
+  return(m>0?'Nog '+m+(m===1?' munt':' munten')+' tot '+naam:'Je hebt genoeg voor '+naam+'!')+'<i><b style="width:'+Math.round(Math.min(1,B.munten/koop.prijs)*100)+'%"></b></i>';
+}
+function toonKlaar(){
+  state='klaar';$('klaarkop').textContent='Level '+P.l+' klaar!';
+  $('loon').innerHTML='<span class="munt"></span><b>'+loon+' munten</b> verdiend'+(harten===maxHart?', zonder één fout!':'.')+(cadeau?'<br>Cadeautje: 1 keer <b>'+cadeau+'</b>.':'');
+  document.querySelector('#klaar .doel').innerHTML=volgendDoel();groepsfoto($('klaarpic'));$('klaar').hidden=false;
+}
+function opgebruikt(){
+  state='op';KLANK.op();bewaar();
+  const g=$('oppic').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,160);g.save();g.translate(150,80);snoet(g,B.dier==='mix'?mix[0]:B.dier,B.hoed,156,true);g.restore();
+  const n=P.n-gevonden();$('optekst').innerHTML='Je moest nog <b>'+n+(n===1?' dier':' dieren')+'</b> vinden.';
+  $('hartje').innerHTML='Verder met 1 hartje <span class="munt" style="margin-left:.4em"></span>30';$('hartje').disabled=B.munten<30;$('hartje').style.opacity=B.munten<30?.5:1;$('op').hidden=false;
+}
+$('hartje').onclick=()=>{if(state!=='op'||B.munten<30)return;geld(-30);harten=1;KLANK.koop();$('op').hidden=true;state='play';standLaag='';bewaar();zegStandaard();wek();};
+
+/* ---------- hulpjes ---------- */
+function hulpKnoppen(){
+  document.querySelectorAll('#hulp button').forEach(b=>{
+    const h=HULP.find(x=>x.id===b.dataset.hulp),n=aantal(h.id),t=b.querySelector('b');
+    b.hidden=!(P&&P.l>=h.van||hoogste>h.van);
+    if(n){t.className='';t.textContent=n;}else{t.className='koop';t.innerHTML='<span class="munt"></span>'+h.prijs;}
+    b.setAttribute('aria-label',h.naam+(n?', nog '+n:', '+h.prijs+' munten'));
+  });
+}
+// betaalt een hulpje uit de voorraad, of anders met munten
+function betaal(id){
+  const h=HULP.find(x=>x.id===id);
+  if(aantal(id))B.hulp[id]=aantal(id)-1;else if(B.munten>=h.prijs)geld(-h.prijs);else{zeg('Nog '+(h.prijs-B.munten)+' munten nodig voor de '+h.naam.toLowerCase()+'.');KLANK.niet();return false;}
+  hulpKnoppen();return true;
+}
+const SOORT={kleur:'deze kleur',rij:'deze rij',kolom:'deze kolom'},MEER={kleur:'kleuren',rij:'rijen',kolom:'kolommen'},TEL=['','één','twee','drie','vier'];
+function tipTekst(s){
+  if(s.soort==='enige')return 'In '+SOORT[s.groep]+' is nog maar <b>één vakje</b> over. Daar zit dus een dier! Tik er twee keer op.';
+  if(s.soort==='raakt')return 'Zet je een dier op een vakje met een <b>rood kruisje</b>, dan blijft er in '+SOORT[s.groep]+' geen enkel vakje meer over. Daar kan dus niets staan.';
+  if(s.soort==='samen')return s.a==='kleur'?'Het dier van deze kleur zit zeker in <b>'+SOORT[s.b]+'</b>. De andere vakjes van die '+s.b+' vallen dus af.'
+    :'In '+SOORT[s.a]+' is alleen nog <b>één kleur</b> vrij. Het dier van die kleur zit dus hier, en niet ergens anders.';
+  return s.a==='kleur'?'Deze <b>'+TEL[s.m]+' kleuren</b> passen samen maar in '+TEL[s.m]+' '+MEER[s.b]+'. Andere kleuren kunnen daar dus niet staan.'
+    :'In deze <b>'+TEL[s.m]+' '+MEER[s.a]+'</b> zijn samen maar '+TEL[s.m]+' kleuren vrij. Die kleuren zitten dus hier, en niet ergens anders.';
+}
+let tips=null;   // wat de lamp aanwijst: {om, weg, zet}
+function hulpje(id){
+  if(state!=='play'||tips)return;
+  const n=P.n*P.n;let mis=[];for(let i=0;i<n;i++)if(kruisjes[i]&&goed(i))mis.push(i);
+  if(id==='gom'){
+    if(!mis.length){zeg('Al je kruisjes kloppen!');tik(5);return;}   // dan kost het niets
+    if(!betaal(id))return;
+    for(const i of mis){kruisjes[i]=0;if(!licht)anim[i]={s:'schud',t:0};}KLANK.gom();zeg(mis.length===1?'1 fout kruisje weggeveegd.':mis.length+' foute kruisjes weggeveegd.');bewaar();wek();return;
+  }
+  if(id==='loep'){
+    if(!betaal(id))return;
+    // bij voorkeur een dier dat je zelf nog niet zeker kunt weten
+    const over=[];for(let i=0;i<n;i++)if(!dier[i]&&goed(i))over.push(i);
+    const vrij=i=>{let t=0;for(let j=0;j<n;j++)if(P.k[j]===P.k[i]&&!dicht[j]&&!kruisjes[j])t++;return t;};
+    over.sort((a,b)=>vrij(b)-vrij(a));zetDier(over[0]);if(state==='play')zeg('Gevonden!');return;
+  }
+  let s;
+  if(mis.length)s={soort:'mis',om:[mis[0]],weg:[],mis:mis[0]};
+  else s=volgendeStap(P,dier.map((d,i)=>d||(!dicht[i]&&!kruisjes[i])?1:0),dier);
+  if(!s||!betaal('lamp'))return;
+  tips={s,om:s.om,weg:s.weg||[]};KLANK.tip();
+  $('tip').querySelector('p').innerHTML=s.soort==='mis'?'Dit kruisje klopt niet: hier kan nog wél een dier staan. Bij Oké veeg ik het weg.':tipTekst(s);
+  $('tip').hidden=false;plaatsTip();wek();
+}
+$('tip').querySelector('button').onclick=()=>{
+  if(!tips)return;const s=tips.s;tips=null;$('tip').hidden=true;
+  if(s.soort==='mis')kruisjes[s.mis]=0;
+  for(const i of s.weg||[])zetKruis(i,true,true);KLANK.kruis();
+  bewaar();wek();
+};
+document.querySelectorAll('#hulp button').forEach(b=>b.onclick=()=>{b.blur();hulpje(b.dataset.hulp);});
+let zegKlok=0;
+function zeg(t){$('strook').firstChild.textContent=t;clearTimeout(zegKlok);zegKlok=setTimeout(zegStandaard,3500);}
+function zegStandaard(){clearTimeout(zegKlok);$('strook').firstChild.textContent=P&&P.l<=5?'1 tik: kruisje \u00b7 2 tikken: dier':pittig?'Pittig level: 10 munten extra':'';}
+
+/* ---------- maat en plaats ---------- */
+let W=0,H=0,dpr=1,dwars=false,vm=40,rand=10,bm=300,topY=0;   // vm: een vakje, bm: het hele bord (in css-pixels)
+const plaats=(id,x,y,b,h)=>{const s=$(id).style;s.left=x+'px';s.top=y+'px';s.width=b+'px';s.height=h?h+'px':'auto';};
+let plek={};
+function maat(){
+  W=innerWidth;H=innerHeight;dpr=Math.min(window.devicePixelRatio||1,licht?2:3);
+  const v=getComputedStyle($('veilig')),vb=parseFloat(v.paddingTop)||0,vr=parseFloat(v.paddingRight)||0,vo=parseFloat(v.paddingBottom)||0,vl=parseFloat(v.paddingLeft)||0,n=P?P.n:6;
+  topY=vb;dwars=W>H&&H<=480&&W>=560;$('wrap').classList.toggle('dwars',dwars);let x,y,sx,sy,sb,sh;
+  const maten=b=>{rand=Math.max(7,Math.round(b*.032));vm=Math.floor((b-2*rand)/n*dpr)/dpr;bm=vm*n+2*rand;};
+  if(dwars){
+    maten(Math.min(H-Math.max(vb,6)-Math.max(vo,6),W-2*Math.max(vl,vr)-2*136));
+    x=(W-bm)/2;y=(H-bm)/2;const zl=Math.max(vl,8),zr=Math.max(vr,8),kl_=x-zl-12,kr=W-zr-x-bm-12,rx=x+bm+12;
+    const kb=Math.min(kl_,190);plaats('top',x-12-kb,Math.max(vb,8),kb);
+    sb=Math.min(kr,190);sx=rx;sy=Math.max(vb,8);sh=86;plaats('strook',rx,sy+sh+4,sb,H-sy-sh-4-66-Math.max(vo,8));plaats('hulp',rx-2,H-Math.max(vo,8)-56,sb+4,56);
+  }else{
+    const kop=vb+10,onder=Math.max(vo,10);sh=62;const vast=kop+44+10+sh+8+8+42+8+80+onder;
+    maten(Math.min(W-14,H-vast,620));const over=H-vast-bm;
+    const b=Math.min(W-24,520);plaats('top',(W-b)/2,kop,b,44);sb=Math.min(W-24,440);sx=(W-sb)/2;sy=kop+54+over*.2;
+    x=(W-bm)/2;y=sy+sh+8+over*.15;plaats('strook',12,y+bm+8+over*.1,W-24,42);plaats('hulp',12,y+bm+58+over*.35,W-24,80);
+  }
+  x=Math.round(x*dpr)/dpr;y=Math.round(y*dpr)/dpr;plek={x,y,sx,sy,sb,sh};
+  plaats('bord',x,y,bm,bm);plaats('stand',sx,sy,sb,sh);
+  const c=$('bord');c.width=Math.round(bm*dpr);c.height=Math.round(bm*dpr);const s=$('stand');s.width=Math.round(sb*dpr);s.height=Math.round(sh*dpr);
+  achtergrond();if(P)maakBord();standLaag='';hulpKnoppen();if(tips)plaatsTip();wek();
+}
+function plaatsTip(){   // op een plek waar het kaartje de aangewezen vakjes niet verbergt
+  const t=$('tip'),s=t.style,alle=tips.om.concat(tips.weg),n=P.n;s.top=s.bottom=s.left=s.right='auto';
+  if(dwars){
+    const c=alle.map(i=>i%n),links=Math.min.apply(null,c)>n-1-Math.max.apply(null,c),b=Math.max(200,plek.sb);s.width=b+'px';
+    if(links)s.left=Math.max(8,plek.x-12-b)+'px';else s.left=Math.min(W-b-8,plek.x+bm+10)+'px';s.top=Math.max(8,(H-t.offsetHeight)/2)+'px';return;
+  }
+  const b=Math.min(W-20,480);s.width=b+'px';s.left=(W-b)/2+'px';const h=t.offsetHeight,onder=Math.min(plek.y+bm+8,H-h-8),r=alle.map(i=>Math.floor(i/n));
+  const laagste=plek.y+rand+(Math.max.apply(null,r)+1)*vm,hoogst=plek.y+rand+Math.min.apply(null,r)*vm;
+  s.top=(onder>=laagste-4||hoogst<h+topY+8?onder:Math.max(topY+6,Math.min(plek.y-h-6,hoogst-h-4)))+'px';
+}
+let grondStand='';
+function achtergrond(){
+  const s=[W,H,dpr,B.bord].join();if(s===grondStand)return;grondStand=s;
+  const c=$('bg'),f=licht?1:Math.min(dpr,2);c.width=Math.round(W*f);c.height=Math.round(H*f);const g=c.getContext('2d');g.setTransform(f,0,0,f,0,0);grond(g,W,H,B.bord);
+  document.body.style.background=LICHTGROND[B.bord];
+}
+// lade en vakjes staan stil: één keer tekenen op een eigen laag. Vakjes van dezelfde kleur hangen onderaan aan elkaar
+let bordLaag=null,kruisBeeld={};
+function maakBord(){
+  const n=P.n,c=bordLaag=doek($('bord').width,$('bord').height),g=c.getContext('2d'),r=zaad(P.l*7+1),S=STIJL[B.bord],px=i=>rand+i*vm;g.setTransform(dpr,0,0,dpr,0,0);
+  lade(g,B.bord,licht?0:rand*.12,licht?0:rand*.05,bm-(licht?0:rand*.24),rand*(licht?1:.94));
+  for(let i=0;i<n*n;i++){   // verbindingen tussen buren van dezelfde kleur
+    const x=px(i%n),y=px(Math.floor(i/n)),k=meng(S.k(KLEUR[kleurVan[P.k[i]]]),'#1a0818',licht?.22:.4);g.fillStyle=k;
+    if(i%n<n-1&&P.k[i+1]===P.k[i])g.fillRect(x+vm*.8,y+vm*.12,vm*.4,vm*.76);
+    if(i+n<n*n&&P.k[i+n]===P.k[i])g.fillRect(x+vm*.12,y+vm*.8,vm*.76,vm*.4);
+  }
+  for(let i=0;i<n*n;i++)tegel(g,B.bord,px(i%n),px(Math.floor(i/n)),vm,KLEUR[kleurVan[P.k[i]]],r,i<n||P.k[i-n]!==P.k[i]);
+  const m=Math.round(vm*dpr);kruisBeeld={};for(const z of[0,1]){const q=kruisBeeld[z]=doek(m,m),h=q.getContext('2d');h.translate(m/2,m/2);kruis(h,m,B.bord,z);}
+  const q=kruisBeeld.rood=doek(m,m),h=q.getContext('2d');h.translate(m/2,m/2);h.lineCap='round';for(const[k,b]of[['rgba(255,250,240,.95)',.19],['#e0263e',.11]]){h.strokeStyle=k;h.lineWidth=m*b;const l=m*.19;h.beginPath();h.moveTo(-l,-l);h.lineTo(l,l);h.moveTo(l,-l);h.lineTo(-l,l);h.stroke();}
+}
+
+/* ---------- tekenen ---------- */
+let anim={},rood={},cursor=-1,standLaag='',knip={i:-1,t:0},feest=0,confetti=[],vuil=true,loopt=false,vorig=0;
+function wek(){vuil=true;if(!loopt){loopt=true;vorig=performance.now();requestAnimationFrame(loop);}}
+function tekenStand(){
+  if(!P)return;const s=[P.l,gevonden(),harten,B.dier,B.hoed,W,H].join();if(s===standLaag)return;standLaag=s;
+  const g=$('stand').getContext('2d'),b=plek.sb,h=plek.sh,n=P.n;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,b,h);
+  for(let i=0;i<maxHart;i++)hartje(g,b/2+(i-1)*30,13,10.5,i<harten);
+  // de gevonden dieren op een rij, met een schim voor wie nog komt
+  const rijen=dwars?2:1,per=Math.ceil(n/rijen),m=Math.min(rijen===2?26:30,(b-16)/per),bb=per*m+14,x0=(b-bb)/2;
+  g.fillStyle='rgba(29,38,74,.5)';g.beginPath();g.roundRect(x0,28,bb,m*rijen+5,12);g.fill();
+  const vol=[];for(let i=0;i<n*n;i++)if(dier[i])vol.push(i);
+  for(let i=0;i<n;i++){
+    const x=x0+7+(i%per)*m,y=30.5+Math.floor(i/per)*m;
+    if(i<vol.length){const z=Math.round(m*dpr);g.drawImage(beeldje(snoetVan(vol[i]),B.hoed,z),Math.round(x*dpr)/dpr,Math.round(y*dpr)/dpr,z/dpr,z/dpr);}
+    else{g.fillStyle='rgba(255,255,255,.22)';ei(g,x+m/2,y+m/2+1,m*.33,m*.33);g.fill();}
+  }
+  $('stand').setAttribute('aria-label',harten+' hartjes, '+vol.length+' van '+n+' dieren gevonden');
+}
+// deel: enkel deze vakjes opnieuw (een object met hun nummers), anders het hele bord
+function tekenBord(deel){
+  const c=$('bord'),g=c.getContext('2d'),n=P.n,m=Math.round(vm*dpr),x0=Math.round(rand*dpr);
+  g.setTransform(1,0,0,1,0,0);
+  if(deel)for(const q in deel){   // randvakjes nemen hun stuk van de lade mee
+    const k=q%n,r=Math.floor(q/n),a=k?x0+k*m:0,b=r?x0+r*m:0,w=(k===n-1?c.width:x0+(k+1)*m)-a,h=(r===n-1?c.height:x0+(r+1)*m)-b;
+    g.clearRect(a,b,w,h);g.drawImage(bordLaag,a,b,w,h,a,b,w,h);
+  }else{g.clearRect(0,0,c.width,c.height);g.drawImage(bordLaag,0,0);}
+  const zie=tips?tips.om.concat(tips.weg):null;
+  for(let i=0;i<n*n;i++){
+    if(deel&&!deel[i])continue;
+    const x=x0+(i%n)*m,y=x0+Math.floor(i/n)*m,a=anim[i];
+    if(zie&&zie.indexOf(i)<0){g.fillStyle='rgba(14,12,34,.55)';g.fillRect(x,y,m,m);}
+    if(tips&&tips.om.indexOf(i)>=0){g.strokeStyle='#ffffff';g.lineWidth=m*.075;g.beginPath();g.roundRect(x+m*.05,y+m*.05,m*.9,m*.9,m*.19);g.stroke();g.strokeStyle='#ffb347';g.lineWidth=m*.035;g.stroke();}
+    let beeld=null;
+    if(tips&&tips.weg.indexOf(i)>=0)beeld=kruisBeeld.rood;
+    else if(dier[i])beeld=beeldje(snoetVan(i),B.hoed,m,knip.i===i||a&&a.s==='dans'&&a.t>.1&&a.t<.75);
+    else if(rood[i])beeld=kruisBeeld.rood;else if(kruisjes[i]||dicht[i])beeld=kruisBeeld[kruisjes[i]?0:1];
+    if(i===cursor){g.strokeStyle='#ffffff';g.lineWidth=m*.06;g.beginPath();g.roundRect(x+m*.04,y+m*.04,m*.92,m*.92,m*.2);g.stroke();}
+    if(!beeld)continue;
+    if(!a){g.drawImage(beeld,x,y);continue;}
+    let s=1,dx=0,dy=0,d=0;const t=a.t;
+    if(t<0){if(a.s!=='dans')continue;}
+    else if(a.s==='kruis')s=t<.09?.3+t/.09*.85:1.15-(t-.09)/.09*.15;
+    else if(a.s==='dier'){s=t<.16?t/.16*1.28:1+.28*Math.exp(-(t-.16)*11)*Math.cos((t-.16)*22);d=Math.sin(t*18)*.12*Math.exp(-t*6);}
+    else if(a.s==='schud')dx=Math.sin(t*48)*m*.1*(1-t/.4);
+    else if(a.s==='dans'){dy=-Math.abs(Math.sin(t*7))*m*.24*Math.max(0,1-t/1.3);d=Math.sin(t*7)*.16*Math.max(0,1-t/1.3);}
+    g.save();g.translate(x+m/2+dx,y+m/2+dy);g.rotate(d);g.scale(s,s);g.drawImage(beeld,-m/2,-m/2);g.restore();
+  }
+}
+const DUUR={kruis:.18,dier:.75,schud:.4,dans:1.35};
+function strooi(){
+  if(licht)return;const c=$('fx');c.width=W;c.height=H;c.hidden=false;
+  for(let i=0;i<90;i++)confetti.push({x:W*rnd(),y:-20-rnd()*H*.5,vx:(rnd()-.5)*60,vy:170+rnd()*200,d:rnd()*6,vd:(rnd()-.5)*9,s:5+rnd()*6,k:KLEUR[Math.floor(rnd()*10)],v:i%3});
+}
+function tekenConfetti(dt){
+  const g=$('fx').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  for(const q of confetti){q.x+=q.vx*dt;q.y+=q.vy*dt;q.d+=q.vd*dt;g.setTransform(Math.cos(q.d),Math.sin(q.d),-Math.sin(q.d)*.6,Math.cos(q.d)*.6,q.x,q.y);g.fillStyle=q.k;if(q.v===0){g.beginPath();g.arc(0,0,q.s*.6,0,TAU);g.fill();}else if(q.v===1)g.fillRect(-q.s*.6,-q.s*.35,q.s*1.2,q.s*.7);else{hartje(g,0,0,q.s*.7,false);g.fillStyle=q.k;g.fill();}}
+  confetti=confetti.filter(q=>q.y<H+20);if(!confetti.length)$('fx').hidden=true;
+}
+function rondom(i,deel){const n=P.n,r=Math.floor(i/n),k=i%n;for(let a=Math.max(0,r-1);a<=Math.min(n-1,r+1);a++)for(let b=Math.max(0,k-1);b<=Math.min(n-1,k+1);b++)deel[a*n+b]=1;}
+// tekent alleen zolang er iets beweegt; wek() zet hem weer aan
+function loop(nu){
+  const dt=Math.min((nu-vorig)/1000,.05);vorig=nu;let bezig=false,deel=null;
+  for(const i in anim){
+    const a=anim[i];a.t+=dt;deel=deel||{};deel[i]=1;if(a.s!=='kruis')rondom(+i,deel);   // een kruisje blijft in zijn vakje, een dier springt erbuiten
+    if(a.t>=DUUR[a.s]){delete anim[i];if(a.s==='schud')delete rood[i];}else bezig=true;
+  }
+  if(knip.i>=0){knip.t-=dt;deel=deel||{};deel[knip.i]=1;if(knip.t<=0)knip.i=-1;else bezig=true;}
+  if(P&&vuil){tekenBord();tekenStand();vuil=false;}else if(P&&deel)tekenBord(deel);
+  if(confetti.length){tekenConfetti(dt);bezig=true;}
+  if(state==='feest'){feest-=dt;bezig=true;if(feest<=0)toonKlaar();}
+  if(bezig||vuil)requestAnimationFrame(loop);else loopt=false;
+}
+// af en toe knipoogt er een dier; en kijken of het scherm intussen gedraaid is (zie "Draaien" in SPELREGELS-BOUWEN.md)
+setInterval(()=>{
+  if(document.hidden)return;
+  if(W!==innerWidth||H!==innerHeight||topY!==(parseFloat(getComputedStyle($('veilig')).paddingTop)||0))maat();
+  if(licht||state!=='play'||!$('winkel').hidden||rnd()<.55)return;
+  const l=[];for(let i=0;i<P.n*P.n;i++)if(dier[i]&&!anim[i])l.push(i);if(l.length){knip={i:l[Math.floor(rnd()*l.length)],t:.15};wek();}
+},900);
+
+/* ---------- besturing ---------- */
+// Tik: kruisje erbij of weg. Snel twee keer op hetzelfde vakje: een dier. Slepen: meer kruisjes na elkaar
+let sleep=null,laatsteTik={i:-1,t:0};
+function vakBij(x,y,ruim){
+  const r=$('bord').getBoundingClientRect(),c=Math.floor((x-r.left-rand)/vm),q=Math.floor((y-r.top-rand)/vm),n=P.n;
+  if(ruim)return kl(q,0,n-1)*n+kl(c,0,n-1);return c<0||q<0||c>=n||q>=n?-1:q*n+c;
+}
+$('bord').addEventListener('pointerdown',e=>{
+  if(state!=='play'||tips||sleep||e.button>0)return;cursor=-1;
+  const i=vakBij(e.clientX,e.clientY);if(i<0)return;const nu=e.timeStamp;
+  if(laatsteTik.i===i&&nu-laatsteTik.t<400){laatsteTik={i:-1,t:0};zetDier(i);return;}
+  laatsteTik={i,t:nu};const was=!!kruisjes[i];
+  sleep={id:e.pointerId,i,x:e.clientX,y:e.clientY,aan:!was};zetKruis(i,!was);
+});
+addEventListener('pointermove',e=>{
+  if(!sleep||e.pointerId!==sleep.id||state!=='play')return;
+  const dx=e.clientX-sleep.x,dy=e.clientY-sleep.y,s=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(vm*.4)));
+  for(let k=1;k<=s;k++){const i=vakBij(sleep.x+dx*k/s,sleep.y+dy*k/s);if(i<0||i===sleep.i)continue;sleep.i=i;laatsteTik={i:-1,t:0};zetKruis(i,sleep.aan);}
+  sleep.x=e.clientX;sleep.y=e.clientY;
+});
+const los=e=>{if(sleep&&e.pointerId===sleep.id){sleep=null;if(state==='play')bewaar();}};
+addEventListener('pointerup',los);addEventListener('pointercancel',los);
+$('bord').addEventListener('keydown',e=>{
+  if(state!=='play'||tips)return;const n=P.n,s={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(s){e.preventDefault();if(cursor<0)cursor=0;else cursor=kl(Math.floor(cursor/n)+s[1],0,n-1)*n+kl(cursor%n+s[0],0,n-1);wek();}
+  else if(cursor>=0&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(e.key===' ')zetKruis(cursor,!kruisjes[cursor]);else zetDier(cursor);bewaar();}
+});
+function pauze(){if(state!=='play')return;sleep=null;bewaar();state='pauze';$('paused').hidden=false;}
+$('menu').onclick=pauze;
+$('verder').onclick=()=>{$('paused').hidden=true;state='play';wek();};
+$('herbegin').onclick=()=>{tik(2);speel(P.l);};
+$('opnieuw').onclick=()=>{tik(2);speel(P.l);};
+$('go').onclick=()=>{tik(4);speel(hoogste,B.bezig);};
+$('volgende').onclick=()=>{tik(4);speel(hoogste);};
+addEventListener('pagehide',()=>{if(state!=='start')bewaar();});
+document.addEventListener('visibilitychange',()=>{sleep=null;if(document.hidden){if(state!=='start')bewaar();}else wek();});
+addEventListener('resize',maat);
+addEventListener('keydown',e=>{if(e.code!=='Escape')return;if(!$('winkel').hidden)$('winkel').querySelector('.dicht').click();else if(tips)$('tip').querySelector('button').click();else if(state==='play')pauze();else if(state==='pauze')$('verder').click();});
+
+/* ---------- winkel ---------- */
+// voorbeelden worden vooraf getekend, zodat ze er meteen staan als de winkel opengaat
+const foto={};
+function vakFoto(s,f){if(!foto[s]){const c=foto[s]=doek(200,200),g=c.getContext('2d');f(g);}const c=doek(200,200);c.getContext('2d').drawImage(foto[s],0,0);return c;}
+const voorbeeldDier=()=>{const d=B.dier==='mix'?'poes':B.dier;return dierVan(d).hoed?d:'poes';};
+const dierFoto=(id,i)=>vakFoto('d'+id,g=>{tegel(g,'kussen',2,2,196,KLEUR[(i*3+4)%10],zaad(i+1),true);g.translate(100,100);if(id==='mix')[['vos',-42,-40],['panda',42,-40],['kikker',-42,42],['konijn',42,42]].forEach(([d,x,y])=>{g.save();g.translate(x,y);snoet(g,d,'geen',84);g.restore();});else snoet(g,id,'geen',176);});
+const hoedFoto=(h,i)=>vakFoto('h'+h+voorbeeldDier(),g=>{tegel(g,'kussen',2,2,196,KLEUR[(i*7+3)%10],zaad(i+40),true);g.translate(100,100);snoet(g,voorbeeldDier(),h,180);});
+const bordFoto=id=>{const s='b'+id+B.dier;if(!foto[s]){const c=foto[s]=doek(330,220),g=c.getContext('2d'),q=[0,0,4,1,3,4,1,3,3],t=54;grond(g,330,220,id);lade(g,id,72,17,186,11);for(let i=0;i<9;i++)tegel(g,id,84+i%3*t,29+Math.floor(i/3)*t,t,KLEUR[q[i]*2%10+(q[i]>3?1:0)],zaad(i),i<3||q[i-3]!==q[i]);
+    [[1,B.dier==='mix'?'vos':B.dier],[3,'x'],[4,'x'],[6,'x'],[8,B.dier==='mix'?'panda':B.dier]].forEach(([i,d])=>{g.save();g.translate(84+(i%3+.5)*t,29+(Math.floor(i/3)+.5)*t);if(d==='x')kruis(g,t,id);else snoet(g,d,'geen',t*.92);g.restore();});}
+  const c=doek(330,220);c.getContext('2d').drawImage(foto[s],0,0);return c;};
+function ding(naam,sub,prijs,klas,beeld,klik){
+  const b=document.createElement('button');b.className='ding '+klas;b.appendChild(beeld);
+  const n=document.createElement('span');n.textContent=naam;b.appendChild(n);
+  if(sub){const s=document.createElement('small');s.textContent=sub;b.appendChild(s);}
+  const p=document.createElement('span');p.className='prijs';if(typeof prijs==='number')p.innerHTML='<span class="munt"></span>'+prijs;else p.textContent=prijs;b.appendChild(p);
+  b.onclick=klik;return b;
+}
+let tab='dier',gekocht=0;   // gekocht: tegen een dubbele tik die twee keer koopt
+const TABS=[['dier','Snoetjes'],['hoed','Kroontjes'],['bord','Borden'],['hulp','Hulpjes']];
+function teDuur(e,prijs){KLANK.niet();const p=e.currentTarget.querySelector('.prijs');p.textContent='Nog '+(prijs-B.munten)+' nodig';}
+function vulWinkel(){
+  const w=$('winkel'),rol=w.querySelector('.rol'),t=w.querySelector('.tabs');t.innerHTML='';rol.innerHTML='';
+  TABS.forEach(([id,naam])=>{const b=document.createElement('button');b.textContent=naam;b.className=tab===id?'aan':'';b.onclick=()=>{tab=id;tik(3);vulWinkel();rol.scrollTop=0;};t.appendChild(b);});
+  const uitleg=document.createElement('p');uitleg.textContent={dier:'Wie mag er op je bord? Je verdient munten met elk level.',hoed:'Zet je dieren iets op hun kop.',bord:'Speel op een ander bord, op een andere plek.',hulp:'Vastgelopen? Deze helpen je verder.'}[tab];rol.appendChild(uitleg);
+  const r=document.createElement('div');r.className='rooster'+(tab==='bord'?' groot':'');rol.appendChild(r);
+  const kaart=(x,veld,beeld,na)=>{const eigen=heeft(x),aan=B[veld]===x.id;r.appendChild(ding(x.naam,x.soort,eigen?(aan?'Gekozen':'Kies'):x.prijs,(aan?'aan':'')+(!eigen&&B.munten<x.prijs?' duur':''),beeld,e=>{
+    if(!heeft(x)){if(B.munten<x.prijs){teDuur(e,x.prijs);return;}geld(-x.prijs);B.kocht.push(x.id);KLANK.koop();}else tik(3);
+    B[veld]=x.id;na();stil();vulWinkel();}));};
+  const opnieuwTekenen=()=>{mixen();standLaag='';if(P)maakBord();achtergrond();voorpagina();hulpBeelden();wek();};
+  if(tab==='dier'){
+    kaart({id:'mix',naam:'Allemaal',soort:'door elkaar',prijs:0},'dier',dierFoto('mix',20),opnieuwTekenen);
+    DIEREN.forEach((d,i)=>kaart(d,'dier',dierFoto(d.id,i),opnieuwTekenen));
+  }else if(tab==='hoed')HOEDEN.forEach((h,i)=>kaart(h,'hoed',hoedFoto(h.id,i),opnieuwTekenen));
+  else if(tab==='bord')BORDEN.forEach(b=>kaart(b,'bord',bordFoto(b.id),opnieuwTekenen));
+  else HULP.forEach(h=>{const c=doek(200,200),g=c.getContext('2d');g.fillStyle='#efe0c6';g.fillRect(0,0,200,200);g.translate(100,100);g.scale(1.6,1.6);HULPBEELD[h.id](g);
+    r.appendChild(ding(h.naam,h.uitleg+'. Je hebt er '+aantal(h.id)+'.',h.prijs,B.munten<h.prijs?'duur':'',c,e=>{
+      if(performance.now()-gekocht<500)return;if(B.munten<h.prijs){teDuur(e,h.prijs);return;}
+      gekocht=performance.now();geld(-h.prijs);B.hulp[h.id]=aantal(h.id)+1;KLANK.koop();hulpKnoppen();stil();vulWinkel();}));});
+}
+// bewaren zonder het bord te vergeten waar je mee bezig bent (op het startscherm staat het nog niet open)
+function stil(){if(state==='start'){try{localStorage.setItem(OPSLAG,JSON.stringify(B))}catch(e){}}else bewaar();}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{$('winkel').hidden=false;vulWinkel();$('winkel').querySelector('.rol').scrollTop=0;});
+document.querySelectorAll('.blad').forEach(b=>{
+  b.querySelector('.dicht').onclick=()=>{b.hidden=true;if(!$('klaar').hidden){groepsfoto($('klaarpic'));document.querySelector('#klaar .doel').innerHTML=volgendDoel();}wek();};
+  // schuiven doen we zelf, want version.js houdt gewoon scrollen in de games tegen
+  const rol=b.querySelector('.rol');let v=null,rem=false;   // rem: deze tik stopte een lijst die nog uitgleed, en kiest dus niets
+  b.addEventListener('click',e=>{if(rem&&rol.contains(e.target)){e.stopPropagation();e.preventDefault();}rem=false;},true);
+  b.addEventListener('pointerdown',e=>{rem=!!(v&&v.los&&Math.abs(v.s)>.02);if(e.pointerType!=='mouse')v={id:e.pointerId,y:e.clientY,t:e.timeStamp,s:0};});
+  b.addEventListener('pointermove',e=>{if(!v||v.los||e.pointerId!==v.id)return;const d=v.y-e.clientY,t=Math.max(1,e.timeStamp-v.t);rol.scrollTop+=d;v.s=v.s*.6+d/t*.4;v.y=e.clientY;v.t=e.timeStamp;});
+  const af=e=>{if(!v||v.los||e.pointerId!==v.id)return;const q=v;q.los=true;if(e.timeStamp-q.t>80)q.s=0;let y=rol.scrollTop,l=performance.now();(function glij(){if(v!==q||b.hidden)return;const n=performance.now(),d=Math.min(40,n-l);l=n;y+=q.s*d;q.s*=Math.pow(.997,d);rol.scrollTop=y;if(Math.abs(q.s)>.02)requestAnimationFrame(glij);else q.s=0;})();};
+  b.addEventListener('pointerup',af);b.addEventListener('pointercancel',af);
+  b.addEventListener('wheel',e=>{rol.scrollTop+=e.deltaY;},{passive:true});
+});
+
+/* ---------- plaatjes op de panelen ---------- */
+function groepsfoto(c){   // je eigen snoetjes naast elkaar op hun bord
+  const g=c.getContext('2d'),t=104;g.setTransform(1,0,0,1,0,0);g.drawImage(grondFoto(),0,0);
+  const eigen=B.dier==='mix'?mix:[B.dier,B.dier,B.dier,B.dier,B.dier];
+  for(let i=0;i<5;i++){const x=20+i*t,y=i%2?52:78;tegel(g,B.bord,x,y,t,KLEUR[[0,3,1,5,2][i]],zaad(i+3),true);g.drawImage(beeldje(eigen[i%eigen.length],B.hoed,t,false),x,y);}
+}
+const grondFoto=()=>{const s='g'+B.bord;if(!foto[s]){foto[s]=doek(560,236);grond(foto[s].getContext('2d'),560,236,B.bord);}return foto[s];};
+function voorpagina(){   // tekening boven de titel: een stukje bord met verschillende dieren
+  const g=$('pic').getContext('2d'),t=74,q=[0,0,1,1,1,2,2, 0,3,3,1,4,4,2, 3,3,5,5,4,2,2],K=[0,3,1,5,2,7];g.setTransform(1,0,0,1,0,0);g.drawImage(grondFoto(),0,0);
+  for(let i=0;i<21;i++)tegel(g,B.bord,21+i%7*t,7+Math.floor(i/7)*t,t,KLEUR[K[q[i]]],zaad(i),i<7||q[i-7]!==q[i]);
+  const D=B.dier==='pinguin'||B.dier==='mix'?['pinguin','vos','konijn','panda','kikker']:[B.dier,B.dier,B.dier,B.dier,B.dier];
+  [[1,D[0]],[5,D[1]],[10,D[2]],[14,D[3]],[19,D[4]],[8,''],[9,''],[2,''],[16,''],[18,'']].forEach(([i,d])=>{const x=21+i%7*t,y=7+Math.floor(i/7)*t;if(d)g.drawImage(beeldje(d,B.hoed,t),x,y);else{g.save();g.translate(x+t/2,y+t/2);kruis(g,t,B.bord,1);g.restore();}});
+}
+function hulpBeelden(){document.querySelectorAll('#hulp button').forEach(b=>{const g=b.querySelector('canvas').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,168,168);g.setTransform(1.62,0,0,1.62,84,84);HULPBEELD[b.dataset.hulp](g);});}
+
+begin(hoogste,B.bezig);geld(0);voorpagina();hulpBeelden();
+$('go').textContent=hoogste>1?'Speel level '+hoogste:'Start';
+// op rustige momenten de voorbeelden voor de winkel tekenen
+(function(){
+  const werk=DIEREN.map((d,i)=>()=>dierFoto(d.id,i)).concat([()=>dierFoto('mix',20)],HOEDEN.map((h,i)=>()=>hoedFoto(h.id,i)),BORDEN.map(b=>()=>bordFoto(b.id)));
+  (function vooruit(i){if(i<werk.length)setTimeout(()=>{if(state!=='feest')werk[i]();vooruit(i+1);},60);})(0);
+})();
+// handleiding en uitlegkaartjes; plaatjes: tools/handleiding-platen.js snoetjes, en met --klassiek voor licht
+const gids=licht?'klassiek/':'';
+SITE_HELP([
+  ['De bedoeling'],
+  [gids+'regels','Geef elk dier zijn plek','In elke <b>kleur</b>, elke <b>rij</b> en elke <b>kolom</b> zit precies één dier. En dieren raken elkaar nooit, ook niet schuin.','breed'],
+  [gids+'tikken','Tikken','Tik op een vakje voor een <b>kruisje</b>: daar zit zeker geen dier. Tik snel <b>twee keer</b> voor een <b>dier</b>. Nog een tik haalt een kruisje weer weg, en met slepen zet je er veel na elkaar.','breed'],
+  [gids+'vanzelf','Kruisjes vanzelf','Staat een dier goed, dan komen er vanzelf kruisjes in zijn kleur, rij en kolom en rond hem.','breed'],
+  [gids+'hartjes','Drie hartjes','Zet je een dier op een verkeerde plek, dan ben je een hartje kwijt. Een fout kruisje kost niets. Zijn je hartjes op, dan begin je het level opnieuw of koop je een hartje bij.','breed'],
+  ['Slim zoeken'],
+  [gids+'kleintje','Begin met kleine kleuren','Een kleur met weinig vakjes geeft het snelst een dier. Je hoeft nooit te gokken: elk bord heeft maar één oplossing.','breed'],
+  [gids+'lijn','Alles op één rij','Ligt een kleur helemaal in één rij of kolom, dan zit het dier van die rij in die kleur. De andere vakjes van de rij krijgen een kruisje.','breed'],
+  ['Hulpjes'],
+  [gids+'lamp','Lamp','Toont de volgende stap en legt uit waarom. Staat er een fout kruisje, dan wijst ze dat eerst aan.'],
+  [gids+'gom','Gom','Veegt alle foute kruisjes weg. Klopt alles, dan kost het je niets.'],
+  [gids+'loep','Vergrootglas','Zoekt meteen een dier voor je en zet het op zijn plek.'],
+  ['Munten'],
+  [gids+'pittig','Pittig level','Vanaf level 20 is elk tiende level een stuk moeilijker. Je verdient er 10 munten extra mee.'],
+  ['','Munten verdienen','Je krijgt een munt per dier en 2 per hartje dat je overhoudt. Na elk tiende level krijg je ook een hulpje cadeau.'],
+  [gids+'winkel','Winkel','Koop nieuwe dieren, kroontjes en hoedjes om op hun kop te zetten, andere borden en extra hulpjes.','breed'],
+]);
+</script>
+
+</body></html>
