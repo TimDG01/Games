@@ -144,3 +144,16 @@ pittiger. Vanaf 120 is elk 30e level (`R.boost`) zo gemaakt dat het net niet luk
 node tools/beestenboel-levels.js           # controleren
 node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een kwartier); spelers krijgen dan andere levels
 ```
+
+## Vuurvliegjes
+
+Een level ontstaat uit zijn nummer (`maakLevel`), dus er is geen laatste level. `NIEUW` zegt vanaf welk level er iets bij komt; geef iets nieuws ook een stuk
+met een plaatje in `SITE_HELP` en een regel in `nieuwIn()`, dan komt er vanzelf een kaartje met uitleg.
+Het speelveld heeft overal dezelfde oppervlakte in eigen eenheden (`OPP`), zodat staand, gekanteld en een groot scherm even moeilijk zijn.
+De regels staan in `stap`, `trek`, `zoekLus` en `sluit`. Verander je daar iets of in `maakLevel`, laat dan een nagebootste speler de levels spelen:
+
+```
+node tools/vuurvliegjes-levels.js   # hoe vaak een trage en een vlotte speler winnen, en hoeveel tijd er overblijft
+```
+
+Een plek is één schildering (`schilder`, licht: `lichtePlek`), een nachtvlinder een regel in `MOTTEN` (de volgorde telt: het album bewaart het nummer, dus voeg achteraan toe, per zes).

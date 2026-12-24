@@ -258,6 +258,25 @@ module.exports={
     const r=await p.evaluate(()=>{const q=$('board').getBoundingClientRect();return[q.left,q.top,q.width,q.height]});await knip('vier',Math.max(0,r[0]-4),r[1]+r[3]*.42,Math.min(390,r[2]+8),r[3]*.6);
   },
 
+  vuurvliegjes:async({p,open,wacht,veld,knip})=>{
+    // zet het spel stil met alleen wat op het plaatje hoort, en tekent één beeld
+    const beeld=async(n,f)=>{await p.evaluate(([n,f])=>{state='pauze';document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);begin(n);dieren=[];wespen=[];knoppen=[];misten=[];teksten=[];vonken=[];koningin=null;leer=false;
+      window.dier=(k,x,y,r,z)=>{const d=nieuwDier(k,x,y);d.leeft=2;d.r=r||0;d.fase=x;d.slaapt=!!z;return d;};
+      window.kring=(x,y,a,b,deel)=>{for(let i=0;i<=60;i++){const h=i/60*6.283*deel-1.9;draad.push({x:x+Math.cos(h)*a,y:y+Math.sin(h)*b});}};
+      (0,eval)('('+f+')')();teken(1.2,0);document.getElementById('dag').style.opacity=0;},[n,f.toString()]);await wacht(60);await p.evaluate(()=>teken(1.2,0));};
+    await open();
+    await beeld(3,()=>{kring(195,330,118,74,.93);for(const[x,y,r]of[[140,310,.6],[190,290,-.5],[240,325,1],[175,365,2.4],[225,372,-2]])dier(0,x,y,r);dier(1,345,280,.8);dier(1,60,400,-.6);});await veld('lus',15,235,360,190);
+    await beeld(18,()=>{L.potten=[{k:0,nodig:4,totaal:9},{k:1,nodig:7,totaal:7},{k:2,nodig:0,totaal:8}];});await knip('potjes',10,58,370,62);
+    await beeld(18,()=>{L.potten=[];tijd=L.vol*.45;});await knip('nacht',5,108,380,48);
+    await beeld(3,()=>{kring(195,330,98,66,1);for(const[x,y,r]of[[150,320,.6],[195,300,-.5],[238,325,1],[172,360,2.4],[220,362,-2]])dier(0,x,y,r);effecten=[{lus:draad.slice(),mx:195,my:330,t:.08}];tekst('5 in één lus!',195,330,1.5,30);tekst('+3 munten, +3 seconden',195,358,1.5,15,'#ffe9b8');teksten.forEach(q=>q.l=.3);draad=[];});await veld('veel',15,240,360,180);
+    const een=async(naam,f,m=64)=>{await beeld(3,f);await veld(naam,200-m/2,300-m/2,m,m);};
+    await een('geel',()=>dier(0,200,300,.5));await een('blauw',()=>dier(1,200,300,.5));await een('roze',()=>dier(2,200,300,.4));await een('groen',()=>dier(3,200,300,.5));
+    await een('slaper',()=>dier(0,198,306,.2,true));await een('koningin',()=>{koningin={x:200,y:302,r:.2};},96);
+    await een('gast',()=>{gast={m:19,x:200,y:294,r:.15};},112);await een('hoornaar',()=>wespen.push({x:200,y:298,r:.5,fase:1.4}),72);
+    await een('vleermuis',()=>{vleer={x:200,y:300,y0:300,v:1,t:2};},112);await een('mist',()=>{dier(0,172,330,.5);dier(3,226,276,.5);misten.push({x:205,y:303,r:70});},150);
+    await een('knop',()=>knoppen.push({x:200,y:296,open:0,dicht:0,fase:0}),92);await een('ster',()=>{ster={x:188,y:316,vx:-40,vy:60};},92);
+  },
+
   zeeslag:async({p,open,wacht,knip,rond})=>{
     await open();await p.evaluate(()=>{setLevel('normaal');$('go').click();});await wacht(1500);
     const own=await p.evaluate(()=>{const q=$('own').getBoundingClientRect();return[q.left,q.top,q.width]});await knip('vloot',own[0]-8,own[1]+own[2]*.42,own[2]+16,own[2]*.58);await rond('schud','.setupbar',380,64);
