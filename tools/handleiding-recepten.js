@@ -297,6 +297,10 @@ module.exports={
       {x:36,y:27,s:72,kol:3,k:'003033333',m:'Dx.x.....'},
       {x:312,y:27,s:72,kol:3,k:'152437608',m:'.x.xDx.x.',dier:'poes'},
       {x:588,y:27,s:72,kol:3,k:'777767777',m:'xxxxDxxxx',dier:'kuiken'}]);
+    await teken('tweelingen',()=>{   // een echt bord, opgelost
+      const Q=puzzelUit(LEVELS2.split(' ')[0],0),n=Q.n,s=46,c=doek(840,n*s+44),g=c.getContext('2d'),x0=(840-n*s)/2;grond(g,840,c.height,'kussen');lade(g,'kussen',x0-13,9,n*s+26,13);
+      for(let i=0;i<n*n;i++){const x=x0+i%n*s,y=22+Math.floor(i/n)*s;tegel(g,'kussen',x,y,s,KLEUR[Q.k[i]],zaad(i+3),true);if(Q.opl.indexOf(i)>=0)g.drawImage(beeldje('pinguin','geen',s),x,y);}
+      return c.toDataURL('image/webp',.85);});
     await teken('tikken',()=>{
       const c=doek(840,250),g=c.getContext('2d');grond(g,840,250,'kussen');
       [['1 tik',KLEUR[3],'x'],['2 tikken',KLEUR[1],'d'],['slepen',KLEUR[2],'s']].forEach(([t,k,w],i)=>{const x=[60,300,540][i],n=w==='s'?2:1,s=w==='s'?120:150;

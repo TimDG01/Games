@@ -172,7 +172,12 @@ de moeilijkheid mee. Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`,
 ```
 node tools/snoetjes-levels.js          # controleren
 node tools/snoetjes-levels.js --maak   # nieuwe borden maken (halve minuut); spelers krijgen dan andere levels
+node tools/snoetjes-levels.js --maak-tweelingen   # hetzelfde voor Tweelingen
 ```
+
+Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. De speler kiest op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 300 stuks), een eigen redenering
+(`volgendeStap2`), een eigen level (`snoetjes-tweelingen-level`) en een eigen bewaard bord (`B.bezig2`). Munten, dieren en hulpjes zijn gedeeld. `P.d` zegt hoeveel dieren er per groep in moeten,
+`P.opl` is de lijst van vakjes waar ze zitten.
 
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
