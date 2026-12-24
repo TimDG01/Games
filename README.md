@@ -159,4 +159,6 @@ node tools/vuurvliegjes-levels.js   # hoe vaak een trage en een vlotte speler wi
 Verdiensten per level zitten rond 25 tot 40 munten: 5 plus 5 per ster, lussen vanaf 3 (`sluit`), de ketting (`ket`, hoogstens 6) en het gouden slot (`slot`, 5 seconden na de winst, hoogstens 6).
 Level, sterren en munten staan al vast als het slot begint. Na verlies krijgt de volgende poging er seconden bij (`B.pech`).
 
+Beestjes keren bij de rand om (`vlieg`): je moet er altijd met je vinger rond kunnen. Is een potje vol, dan vliegt de rest van die soort weg (`wegwezen`).
+
 Een plek is één schildering (`schilder`, licht: `lichtePlek`), een nachtvlinder een regel in `MOTTEN` (de volgorde telt: het album bewaart het nummer, dus voeg achteraan toe, per zes).

@@ -165,7 +165,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=13.95"></script>
+<script src="../../version.js?v=13.96"></script>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),bgcv=$('bg');
@@ -370,18 +370,23 @@ function draaiNaar(d,dt){   // kijkrichting volgt de vliegrichting, vloeiend
 }
 function vlieg(d,dt){
   d.leeft+=dt;if(d.slaapt)return;
+  if(d.gaat){   // zijn potje is vol: hij vliegt weg, het beeld uit
+    const m=Math.min(1,dt*3);d.vx+=(Math.cos(d.a)*170-d.vx)*m;d.vy+=(Math.sin(d.a)*170-d.vy)*m;d.x+=d.vx*dt;d.y+=d.vy*dt;draaiNaar(d,dt);return;
+  }
   const k=d.k,basis=L.snel*[1,1.05,.95,.8,1.5][k]*(leer?.25:1);
   d.a+=(rnd()-.5)*7*dt;let v=basis;
   if(k===1){d.wissel-=dt;if(d.wissel<0){d.snel=!d.snel;d.wissel=d.snel?.3+rnd()*.25:.6+rnd()*.9;if(d.snel)d.a=rnd()*TAU;}v=basis*(d.snel?3:.35);}   // juffers schieten vooruit en hangen dan stil
   // elke soort trekt nu en dan samen rond een punt dat rondzwerft: wachten op het goede moment loont
   const t=klok*.16+k*1.7,cx=FW*(.5+.3*Math.sin(t*1.3+k)),cy=FH*(.5+.3*Math.cos(t+k*2)),trek=leer?1.4:.35+.95*Math.max(0,Math.sin(klok*.8+k*2.1));
+  // bij de rand keert hij om naar het midden, anders blijft hij hangen waar je vinger niet rond kan
+  if(d.x<RAND+12||d.x>FW-RAND-12||d.y<RAND+12||d.y>FH-RAND-12){let q=Math.atan2(FH/2-d.y,FW/2-d.x)-d.a;q=Math.atan2(Math.sin(q),Math.cos(q));d.a+=q*Math.min(1,dt*5);}
   let dx=cx-d.x,dy=cy-d.y;if(leer){dx=FW/2-d.x;dy=FH*.45-d.y;}
   const l=Math.hypot(dx,dy)||1,w=Math.min(1,l/60)*trek;
   let gx=Math.cos(d.a)*v+dx/l*w*basis,gy=Math.sin(d.a)*v+dy/l*w*basis;
   if(k===2){const s=Math.sin(d.leeft*5+d.fase)*basis*.8;gx+=-Math.sin(d.a)*s;gy+=Math.cos(d.a)*s;}   // motjes fladderen
   for(const q of dieren)if(q!==d&&!q.slaapt){const ex=d.x-q.x,ey=d.y-q.y,e=ex*ex+ey*ey;if(e<576&&e>.1){const m=Math.sqrt(e);gx+=ex/m*(24-m)*2.2;gy+=ey/m*(24-m)*2.2;}}
   const m=Math.min(1,dt*(k===1?7:2.6));d.vx+=(gx-d.vx)*m;d.vy+=(gy-d.vy)*m;
-  binnenVeld(d,dt,6);
+  binnenVeld(d,dt,16);
   d.x=kl(d.x+d.vx*dt,2,FW-2);d.y=kl(d.y+d.vy*dt,2,FH-2);draaiNaar(d,dt);
 }
 function stap(echt){
@@ -390,6 +395,7 @@ function stap(echt){
   if(slot>0){slot-=echt;if(slot<=0||!dieren.length){feestje();return;}}
   else if(!leer)tijd-=echt;
   for(const d of dieren)vlieg(d,dt);
+  dieren=dieren.filter(d=>!d.gaat||d.x>-40&&d.x<FW+40&&d.y>-40&&d.y<FH+40);
   for(const w of wespen){
     w.leeft+=dt;w.a+=(rnd()-.5)*5*dt;const v=L.snel*1.15+8,m=Math.min(1,dt*2);
     w.vx+=(Math.cos(w.a)*v-w.vx)*m;w.vy+=(Math.sin(w.a)*v-w.vy)*m;
@@ -505,11 +511,11 @@ function sluit(lus){
     dieren=dieren.filter(d=>v.indexOf(d)<0);tekst(goud+' goud!',mx,ty+14,1,24,'#ffe08a');return;
   }
   const hoog=klok-ketT<3.5?Math.min(ket,6):0;   // in een ketting klinkt elke lus een toon hoger
-  let n=0,iets=false;
+  let n=0,iets=false,over=0;
   for(const d of dieren.slice()){
-    if(!erin(lus,d.x,d.y,9))continue;
+    if(d.gaat||!erin(lus,d.x,d.y,d.k===2?15:11))continue;   // het fladderende motje krijgt wat meer speling
     if(d.slaapt){d.slaapt=false;d.leeft=1;iets=true;vonk(d.x,d.y,KLEUR[d.k],8);continue;}
-    if(!L.potten.some(p=>p.k===d.k&&p.nodig>0))continue;
+    if(!L.potten.some(p=>p.k===d.k&&p.nodig>0)){over++;continue;}
     d.weg=true;n++;
   }
   if(n){
@@ -519,6 +525,7 @@ function sluit(lus){
       vluchten.push({k:d.k,x:d.x,y:d.y,t:-i*.07,pot:telt?L.potten.indexOf(p):-1,vol:telt&&p.nodig===0,s:rnd()<.5?-1:1});tik(i+hoog,i*.07);i++;
     }
     dieren=dieren.filter(d=>!d.weg);
+    for(const p of L.potten)if(p.k!=='q'&&p.nodig<=0)wegwezen(p.k);
   }
   if(koningin&&erin(lus,koningin.x,koningin.y,14)){
     const p=L.potten.find(p=>p.k==='q'),q=koningin;p.nodig--;iets=true;vonk(q.x,q.y,'#ffe08a',30);KLANK.vol();n=Math.max(n,1);
@@ -527,9 +534,10 @@ function sluit(lus){
   }
   for(const b of knoppen)if(b.dicht<=0&&erin(lus,b.x,b.y,10)){
     let wil=L.potten.filter(p=>p.k!=='q'&&p.nodig>0);if(!wil.length)wil=L.potten.filter(p=>p.k!=='q');iets=true;b.open=1;b.dicht=13;KLANK.wek();vonk(b.x,b.y,'#ffc4ec',16);
-    if(wil.length){const k=wil[Math.floor(rnd()*wil.length)].k;for(let i=0;i<5;i++){const a=i/5*TAU,d=nieuwDier(k,b.x+Math.cos(a)*12,b.y+Math.sin(a)*12);d.a=a;d.vx=Math.cos(a)*50;d.vy=Math.sin(a)*50;}}
+    if(wil.length){const k=wil[Math.floor(rnd()*wil.length)].k;for(let i=0;i<5;i++){const a=i/5*TAU,d=nieuwDier(k,b.x+Math.cos(a)*12,b.y+Math.sin(a)*12);d.a=a;d.vx=Math.cos(a)*50;d.vy=Math.sin(a)*50;}
+    if(!nodig(dieren[dieren.length-1].k))wegwezen(dieren[dieren.length-1].k);}
   }
-  if(gast&&erin(lus,gast.x,gast.y,12)){
+  if(gast&&erin(lus,gast.x,gast.y,22)){
     const m=gast.m,nieuw=B.album.indexOf(m)<0;iets=true;vonk(gast.x,gast.y,MOTTEN[m].gloed||MOTTEN[m].a,30);KLANK.gast();
     if(nieuw){
       B.album.push(m);gevangen=m;tekst(MOTTEN[m].naam+'!',gast.x,gast.y,2,22,'#ffe08a');
@@ -547,8 +555,10 @@ function sluit(lus){
     if(ket>B.ketting)B.ketting=ket;if(ket>L.ketting)L.ketting=ket;
   }
   if(leer&&n){leer=false;}
+  if(over&&!n&&!iets)tekst('Die heb je niet nodig',mx,ty+14,1.2,16,'#c9d3f5');
   if(!n&&!iets)KLANK.mis();else if(iets&&!n)KLANK.wek();
 }
+function wegwezen(k){for(const d of dieren)if(d.k===k&&!d.gaat){d.gaat=true;d.slaapt=false;d.a=Math.atan2(d.y-FH/2,d.x-FW/2)+(rnd()-.5)*.8;}}
 function win(n){geld(n);verdiend+=n;}
 
 function gewonnen(){
@@ -860,7 +870,7 @@ function maakFig(){
 }
 function motFig(i){   // zeldzame nachtvlinder, pas getekend als hij komt
   if(F.mot[i])return F.mot[i];
-  return F.mot[i]=[1,.86,.62,.42].map(b=>{const e=dpr*S,c=doek(96*e,110*e),g=c.getContext('2d');g.translate(c.width/2,c.height*.38);g.scale(e*b,e);mot(g,MOTTEN[i],42);return c;});
+  return F.mot[i]=[1,.86,.62,.42].map(b=>{const e=dpr*S,c=doek(96*e,130*e),g=c.getContext('2d');g.translate(c.width/2,c.height/2-(MOTTEN[i].staart>.8?14:0)*e);g.scale(e*b,e);mot(g,MOTTEN[i],42);return c;});
 }
 
 /* ---------- maat ---------- */
@@ -1110,7 +1120,7 @@ const gids=licht?'klassiek/':'';
 SITE_HELP([
   ['De bedoeling'],
   [gids+'lus','Trek een lus','Sleep met je vinger rond de vuurvliegjes. Raakt je draad zichzelf, dan is de lus dicht en vang je alles wat erin zit. Je hoeft je vinger niet op te heffen: trek gerust meteen de volgende.','breed'],
-  [gids+'potjes','Vul de potjes','Bovenaan zie je welke vuurvliegjes je nodig hebt en hoeveel nog. Andere soorten in je lus vliegen gewoon verder.','breed'],
+  [gids+'potjes','Vul de potjes','Bovenaan zie je welke vuurvliegjes je nodig hebt en hoeveel nog. Is een potje vol, dan vliegt de rest van die soort weg. Beestjes die je niet nodig hebt, zijn gedimd: die kun je niet vangen.','breed'],
   [gids+'nacht','Voor de zon opkomt','De maan schuift naar de zon. Is ze er, dan is de nacht voorbij. Hoe sneller je klaar bent, hoe meer sterren en munten. Lukt het niet, dan krijg je bij de volgende poging een paar seconden extra.','breed'],
   [gids+'veel','Veel in één lus','Vanaf 3 vuurvliegjes in één lus krijg je munten en extra seconden: 3 geeft er 1, 4 geeft er 2, 5 geeft er 3, enzovoort. Even wachten tot ze bij elkaar vliegen loont dus.','breed'],
   [gids+'ketting','Ketting','Trek je binnen 3,5 seconden weer een lus met minstens 2 vuurvliegjes, dan groeit je ketting. Vanaf de derde lus na elkaar krijg je er telkens een munt bij, hoogstens 6 per level.','breed'],
