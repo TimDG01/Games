@@ -163,20 +163,6 @@ Beestjes keren bij de rand om (`vlieg`): je moet er altijd met je vinger rond ku
 
 Een plek is één schildering (`schilder`, licht: `lichtePlek`), een nachtvlinder een regel in `MOTTEN` (de volgorde telt: het album bewaart het nummer, dus voeg achteraan toe, per zes).
 
-## IJskar
-
-Een level ontstaat uit zijn nummer en de smaken die de speler heeft (`maakLevel`), dus er is geen laatste level. `NIEUW`, `TOPS`, `SAUZEN` en `GASTEN` zeggen vanaf welk level iets meedoet.
-Een wens (`o`) en een ijsje in de houder hebben dezelfde vorm; `past` vergelijkt ze en `volgende` zegt wat er nog bij moet. Alles wat de speler kan doen staat in `DOE`.
-De volgorde van `SMAKEN` telt (bewaarde aankopen en ijsjes gebruiken het nummer), dus voeg achteraan toe. Verander je levels, geduld of betaling, laat dan een nagebootste speler spelen:
-
-```
-node tools/ijskar-levels.js   # sterren, weggelopen klanten en munten voor een trage, gewone en vlotte speler
-```
-
-De beelden zijn 3D-tekeningen uit `tools/ijskar/`: een dier is een regel in `dieren.h`, een smaak in `ijs.h`, een kar of versiering in `kar.h`, een plek in `plekken.h`.
-`tools/ijskar/maak.sh` tekent alles opnieuw (een minuut of tien) en legt de vellen en `beelden.js` in `games/ijskar/beeld/`. De losse beelden blijven in `/tmp`; na een nieuwe container moet dus eerst alles opnieuw.
-Klassiek gebruikt dezelfde beelden, vooraf op maat gezet, zonder deining en vonken, en tekent alleen als er iets verandert.
-
 ## Snoetjes
 
 Eén dier per kleur, rij en kolom, en dieren raken elkaar niet. De 500 borden staan als tekst in `LEVELS` (kleur per vakje, dan de kolom van het dier per rij); daarna komen
