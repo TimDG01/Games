@@ -185,6 +185,7 @@ bewaard (`B.oud`, `B.oud2`), zodat het bord van het verste level (`B.bezig`, `B.
 
 "Terug" (`stapTerug`) werkt met `noteer`: elke stap onthoudt per vakje hoe het voordien was. Zet je ergens nieuw kruisjes of dieren, noteer de stap dan ook. "Opnieuw" is zelf ook een stap.
 `B.auto` zet kruisjes vanzelf (`vulAan`), standaard uit: de speler vult ze normaal zelf in.
+Na elke 100 nieuwe levels ligt er een groot cadeau klaar (`GROOT`, `toonPakje`); `B.mijl` telt per versie hoeveel je er al kreeg.
 
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.

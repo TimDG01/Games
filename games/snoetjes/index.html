@@ -64,6 +64,9 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 #stap button:not([disabled]):active svg{transform:scale(.92)}
 #stap button:focus-visible{outline:3px solid var(--fg);outline-offset:2px;border-radius:12px}
 .dwars #stap{justify-content:space-around}
+#pakpic{cursor:pointer}
+#pakpic.dicht{animation:schud 1.6s ease-in-out infinite}
+@keyframes schud{0%,55%,100%{transform:none}62%,78%{transform:rotate(-2.5deg)}70%,86%{transform:rotate(2.5deg)}}
 .knopje{display:flex;align-items:center;justify-content:center}
 .knopje i{flex:none;position:relative;width:46px;height:26px;margin-left:12px;border-radius:13px;background:#1c2447}
 .knopje i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#98a0bd}
@@ -112,7 +115,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .twee button,.panel > button.zacht{flex:1;font-family:var(--display);font-size:15px;color:var(--fg);background:#33407a;border:0;border-radius:4px;padding:12px 8px;cursor:pointer;box-shadow:0 4px 0 #1c2650}
 .twee button:active{transform:translateY(3px);box-shadow:0 1px 0 #1c2650}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-#pic,#klaarpic,#vrijpic{display:block;width:100%;height:auto;border-radius:6px}
+#pic,#klaarpic,#vrijpic,#pakpic{display:block;width:100%;height:auto;border-radius:6px}
 .doel{font-size:15px;line-height:1.3;color:#ffe2ac}
 .doel:empty{display:none}
 .doel i{display:block;height:8px;border-radius:4px;background:#33407a;margin-top:6px;overflow:hidden}.doel i b{display:block;height:100%;border-radius:4px;background:var(--accent)}
@@ -154,15 +157,16 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 @media (min-width:560px){.nummers{grid-template-columns:repeat(10,minmax(0,1fr))}.blad > *{max-width:860px}.rooster{grid-template-columns:repeat(6,minmax(0,1fr))}.rooster.groot{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:440px){#hulp button{width:64px;height:64px;margin:0 6px}#stap button{width:60px}#stap span{padding:2px 5px}}
 @media (max-width:345px){#hulp button{width:54px;height:54px;margin:0 4px}#stap button{width:56px;font-size:12px}#stap span{padding:2px 4px}.keuze b{font-size:14px}.keuze small{font-size:13px}#tip{padding:9px 10px}#tip p{font-size:15px;line-height:1.25;margin-right:8px}#tip button{padding:11px 10px;font-size:15px}.pil{font-size:12px}#top{grid-column-gap:5px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
-@media (max-height:640px){.panel{padding:14px 18px 12px;gap:8px}.panel h1{font-size:24px}#pic,#klaarpic,#vrijpic{width:70%;margin:0 auto}.panel p{font-size:15px}}
+@media (max-height:640px){.panel{padding:14px 18px 12px;gap:8px}.panel h1{font-size:24px}#pic,#klaarpic,#vrijpic{width:70%;margin:0 auto}#pakpic{width:86%;margin:0 auto}.panel p{font-size:15px}}
 @media (orientation:landscape) and (max-height:480px) and (min-width:560px){
   .panel{max-width:470px;padding:12px 20px 10px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.3}
   .panel > button{padding:9px 14px;font-size:18px}.twee button,.panel > button.zacht{padding:9px 8px}#pic{display:none}#klaarpic,#vrijpic{width:42%}
-  #klaar .snd,#op .snd{display:none}   /* het luidsprekertje staat ook in de balk */
+  #pakpic{width:58%;margin:0 auto}
+  #klaar .snd,#op .snd,#pak .snd{display:none}   /* het luidsprekertje staat ook in de balk */
   .blad{padding-left:calc(env(safe-area-inset-left,0px) + 14px);padding-right:calc(env(safe-area-inset-right,0px) + 14px)}
 }
 @media (orientation:landscape) and (max-height:380px) and (min-width:560px){.panel{padding:8px 16px;gap:6px}.panel h1{font-size:19px}#klaarpic,#vrijpic{width:34%}}
-@media (prefers-reduced-motion:reduce){.hop .munt{animation:none}}
+@media (prefers-reduced-motion:reduce){.hop .munt,#pakpic.dicht{animation:none}}
 </style>
 </head><body>
 
@@ -226,6 +230,15 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     </div>
   </div>
 
+  <div class="overlay" id="pak" hidden>
+    <div class="panel">
+      <h1 id="pakkop"></h1>
+      <canvas id="pakpic" width="560" height="300" aria-hidden="true"></canvas>
+      <p id="paktekst"></p>
+      <button id="pakknop"></button>
+    </div>
+  </div>
+
   <div class="overlay" id="vrij" hidden>
     <div class="panel">
       <canvas id="vrijpic" width="560" height="236" aria-hidden="true"></canvas>
@@ -259,7 +272,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=14.6"></script>
+<script src="../../version.js?v=14.7"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
@@ -779,8 +792,8 @@ const LEVELS2=/*LEVELS2*/'111111111122244414174444444177888844777338844633333444
 
 /* ---------- bewaren ---------- */
 const OPSLAG='snoetjes-spel';
-// kocht: gekochte dingen; hulp: voorraad van de hulpjes; bezig: het bord waar je mee bezig bent (bezig2: bij Tweelingen; oud, oud2: een oud level dat je opnieuw speelt; auto: kruisjes vanzelf zetten)
-let B={munten:0,dier:'pinguin',hoed:'geen',bord:'kussen',kocht:[],hulp:{loep:2,lamp:3,gom:3},bezig:null,bezig2:null,oud:null,oud2:null,tweeling:false,auto:false};
+// kocht: gekochte dingen; hulp: voorraad van de hulpjes; bezig: het bord waar je mee bezig bent (bezig2: bij Tweelingen; oud, oud2: een oud level dat je opnieuw speelt; auto: kruisjes vanzelf zetten; mijl: hoeveel grote cadeaus je al kreeg, bij Snoetjes en Tweelingen)
+let B={munten:0,dier:'pinguin',hoed:'geen',bord:'kussen',kocht:[],hulp:{loep:2,lamp:3,gom:3},bezig:null,bezig2:null,oud:null,oud2:null,tweeling:false,auto:false,mijl:[0,0]};
 try{B=Object.assign(B,JSON.parse(localStorage.getItem(OPSLAG))||{})}catch(e){}
 if(!Array.isArray(B.kocht))B.kocht=[];if(!B.hulp||typeof B.hulp!=='object')B.hulp={};B.munten=+B.munten||0;
 if(B.dier!=='mix'&&!DIEREN.some(d=>d.id===B.dier))B.dier='pinguin';if(!HOEDEN.some(d=>d.id===B.hoed))B.hoed='geen';if(!STIJL[B.bord])B.bord='kussen';
@@ -792,6 +805,7 @@ const verst=()=>tweeling?hoogste2:hoogste,bezigBord=()=>tweeling?B.bezig2:B.bezi
 const VRIJ=50,tweeOpen=()=>hoogste>VRIJ||hoogste2>1||!!B.bezig2;
 let netVrij=false,herhaal=false;   // herhaal: een oud level opnieuw, voor 1 munt en zonder je voortgang te veranderen
 if(!tweeOpen())tweeling=false;
+if(!Array.isArray(B.mijl)||B.mijl.length!==2||!B.mijl.every(x=>x>=0))B.mijl=[0,0];
 function bewaar(){
   stapKnoppen();
   B.tweeling=tweeling;B[(herhaal?'oud':'bezig')+(tweeling?'2':'')]=P&&(state==='play'||state==='pauze'||state==='uitleg'||state==='op')?{l:P.l,kruis:kruisjes.join(''),dier:dier.join(''),hart:harten}:null;
@@ -938,14 +952,18 @@ function zetDier(i,gratis){
   if(n>=P.n*P.d){gewonnen();return;}
   bewaar();
 }
-let loon=0,cadeau='';
+// na elke 100 levels een groot cadeau. Wie er al voorbij was, krijgt het na het volgende nieuwe level.
+const GROOT={hulp:2,munten:100};
+let loon=0,cadeau='',groot=0;   // groot: 100, 200, ... als er een pakje klaarligt
 function gewonnen(){
   state='feest';feest=licht?.5:1.7;KLANK.win();
   loon=herhaal?1:P.n*P.d+harten*2+(pittig?10:0);geld(loon);cadeau='';
   const dicht2=!tweeOpen();
   if(!herhaal){if(tweeling)hoogste2=P.l+1;else hoogste=P.l+1;}
   netVrij=dicht2&&tweeOpen();
-  if(P.l%10===0&&!herhaal){const h=HULP[(P.l/10-1)%3];B.hulp[h.id]=aantal(h.id)+1;cadeau=h.naam;hulpKnoppen();}
+  const soort=tweeling?1:0;groot=0;
+  if(!herhaal&&Math.floor(P.l/100)>B.mijl[soort]){groot=++B.mijl[soort]*100;HULP.forEach(h=>{B.hulp[h.id]=aantal(h.id)+GROOT.hulp;});geld(GROOT.munten);hulpKnoppen();}
+  if(P.l%10===0&&!herhaal&&P.l%100){const h=HULP[(P.l/10-1)%3];B.hulp[h.id]=aantal(h.id)+1;cadeau=h.naam;hulpKnoppen();}
   bewaar();zeg('Iedereen zit goed!');
   if(!licht)for(let i=0;i<P.n*P.n;i++)if(dier[i])anim[i]={s:'dans',t:-.09*Math.floor(i/P.n)};
   strooi();wek();
@@ -957,11 +975,22 @@ function volgendDoel(){
 }
 function toonKlaar(){
   state='klaar';$('klaarkop').textContent=(tweeling?'Tweelingen ':'Level ')+P.l+' klaar!';
-  $('loon').innerHTML='<span class="munt"></span><b>'+loon+(loon===1?' munt':' munten')+'</b> verdiend'+(harten===maxHart?', zonder één fout!':'.')+(cadeau?'<br>Cadeautje: 1 keer <b>'+cadeau+'</b>.':'');
+  $('loon').innerHTML='<span class="munt"></span><b>'+loon+(loon===1?' munt':' munten')+'</b> verdiend'+(harten===maxHart?', zonder één fout!':'.')+(cadeau?'<br>Cadeautje: 1 keer <b>'+cadeau+'</b>.':'')+(!herhaal&&P.l%100>=90?'<br>Nog <b>'+(100-P.l%100)+(P.l%100===99?' level':' levels')+'</b> tot je grote cadeau.':'');
   $('verste').hidden=!(herhaal&&P.l+1<verst());$('verste').textContent='Naar level '+verst();
   document.querySelector('#klaar .doel').innerHTML=volgendDoel();groepsfoto($('klaarpic'));$('klaar').hidden=false;
   if(netVrij){netVrij=false;$('vrijlevel').textContent=VRIJ;groepsfoto($('vrijpic'));$('klaar').hidden=true;$('vrij').hidden=false;}   // blijft staan tot de speler kiest
+  if(groot)toonPakje(false);
 }
+// het pakje: eerst dicht, na een tik open. De inhoud heb je al gekregen, dus er gaat niets verloren als je nu weggaat.
+function toonPakje(open){
+  $('pakkop').textContent=open?'Voor jou!':groot+' levels!';$('pakpic').className=open?'':'dicht';pakje($('pakpic').getContext('2d'),open);
+  $('paktekst').innerHTML=open?'<b>'+GROOT.hulp+' keer elk hulpje</b> en <b>'+GROOT.munten+' munten</b>. Ze zijn al van jou.':'Je hebt '+groot+' levels '+(tweeling?'van Tweelingen ':'')+'gehaald. Dat verdient een groot cadeau.';
+  $('pakknop').textContent=open?'Dankjewel!':'Uitpakken';$('klaar').hidden=true;$('pak').hidden=false;
+}
+$('pakknop').onclick=$('pakpic').onclick=e=>{
+  if($('pakpic').className){KLANK.win();toonPakje(true);strooi();wek();}
+  else if(e.currentTarget===$('pakknop')){tik(4);groot=0;$('pak').hidden=true;$('klaar').hidden=false;}
+};
 function opgebruikt(){
   state='op';KLANK.op();bewaar();
   const g=$('oppic').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,160);g.save();g.translate(150,80);snoet(g,B.dier==='mix'?mix[0]:B.dier,B.hoed,156,true);g.restore();
@@ -1285,6 +1314,30 @@ document.querySelectorAll('.blad').forEach(b=>{
   b.addEventListener('wheel',e=>{rol.scrollTop+=e.deltaY;},{passive:true});
 });
 
+// het grote cadeau, 560 bij 300
+function pakje(g,open){
+  const kl=(a,b,x,y,u,v)=>{if(licht)return a;const q=g.createLinearGradient(x,y,u,v);q.addColorStop(0,a);q.addColorStop(1,b);return q;};
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,560,300);grond(g,560,300,B.bord);
+  if(!licht){g.save();g.globalAlpha=open?.9:.6;gloed(g,280,open?150:170,250,'#ffe08a',.9);g.restore();}
+  if(open){const r=zaad(groot+7);for(let i=0;i<46;i++){g.save();g.translate(r()*560,r()*200);g.rotate(r()*6);g.fillStyle=KLEUR[Math.floor(r()*10)];g.fillRect(-6,-4,12,7);g.restore();}}
+  g.save();g.translate(280,open?196:178);if(!licht){g.shadowColor='rgba(24,10,4,.45)';g.shadowBlur=22;g.shadowOffsetY=10;}
+  const b=open?176:168,h=open?92:104;g.fillStyle=kl('#e8406a','#a81e48',0,0,0,h);g.beginPath();g.roundRect(-b/2,0,b,h,10);g.fill();g.restore();
+  g.save();g.translate(280,open?196:178);g.fillStyle=kl('#ffd76a','#e09a1e',0,0,0,h);g.fillRect(-15,0,30,h);
+  if(open){g.fillStyle=licht?'#5e1230':'#4a0c26';g.beginPath();g.ellipse(0,2,b/2-5,11,0,0,7);g.fill();}
+  else{
+    g.fillStyle=kl('#ff5f86','#c42a56',0,-34,0,0);g.beginPath();g.roundRect(-b/2-11,-32,b+22,38,8);g.fill();g.fillStyle=kl('#ffe38c','#e8a52a',0,-34,0,0);g.fillRect(-17,-32,34,38);
+    for(const s of[-1,1]){g.fillStyle=kl('#ffe38c','#dc951c',0,-88,0,-30);g.beginPath();g.moveTo(0,-34);g.bezierCurveTo(s*24,-96,s*88,-92,s*70,-54);g.bezierCurveTo(s*60,-36,s*24,-34,0,-34);g.fill();g.fillStyle=licht?'#b5700f':'#a8640f';g.beginPath();g.moveTo(s*10,-42);g.bezierCurveTo(s*26,-70,s*62,-74,s*55,-56);g.bezierCurveTo(s*48,-45,s*28,-42,s*10,-42);g.fill();}
+    g.fillStyle=kl('#fff0b4','#e8a52a',0,-50,0,-22);g.beginPath();g.roundRect(-14,-50,28,24,8);g.fill();
+  }
+  g.restore();
+  if(open){
+    HULP.forEach((q,i)=>{const x=[92,214,346][i],y=[118,82,82][i];g.save();g.translate(x,y);g.scale(.98,.98);HULPBEELD[q.id](g);g.restore();});
+    const x=468,y=118;g.fillStyle=kl('#ffe38c','#e09a1e',x-30,y-34,x+30,y+34);g.beginPath();g.arc(x,y,38,0,7);g.fill();g.lineWidth=5;g.strokeStyle='#b87414';g.stroke();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.65)';g.beginPath();g.arc(x,y,28,3.5,4.9);g.stroke();
+    g.font='600 25px Outfit, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    [[92,182,GROOT.hulp+' x'],[214,146,GROOT.hulp+' x'],[346,146,GROOT.hulp+' x'],[468,182,GROOT.munten+'']].forEach(([a,c,s])=>{const w=s.length>2?66:58;g.fillStyle='#1d264a';g.beginPath();g.roundRect(a-w/2,c-17,w,34,17);g.fill();g.fillStyle='#fff';g.fillText(s,a,c+1);});
+  }
+}
+
 /* ---------- een level kiezen ---------- */
 const PERBLAD=50;let kiesT=false,kiesB=0;
 function vulLevels(){
@@ -1354,7 +1407,7 @@ SITE_HELP([
   ['Munten'],
   [gids+'pittig','Pittig level','Vanaf level 20 is elk tiende level een stuk moeilijker. Je verdient er 10 munten extra mee.'],
   [gids+'levels','Oude levels','Tik bovenaan op het <b>level</b> om een level te kiezen dat je al gespeeld hebt. Je verdient er 1 munt mee. Je verste level en het bord waar je mee bezig was, blijven bewaard.','breed'],
-  ['','Munten verdienen','Je krijgt een munt per dier en 2 per hartje dat je overhoudt. Na elk tiende level krijg je ook een hulpje cadeau.'],
+  ['','Munten verdienen','Je krijgt een munt per dier en 2 per hartje dat je overhoudt. Na elk tiende level krijg je ook een hulpje cadeau, en na elke 100 levels een groot cadeau met munten en van elk hulpje een paar.'],
   [gids+'winkel','Winkel','Koop nieuwe dieren, kroontjes en hoedjes om op hun kop te zetten, andere borden en extra hulpjes. Heb je een dier gekocht, dan kun je ook al je eigen dieren door elkaar laten spelen.','breed'],
 ]);
 </script>
