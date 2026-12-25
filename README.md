@@ -101,6 +101,12 @@ Wat uitgelegd is, staat per spel in `localStorage` als `uitleg-<naam>`. Beestenb
 Flower Power is het eerste Bloemperk (versie 10.0, commit `be5bcc1`): verdeel het hele veld in rechthoeken met elk één getal. Bloemperk kreeg daarna andere regels.
 De twee hebben elk hun eigen opslag (`flowerpower-` en `bloemperk-`). De mooie lay-out is spijkerstof met vilten lappen (`maakDoek`, `lapVan`, `vilt`, `knoop`), de klassieke is de vlakke tuin van toen (`bak`, `bed`, `flower`, `sign`). In klassiek staat alles wat stilstaat op een eigen laag (`stilleLaag`), zodat slepen ook op een oude gsm vlot gaat.
 
+## Games ordenen
+
+Na een tik op "Ordenen" op de landingspagina versleep je de tegels, tot je op "Klaar" tikt. Elke filterknop (Alles, Puzzel, ...) heeft een eigen volgorde in
+`localStorage` (`games-volgorde`, met de mapnamen); een soort zonder eigen volgorde volgt die van Alles. Een game die er nog niet in staat, komt vooraan.
+De volgorde gaat mee in het reservebestand; een bestand zonder volgorde laat de huidige staan. Hernoem je de map van een game, dan verliest die haar plaats.
+
 ## Reservebestand
 
 De knop "Mijn spullen" op de landingspagina bewaart alles wat in `localStorage` staat in één versleuteld bestand

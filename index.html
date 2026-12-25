@@ -66,12 +66,35 @@ h1 span{color:var(--accent)}
   .body{padding:10px 12px 12px;gap:3px}
 }
 
+/* games ordenen: een balk die blijft staan, en op elke tegel een greep om aan te slepen */
+#orden{position:-webkit-sticky;position:sticky;top:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;align-items:center;gap:8px;
+  margin-bottom:16px;padding:9px 10px 9px 13px;background:var(--panel);border:2px solid var(--accent-deep);border-radius:6px;box-shadow:0 6px 16px rgba(6,9,20,.6)}
+#orden[hidden]{display:none}
+#orden p{flex:1 1 auto;min-width:0;margin:0;font-size:13px;line-height:1.3;color:var(--muted)}
+#orden b{display:block;font-weight:600;font-size:15px;color:var(--fg)}
+#orden button{flex:none;font-family:var(--body);font-weight:600;font-size:14px;padding:10px 12px;border-radius:99px;border:2px solid #46507e;color:var(--fg);background:transparent;cursor:pointer}
+#orden button.hoofd{color:var(--bg-deep);background:var(--accent);border-color:var(--accent)}
+#orden button[hidden]{display:none}
+#orden button:focus-visible,.greep:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.grid li{position:relative}
+.greep{display:none;position:absolute;top:0;right:0;width:52px;height:52px;padding:0;border:0;background:none;color:var(--fg);cursor:grab;touch-action:none}
+.greep svg{display:block;width:36px;height:36px;margin:7px 7px 9px 9px;padding:7px;border-radius:50%;background:rgba(11,15,29,.82)}
+.ordenen{overflow-anchor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ordenen .greep{display:block}
+.ordenen .card,.ordenen .card:hover,.ordenen .card:active{cursor:grab;border-color:#46507e;transform:none;box-shadow:4px 4px 0 var(--bg-deep)}
+.ordenen .sleept{z-index:3}
+.ordenen .sleept .card,.ordenen .sleept .card:hover,.ordenen .sleept .card:active{cursor:grabbing;border-color:var(--accent);transform:scale(1.04);box-shadow:0 12px 24px rgba(6,9,20,.75)}
+.ordenen .sleept .greep{cursor:grabbing;color:var(--accent)}
+#orden-stem{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* reservebestand: bewaren en terugzetten */
 .top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
 .knoppen{display:flex;flex-wrap:wrap;gap:8px}
 .knoppen button{flex:none;display:flex;align-items:center;font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);
   background:var(--panel);border:2px solid #2f3860;border-radius:99px;padding:9px 14px;cursor:pointer}
 .knoppen svg{margin-right:7px;width:18px;height:18px;color:var(--accent)}
+.knoppen button[hidden]{display:none}
+@media (max-width:429px){.knoppen{gap:6px}.knoppen button{font-size:13px;padding:9px 8px}.knoppen svg{margin-right:5px;width:17px;height:17px}}
 .knoppen button:focus-visible,#records a:focus-visible,dialog button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #herinner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 #herinner[hidden],#herinner button[hidden]{display:none}
@@ -137,6 +160,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
       <div class="knoppen">
         <button type="button" id="records-knop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3.5 1.5 5 3.800 5M17 6h3.5c0 3.5-1.5 5-3.800 5M12 15v5M8 20h8"/></svg>Mijn records</button>
         <button type="button" id="spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></svg>Mijn spullen</button>
+        <button type="button" id="orden-knop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>Ordenen</button>
       </div>
     </div>
     <p class="intro">Kleine spelletjes voor tussendoor. Werken op je telefoon en op de computer, zonder installatie.</p>
@@ -147,6 +171,12 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
   <p id="modus-uitleg" hidden>Je records, levels en munten blijven dezelfde.</p>
 
   <div class="filters" id="filters" role="group" aria-label="Soort game"></div>
+  <div id="orden" hidden>
+    <p><b></b>Sleep aan de stipjes, of hou een spel even vast.</p>
+    <button type="button" id="orden-standaard"></button>
+    <button type="button" class="hoofd" id="orden-klaar">Klaar</button>
+  </div>
+  <div id="orden-stem" role="status"></div>
   <ul class="grid" id="games"></ul>
 </main>
 <dialog id="records" aria-labelledby="records-titel">
@@ -177,7 +207,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=14.7"></script>
+<script src="version.js?v=14.8"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -803,7 +833,22 @@ if (klassiek) for (const g of GAMES) {
   });
 })();
 
-const list = document.getElementById('games');
+/*
+  Eigen volgorde, per filterknop: { '': [...], 'Puzzel': [...] } met de mapnamen van de games ('' is Alles).
+  Een soort zonder eigen volgorde volgt die van Alles. Een nieuwe game heeft nog geen plaats en staat dus vooraan.
+*/
+let eigenVolgorde = {};
+try {
+  const v = JSON.parse(localStorage.getItem('games-volgorde')) || {};
+  for (const t in v) if (Array.isArray(v[t])) eigenVolgorde[t] = v[t];
+} catch(e) {}
+const naamVan = g => g.href.split('/')[1];
+function volgorde(tag) {
+  const alle = GAMES.filter(g => !tag || g.tag === tag).map(naamVan), eigen = eigenVolgorde[tag] || eigenVolgorde[''] || [];
+  return [...alle.filter(n => !eigen.includes(n)), ...new Set(eigen.filter(n => alle.includes(n)))];
+}
+
+const list = document.getElementById('games'), tegels = {};
 for (const g of GAMES) {
   const best = g.bestKey ? readBest(g.bestKey) : 0;
   const li = document.createElement('li');
@@ -815,7 +860,11 @@ for (const g of GAMES) {
         <h2></h2>
         <span class="tag"></span>
       </div>
-    </a>`;
+    </a>
+    <button type="button" class="greep"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.5" cy="5" r="2.1"/><circle cx="15.5" cy="5" r="2.1"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="15.5" cy="12" r="2.1"/><circle cx="8.5" cy="19" r="2.1"/><circle cx="15.5" cy="19" r="2.1"/></svg></button>`;
+  li.querySelector('.greep').setAttribute('aria-label', g.title + ' verplaatsen');
+  li.dataset.naam = naamVan(g);
+  tegels[naamVan(g)] = li;
   li.querySelector('a').title = g.description;
   li.querySelector('h2').textContent = g.title;
   const tag = li.querySelector('.tag');
@@ -833,9 +882,12 @@ const count = {};
 for (const g of GAMES) if (g.tag) count[g.tag] = (count[g.tag] || 0) + 1;
 const tags = Object.keys(count).sort((a, b) => count[b] - count[a]);
 const filters = document.getElementById('filters');
+let soort = '';
 function show(tag) {
   if (tag && !count[tag]) tag = '';
+  soort = tag;
   for (const li of list.children) li.hidden = !!tag && li.dataset.tag !== tag;
+  for (const n of volgorde(tag)) list.appendChild(tegels[n]);
   for (const b of filters.children) b.setAttribute('aria-pressed', b.dataset.tag === tag);
   try { localStorage.setItem('games-filter', tag) } catch(e) {}
 }
@@ -847,6 +899,149 @@ for (const t of ['', ...tags]) {
 }
 let saved = ''; try { saved = localStorage.getItem('games-filter') || '' } catch(e) {}
 show(saved);
+
+// Games ordenen. Pas na een tik op "Ordenen" kun je slepen; een tik op een tegel opent dan niets, tot je op "Klaar" tikt.
+(function(){
+  const knop = document.getElementById('orden-knop'), balk = document.getElementById('orden'), stem = document.getElementById('orden-stem');
+  const standaard = document.getElementById('orden-standaard');
+  const zichtbaar = () => [...list.children].filter(li => !li.hidden);
+  const rustig = klassiek || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let aan = false, sleep = null, wacht = null, weg = {};   // weg: de volgorde van voor "Standaard", zodat je je kunt bedenken
+
+  function bewaar(){ try { localStorage.setItem('games-volgorde', JSON.stringify(eigenVolgorde)) } catch(e) {} }
+  function toonBalk(){
+    balk.querySelector('b').textContent = (soort || 'Alles') + ' ordenen';
+    standaard.hidden = !eigenVolgorde[soort] && !weg[soort];
+    standaard.textContent = eigenVolgorde[soort] ? 'Standaard' : 'Toch niet';
+  }
+  function zet(modus){
+    laatLos(); aan = modus;
+    list.classList.toggle('ordenen', aan);
+    balk.hidden = !aan; knop.hidden = aan; weg = {};
+    // zonder link toont een iPhone geen voorbeeld van de pagina als je een tegel vasthoudt
+    for (const a of list.querySelectorAll('.card')) {
+      if (aan) { a.dataset.href = a.getAttribute('href'); a.removeAttribute('href'); }
+      else if (a.dataset.href) a.setAttribute('href', a.dataset.href);
+    }
+    toonBalk();
+  }
+
+  // verandert de volgorde en laat elke tegel van zijn oude naar zijn nieuwe plek glijden
+  function glij(doe, behalve){
+    const wie = rustig || !list.animate ? [] : zichtbaar().filter(li => li !== behalve), van = wie.map(li => li.getBoundingClientRect());
+    doe();
+    wie.forEach((li, i) => { if (li.glijdt) li.glijdt.cancel(); });
+    const naar = wie.map(li => li.getBoundingClientRect());
+    wie.forEach((li, i) => {
+      const x = van[i].left - naar[i].left, y = van[i].top - naar[i].top;
+      if (x || y) li.glijdt = li.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    });
+  }
+  // De tegel zelf blijft staan en de andere schuiven eromheen: haal je hem uit de pagina, dan raakt een telefoon de vinger kwijt.
+  function verplaats(li, naar){
+    const rij = zichtbaar(), van = rij.indexOf(li);
+    if (naar === van || naar < 0 || naar >= rij.length) return false;
+    glij(() => {
+      if (naar > van) for (const t of rij.slice(van + 1, naar + 1)) list.insertBefore(t, li);
+      else for (const t of rij.slice(naar, van).reverse()) list.insertBefore(t, li.nextSibling);
+    }, sleep && li);
+    return true;
+  }
+  function onthoud(li){
+    const rij = zichtbaar();
+    eigenVolgorde[soort] = rij.map(t => t.dataset.naam); delete weg[soort];
+    bewaar(); toonBalk();
+    stem.textContent = li.querySelector('h2').textContent + ', plaats ' + (rij.indexOf(li) + 1) + ' van ' + rij.length;
+  }
+
+  function begin(li, e){
+    if (li.glijdt) li.glijdt.cancel();
+    sleep = { li, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY + pageYOffset, links: li.offsetLeft, boven: li.offsetTop, verzet: false, beeld: 0 };
+    li.classList.add('sleept');
+    sleep.beeld = requestAnimationFrame(beeld);
+  }
+  // elk beeld opnieuw, want aan de rand van het scherm schuift de pagina mee terwijl je vinger stilstaat
+  function beeld(){
+    const s = sleep;
+    s.beeld = requestAnimationFrame(beeld);
+    const hoog = balk.getBoundingClientRect().bottom + 50, laag = innerHeight - 80, lijst = list.getBoundingClientRect();
+    if (s.y < hoog && lijst.top < hoog - 40) scrollBy(0, -Math.min(16, Math.ceil((hoog - s.y) / 5)));
+    else if (s.y > laag && lijst.bottom > innerHeight - 20) scrollBy(0, Math.min(16, Math.ceil((s.y - laag) / 5)));
+    volg(s);
+  }
+  function volg(s){
+    const li = s.li;
+    // offsetLeft en offsetTop tellen de verschuiving niet mee: dat is dus de plek in het raster
+    const tussen = (v, a, b) => Math.max(a, Math.min(b, v));
+    const x = tussen(s.links + s.x - s.x0, list.offsetLeft - 10, list.offsetLeft + list.offsetWidth - li.offsetWidth + 10);
+    const y = tussen(s.boven + s.y + pageYOffset - s.y0, list.offsetTop - 20, list.offsetTop + list.offsetHeight - li.offsetHeight + 20);
+    const mx = x + li.offsetWidth / 2, my = y + li.offsetHeight / 2, rij = zichtbaar(), eind = rij[rij.length - 1];
+    let naar = rij.findIndex(t => mx >= t.offsetLeft && mx <= t.offsetLeft + t.offsetWidth && my >= t.offsetTop && my <= t.offsetTop + t.offsetHeight);
+    if (naar < 0 && my > eind.offsetTop && mx > eind.offsetLeft + eind.offsetWidth) naar = rij.length - 1;   // de lege plek achteraan
+    if (naar >= 0 && verplaats(li, naar)) s.verzet = true;
+    li.style.transform = `translate(${x - li.offsetLeft}px,${y - li.offsetTop}px)`;
+  }
+  function laatLos(){
+    clearTimeout(wacht && wacht.klok); wacht = null;
+    if (!sleep) return;
+    const s = sleep, li = s.li;
+    cancelAnimationFrame(s.beeld);
+    sleep = null;
+    const van = li.getBoundingClientRect();
+    li.style.transform = ''; li.classList.remove('sleept');
+    const naar = li.getBoundingClientRect();
+    if (!rustig && li.animate) li.glijdt = li.animate([{ transform: `translate(${van.left - naar.left}px,${van.top - naar.top}px)`, zIndex: 3 }, { transform: 'none', zIndex: 3 }], { duration: 160, easing: 'ease-out' });
+    if (s.verzet) onthoud(li);
+  }
+
+  list.addEventListener('pointerdown', e => {
+    const li = e.target.closest('li');
+    if (!aan || !li || sleep || wacht || e.button) return;
+    // aan de greep sleep je meteen; elders op de tegel eerst even vasthouden, zodat je gewoon kunt scrollen
+    if (e.target.closest('.greep')) begin(li, e);
+    else wacht = { li, id: e.pointerId, x: e.clientX, y: e.clientY, muis: e.pointerType === 'mouse',
+      klok: e.pointerType === 'mouse' ? 0 : setTimeout(() => { wacht = null; begin(li, e); }, 280) };
+  });
+  addEventListener('pointermove', e => {
+    if (sleep && e.pointerId === sleep.id) { sleep.x = e.clientX; sleep.y = e.clientY; }
+    else if (wacht && e.pointerId === wacht.id && Math.hypot(e.clientX - wacht.x, e.clientY - wacht.y) > 7) {
+      const w = wacht; clearTimeout(w.klok); wacht = null;
+      if (w.muis) begin(w.li, e);
+    }
+  });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
+    const nu = sleep || wacht;
+    if (!nu || e.pointerId !== nu.id) return;
+    if (sleep && ev === 'pointerup') { sleep.x = e.clientX; sleep.y = e.clientY; volg(sleep); }   // een korte veeg kan voorbij zijn voor er een beeld getekend is
+    laatLos();
+  });
+  addEventListener('blur', laatLos);
+  addEventListener('resize', laatLos);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) laatLos(); });
+  // tijdens het slepen mag de pagina niet zelf meescrollen
+  list.addEventListener('touchmove', e => { if (sleep && e.cancelable) e.preventDefault(); }, { passive: false });
+  for (const ev of ['contextmenu', 'dragstart']) list.addEventListener(ev, e => { if (aan) e.preventDefault(); });
+
+  // met het toetsenbord: de pijltjes op een greep
+  list.addEventListener('keydown', e => {
+    const li = aan && !sleep && e.target.closest('.greep') && e.target.closest('li');
+    if (!li) return;
+    const rij = zichtbaar(), kolommen = rij.filter(t => t.offsetTop === rij[0].offsetTop).length;
+    const stap = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -kolommen, ArrowDown: kolommen }[e.key];
+    if (!stap) return;
+    e.preventDefault();
+    if (verplaats(li, rij.indexOf(li) + stap)) { onthoud(li); li.scrollIntoView({ block: 'center' }); }
+  });
+
+  knop.addEventListener('click', () => { zet(true); if (!getikt) document.getElementById('orden-klaar').focus(); });
+  document.getElementById('orden-klaar').addEventListener('click', () => { zet(false); if (!getikt) knop.focus(); });
+  standaard.addEventListener('click', () => {
+    if (eigenVolgorde[soort]) { weg[soort] = eigenVolgorde[soort]; delete eigenVolgorde[soort]; }
+    else { eigenVolgorde[soort] = weg[soort]; delete weg[soort]; }
+    bewaar(); glij(() => show(soort)); toonBalk();
+  });
+  filters.addEventListener('click', () => { if (aan) { laatLos(); toonBalk(); } });
+})();
 
 // Een venster zet de focus op het eerste wat je kunt aantikken, en een iPhone tekent daar een witte rand omheen.
 // Daarom gaat de focus naar de titel, en na het sluiten met een tik niet terug naar de knop. Met het toetsenbord wel.
@@ -931,8 +1126,10 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
     return d;
   }
   function schrijf(d){
+    const orde = localStorage.getItem('games-volgorde');
     for (const k of Object.keys(lees())) localStorage.removeItem(k);
     for (const k in d) localStorage.setItem(k, d[k]);
+    if (orde && !('games-volgorde' in d)) localStorage.setItem('games-volgorde', orde);   // een bestand zonder eigen volgorde laat die staan
   }
   async function sleutel(){
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SLEUTEL));
@@ -995,7 +1192,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
   function herinner(){
     try {
       const el = $('herinner'), t = +localStorage.getItem('games-bewaard');
-      const ietsTeBewaren = Object.keys(lees()).some(k => k !== 'games-filter' && k !== 'geluid');
+      const ietsTeBewaren = Object.keys(lees()).some(k => !['games-filter', 'games-volgorde', 'geluid'].includes(k));
       const stil = Date.now() - localStorage.getItem('games-later') < DAG;
       const nodig = !stil && (!t || Date.now() - t >= 7 * DAG);
       el.hidden = !t && (!ietsTeBewaren || stil);
