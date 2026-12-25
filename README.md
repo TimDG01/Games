@@ -175,7 +175,7 @@ node tools/snoetjes-levels.js --maak   # nieuwe borden maken (halve minuut); spe
 node tools/snoetjes-levels.js --maak-tweelingen   # hetzelfde voor Tweelingen
 ```
 
-Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. De speler kiest op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 300 stuks), een eigen redenering
+Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. Ze komt vrij na level 50 van de gewone versie (`VRIJ`, `tweeOpen`; wie al begonnen was, mag verder). De speler kiest dan op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 300 stuks), een eigen redenering
 (`volgendeStap2`), een eigen level (`snoetjes-tweelingen-level`) en een eigen bewaard bord (`B.bezig2`). Munten, dieren en hulpjes zijn gedeeld. `P.d` zegt hoeveel dieren er per groep in moeten,
 `P.opl` is de lijst van vakjes waar ze zitten.
 
