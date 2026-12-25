@@ -314,6 +314,13 @@ module.exports={
         g.font='600 34px Outfit, sans-serif';g.textAlign='center';g.fillStyle='#3a2414';g.fillText(t,x+n*s/2,222);});
       return c.toDataURL('image/webp',.85);});
     await breed('zelf',420,[{x:225,y:20,s:76,kol:5,k:'0011100311223112234422444',m:'..x...xxx.xxDxx.xxx...x..'}]);
+    await breed('vanzelf',300,[{x:60,y:30,s:48,kol:5,k:'0011100311223112234422444',m:'............D............'},{x:540,y:30,s:48,kol:5,k:'0011100311223112234422444',m:'..x...xxx.xxDxx.xxx...x..'}]);
+    await teken('stap',()=>{
+      const c=doek(840,230),g=c.getContext('2d');grond(g,840,230,'kussen');g.textAlign='center';g.lineCap='round';g.lineJoin='round';
+      [[270,'M19 13l-6 6 6 6M13 19h12a6 6 0 0 1 0 12h-6','Terug'],[570,'M30.500 17A10 10 0 1 0 32 22M31 11v6.500h-6.500','Opnieuw']].forEach(([x,d,naam])=>{
+        g.fillStyle='#1d264a';g.beginPath();g.arc(x,92,66,0,7);g.fill();g.save();g.translate(x-66,26);g.scale(3,3);g.strokeStyle='#f4f0e6';g.lineWidth=2.4;g.stroke(new Path2D(d));g.restore();
+        g.fillStyle='#3a2414';g.font='600 34px Outfit, sans-serif';g.fillText(naam,x,204);});
+      return c.toDataURL('image/webp',.85);});
     await teken('hartjes',()=>{const c=doek(840,170),g=c.getContext('2d');grond(g,840,170,'kussen');for(let i=0;i<3;i++)hartje(g,270+i*150,88,52,i<2);return c.toDataURL('image/webp',.85);});
     await breed('kleintje',290,[{x:260,y:21,s:80,kol:4,k:'332233221322',m:'........o...'}]);
     await breed('lijn',290,[{x:180,y:21,s:80,kol:6,k:'333222444222333777',m:'......oooxxx......'}]);

@@ -183,5 +183,8 @@ Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom.
 Via het level bovenaan of "Levels" op het startscherm speel je een oud level opnieuw (`herhaal`): 1 munt, geen cadeau, en het hoogste level verandert niet. Zo'n bord wordt apart
 bewaard (`B.oud`, `B.oud2`), zodat het bord van het verste level (`B.bezig`, `B.bezig2`) blijft staan.
 
+"Terug" (`stapTerug`) werkt met `noteer`: elke stap onthoudt per vakje hoe het voordien was. Zet je ergens nieuw kruisjes of dieren, noteer de stap dan ook. "Opnieuw" is zelf ook een stap.
+`B.auto` zet kruisjes vanzelf (`vulAan`), standaard uit: de speler vult ze normaal zelf in.
+
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
