@@ -1,6 +1,7 @@
 // Maakt of controleert de levels van Snoetjes (alles tussen LOGICA en EINDE LOGICA in games/snoetjes/index.html).
 //   node tools/snoetjes-levels.js                  controleren: één oplossing, elke stap zeker te weten, en hoe moeilijk
-//   node tools/snoetjes-levels.js --maak           nieuwe gewone levels maken en in het spel zetten; spelers krijgen dan andere levels
+//   node tools/snoetjes-levels.js --bij            levels bijmaken achter de bestaande, tot `aantal` in SOORT bereikt is; de bestaande blijven gelijk
+//   node tools/snoetjes-levels.js --maak           alle gewone levels nieuw maken; spelers krijgen dan andere levels
 //   node tools/snoetjes-levels.js --maak-tweelingen   hetzelfde voor Tweelingen, met twee dieren per kleur, rij en kolom
 const fs=require('fs'),path=require('path'),os=require('os'),W=require('worker_threads');
 const F=path.join(__dirname,'../games/snoetjes/index.html'),html=fs.readFileSync(F,'utf8');
@@ -91,8 +92,8 @@ function plaatsing(n){
 const tekst=P=>{const o=[];for(let r=0;r<P.n;r++)o.push(P.opl.filter(i=>Math.floor(i/P.n)===r).map(i=>i%P.n).join(''));return P.k.map(q=>q.toString(36)).join('')+','+o.join('');};
 const pittig=l=>l>=20&&l%10===0;
 const SOORT={
-  gewoon:{aantal:500,maak,merk:'LEVELS',maat:l=>l<4?5:l<11?6:l<24?7:l<50?8:pittig(l)?(l<100?8:l<250?9:10):l<120?[8,9,8,8,9][l%5]:[9,8,9,10,9][l%5]},
-  tweelingen:{aantal:300,maak:maakTweelingen,merk:'LEVELS2',maat:l=>l<16?9:pittig(l)?(l<60?9:10):l<60?[9,9,10][l%3]:[10,9,10][l%3]},
+  gewoon:{aantal:1500,maak,merk:'LEVELS',maat:l=>l<4?5:l<11?6:l<24?7:l<50?8:pittig(l)?(l<100?8:l<250?9:10):l<120?[8,9,8,8,9][l%5]:[9,8,9,10,9][l%5]},
+  tweelingen:{aantal:800,maak:maakTweelingen,merk:'LEVELS2',maat:l=>l<16?9:pittig(l)?(l<60?9:10):l<60?[9,9,10][l%3]:[10,9,10][l%3]},
 };
 function voorraad(S,n,doel,gez){   // zoveel verschillende borden van deze maat, met hun moeilijkheid
   const uit=[];
@@ -103,39 +104,48 @@ function voorraad(S,n,doel,gez){   // zoveel verschillende borden van deze maat,
   }
   return uit;
 }
+const lees=S=>fs.readFileSync(F,'utf8').match(new RegExp('/\\*'+S.merk+"\\*/'([^']*)'"))[1].split(' ');
+const doelen=(S,van)=>{const u={};for(let l=van+1;l<=S.aantal;l++)u[S.maat(l)]=(u[S.maat(l)]||0)+1;return u;};
 // verdeelt de borden: binnen elke maat stijgt de moeilijkheid langzaam, de pittige levels nemen van achteraan
-function schrijf(S,bak){
-  const uit=[],teller={},gewoon={};for(const n in bak){bak[n].sort((a,b)=>a.m-b.m);console.log(n+'×'+n,bak[n].length,'borden; punten van',bak[n][0].m,'tot',bak[n][bak[n].length-1].m,'midden',bak[n][bak[n].length>>1].m);}
-  for(let l=1;l<=S.aantal;l++)if(!pittig(l))gewoon[S.maat(l)]=(gewoon[S.maat(l)]||0)+1;
-  for(let l=1;l<=S.aantal;l++){
+function schrijf(S,bak,al){
+  const uit=al.slice(),teller={},gewoon={},begin=al.length?.45:0;   // bijgemaakte levels beginnen niet opnieuw bij de gemakkelijkste
+  for(const n in bak){bak[n].sort((a,b)=>a.m-b.m);console.log(n+'×'+n,bak[n].length,'borden; punten van',bak[n][0].m,'tot',bak[n][bak[n].length-1].m,'midden',bak[n][bak[n].length>>1].m);}
+  for(let l=al.length+1;l<=S.aantal;l++)if(!pittig(l))gewoon[S.maat(l)]=(gewoon[S.maat(l)]||0)+1;
+  for(let l=al.length+1;l<=S.aantal;l++){
     const n=S.maat(l),b=bak[n];let i;
     if(pittig(l))i=b.length-1-Math.floor(rnd()*b.length*.06);
-    else{const f=(teller[n]=(teller[n]||0)+1)/gewoon[n],top=n<7?.6:.85;i=Math.floor((f*top*.75+rnd()*top*.25)*(b.length-1));}
+    else{const f=begin+(1-begin)*(teller[n]=(teller[n]||0)+1)/gewoon[n],top=n<7?.6:.85;i=Math.floor((f*top*.75+rnd()*top*.25)*(b.length-1));}
     uit.push(b.splice(i,1)[0].s);
   }
-  fs.writeFileSync(F,html.replace(new RegExp('/\\*'+S.merk+'\\*/[\\s\\S]*?/\\*EINDE '+S.merk+'\\*/'),()=>'/*'+S.merk+"*/'"+uit.join(' ')+"'/*EINDE "+S.merk+'*/'));
+  fs.writeFileSync(F,fs.readFileSync(F,'utf8').replace(new RegExp('/\\*'+S.merk+'\\*/[\\s\\S]*?/\\*EINDE '+S.merk+'\\*/'),()=>'/*'+S.merk+"*/'"+uit.join(' ')+"'/*EINDE "+S.merk+'*/'));
 }
-const doelen=S=>{const u={};for(let l=1;l<=S.aantal;l++)u[S.maat(l)]=(u[S.maat(l)]||0)+1;return u;};
+async function maakReeks(naam,al){   // op alle processoren samen
+  const S=SOORT[naam],d=doelen(S,al.length),N=os.cpus().length,doel={},bak={},gez={};if(!Object.keys(d).length)return;
+  al.forEach(s=>{gez[s]=1;});for(const n in d){doel[n]=Math.ceil(Math.max(d[n]*2.5,150)/N);bak[n]=[];}
+  const r=await Promise.all([...Array(N).keys()].map(i=>new Promise((k,x)=>{const w=new W.Worker(__filename,{workerData:{snoetjes:naam,zaad:9000+al.length*31+i*7919,doel}});w.on('message',k);w.on('error',x);})));
+  for(const u of r)for(const n in u)for(const p of u[n])if(!gez[p.s]){gez[p.s]=1;bak[n].push(p);}
+  schrijf(S,bak,al);
+}
 function kijkNa(naam){
-  const S=SOORT[naam],L=fs.readFileSync(F,'utf8').match(new RegExp('/\\*'+S.merk+"\\*/'([^']*)'"))[1].split(' ');let fout=0;const reeks=[];
+  const S=SOORT[naam],L=lees(S);let fout=0;const reeks=[];
   L.forEach((s,i)=>{
     const P=puzzelUit(s,i%8),u=losOp(P.n,P.k,P.d,2),m=moeilijk(P);
     if(u.length!==1||u[0].join()!==P.opl.join()||m.punten<0||P.opl.some(i=>!m.opl[i])){fout++;console.log('FOUT in level',i+1);}
     if(new Set(P.k).size!==P.n||[...Array(P.n).keys()].some(q=>!heel(P.n,P.k,q,-1))){fout++;console.log('FOUTE KLEUREN in level',i+1);}
     reeks.push(P.n+':'+m.punten);
   });
+  if(new Set(L).size!==L.length){fout++;console.log('DUBBELE LEVELS');}
   console.log(naam+': '+L.length+' levels nagekeken, '+fout+' fout. Maat en moeilijkheid:');for(let i=0;i<L.length;i+=50)console.log(String(i+1).padStart(4),reeks.slice(i,i+20).join(' '));
   return fout;
 }
 module.exports={losOp,moeilijk,maakTweelingen,puzzelUit};
 
 if(!W.isMainThread&&W.workerData&&W.workerData.snoetjes){
-  const w=W.workerData;z=w.zaad;const uit={};for(const n in w.doel)uit[n]=voorraad(SOORT.tweelingen,+n,w.doel[n],{});W.parentPort.postMessage(uit);
-}else if(require.main===module){
-  if(process.argv.includes('--maak')){const S=SOORT.gewoon,d=doelen(S),bak={};for(const n in d)bak[n]=voorraad(S,+n,Math.max(d[n]*3,150),{});schrijf(S,bak);}
-  if(process.argv.includes('--maak-tweelingen')){
-    const S=SOORT.tweelingen,d=doelen(S),N=os.cpus().length,doel={},bak={};for(const n in d){doel[n]=Math.ceil(d[n]*3/N);bak[n]=[];}
-    Promise.all([...Array(N).keys()].map(i=>new Promise((k,x)=>{const w=new W.Worker(__filename,{workerData:{snoetjes:1,zaad:9000+i*7919,doel}});w.on('message',k);w.on('error',x);})))
-      .then(r=>{const gez={};for(const u of r)for(const n in u)for(const p of u[n])if(!gez[p.s]){gez[p.s]=1;bak[n].push(p);}schrijf(S,bak);process.exit(kijkNa('tweelingen')?1:0);});
-  }else process.exit(kijkNa('gewoon')+kijkNa('tweelingen')?1:0);
-}
+  const w=W.workerData;z=w.zaad;const uit={};for(const n in w.doel)uit[n]=voorraad(SOORT[w.snoetjes],+n,w.doel[n],{});W.parentPort.postMessage(uit);
+}else if(require.main===module)(async()=>{
+  const wil=x=>process.argv.includes(x);
+  if(wil('--maak'))await maakReeks('gewoon',[]);
+  if(wil('--maak-tweelingen'))await maakReeks('tweelingen',[]);
+  if(wil('--bij'))for(const naam in SOORT)await maakReeks(naam,lees(SOORT[naam]));
+  process.exit(kijkNa('gewoon')+kijkNa('tweelingen')?1:0);
+})();

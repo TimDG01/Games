@@ -297,6 +297,12 @@ module.exports={
       {x:36,y:27,s:72,kol:3,k:'003033333',m:'Dx.x.....'},
       {x:312,y:27,s:72,kol:3,k:'152437608',m:'.x.xDx.x.',dier:'poes'},
       {x:588,y:27,s:72,kol:3,k:'777767777',m:'xxxxDxxxx',dier:'kuiken'}]);
+    await teken('levels',()=>{   // de knop bovenaan en een stukje van de lijst
+      const c=doek(840,250),g=c.getContext('2d'),vak=(x,y,b,h,r,k)=>{g.fillStyle=k;g.beginPath();g.roundRect(x,y,b,h,r);g.fill();};grond(g,840,250,'kussen');g.textAlign='center';g.textBaseline='middle';
+      vak(40,89,280,72,36,'#1d264a');g.fillStyle='#f4f0e6';g.font='400 34px Bungee, Impact, sans-serif';g.fillText('LEVEL 24',168,127);g.beginPath();g.moveTo(278,121);g.lineTo(298,121);g.lineTo(288,133);g.fill();
+      g.strokeStyle='#3a2414';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(342,125);g.lineTo(386,125);g.moveTo(370,109);g.lineTo(386,125);g.lineTo(370,141);g.stroke();
+      vak(410,20,400,210,18,'#1f2a55');for(let i=0;i<8;i++){const x=426+i%4*94,y=36+Math.floor(i/4)*92;vak(x,y,86,86,14,i===7?'#ffb347':'#3a456e');g.fillStyle=i===7?'#0b0f1d':i===3?'#ffb347':'#f4f0e6';g.font='400 32px Bungee, Impact, sans-serif';g.fillText(17+i,x+43,y+46);}
+      return c.toDataURL('image/webp',.85);});
     await teken('tweelingen',()=>{   // een echt bord, opgelost
       const Q=puzzelUit(LEVELS2.split(' ')[0],0),n=Q.n,s=46,c=doek(840,n*s+44),g=c.getContext('2d'),x0=(840-n*s)/2;grond(g,840,c.height,'kussen');lade(g,'kussen',x0-13,9,n*s+26,13);
       for(let i=0;i<n*n;i++){const x=x0+i%n*s,y=22+Math.floor(i/n)*s;tegel(g,'kussen',x,y,s,KLEUR[Q.k[i]],zaad(i+3),true);if(Q.opl.indexOf(i)>=0)g.drawImage(beeldje('pinguin','geen',s),x,y);}

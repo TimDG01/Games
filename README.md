@@ -165,19 +165,23 @@ Een plek is één schildering (`schilder`, licht: `lichtePlek`), een nachtvlinde
 
 ## Snoetjes
 
-Eén dier per kleur, rij en kolom, en dieren raken elkaar niet. De 500 borden staan als tekst in `LEVELS` (kleur per vakje, dan de kolom van het dier per rij); daarna komen
+Eén dier per kleur, rij en kolom, en dieren raken elkaar niet. De 1500 borden staan als tekst in `LEVELS` (kleur per vakje, dan de kolom van het dier per rij); daarna komen
 dezelfde borden terug, gedraaid of gespiegeld (`puzzel`). `volgendeStap` redeneert zoals een speler en gokt nooit: de lamp haalt er haar uitleg uit, en `tools/snoetjes-levels.js` meet er
 de moeilijkheid mee. Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan alle borden:
 
 ```
 node tools/snoetjes-levels.js          # controleren
+node tools/snoetjes-levels.js --bij    # levels bijmaken achter de bestaande (`aantal` in SOORT), de bestaande blijven gelijk
 node tools/snoetjes-levels.js --maak   # nieuwe borden maken (halve minuut); spelers krijgen dan andere levels
 node tools/snoetjes-levels.js --maak-tweelingen   # hetzelfde voor Tweelingen
 ```
 
-Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. Ze komt vrij na level 50 van de gewone versie (`VRIJ`, `tweeOpen`; wie al begonnen was, mag verder). De speler kiest dan op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 300 stuks), een eigen redenering
+Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. Ze komt vrij na level 50 van de gewone versie (`VRIJ`, `tweeOpen`; wie al begonnen was, mag verder). De speler kiest dan op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 800 stuks), een eigen redenering
 (`volgendeStap2`), een eigen level (`snoetjes-tweelingen-level`) en een eigen bewaard bord (`B.bezig2`). Munten, dieren en hulpjes zijn gedeeld. `P.d` zegt hoeveel dieren er per groep in moeten,
 `P.opl` is de lijst van vakjes waar ze zitten.
+
+Via het level bovenaan of "Levels" op het startscherm speel je een oud level opnieuw (`herhaal`): 1 munt, geen cadeau, en het hoogste level verandert niet. Zo'n bord wordt apart
+bewaard (`B.oud`, `B.oud2`), zodat het bord van het verste level (`B.bezig`, `B.bezig2`) blijft staan.
 
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
