@@ -1,14 +1,5 @@
 // Per game: hoe je het voorbeeld klaarzet en welke stukjes eruit komen. Zie handleiding-platen.js.
 module.exports={
-  'onthoud-de-reeks':async({p,open,wacht,knip})=>{
-    await open();
-    for(const l of['lichtjes','dieren','potjes']){
-      await p.evaluate(l=>{document.querySelector('#looks [data-k='+l+']').click();begin();clearTimeout(klok);reeks=[1,0,2,1,3];state='tik';stand();vakken[1].classList.add('op');},l);await wacht(150);
-      const r=await p.evaluate(()=>{const b=$('board').getBoundingClientRect();return[b.left,b.top,b.width,b.height]});
-      if(l==='lichtjes')await knip(l,r[0],r[1],r[2],r[2]*.52);else if(l==='dieren')await knip(l,r[0]+r[2]*.35,r[1]+r[2]*.03,r[2]*.32,r[2]*.32);else await knip(l,r[0]+r[2]*.5,r[1],r[2]*.46,r[2]*.46);
-      await p.evaluate(()=>$('change').onclick());
-    }
-  },
   beestenboel:async({p,open,knip,rond,teken})=>{
     await open();
     const zet=(n,f)=>p.evaluate(([n,f])=>{for(const e of document.querySelectorAll('.overlay'))e.hidden=true;begin(n);$('lastig').hidden=true;meld('');

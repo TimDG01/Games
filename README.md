@@ -195,11 +195,3 @@ Na elke 100 nieuwe levels ligt er een groot cadeau klaar (`GROOT`, `toonPakje`);
 
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
-
-## Onthoud de Reeks
-
-Twee keuzes op het startscherm, los van elkaar: wat er oplicht (`LOOKS`) en hoe je speelt (`WIJZEN`). Elke combinatie heeft een eigen record (`reeks-best-<look>-<wijze>`)
-en onthoudt bij Nieuw en Omgekeerd hoe lang de reeks was (`reeks-lengte-...`), zodat je de volgende keer net daaronder begint.
-Een look toevoegen = een regel in `LOOKS` en een stuk in `TEKEN` met `maat`, `vlak` (plaats van de vakken), `vak` (één vak, uit of aan), `bord` en `decor`, elk ook licht getekend, en regels in `records` in `index.html`.
-Elk vak bestaat uit twee vooraf getekende beelden, uit en aan; tijdens het spelen wisselt alleen hun zichtbaarheid. De dieren en het tekengereedschap komen uit Snoetjes.
-Ga je naar een andere app terwijl de reeks getoond wordt, dan begint het tonen opnieuw.
