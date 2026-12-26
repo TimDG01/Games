@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=16.9"></script>
+<script src="../../version.js?v=17.0"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2282,20 +2282,22 @@ function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er 
   gezien=1;toonVast();
 }
 /* Zit het dier dat je nodig hebt achter de rij, dan moet je het 'toevallig' zien: met de onderkant onder de rij uit, altijd in een bel, en zonder dat er iets opvalt (wens van de eigenaar).
-   1. Steekt zijn eigen bel ver genoeg uit, dan rolt die rustig tot het dier onderaan zit.
-   2. Anders wisselt het achter de rij van plaats met een dier in een bel die wel uitsteekt, en rolt die. Is daar geen plek verborgen, dan rolt die bel eerst een dier achter de rij.
+   1. Steekt zijn eigen bel ver genoeg uit, dan schuift het in die bel rustig naar de rand van de rij; de bel en de andere dieren blijven stil.
+   2. Anders wisselt het achter de rij van plaats met een dier in een bel die wel uitsteekt, en schuift het daar naar de rand. Is daar geen plek verborgen, dan schuift eerst een dier dat al half achter de rij zit helemaal weg.
    3. Kan ook dat niet, dan hangt het in een klein belletje half achter de rij, achter de andere bellen (v.piep), tot de volgende zet. */
 const DIEP=.52,BELLETJE=.62,PIEPTIJD=4200;   // zo ver boven de rand is een dier helemaal verborgen
 const uiterst=v=>v.r-F*.42;   // zo ver van het midden kan een dier in zijn bel zitten
 let getoond='';   // het dier dat al in beeld is gerold, telt mee ook al zit het nu in een extra bel
-function rolPlan(v,j,onder){ // rol bel v tot plek j net onder de rij uitsteekt (of helemaal bovenaan zit, verborgen); reikt het niet zo ver, dan schuift het wat naar de rand van de bel
-  const[x,y]=v.plaats[j],r=Math.hypot(x,y),basis=Math.hypot(...PLAATS(v.n)[j]),hoek=Math.atan2(y,x),nu_=hoek+v.draai,kort=d=>{d%=6.2832;return d>3.1416?d-6.2832:d<-3.1416?d+6.2832:d;};
-  const diepte=(Z.water.y0-F*kier(v,j)-v.y)/F,rr=onder?Math.max(basis,Math.min(uiterst(v)/F,diepte)):uiterst(v)/F;
-  let d=kort((onder?1:-1)*Math.PI/2-nu_);if(onder&&rr>diepte){const a=Math.asin(Math.max(-1,diepte/rr)),p=kort(a-nu_),q=kort(Math.PI-a-nu_);d=Math.abs(p)<Math.abs(q)?p:q;}   // niet verder dan nodig, langs de kortste kant
-  return{v,j,hoek,r,dr:rr-r,van:v.draai,d,duur:Math.min(7000,900+Math.abs(d)*2100+Math.abs(rr-r)*2600)};   // traag, zodat het niet opvalt (wens van de eigenaar)
+/* schuif plek j van bel v tot het dier net onder de rij uitsteekt (onder), of tot het verborgen is. De bel zelf en haar andere dieren blijven zoals ze zijn: een bel die draait, valt op (wens van de eigenaar) */
+function rolPlan(v,j,onder){
+  const[x0,y0]=v.plaats[j],c=Math.cos(v.draai),s=Math.sin(v.draai),x=x0*c-y0*s,y=x0*s+y0*c,R=uiterst(v)/F,rand=(Z.water.y0-v.y)/F;   // op het scherm, in dierbreedtes vanaf het midden van de bel
+  const ty=Math.max(-R,Math.min(R,onder?rand-kier(v,j):rand-DIEP-.12)),w=Math.sqrt(Math.max(0,R*R-ty*ty));let tx=0,best=-1e9;
+  for(let i=0;i<=20;i++){const k=w*(i/10-1);let a=.85;v.plaats.forEach(([p,q],n)=>{if(n!==j&&v.v[n]&&v.v[n].s>=0&&p*s+q*c>rand-DIEP)a=Math.min(a,Math.hypot(p*c-q*s-k,p*s+q*c-ty));});const g=a*8-Math.abs(k-x);if(g>best){best=g;tx=k;}}   // dichtbij, maar niet over een ander dier dat je ziet
+  const l=Math.hypot(tx-x,ty-y);
+  return{v,j,van:[x0,y0],naar:[tx*c+ty*s,ty*c-tx*s],duur:900+l*1900};   // traag, zodat het niet opvalt
 }
 function rolNaar(v,j,onder,dan){if(onder)getoond=v.id+'-'+j;rol=rolPlan(v,j,onder);rol.t=nu();rol.dan=dan;if(licht)wek(rol.duur+300);}
-function rolt(){const u=zacht((nu()-rol.t)/rol.duur),{v,j,hoek,r,dr,van,d,dan}=rol;v.draai=van+d*u;v.plaats[j]=[Math.cos(hoek)*(r+dr*u),Math.sin(hoek)*(r+dr*u)];if(u>=1){rol=null;if(dan)dan();}}
+function rolt(){const u=zacht((nu()-rol.t)/rol.duur),{v,j,van,naar,dan}=rol;v.plaats[j]=[van[0]+(naar[0]-van[0])*u,van[1]+(naar[1]-van[1])*u];if(u>=1){rol=null;if(dan)dan();}}
 function wisselDier(T,a,i,b,j){ // enkel als ze allebei verborgen zijn
   if(hoogte([a,i])>-F*DIEP||hoogte([b,j])>-F*DIEP)return false;
   const v=bellen.get(a.id),w=bellen.get(b.id);[a.d[i],b.d[j]]=[b.d[j],a.d[i]];[v.v[i],w.v[j]]=[w.v[j],v.v[i]];bewaar();return true;
@@ -2309,12 +2311,12 @@ function piep(T){
   // een belletje dat nog teruggaat: komt hetzelfde dier weer in aanmerking, dan keert het om; anders eerst rustig laten verdwijnen
   for(const v of bellen.values())if(v.piep&&nu()-v.piep.terug<PIEPTIJD){if(keus.some(([b,j])=>b.id===v.id&&j===v.piep.j)){const u=piepDeel(v.piep,nu());v.piep.terug=0;v.piep.t=nu()-PIEPTIJD*(.5-Math.sin(Math.asin(1-2*u)/3));if(licht)wek(PIEPTIJD+300);}return true;}
   if(pogingen++<3){
-    // van alle bellen die ver genoeg uitsteken: die waarvoor er het minst gerold moet worden
+    // van alle bellen die ver genoeg uitsteken: die waarin het dier het minst moet schuiven
     let eigen=null,kost=1e9;for(const[b,j]of keus){const v=bellen.get(b.id);if(!laag(v,kier(v,j)))continue;const k=rolPlan(v,j,true).duur+raad(b,j)*1e5;if(k<kost){kost=k;eigen=[v,j];}}
     if(eigen&&kost<4500){rolNaar(...eigen,true);return true;}
     const los=(b,j)=>isDier(b.d[j])&&!raad(b,j)&&!(b.paar&&b.paar.includes(j))&&!(b.kooi&&b.kooi.j===j)&&!(b.hs&&b.hs.includes(j)),van=keus.find(z=>los(...z)&&hoogte(z)<-F*DIEP);
     if(van){
-      const plek=[],k=kier(bellen.get(van[0].id),van[1]);for(const b of T.bel){const v=bellen.get(b.id);if(v&&!dicht(b)&&b!==van[0])b.d.forEach((s,j)=>{if(los(b,j)&&laag(v,k)&&v.y-uiterst(v)<y0-F*(DIEP+.03))plek.push([b,j]);});}
+      const plek=[],k=kier(bellen.get(van[0].id),van[1]);for(const b of T.bel){const v=bellen.get(b.id);if(v&&!dicht(b)&&b!==van[0])b.d.forEach((s,j)=>{if(los(b,j)&&laag(v,k)&&hoogte([b,j])<F*.15&&v.y-uiterst(v)<y0-F*(DIEP+.13))plek.push([b,j]);});}
       const duur=([b,j])=>{const v=bellen.get(b.id);return hoogte([b,j])<-F*DIEP?rolPlan(v,j,true).duur:rolPlan(v,j,false).duur*2;};
       plek.sort((a,b)=>duur(a)-duur(b));const naar=plek[0];
       if(naar&&duur(naar)<kost){const v=bellen.get(naar[0].id),klaar=()=>{if(wisselDier(T,...van,...naar))rolNaar(v,naar[1],true);};if(hoogte(naar)<-F*DIEP)klaar();else rolNaar(v,naar[1],false,klaar);return true;}
