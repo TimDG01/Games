@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=15.7"></script>
+<script src="../../version.js?v=15.8"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -931,11 +931,7 @@ Narwal(g,S){
   kijk(g,27,-4,4.8,'#2a4a8a',.4);lijn(g,'M39 7Q33 12 27 8','rgba(30,40,80,.8)',1.5);blos(g,23,6,5);},
 };
 const huid=(g,S,fn,o)=>deel(g,S,fn,o);
-const manen=(k1,k2,n0,rx,ry,y0=-2,len=11)=>(g,R,n)=>{haar(g,R,{x:0,y:y0,rx,ry},(x,y)=>mix(hx(k1),hx(k2),glad(.5,1.05,Math.hypot(x/rx,(y-y0)/ry))),(x,y)=>Math.atan2(y-y0,x),n(n0),len,1.9);};
 const K={
-Leeuw:harigDier({a:'#eeb04e',b:'#d08a2c',w:'#fff0d2',oog:'#b8701a',zonder:1,achter(g,R,n,punt,oortje){manen('#b4581a','#7a2f0c',1900,37,35)(g,R,n);oortje({x:22,y:-27,rx:8,ry:8,r:.3,n:170,len:4},{f:.55});}},'kat'),
-Lynx:harigDier({a:'#c99a62',b:'#7a5230',w:'#fff6e8',t:'stip',oog:'#9ad03a',d:'#2f8f5a',achter(g,R,n,punt){for(const s of[-1,1])haar(g,R,{x:s*27,y:14,rx:11,ry:17,r:-s*.35},(x,y)=>Math.abs(x)>31?[60,40,28]:[250,240,222],()=>1.57+s*-.45,n(420),11,1.5);punt(20,-22,24,-41,11);g.lineCap='round';for(const s of[-1,1])for(let j=0;j<16;j++){g.strokeStyle=css([28+R()*20,22,20]);g.lineWidth=1.2;g.beginPath();g.moveTo(s*(23+R()*2.5),-37+R()*4);g.quadraticCurveTo(s*(26+R()*2),-44,s*(27+R()*4),-49+R()*2);g.stroke();}}},'kat'),
-Sabeltandkat:harigDier({a:'#c8793a',b:'#6e3514',w:'#fbe3bd',t:'streep',oog:'#ffc21e',zonder:1,achter(g,R,n,punt,oortje){haar(g,R,{x:0,y:18,rx:31,ry:19},()=>[236,196,142],(x,y)=>Math.atan2(y-2,x),n(800),11,1.8);oortje({x:22,y:-25,rx:8,ry:9,r:.35,n:190,len:4},{f:.5});},boven(g,S){for(const s of[-1,1])deel(g,S,d=>pad(d,`M${s*4} 13L${s*10} 13Q${s*10} 26 ${s*5.500} 37Q${s*3.500} 26 ${s*4} 13Z`,'#fffbee'),{r:4,glans:.6});}},'kat'),
 Sfinxkat(g,S){const A='#efb9a6',D='#d8927e';
   huid(g,S,d=>{pad(d,'M-19 48C-25 34 -21 20 -13 14L13 14C21 20 25 34 19 48Z',A);for(const s of[-1,1]){d.fillStyle=A;ei(d,s*13,45,9,5);d.fill();}for(const y of[24,29,34])lijn(d,`M-14 ${y}Q0 ${y+5} 14 ${y}`,'rgba(170,90,80,.5)',1.2);},{r:12,glans:.25});
   for(const s of[-1,1]){huid(g,S,d=>{d.save();d.scale(s,1);pad(d,'M6 -20C10 -36 24 -50 44 -47C46 -30 38 -12 24 -4Z',A);d.restore();},{r:8,glans:.25});huid(g,S,d=>{d.save();d.scale(s,1);pad(d,'M13 -20C17 -32 27 -42 40 -42C40 -30 34 -16 25 -10Z','#e8788a');d.restore();},{r:6,glans:.12,schaduw:0});}
@@ -954,29 +950,12 @@ Teckel(g,S){const R=rng(9),n=dicht(S),A=[150,72,32],B=[96,42,18],k=(x,y)=>y>25?[
   haar(g,R,{x:35,y:-5,rx:12,ry:7,r:.12},(x,y)=>y>-3?[224,160,98]:A,()=>.2,n(320),3.6);
   haar(g,R,{x:11,y:-3,rx:8,ry:18,r:.16},()=>B,()=>1.6,n(480),6);
   bol(g,46,-9,4,'#8a8288','#262226','#070607');ei(g,45.500,-8.500,3.800,3.300);g.fill();oog(g,28,-14,4.4,4.8,'#6b3d1c',.62,toe);lijn(g,'M44 -3Q38 3 31 1','rgba(50,16,8,.85)',1.4);},
-Vos:harigDier({a:'#f0691c',b:'#c4440c',w:'#fffaf0',t:'husky',o:'-',ok:'#e8601a',d:'#2a8a5a',oog:'#ffb52e',onder(g,S){const R=rng(4),n=dicht(S);haar(g,R,{x:28,y:18,rx:10,ry:27,r:.3},(x,y)=>y<-1?[255,248,236]:[236,100,26],(x,y)=>-1.1,n(1100),9,1.6);},achter(g,R,n,punt){punt(18,-20,25,-48,11);for(const s of[-1,1])for(let j=0;j<60;j++){const t=R();g.strokeStyle=css([36,24,22]);g.lineWidth=1.3;g.beginPath();const x=s*(21+t*4+(R()-.5)*9*(1-t)),y=-33-t*12;g.moveTo(x,y);g.lineTo(x+s*1.500,y-4);g.stroke();}}},'hond'),
 Bobtail:harigDier({a:'#8e9bab',b:'#6c7888',w:'#ffffff',t:'bles',o:'hang',ok:'#77869a',d:'#e8262e',boven(g,S){const R=rng(6),n=dicht(S);for(let i=0;i<n(560);i++){const s=R()<.5?-1:1,x=s*R()*21,w=[252,250,246],y=-27+R()*8+Math.abs(x)*.15;g.strokeStyle=css(keer(w,.72+R()*.3));g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(x*.6,y);g.quadraticCurveTo(x*1.050,y+9,x*1.150+(R()-.5)*3,y+19+R()*6);g.stroke();}bol(g,0,6.5,7,'#8a8288','#262226','#070607');ei(g,0,6.800,6.400,4.600);g.fill();g.fillStyle='rgba(255,255,255,.6)';ei(g,-1.600,4.700,2.100,.900);g.fill();}},'hond'),
 Yorkshireterriër:harigDier({a:'#d2934a',b:'#a86a2a',w:'#f0c684',o:'-',d:'#8e3fe0',zonder:1,achter(g,R,n,punt){punt(17,-20,24,-40,8);for(const s of[-1,1])haar(g,R,{x:s*20,y:20,rx:13,ry:27,r:-s*.08},(x,y)=>mix([222,164,88],[92,102,128],glad(4,34,y)),()=>1.57+s*-.12,n(800),14,1.5);},boven(g,S){const R=rng(8),n=dicht(S);for(let i=0;i<n(170);i++){const a=-1.57+(R()-.5)*1.500,l=12+R()*7;g.strokeStyle=css(keer([232,176,98],.65+R()*.45));g.lineWidth=1.400;g.beginPath();g.moveTo((R()-.5)*5,-29);g.quadraticCurveTo(Math.cos(a)*l*.5,-29+Math.sin(a)*l,Math.cos(a)*l,-28+Math.sin(a)*l*.9);g.stroke();}
   deel(g,S,d=>{pad(d,'M0 -29C-8 -37 -15 -36 -15 -28C-15 -21 -7 -22 0 -28C7 -22 15 -21 15 -28C15 -36 8 -37 0 -29Z','#ff3b6e');d.fillStyle='#ff86a8';ei(d,0,-29,3.400);d.fill();},{r:5});}},'hond'),
 };
 const Kn={
-Egel(g,S){const R=rng(3),n=dicht(S);g.lineCap='round';
-  const P=[];for(let i=0;i<n(1500);i++){const t=R()*TAU,q=Math.sqrt(R());P.push([q,Math.cos(t)*q*37,Math.sin(t)*q*35-3]);}P.sort((a,b)=>b[0]-a[0]);g.fillStyle='#4a3020';ei(g,0,0,36,35);g.fill();
-  for(const[q,x,y]of P){const a=Math.atan2(y-8,x)+(R()-.5)*.3,l=10+R()*3,li=.6+.6*glad(30,-35,y+x*.3),X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;if(Math.abs(X)>49||Math.abs(Y)>49)continue;g.strokeStyle=css(keer([96,62,40],li));g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.strokeStyle=css(keer([250,226,180],li));g.lineWidth=1.100;g.beginPath();g.moveTo(x+Math.cos(a)*l*.55,y+Math.sin(a)*l*.55);g.lineTo(X,Y);g.stroke();}
-  for(const s of[-1,1])deel(g,S,d=>{d.fillStyle='#b98258';ei(d,s*21,-7,7,7);d.fill();d.fillStyle='#f2a8a0';ei(d,s*21,-6,4,4);d.fill();},{r:5});
-  haar(g,R,{x:0,y:17,rx:24,ry:25},(x,y)=>mix([255,236,206],[232,196,152],glad(14,26,Math.abs(x))),(x,y)=>Math.atan2(y-12,x),n(1100),4.500);
-  for(const s of[-1,1]){haar(g,R,{x:s*11,y:43,rx:7.500,ry:4.500},()=>[222,170,128],()=>1.57,n(120),3);oog(g,s*11,8,5.200,6,'#3a2016',.8,toe);blos(g,s*17,19,5.500);}
-  bol(g,0,16,5.400,'#8a8288','#2a2024','#0a0607');ei(g,0,16,5,4.200);g.fill();lijn(g,'M-6 24Q-2 28 0 21Q2 28 6 24','rgba(70,30,20,.8)',1.400);},
-Eekhoorn:harigDier({a:'#c8501a',b:'#8f300c',w:'#fff2e0',d:'#4cc437',onder(g,S){const R=rng(4),n=dicht(S);for(const[x,y,rx,ry,r]of[[25,24,12,18,.2],[29,0,12,21,.05],[24,-24,13,13,0]])haar(g,R,{x,y,rx,ry,r},(x,y)=>mix([226,102,36],[150,52,16],glad(10,36,x)*.5+.2),(x,y)=>y<-20?Math.PI+.4:-1.4,n(700),10,1.700);},achter(g,R,n,punt){punt(13,-13,17,-35,8);g.lineCap='round';for(const s of[-1,1])for(let j=0;j<34;j++){g.strokeStyle=css(keer([176,66,22],.6+R()*.6));g.lineWidth=1.200;g.beginPath();g.moveTo(s*(15+R()*4),-29+R()*5);g.quadraticCurveTo(s*(17+R()*3),-38,s*(17+R()*7),-44+R()*4);g.stroke();}},
-  boven(g,S){deel(g,S,d=>{d.fillStyle='#b0701e';ei(d,0,38,8,8.500);d.fill();},{r:7,glans:.7});deel(g,S,d=>{pad(d,'M-9.500 34Q-8 26 0 26Q8 26 9.500 34Q0 38 -9.500 34Z','#6e4416');pad(d,'M-1 27L0 22L2 27Z','#6e4416');},{r:5,ruw:1.500});const R=rng(2);for(const s of[-1,1])haar(g,R,{x:s*10,y:38,rx:4.500,ry:4},()=>[206,92,34],()=>1.57,90,3);}},'konijn'),
-Hamster(g,S){const R=rng(7),n=dicht(S),k=(x,y)=>Math.abs(x)<5+glad(-20,10,y)*22&&y>-14?[255,248,236]:mix([244,176,86],[214,132,50],glad(0,-30,y));
-  for(const s of[-1,1])deel(g,S,d=>{d.fillStyle='#d8873a';ei(d,s*24,-27,9.500,9.500);d.fill();d.fillStyle='#f5a9a4';ei(d,s*23.500,-25.500,6,6);d.fill();},{r:6});
-  haar(g,R,{x:0,y:20,rx:33,ry:25},k,()=>1.57,n(900),6);haar(g,R,{x:0,y:-3,rx:33,ry:29},k,(x,y)=>Math.atan2(y-6,x),n(1500),5.500);
-  for(const s of[-1,1])haar(g,R,{x:s*19,y:11,rx:16,ry:14},(x,y)=>Math.abs(x)>28?[250,208,140]:[255,249,238],(x,y)=>Math.atan2(y-8,x),n(480),5.500);
-  for(const s of[-1,1]){oog(g,s*13.500,-6,6,6.800,'#2a1610',.82,toe);blos(g,s*24,8,6);}pad(g,'M-3 4Q0 2.500 3 4Q2 7.500 0 8Q-2 7.500 -3 4Z','#ee8088');pad(g,'M-2.800 13L-.2 13L-.2 17.500L-2.500 17.500ZM.2 13L2.800 13L2.500 17.500L.2 17.500Z','#fff');lijn(g,'M0 8L0 11M-6 12Q-2 14.500 0 11Q2 14.500 6 12','rgba(80,36,20,.8)',1.300);
-  deel(g,S,d=>{pad(d,'M0 41C-9 36 -11 26 -7 22C-3 20 3 20 7 22C11 26 9 36 0 41Z','#4a4650');for(const x of[-4,0,4])lijn(d,`M${x} 22Q${x*1.300} 31 0 40`,'#e8e4da',1.300);},{r:6});
-  for(const s of[-1,1]){haar(g,R,{x:s*9.500,y:30,rx:4.800,ry:4},()=>[250,196,170],()=>1.57,n(80),2.500);haar(g,R,{x:s*15,y:45,rx:8,ry:3.800},()=>[250,190,166],()=>1.57,n(110),2.500);}},
-Geweihaas:harigDier({a:'#b48a5c',b:'#7e5a36',w:'#fff0d8',d:'#20c0f0',oog:'#c87a1c',achter(g,R,n,punt,oortje){oortje({x:22,y:-20,rx:6.200,ry:19,r:.75,n:420,len:4},{f:.55,dy:2});},boven(g,S){for(const s of[-1,1])deel(g,S,d=>{const t='#8a5a2c';slang(d,[[s*5,-15,3.200],[s*8,-28,2.800],[s*13,-38,2.200],[s*12,-48,1]],t);slang(d,[[s*8,-27,2.300],[s*2,-35,1.800],[s*3,-43,.900]],t);slang(d,[[s*12,-35,2.100],[s*20,-39,1.700],[s*22,-46,.900]],t);},{r:4,glans:.5,ruw:1.200});
+Geweikonijn:harigDier({a:'#b48a5c',b:'#7e5a36',w:'#fff0d8',d:'#20c0f0',oog:'#c87a1c',achter(g,R,n,punt,oortje){oortje({x:22,y:-20,rx:6.200,ry:19,r:.75,n:420,len:4},{f:.55,dy:2});},boven(g,S){for(const s of[-1,1])deel(g,S,d=>{const t='#8a5a2c';slang(d,[[s*5,-15,3.200],[s*8,-28,2.800],[s*13,-38,2.200],[s*12,-48,1]],t);slang(d,[[s*8,-27,2.300],[s*2,-35,1.800],[s*3,-43,.900]],t);slang(d,[[s*12,-35,2.100],[s*20,-39,1.700],[s*22,-46,.900]],t);},{r:4,glans:.5,ruw:1.200});
   for(const[x,y,c]of[[-9,-14,'#ff6fa8'],[9,-14,'#ffd23e'],[0,-17,'#ffffff']]){g.fillStyle=c;for(let i=0;i<5;i++){ei(g,x+Math.cos(i*1.257)*2.900,y+Math.sin(i*1.257)*2.900,2.200);g.fill();}g.fillStyle='#f59a1c';ei(g,x,y,1.800);g.fill();}}},'konijn'),
 };
 const Vg={
@@ -1011,31 +990,9 @@ Kolibrie(g,S){const R=rng(5),n=dicht(S);
   for(let j=0;j<8;j++)veer(g,-1,4,-30+j*7.500,-40-(j<4?j*2:(8-j)*2),4.600,mix([120,90,230],[90,230,240],j/8));
   oog(g,15,-13,4,4.300,'#2a1a10',.75,toe);},
 };
-const vlerk=(g,x,y,rx,ry,r,kl='rgba(215,240,255,.62)')=>{g.save();g.translate(x,y);g.rotate(r);const q=g.createLinearGradient(-rx,-ry,rx,ry);q.addColorStop(0,'rgba(255,255,255,.85)');q.addColorStop(.5,kl);q.addColorStop(1,'rgba(190,170,255,.6)');g.fillStyle=q;ei(g,0,0,rx,ry);g.fill();g.strokeStyle='rgba(70,90,130,.6)';g.lineWidth=.9;g.stroke();g.lineWidth=.6;for(const t of[-.6,-.2,.2,.6]){g.beginPath();g.moveTo(-rx*.95,0);g.quadraticCurveTo(0,ry*t*1.300,rx*.85,ry*t*.7);g.stroke();}g.restore();};
-const Vl={
-Lieveheersbeestje(g,S){for(const s of[-1,1]){for(const[y,e]of[[2,-4],[14,16],[26,34]])lijn(g,`M${s*24} ${y}L${s*38} ${(y+e)/2}L${s*43} ${e}`,'#221a1e',2.800);lijn(g,`M${s*6} -34Q${s*9} -44 ${s*17} -46`,'#221a1e',1.800);g.fillStyle='#221a1e';ei(g,s*17,-46,2.600);g.fill();}
-  deel(g,S,d=>{d.fillStyle='#2c242c';ei(d,0,-22,19,16);d.fill();},{r:12,glans:.5});
-  deel(g,S,d=>{d.fillStyle='#ec2418';ei(d,0,17,32,29);d.fill();d.save();d.globalCompositeOperation='source-atop';d.fillStyle='#1c1418';lijn(d,'M0 -10L0 46','#1c1418',1.800);for(const s of[-1,1])for(const[x,y,r]of[[12,3,5],[22,16,4.800],[11,24,5.200],[19,34,3.800]]){d.fillStyle='#1c1418';ei(d,s*x,y,r);d.fill();}d.restore();},{r:22,glans:.8,scherp:40});
-  for(const s of[-1,1])kijk(g,s*8.500,-25,5.400,'#4aa83a');lach(g,0,-16.500,3.500,'rgba(255,230,230,.85)');},
-Hommel(g,S){const R=rng(5),n=dicht(S);
-  haar(g,R,{x:0,y:18,rx:24,ry:27},(x,y)=>y>37?[255,252,240]:Math.sin((y-Math.abs(x)*.12)*.36+.4)>0?[255,200,24]:[36,28,30],(x,y)=>1.57+x*.02,n(1500),7,1.700);
-  haar(g,R,{x:0,y:-14,rx:22,ry:19},(x,y)=>y<-20?[255,206,40]:[58,44,42],(x,y)=>Math.atan2(y+10,x),n(950),5.500,1.600);
-  for(const s of[-1,1]){lijn(g,`M${s*6} -30Q${s*8} -42 ${s*15} -43`,'#2a2024',1.800);g.fillStyle='#2a2024';ei(g,s*15,-43,2.500);g.fill();kijk(g,s*9,-13,5.600,'#6a3a1c');blos(g,s*15,-4,5,'rgba(255,120,120,.6)');}lach(g,0,-6,3.500,'rgba(255,235,210,.9)');},
-Libel(g,S){
-  deel(g,S,d=>{const P=[[0,2,5],[0,16,4],[1,32,3.600],[0,46,2.800]];slang(d,P,t=>Math.floor(t*9)%2?'#0c6fb0':'#22d0e8');},{r:5,glans:.8});
-  deel(g,S,d=>{d.fillStyle='#18a4d8';ei(d,0,-10,8.500,13);d.fill();lijn(d,'M-6 -16L4 -4M6 -16L-4 -4','#0a5c96',1.600);},{r:8,glans:.7});
-  deel(g,S,d=>{d.fillStyle='#22c4e0';ei(d,0,-29,10,9);d.fill();},{r:8});for(const s of[-1,1]){kijk(g,s*8,-32,6.800,'#18b46a');}lach(g,0,-24,3);},
-Neushoornkever(g,S){for(const s of[-1,1])for(const[y,e]of[[0,-9],[14,16],[27,38]])lijn(g,`M${s*20} ${y}L${s*36} ${(y+e)/2-2}L${s*41} ${e}`,'#1c3a2a',3.200);
-  deel(g,S,d=>{d.fillStyle='#16a06a';ei(d,0,19,25,29);d.fill();d.save();d.globalCompositeOperation='source-atop';const q=d.createLinearGradient(-25,0,25,30);q.addColorStop(0,'#28e08a');q.addColorStop(.5,'#1490a0');q.addColorStop(1,'#7a3ad0');d.fillStyle=q;d.fillRect(-30,-12,60,64);lijn(d,'M0 -10L0 48','#0a3a3a',1.600);for(const x of[8,15])for(const s of[-1,1])lijn(d,`M${s*x} -6Q${s*(x+3)} 20 ${s*x*.7} 44`,'rgba(4,50,60,.4)',1);d.restore();},{r:20,glans:.95,scherp:34});
-  deel(g,S,d=>{const q=d.createLinearGradient(-20,-20,20,0);q.addColorStop(0,'#ffd84a');q.addColorStop(.6,'#e88a1c');q.addColorStop(1,'#c03a5a');d.fillStyle=q;ei(d,0,-10,21,13);d.fill();},{r:12,glans:.85});
-  deel(g,S,d=>{d.fillStyle='#1c7a5a';ei(d,0,-22,14,10);d.fill();slang(d,[[0,-26,5],[0,-36,3.600],[-1,-42,2.600]],'#1c7a5a');slang(d,[[-1,-41,2.600],[-7,-46,1.600]],'#1c7a5a');slang(d,[[-1,-41,2.600],[6,-46,1.600]],'#1c7a5a');},{r:8,glans:.8});
-  for(const s of[-1,1])kijk(g,s*8,-20,4.800,'#ffb52e');},
-};
-const VLERK={
-  Hommel(g,q){for(const s of[-1,1]){vlerk(g,s*29,-17+q*2,20,11-q*4,-s*(.6-q*.5)+(s<0?Math.PI:0));vlerk(g,s*27,2-q,14,8-q*3,s*(.15+q*.2)+(s<0?Math.PI:0));}},
-  Libel(g,q){for(const s of[-1,1]){vlerk(g,s*26,-20+q*3,23,6.5-q*2,-s*(.28-q*.3)+(s<0?Math.PI:0),'rgba(150,240,255,.6)');vlerk(g,s*24,-4-q*2,21,6.8-q*2,s*(.2+q*.12)+(s<0?Math.PI:0),'rgba(170,220,255,.6)');}},
-};
+const Vl={};
 const ZWEM={Narwal:'zwem',Octopus:'golf',Kwal:'golf'};   // hoe een zeedier beweegt: het achterlijf zwaait, de armen golven, of het wiegt gewoon
+/* een regel van de eigenaar: in een pakket zit enkel dat dier zelf, alleen anders van uiterlijk; bij de vissen mogen er zeedieren bij */
 const EXTRA2={};   // het tweede extra pakket. Een dier is een tekening (g,S), of {bont}, {vis} of {vogel}: gegevens voor die tekenaar
 /* [pakketdieren] */
 /* ----- hulpjes voor dieren met een eigen vorm ----- */
@@ -1389,7 +1346,6 @@ Druif:t=>({a:'#8a3ad0',w:'#d8a8f8',ok:'#6a24b0',oog:'#8ae04a',kl:effen('#8a3ad0'
 };
 /* ----- katten: twintig rassen en twintig fantasiekatten ----- */
 const kat=o=>harigDier(Object.assign({b:o.a,w:'#ffffff',oog:'#6fae3a',d:'#2f6fe0'},o),'kat');
-for(const k of['Leeuw','Lynx','Sabeltandkat'])delete K[k];   // een pakket met katten bevat enkel katten (Jedi)
 const pluimoor=(g,R,kl)=>{for(const s of[-1,1])for(let j=0;j<14;j++){g.strokeStyle=css(keer(hx(kl),.8+R()*.4));g.lineWidth=1.200;g.lineCap='round';g.beginPath();g.moveTo(s*(22+R()*3),-36+R()*4);g.quadraticCurveTo(s*(25+R()*2),-43,s*(27+R()*3),-49+R()*2);g.stroke();}};
 const tabby=(a,b,w,sterk=.85)=>vachtkleur({a,b,w,t:'streep'});
 Object.assign(K,{
@@ -1419,7 +1375,6 @@ for(const k of['Donut','Sterrennacht','Aardbei','Suikerspin','Eenhoorn','Waterme
   EXTRA2.katten[k+'kat']=kat(o);}
 /* ----- honden: twintig rassen en twintig fantasiehonden ----- */
 const hond=o=>harigDier(Object.assign({b:o.a,w:'#ffffff',o:'-',d:'#2f6fe0'},o),'hond');
-delete Hd.Vos;   // een pakket met honden bevat enkel honden (Jedi)
 const flap=(g,S,kl,o={})=>oorvorm(g,S,o.p||'M11 -25C16 -34 29 -32 31 -20C31 -13 25 -11 21 -15C18 -19 14 -21 11 -25Z',kl);
 const lokken=(g,R,n,x0,y0,b,l,kl,n0,uit_=.12)=>{for(const s of[-1,1])haar(g,R,{x:s*x0,y:y0,rx:b,ry:l,r:-s*uit_},(x,y)=>typeof kl==='function'?kl(x,y):hx(kl),()=>1.57+s*-uit_,n(n0),15,1.600);};
 Object.assign(Hd,{
@@ -1458,6 +1413,37 @@ EXTRA2.honden={};
 [['Donut','klein'],['Sterrennacht','hang'],['Ananas','klein'],['Verfspat','hang'],['Eenhoorn','lang'],['Schaakbord','spits'],['Stippen','hang'],['Panda','klein'],['Zebra','spits'],['Tijger','spits'],['Harten','lang'],['Bliksem','spits'],['Suikerspin','pluis'],['Regenboog','hang'],['Koekjes','lang'],['IJs','spits'],['Luipaard','klein'],['Klaver','hang'],['Pompoen','klein'],['Vuur','spits']].forEach(([k,oor])=>{
   const o=THEMA[k](-31);o.zonder=1;o.o=oor;if(k==='Suikerspin')o.achter=(g,R,n)=>haar(g,R,{x:0,y:4,rx:37,ry:34},(x,y)=>mix([255,170,222],[160,216,255],glad(-14,14,x)),(x,y)=>x*y,n(1300),7,2);
   EXTRA2.honden[k+'hond']=hond(o);});
+/* ----- konijnen: twintig rassen en twintig fantasiekonijnen ----- */
+const konijn=o=>harigDier(Object.assign({b:o.a,w:'#ffffff',d:'#2f6fe0'},o),'konijn');
+const oorharen=(g,R,n,L,kl,len=6)=>{for(const[x,y,rx,ry,r,naar]of L)haar(g,R,{x,y,rx,ry,r},typeof kl==='function'?kl:()=>hx(kl),()=>naar,n(rx*ry*3+60),len,1.500);};
+const ooglijn=(g,kl,r=1.250)=>{for(const s of[-1,1]){g.fillStyle=kl;ei(g,s*14.500,1,5.400*r+1.500,6.200*r+1.500);g.fill();}};
+const voorOren=(g,S,l,r)=>{const R=rng(3),n=dicht(S);for(const s of[-1,1]){const kl=hx(s>0&&r||l);haar(g,R,{x:s*28,y:9,rx:8.500,ry:25,r:-s*.2},()=>kl,()=>1.570,n(560),5,1.400);}};   // hangende oren voor de kop
+Object.assign(Kn,{
+Angorakonijn:konijn({a:'#ffffff',b:'#e8e4ee',w:'#ffffff',ok:'#f4f0f6',oog:'#4a8ad8',zonder:1,achter(g,R,n,punt,oortje){krans('#ffffff','#dcd8e8',37,34,10,13,1700)(g,R,n);oortje({x:12,y:-30,rx:7,ry:15,r:.25,n:400,len:5},{f:.5,dy:3});oorharen(g,R,n,[[-17,-40,6,5,0,-2],[17,-40,6,5,0,-1.140]],'#ffffff',9);},kl:effen('#ffffff','#ece8f2')}),
+Leeuwenkop:konijn({a:'#d88a3c',w:'#ffe8c4',ok:'#c0762c',d:'#e8262e',achter(g,R,n,punt,oortje){oortje({x:12,y:-30,rx:7,ry:17,r:.2,n:420,len:4},{f:.55,dy:3});krans('#8a4414','#c8742a',34,29,2,13,1700)(g,R,n);},kl:effen('#f0b468','#d48c40','#fff2d8')}),
+Rexkonijn:(g,S)=>{const o={a:'#dcaea0',b:'#c08c80',w:'#fbe6dc',zonder:1};harig(g,S,o,'konijn',3,null);const R=rng(3);krul(g,R,[[0,3,28,24],[0,36,27,14],[-20,13,12,14],[20,13,12,14],[-13,-30,6,16],[13,-30,6,16]],'#e4b8aa',dicht(S)(500),(x,y)=>Math.hypot(Math.abs(x)-14.500,y-1)<8.500||Math.hypot(x/9,(y-14)/8)<1);sf(g,o,'konijn');bel(g,S,27,'#1fb8a6');},
+Harlekijn:konijn({a:'#f0a040',w:'#f0a040',d:'#3aa84a',achter(g){const p='M4 -14C2 -30 6 -50 14 -50C23 -50 24 -30 18 -12Z';oorvorm(g,S_(g),p,'#2a2630',[3,-6,.72,'#7a5058'],[1]);oorvorm(g,S_(g),p,'#f2a648',[3,-6,.72,'#f4b0a8'],[-1]);},kl:(x,y)=>(x>0)!==(y>24)?(y>12&&y<18&&x>12?[242,166,72]:[42,38,46]):(y>-8&&y<-2&&x<-10?[42,38,46]:[244,168,76])}),
+Papillon:konijn({a:'#ffffff',w:'#ffffff',ok:'#26242c',d:'#ff7ab8',kl:(x,y)=>{const X=Math.abs(x);return Math.hypot((X-5.500)/7,(y-11)/5.500)<1||Math.hypot((X-14.500)/8.500,(y-1)/9)<1||Math.hypot((X-23)/3.500,(y-14)/3.500)<1||Math.hypot((X-17)/5,(y-33)/4)<1?[36,34,42]:[255,253,250];}}),
+Tankonijn:konijn({a:'#26242e',w:'#f08a34',ok:'#26242e',d:'#ffd21e',kl:(x,y)=>{const X=Math.abs(x);return Math.hypot((X-14.500)/9,(y-1)/9.500)<1||Math.hypot(x/9,(y-14)/8)<1||y>25&&X<14||y>38?[240,140,54]:[40,38,48];},boven(g){for(const s of[-1,1])lijn(g,`M${s*7} -16Q${s*8} -30 ${s*12} -40`,'rgba(240,140,54,.55)',2);}}),
+'Engelse hangoor':konijn({a:'#e8b27c',w:'#fff0dc',ok:'#d89c62',d:'#4cc437',achter(){},kl:effen('#eebc88','#d49a60','#fff4e4'),boven(g){const R=rng(3),n=dicht(S_(g));for(const s of[-1,1]){haar(g,R,{x:s*33,y:15,rx:12,ry:31,r:-s*.28},()=>[214,154,98],()=>1.570,n(900),5,1.500);g.fillStyle='rgba(240,170,160,.75)';ei(g,s*34,18,6,22,-s*.28);g.fill();}}}),
+Scheefoor:konijn({a:'#9aa6b8',w:'#ffffff',d:'#ff8a1e',achter(g,R,n){haar(g,R,{x:-12,y:-32,rx:7.200,ry:19,r:-.16},()=>[128,140,160],()=>-1.700,n(420),4,1.300);g.fillStyle='#eeb0b0';ei(g,-12,-29,4,11.500,-.16);g.fill();},kl:(x,y)=>Math.abs(x)<3+glad(-10,8,y)*9||y>26?Wit:mix([164,176,196],[132,144,166],ruis(x*.1,y*.1,3)),boven(g){const R=rng(4),n=dicht(S_(g));haar(g,R,{x:23,y:-14,rx:15,ry:7.500,r:.75},()=>[128,140,160],()=>.750,n(420),5,1.400);}}),
+Dwergkonijn:konijn({a:'#8a6a50',w:'#e8d4bc',ok:'#6a3626',d:'#20c0f0',achter(g,R,n,punt,oortje){oortje({x:12,y:-26,rx:7,ry:14.500,r:.22,n:340,len:4},{f:.55,dy:2});},kl:(x,y)=>Math.hypot(Math.abs(x)-14.500,y-1)<10.500?[240,224,204]:met(mix([134,72,50],[88,44,32],ruis(x*.3,y*.3,4)),[240,224,204],x,y)}),
+Zwartoor:konijn({a:'#fff0d4',w:'#ffffff',ok:'#26242c',d:'#e8262e',kl:(x,y)=>y>38?[40,38,46]:met([255,240,212],Wit,x,y)}),
+Teddykonijn:konijn({a:'#d8a878',w:'#f4dcc0',ok:'#c8925e',zonder:1,achter(g,R,n){krans('#c08a58','#e0b080',33,28,8,12,1300)(g,R,n);},kl:effen('#e0b284','#c8925e','#f8e4cc'),boven(g,S){const R=rng(3),n=dicht(S);lokken(g,R,n,27,8,8,20,(x,y)=>mix([200,146,92],[230,186,136],glad(-8,28,y)),420,.2);g.lineCap='round';for(let i=0;i<n(260);i++){const u=R()*2-1;g.strokeStyle=css(keer([236,194,146],.72+R()*.32));g.lineWidth=1.500;g.beginPath();g.moveTo(u*8,-18+R()*3);g.quadraticCurveTo(u*17,-20,u*22,-6+R()*4-(1-Math.abs(u))*4);g.stroke();}bel(g,S,28,'#8e3fe0');}}),
+'Rhönkonijn':konijn({a:'#fff2dc',w:'#ffffff',ok:'#b4501e',d:'#3a8af0',achter(){},boven:(g,S)=>voorOren(g,S,'#b4501e'),kl:(x,y)=>sn(x,y)<.4&&VLEK(x*.42,y*.13+3,6,.55,.62)?[190,88,38]:[255,244,226]}),
+Japanner:konijn({a:'#f09a3a',w:'#f8c078',ok:'#2a262e',d:'#19b8a6',kl:(x,y)=>Math.sin(y*.55+Math.sin(x*.12)*1.200+(x>0?2.200:0))>.15?[44,38,44]:[242,158,62]}),
+Zilverkonijn:konijn({a:'#3a3e4c',w:'#6a7080',ok:'#2c303c',d:'#ffffff',oog:'#5a3a20',kl:(x,y)=>ruis(x*.75,y*.75,6)>.6?[206,214,228]:[56,60,74]}),
+'Blauwe wener':konijn({a:'#54699c',w:'#7288bc',ok:'#46588a',oog:'#7ad0ff',d:'#ffb01e',kl:effen('#5c72a8','#425588','#7e94c6')}),
+Hotot:konijn({a:'#ffffff',w:'#ffffff',ok:'#ffffff',d:'#8e3fe0',kl:(x,y)=>Math.hypot((Math.abs(x)-14.500)/9.500,(y-1)/9.500)<1?[24,22,28]:[255,254,251]}),
+Stippelkonijn:konijn({a:'#ffd878',w:'#fff4d0',ok:'#5a3220',d:'#1e2a5a',kl:(x,y)=>{const m=Math.round(y/9),q=x/9+(m&1?.5:0);return sn(x,y)<.3&&Math.hypot((q-Math.round(q))*9,y-m*9)<2.900?[74,40,26]:met([255,214,112],[255,246,216],x,y);}}),
+Kuifkonijn:konijn({a:'#c8508a',b:'#a83a70',w:'#f8c8dc',ok:'#a83a70',a_:1,d:'#ffd21e',kl:effen('#6e5a86','#54426c','#d8c8e4'),boven(g,S){const R=rng(6),n=dicht(S);g.lineCap='round';for(let i=0;i<n(300);i++){const u=R()*2-1,l=17+R()*8;g.strokeStyle=css(keer([250,240,255],.7+R()*.34));g.lineWidth=1.600;g.beginPath();g.moveTo(u*6,-16);g.quadraticCurveTo(u*8,-26-l*.4,u*15+2,-19-l+Math.abs(u)*7);g.stroke();}}}),
+'Vlaamse reus':konijn({a:'#b4c2d4',b:'#8698ae',w:'#ffffff',ok:'#98aac0',d:'#2f8f5a',zonder:1,achter(g,R,n,punt,oortje){oortje({x:19,y:-29,rx:9,ry:21,r:.5,n:560,len:4},{f:.6,dy:3});},kl:(x,y)=>met(ruis(x*.5,y*.5,4)>.55?[140,156,178]:[190,204,222],[250,252,255],x,y),boven(g){const R=rng(3),n=dicht(S_(g));haar(g,R,{x:0,y:31,rx:21,ry:8.500},(x,y)=>mix([252,253,255],[204,214,228],glad(28,38,y)),()=>1.570,n(520),6,1.500);}}),
+});
+EXTRA2.konijnen={};
+[['Paasei'],['Sterrennacht',0,-21],['Aardbei'],['Wortel'],['Zeemeermin',0,-20],['Verfspat'],['Kiwi'],['Watermeloen'],['Bloemen'],['Bijen'],['Harten',1,-20],['Druif',0,-27],['Citroen'],['Regenboog'],['Schaakbord'],['Suikerspin',1],['Eenhoorn',1],['Zuurstok'],['Lava'],['Wolken',1,-24]].forEach(([k,hang,t])=>{
+  const o=THEMA[k](t||-19),op=o.boven;o.zonder=1;
+  if(hang){o.achter=()=>{};o.boven=(g,S)=>{voorOren(g,S,o.ok,k==='Suikerspin'&&'#8ccaff');if(op)op(g,S);};}   // hangende oren voor de kop, zodat je ziet dat het een konijn is
+  EXTRA2.konijnen[k+'konijn']=konijn(o);});
 /* [einde pakketdieren] */
 /* zwemmen: het lijf golft zacht (octopus, kwal, zeepaardje), de rest wiegt */
 const golf=(b,f,naam)=>{
@@ -1478,11 +1464,11 @@ const maak=(S,soort,naam,om=f=>f())=>{   // om = kleurt een plaatje om, voor de 
   if(w.vogel){const v=st=>om(()=>vlak(S,g=>vogel(g,S,w.vogel,naam.length,st,null)));return uit({rust:[v('zit')],sprong:slagV(v)},'dicht',()=>v('dicht'));}
   const b=om(()=>beeld(S,soort,naam)),p=uit({rust:[b],sprong:[b],recht:VAN_VOREN.includes(naam)},'dicht',()=>om(()=>beeld(S,soort,naam,true)));
   if(soort==='vissen')p.rust=p.sprong=lui(8,k=>golf(b,k/8,naam));
-  if(soort==='vlinders')p.rust=p.sprong=lui(8,k=>VLERK[naam]?vlak(S,g=>{VLERK[naam](g,.5-.5*Math.cos(k/8*TAU));g.drawImage(b,-50,-50,100,100);}):golf(b,k/8,naam));
+  if(soort==='vlinders')p.rust=p.sprong=lui(8,k=>golf(b,k/8,naam));
   if(soort==='vogels')p.sprong=lui(4,i=>golf(b,i/4,naam));
   return p;};
 /* klassieke modus: dezelfde vormen effen ingekleurd, met een donkere rand eromheen */
-const maakPlat=(S,soort,naam)=>{plat=true;let b;try{b=vlak(S*.94,g=>{if(VLERK[naam])VLERK[naam](g,0);const w=wie(soort,naam);if(w.bont)bont(g,S,w.bont,1);else if(w.vis)vis(g,S,w.vis,null);else if(w.vogel)vogel(g,S,w.vogel,naam.length,'zit',null);else w(g,S);});}finally{plat=false;}
+const maakPlat=(S,soort,naam)=>{plat=true;let b;try{b=vlak(S*.94,g=>{const w=wie(soort,naam);if(w.bont)bont(g,S,w.bont,1);else if(w.vis)vis(g,S,w.vis,null);else if(w.vogel)vogel(g,S,w.vogel,naam.length,'zit',null);else w(g,S);});}finally{plat=false;}
   const z=mk(b.width),d=z.getContext('2d');d.drawImage(b,0,0);d.globalCompositeOperation='source-in';d.fillStyle='#10182e';d.fillRect(0,0,z.width,z.width);
   const c=mk(S),g=c.getContext('2d'),m=S*.03,w=S*.017;for(let i=0;i<12;i++)g.drawImage(z,m+Math.cos(i*TAU/12)*w,m+Math.sin(i*TAU/12)*w);g.drawImage(b,m,m);return{rust:[c],recht:VAN_VOREN.includes(naam)};};
 const lijst=D=>Object.keys(D).reduce((o,k)=>(o[k]=Object.keys(D[k]),o),{});
@@ -2030,7 +2016,7 @@ if(!('mijl'in B))B.mijl=B.level>100?0:1;   // 0 = krijgt nog eenmalig een gouden
 const PAKKET={};
 for(const[k,naam,tekst,naam2,tekst2]of[['vissen','Zeedieren','Dolfijn, octopus, kreeft en andere zeedieren.','Tropische vissen','Nieuwe vissen in alle kleuren en vormen.'],['katten','Raskatten','Pluizig, kaal, met krullen of met een snor.','Fantasiekatten','Regenboog, donut, eenhoorn en nog veel meer.'],
   ['vogels','Verre vogels','Flamingo, pinguïn, struisvogel en andere verre vogels.','Vogels van bij ons','Eend, haan, specht en nog veel meer.'],['honden','Rashonden','Teckel, chihuahua, bulldog en andere rassen.','Fantasiehonden','Ananas, schaakbord, eenhoorn en nog veel meer.'],
-  ['konijnen','Bosvriendjes','Egel, eekhoorn, hamster en andere bosdieren.','Boerderijdieren','Koe, varken, schaap en hun vrienden.'],['vlinders','Bonte vlinders','Nieuwe vleugels, kleuren en patronen.','Droomvlinders','Met bloemen, wolken, kersen en bliksem.']]){
+  ['konijnen','Raskonijnen','Pluizig, gestippeld of met één oor omlaag.','Fantasiekonijnen','Paasei, wortel, aardbei en nog veel meer.'],['vlinders','Bonte vlinders','Nieuwe vleugels, kleuren en patronen.','Droomvlinders','Met bloemen, wolken, kersen en bliksem.']]){
   const D=DIEREN[k],w=D.naam.toLowerCase(),A=EXTRA.namen[k],A2=EXTRA.namen2[k]||[],af=A.length>19,kies=(L,p)=>[0,3,7,12,16].map(i=>p+L[Math.min(L.length-1,L.length>19?i:i>7?i>12?4:3:i>3?2:i?1:0)]).filter((x,i,u)=>u.indexOf(x)===i),
     G={vissen:[10,2,8,3,4],katten:[8,5,4,6,3],honden:[0,3,11,7,2],konijnen:[8,0,11,10,3],vogels:[2,1,6,3,4],vlinders:[2,1,9,8,5]}[k],zet=(s,o)=>{PAKKET[k+'-'+s]=Object.assign({dier:k,soort:s},o);};
   const twaalf=p=>[...Array(12)].map((_,i)=>p+i);
@@ -2046,7 +2032,7 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={honden:'0108070k0d0k0c0p0l0u0k0v0d0w0h0x0d130w1301190319071908190k19021e031g191g071j0k1j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s071v071w0k1w0v1w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a032c072c0k2c0v2c0w2c192c1m2c1o2c1w2c202c212c272c0w2d0h2e0x2e0y2f0z2g102h0d2k0w2k132k0i2l142l152m162n0n2p0c2q0p2q0q2r0r2s282s0e2t292t0t2u0u2v010704090j0r0m2f0j2s',katten:'0106020b020e020n0b0n0e0n0k0p020v0b0v0n0v0e0w0l0x0j0y0d100e130w130u170219071a0a1a021b051b0b1b0n1b0v1b081c021d191d001e021f051f0b1f0n1f0v1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o0v1o1f1o011q051q061q1n1q021r051r0b1r0n1r0v1r1b1r1f1r1n1r021w0v1w1f1z1n1z1r1z1f201o201q2002221w221t230a2602270n270v271f271r271w270n2a0v2a1b2a1r2a272a022c052c0b2c0n2c0v2c1b2c1f2c1r2c1w2c202c272c2a2c0w2d1b2d0l2e0x2e1u2e0y2f0d2h102h112i0e2k0w2k132k0c2l142l212l152m162n172o0o2p0q2r0r2s0f2t0s2t0u2v020302040408070a0v0w0w2c0z2g0y2r2f2r0t2u2l2u',vogels:'0708020e070j080j0m130c140a1n0a1r20210a220723062407270v2c1h2c0w2d0x2e0w2k132k162n172o0h2s0a0m0k0v0m0v0f0x0l0y0m2c132c132d0f2e112i0m2k2d2k152m0o2p0l2r0q2r0r2s0g2t0t2u0n2v0u2v',vissen:'000c020e050h060i070j090l0p191d1e081h0l1i141o061v001w061w0i1w09200429072a0l2c1i2c0f2e0a2f2c2k2d2k2a2n002q022q1w2q0j2s042t292t0d0h0c0i0e0i080k0j0n0l0n0w2d2c2d0y2f0w2k152m0q2r0y2r2c2r2f2r0r2s0i2u2n2u0u2v',vlinders:'0003030a080k040m0b0n0k0r0h0s0i0u040v0n0y0g130v130m190b1b0v1d1c1n041o0v1o0v1p0v1r0h1t0s1t1g1u091v191v0b1w0n1w0y1w1n1x1h1y1c201c211n2120211923222412291p2924291c2b1n2b1x2b212b042c0v2c1o2c1p2c0w2d222d0f2e0b2f0n2f0y2f1w2f0z2g102h112i0d2j122j242j0g2k132k0c2l142l212l152m162n172o0l2p0p2q1n2q212q0q2r0r2s0h2t0s2t1t2t0c2u0i2v050h0g0m0m0n0l0o0n0q0g0v0m0v0m0w0b0y0q0y0l100c141215191a1m1w1p1w1r290g2c0m2c132c122d132d0q2f0s2i0v2k2c2k2d2k0t2l0o2p0e2q2l2q0n2r0y2r0k2s0t2u2l2u',konijnen:'0207020a010d020e050h0a0h0e0h000v010302060009',/*lijkt*/};
+const LIJKT={konijnen:'0207020a010d020e050h0a0h0e0h0h0v0e130t14001802190v19001b021b071b021d031d011e021g031g051g001h181h021i031i0b1i1d1i1g1i081j1f1j091l011m061m1d1m1m1n021o071o0a1o1d1o001p181p1n1q1g1r041v021x071x1o1x1p210v281928092a272b022c0a2c0h2c0v2c1d2c1o2c1r2c1s2c1x2c0w2d0l2e0x2e1u2e0y2f0z2g112i122j0e2k132k0g2l0t2l142l152m162n172o0o2p0q2r0c2t0s2t0t2u2l2u0103020600090j0r0i0y0i2f',honden:'0108070k0d0k0c0p0l0u0k0v0d0w0h0x0d130w1301190319071908190k19021e031g191g071j0k1j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s071v071w0k1w0v1w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a032c072c0k2c0v2c0w2c192c1m2c1o2c1w2c202c212c272c0w2d0h2e0x2e0y2f0z2g102h0d2k0w2k132k0i2l142l152m162n0n2p0c2q0p2q0q2r0r2s282s0e2t292t0t2u0u2v010704090j0r0m2f0j2s',katten:'0106020b020e020n0b0n0e0n0k0p020v0b0v0n0v0e0w0l0x0j0y0d100e130w130u170219071a0a1a021b051b0b1b0n1b0v1b081c021d191d001e021f051f0b1f0n1f0v1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o0v1o1f1o011q051q061q1n1q021r051r0b1r0n1r0v1r1b1r1f1r1n1r021w0v1w1f1z1n1z1r1z1f201o201q2002221w221t230a2602270n270v271f271r271w270n2a0v2a1b2a1r2a272a022c052c0b2c0n2c0v2c1b2c1f2c1r2c1w2c202c272c2a2c0w2d1b2d0l2e0x2e1u2e0y2f0d2h102h112i0e2k0w2k132k0c2l142l212l152m162n172o0o2p0q2r0r2s0f2t0s2t0u2v020302040408070a0v0w0w2c0z2g0y2r2f2r0t2u2l2u',vogels:'0708020e070j080j0m130c140a1n0a1r20210a220723062407270v2c1h2c0w2d0x2e0w2k132k162n172o0h2s0a0m0k0v0m0v0f0x0l0y0m2c132c132d0f2e112i0m2k2d2k152m0o2p0l2r0q2r0r2s0g2t0t2u0n2v0u2v',vissen:'000c020e050h060i070j090l0p191d1e081h0l1i141o061v001w061w0i1w09200429072a0l2c1i2c0f2e0a2f2c2k2d2k2a2n002q022q1w2q0j2s042t292t0d0h0c0i0e0i080k0j0n0l0n0w2d2c2d0y2f0w2k152m0q2r0y2r2c2r2f2r0r2s0i2u2n2u0u2v',vlinders:'0003030a080k040m0b0n0k0r0h0s0i0u040v0n0y0g130v130m190b1b0v1d1c1n041o0v1o0v1p0v1r0h1t0s1t1g1u091v191v0b1w0n1w0y1w1n1x1h1y1c201c211n2120211923222412291p2924291c2b1n2b1x2b212b042c0v2c1o2c1p2c0w2d222d0f2e0b2f0n2f0y2f1w2f0z2g102h112i0d2j122j242j0g2k132k0c2l142l212l152m162n172o0l2p0p2q1n2q212q0q2r0r2s0h2t0s2t1t2t0c2u0i2v050h0g0m0m0n0l0o0n0q0g0v0m0v0m0w0b0y0q0y0l100c141215191a1m1w1p1w1r290g2c0m2c132c122d132d0q2f0s2i0v2k2c2k2d2k0t2l0o2p0e2q2l2q0n2r0y2r0k2s0t2u2l2u',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 const lijktOp={};
 function lijken(d,a,b){

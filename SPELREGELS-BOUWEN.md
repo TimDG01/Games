@@ -73,4 +73,5 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Veranderde er iets dat meer spellen delen, zoals `version.js`, open dan alle spellen.
 - [ ] Vergelijk oud en nieuw met vast toeval en een vaste klok, zodat beide hetzelfde potje spelen. Vergelijk ook eens oud met oud: kleine verschillen komen soms van de browser zelf.
 - [ ] Beestenboel, levels veranderd: draai `node tools/beestenboel-levels.js`.
+- [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.
