@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=16.3"></script>
+<script src="../../version.js?v=16.4"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2099,7 +2099,7 @@ const plop=()=>(PLOP[B.dier]||(()=>toon(240,150,.09,'triangle',.2)))();
    S.T is de stand (zie de regels). Alles wat beweegt staat los daarvan: bellen (plek en vaart), kommen (fasen in de tijd),
    rij en vluchten (dieren onderweg). Zo telt een snelle tik altijd meteen, ook als het beeld nog bezig is. */
 const S={state:'start',n:0,T:null};
-let snipper=[],vonken=[],zweef=[],vluchten=[],pofs=[],bellen=new Map(),kommen=[],rij=[],stapel=[],Z=null,F=50,dpr=1,W=0,H=0,plaatjes={},spullen={},schudRij=0,druk=0,F0=50,stil=0,zet=0,krimp=0,vaart=0,gezien=0;   // F = breedte van een dier nu, F0 = bij de start van het level
+let snipper=[],vonken=[],zweef=[],vluchten=[],pofs=[],bellen=new Map(),kommen=[],rij=[],stapel=[],Z=null,F=50,dpr=1,W=0,H=0,plaatjes={},spullen={},schudRij=0,druk=0,F0=50,stil=0,zet=0,krimp=0,vaart=0,zakt=-1,krimpT=0,knel=1,gezien=0;   // F = breedte van een dier nu, F0 = bij de start van het level
 const nu=()=>performance.now();
 const rustig=matchMedia('(prefers-reduced-motion:reduce)'),stilte=()=>licht||rustig.matches;   // stilte: niets wiebelt of schittert uit zichzelf
 /* eerst altijd schelpen, vanaf level 14 wisselt het figuurtje per level */
@@ -2126,7 +2126,7 @@ function begin(n,stand){
   const T=S.T;kiesFiguur(T);if(!T.stapel)T.stapel=[];zetAr(T);
   snipper=[];vonken=[];vuur=[];deel=[];nacht=0;vluchten=[];pofs=[];bellen.clear();S.state='play';$('level').textContent=n;$('vast').hidden=true;
   kommen=T.kom.map(k=>({fasen:[{s:k?k.s:null,start:0,aan:Array(k?k.n:0).fill(0),eind:Infinity,dieren:k?Array(k.n).fill(0).map(()=>wezen(k.s)):[]}]}));
-  rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=krimp=vaart=gezien=0;
+  rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=krimp=vaart=krimpT=gezien=0;knel=1;
   meet();T.bel.forEach((b,i)=>belErin(b,i));if(rustig.matches)for(let i=0;i<500;i++)natuur();
   toonHulp();
   // deze tekst blijft staan tot de eerste tik
@@ -2171,7 +2171,7 @@ function meet(){
   const water=lig?{x0:r.left+r.width/2+6,x1:r.right,y0:68,y1:H-10}:{x0:Math.max(6,W/2-330),x1:Math.min(W-6,W/2+330),y0:ry+rh+4,y1:onder-10};
   Z={k,bw,kx,kb,ry,rh,water,lig};rijMaat();
   F=dierMaat(S.T);
-  F0=F;krimp=vaart=0;for(const b of bellen.values())b.r=STRAAL(b.n)*F;
+  F0=F;krimp=vaart=krimpT=0;for(const b of bellen.values())b.r=STRAAL(b.n)*F;
   $('bericht').style.top=Math.round(lig?66:water.y0+10)+'px';if(lig)$('bericht').style.left=(water.x0+water.x1)/2+'px';else $('bericht').style.left='';$('bericht').style.maxWidth=lig?Math.floor(water.x1-water.x0-8)+'px':'';
   const sl=spulSleutel(F);if(spullen.sl!==sl)spullen=straks&&straks.sp.sl===sl?straks.sp:{sl};
 }
@@ -2223,13 +2223,16 @@ function belErin(b,i=0,x){
   const w=Z.water,n=b.d.length,r=STRAAL(n)*F;
   bellen.set(b.id,{id:b.id,n,r,x:x||w.x0+r+Math.random()*Math.max(1,w.x1-w.x0-2*r),y:Math.min(w.y0,Z.lig?0:H)-r-i*r*.95-(Z.lig?0:Z.bw),vx:(Math.random()-.5)*1.5,vy:2,fase:Math.random()*7,deuk:0,v:b.d.map((s,j)=>wezen(b.q&&b.q.includes(j)?VRAAG:s)),plaats:PLAATS(n),draai:Math.random()*.7-.35});
 }
+const KRIMPTOT=.92;   // zo klein worden de bellen hoogstens, vergeleken met de start
 function natuur(){ // één stap van 1/60 seconde
   const w=Z.water,L=[...bellen.values()],zw=F*.0085;
+  // de bel die nodig is (zakt), zakt tussen de andere door: ze duwt ze opzij, en mag er stilaan wat over schuiven (knel) als er geen plaats is
+  knel=krimp>0?Math.max(.5,knel-.0035):Math.min(1,knel+.005);const zak=krimp>0||knel<1?bellen.get(zakt):null;if(zak&&krimp>0&&zak.vy<F*.02)zak.vy+=zw*.8;
   for(const b of L){b.vy+=zw;b.vx*=.985;b.vy*=.985;b.ox=b.x;b.oy=b.y;b.x+=b.vx;b.y+=b.vy;b.deuk*=.93;}
   for(let k=0;k<5;k++){
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
-      const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,m=(a.r+b.r)*.975,d2=dx*dx+dy*dy;if(d2>=m*m)continue;
-      const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d,o=(m-d)/2,ma=b.r*b.r/(a.r*a.r+b.r*b.r)*2,mb=2-ma;
+      const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,m=(a.r+b.r)*.975*(a===zak||b===zak?knel:1),d2=dx*dx+dy*dy;if(d2>=m*m)continue;
+      const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d,o=(m-d)/2,ma=a===zak?.2:b===zak?1.8:b.r*b.r/(a.r*a.r+b.r*b.r)*2,mb=2-ma;
       a.x-=nx*o*ma;a.y-=ny*o*ma;b.x+=nx*o*mb;b.y+=ny*o*mb;
       const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){const p=-v*.62;a.vx-=nx*p*ma*.5;a.vy-=ny*p*ma*.5;b.vx+=nx*p*mb*.5;b.vy+=ny*p*mb*.5;const q=Math.min(.12,-v*.02);a.deuk=Math.max(a.deuk,q);b.deuk=Math.max(b.deuk,q);}
     }
@@ -2240,12 +2243,12 @@ function natuur(){ // één stap van 1/60 seconde
   }
   // wat tegengehouden wordt, bouwt geen vaart op: zo komt de stapel echt tot rust
   for(const b of L){const dx=b.x-b.ox,dy=b.y-b.oy;if(dx*b.vx>=0&&Math.abs(dx)<Math.abs(b.vx))b.vx=dx;if(dy*b.vy>=0?Math.abs(dy)<Math.abs(b.vy):b.vy>0)b.vy=Math.max(0,dy);}
-  // krimpen (hoogstens 7% per seconde) en groeien (4%) komen zacht op gang en vallen zacht stil
-  if(krimp||vaart){const doel=krimp>0?-.0012:krimp<0?Math.min(.0007,(1-F/F0)*.02+.00004):0;vaart+=(doel-vaart)*.05;if(!krimp&&Math.abs(vaart)<1e-5)vaart=0;
-    F=Math.max(F0*.59,Math.min(F0,F*(1+vaart)));if(F===F0&&krimp<=0)vaart=0;for(const b of L)b.r=STRAAL(b.n)*F;}
+  // krimpen (hoogstens 7% per seconde, en nooit onder KRIMPTOT) en groeien (4%) komen zacht op gang en vallen zacht stil
+  if(krimp||vaart){const doel=krimp>0?F>F0*KRIMPTOT?-.0012:0:krimp<0?Math.min(.0007,(1-F/F0)*.02+.00004):0;vaart+=(doel-vaart)*.05;if(!krimp&&Math.abs(vaart)<1e-5)vaart=0;
+    F=Math.max(F0*KRIMPTOT,Math.min(F0,F*(1+vaart)));if(F===F0&&krimp<=0)vaart=0;for(const b of L)b.r=STRAAL(b.n)*F;}
 }
 /* de bovenste bellen hangen half achter de rij: daar kun je nog niet op tikken */
-const ziet=([b,j])=>{const v=bellen.get(b.id);return!!v&&waar(v,j,nu()).y>Z.water.y0;};
+const hoogte=([b,j])=>{const v=bellen.get(b.id);return v?waar(v,j,nu()).y-Z.water.y0:-1e9;},ziet=z=>hoogte(z)>0,diep=z=>hoogte(z)>F*.3;
 /* Eerst het slot, dan pas de sleutel: een sleutel is alleen te zien zolang het slot (of het kooitje) dat erbij hoort ook in beeld is.
    Een bel op slot hangt soms nog achter de rij (of weer, na het draaien van het scherm), en het netje kan een bel op slot leegvissen. Een sleutel die nog niet te zien is, werkt wel:
    maak je die bel leeg, dan gaat het slot stil open. Het level blijft dus precies even moeilijk. */
@@ -2267,12 +2270,12 @@ function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er 
   for(const b of T.bel)if(b.glans){const v=bellen.get(b.id);if(v&&v.y+v.r>Z.water.y1-F*.12&&Math.abs(v.vy)<F*.03){b.glans=0;open.push({e:'los',b:b.id});}}
   if(open.length){verwerk(open);bewaar();}
   let m=0;for(const v of bellen.values())m=Math.max(m,Math.abs(v.vx)+Math.abs(v.vy));stil=m<F*.02?stil+1:0;
-  if(krimp>0){if(!vast(T,ziet)||F<F0*.6)krimp=0;return;}
+  if(krimp>0){if(!vast(T,diep)||nu()-krimpT>9000)krimp=0;return;}
   // weer ruim plaats in de rij: de bellen groeien rustig terug. Pas vanaf 3 vrije plekjes, anders gaan ze heen en weer
   krimp=F<F0&&T.plek-T.rij.length>(krimp?1:2)?-1:0;
   if(gezien||(stil<25&&nu()-zet<5000)||vluchten.length||!vast(T,ziet))return;
-  // het dier dat nodig is, zit alleen nog achter de rij: maak de bellen langzaam kleiner tot je erbij kunt (niet voor de extra bellen)
-  if(!vast(T,z=>telt(T,z[0]))&&F>F0*.6){krimp=1;return;}
+  // het dier dat nodig is, zit alleen nog achter de rij: laat die bel zakken en maak alles een klein beetje kleiner tot je erbij kunt (niet voor de extra bellen)
+  if(!krimpT){const z=kanTikken(T).filter(z=>telt(T,z[0])&&past(T,...z)&&bellen.has(z[0].id)).sort((a,b)=>hoogte(b)-hoogte(a))[0];if(z){krimp=1;krimpT=nu();zakt=z[0].id;return;}}
   gezien=1;toonVast();
 }
 /* waar zit dier j van bel b op het scherm */
@@ -2333,7 +2336,7 @@ function verwerk(ev){
 function glinster(p,n){if(stilte())return;const t=nu();for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.03+Math.random()*.13;vonken.push({t,d:500+Math.random()*400,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.05,r:1.5+Math.random()*2.5});}}
 let gewaarschuwd=false;
 function na(ev){ // na elke zet: is het gedaan, bijna vol of vast?
-  verwerk(ev);const T=S.T;zet=nu();gezien=0;
+  verwerk(ev);const T=S.T;zet=nu();gezien=krimpT=0;
   if(T.dood)setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},700);
   if(!T.over){S.state='gewonnen';meld('');uitbetalen();const eind=Math.max(...kommen.map(k=>Math.max(...k.fasen.map(f=>f.eind===Infinity?0:f.eind))));setTimeout(()=>feest(),Math.max(0,eind-nu()-200));setTimeout(wint,Math.max(0,eind-nu())+(rustig.matches?100:showTijd()));}
   else{const vrij=T.plek-T.rij.length;
