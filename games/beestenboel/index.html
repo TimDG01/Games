@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=16.0"></script>
+<script src="../../version.js?v=16.1"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2240,7 +2240,7 @@ function natuur(){ // één stap van 1/60 seconde
   }
   // wat tegengehouden wordt, bouwt geen vaart op: zo komt de stapel echt tot rust
   for(const b of L){const dx=b.x-b.ox,dy=b.y-b.oy;if(dx*b.vx>=0&&Math.abs(dx)<Math.abs(b.vx))b.vx=dx;if(dy*b.vy>=0?Math.abs(dy)<Math.abs(b.vy):b.vy>0)b.vy=Math.max(0,dy);}
-  if(krimp){F*=.997;for(const b of L)b.r=STRAAL(b.n)*F;}
+  if(krimp){F=krimp>0?Math.max(F0*.59,F*.997):Math.min(F0,F*1.004);for(const b of L)b.r=STRAAL(b.n)*F;}
 }
 /* de bovenste bellen hangen half achter de rij: daar kun je nog niet op tikken */
 const ziet=([b,j])=>{const v=bellen.get(b.id);return!!v&&waar(v,j,nu()).y>Z.water.y0;};
@@ -2261,11 +2261,12 @@ function sleutelsAan(t){
 }
 const sleutelMaat=(tot,t)=>!tot||t<tot?0:t<tot+320?(q=>q<.7?q/.7*1.2:1.2-(q-.7)*.667)((t-tot)/320):1;
 function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er nog iets?
-  const T=S.T,open=[];if(S.state!=='play'||T.dood)return;
+  const T=S.T,open=[];if(S.state!=='play'||T.dood){krimp=0;return;}
   for(const b of T.bel)if(b.glans){const v=bellen.get(b.id);if(v&&v.y+v.r>Z.water.y1-F*.12&&Math.abs(v.vy)<F*.03){b.glans=0;open.push({e:'los',b:b.id});}}
   if(open.length){verwerk(open);bewaar();}
   let m=0;for(const v of bellen.values())m=Math.max(m,Math.abs(v.vx)+Math.abs(v.vy));stil=m<F*.02?stil+1:0;
-  if(krimp){if(!vast(T,ziet)||F<F0*.6)krimp=0;return;}
+  if(krimp>0){if(!vast(T,ziet)||F<F0*.6)krimp=0;return;}
+  krimp=F<F0&&T.plek-T.rij.length>1?-1:0;   // weer plaats in de rij: de bellen groeien rustig terug
   if(gezien||(stil<25&&nu()-zet<5000)||vluchten.length||!vast(T,ziet))return;
   // het dier dat nodig is, zit alleen nog achter de rij: maak de bellen langzaam kleiner tot je erbij kunt (niet voor de extra bellen)
   if(!vast(T,z=>telt(T,z[0]))&&F>F0*.6){krimp=1;return;}
