@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=15.9"></script>
+<script src="../../version.js?v=16.0"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2244,6 +2244,22 @@ function natuur(){ // één stap van 1/60 seconde
 }
 /* de bovenste bellen hangen half achter de rij: daar kun je nog niet op tikken */
 const ziet=([b,j])=>{const v=bellen.get(b.id);return!!v&&waar(v,j,nu()).y>Z.water.y0;};
+/* Eerst het slot, dan pas de sleutel: een sleutel is alleen te zien zolang het slot (of het kooitje) dat erbij hoort ook in beeld is.
+   Een bel op slot hangt soms nog achter de rij (of weer, na het draaien van het scherm), en het netje kan een bel op slot leegvissen. Een sleutel die nog niet te zien is, werkt wel:
+   maak je die bel leeg, dan gaat het slot stil open. Het level blijft dus precies even moeilijk. */
+const SLEUTELNA=450,SLOTWEG=600;   // zo lang na het slot verschijnt de sleutel, en zo lang mag het slot even achter de rij wippen
+function sleutelsAan(t){
+  const kijk=(b,k,y)=>{if(y>Z.water.y0+F*.25)b[k]=t;else if(b[k]&&(y<Z.water.y0-F*.05&&t-b[k]>SLOTWEG))b[k]=0;return b[k];};
+  const T=S.T,aan=[],uit=[];let sloten=0,kooi=false,om=false;
+  for(const m of T.bel){const b=bellen.get(m.id);if(!b)continue;
+    if(m.slot&&kijk(b,'slotZien',b.y))sloten++;
+    if(m.kooi&&kijk(b,'kooiZien',waar(b,m.kooi.j,t).y))kooi=true;
+    if(m.sleutel)(b.sleutelT?aan:uit).push(b);}
+  for(const b of aan.concat(uit)){const v=b.sleutelT||0;b.sleutelT=sloten-->0?v||t+SLEUTELNA:0;if(v!==b.sleutelT)om=true;}
+  for(const m of T.bel)if(m.hs&&m.hs.length){const b=bellen.get(m.id);if(b&&!b.houtT!==!kooi){b.houtT=kooi?t+SLEUTELNA:0;om=true;}}
+  if(om&&licht)wek();
+}
+const sleutelMaat=(tot,t)=>!tot||t<tot?0:t<tot+320?(q=>q<.7?q/.7*1.2:1.2-(q-.7)*.667)((t-tot)/320):1;
 function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er nog iets?
   const T=S.T,open=[];if(S.state!=='play'||T.dood)return;
   for(const b of T.bel)if(b.glans){const v=bellen.get(b.id);if(v&&v.y+v.r>Z.water.y1-F*.12&&Math.abs(v.vy)<F*.03){b.glans=0;open.push({e:'los',b:b.id});}}
@@ -2292,7 +2308,7 @@ function verwerk(ev){
         vluchten.push({...w,t,d:w.aan-t,x0:p.x,y0:p.y,m0:F,rij:w});setTimeout(()=>toon(300,220,.1,'triangle',.12),w.aan-t);}}
     else if(e.e==='net')naarKom(e.k,e.s,b?waar(b,e.j,t):e.rij!==undefined?{...plekIn(e.rij),m:Z.sw}:{x:W/2,y:-F},t+e.na);
     else if(e.e==='weg'){if(b)b.v[e.j]={...wezen(e.s),nw:t+200};}
-    else if(e.e==='houtsleutel'){const p=b?waar(b,e.j,t):{x:W/2,y:H/3};vluchten.push({s:-3,t,d:650,x0:p.x,y0:p.y,m0:F,bel:e.naar,bj:e.k});const kb=bellen.get(e.naar);if(kb)(kb.sleutels=kb.sleutels||[]).push({j:e.k,t:t+650});   // de kooi telt pas af als de sleutel er is
+    else if(e.e==='houtsleutel'){if(!bellen.has(e.naar)||!bellen.get(e.naar).kooiZien)continue;const p=b?waar(b,e.j,t):{x:W/2,y:H/3};vluchten.push({s:-3,t,d:650,x0:p.x,y0:p.y,m0:F,bel:e.naar,bj:e.k});const kb=bellen.get(e.naar);if(kb)(kb.sleutels=kb.sleutels||[]).push({j:e.k,t:t+650});   // de kooi telt pas af als de sleutel er is
       setTimeout(()=>{toon(500,900,.1,'square',.05);toon(800,1500,.15,'triangle',.1,.08);},650);}
     else if(e.e==='tape'){if(b){b.schud=t;toon(260,420,.1,'square',.04,.3);}}
     else if(e.e==='los'){if(b){b.los=t+450;const q=S.T.bel.find(x=>x.id===e.b);if(q)q.d.forEach((s,j)=>{if(b.v[j].s>=0)b.v[j].nw=t+j*60;});glinster(b,22);toon(700,1500,.25,'triangle',.1,.05);toon(1200,2200,.2,'sine',.08,.15);}}
@@ -2306,7 +2322,7 @@ function verwerk(ev){
     else if(e.e==='uitrij')vertrekt(rij,e);
     else if(e.e==='pof'){if(b){pofs.push({t:t+90,x:b.x,y:b.y,r:b.r});bellen.delete(e.b);setTimeout(()=>{toon(500,160,.12,'sine',.18);toon(1500,2600,.07,'sine',.05);},90);}}
     else if(e.e==='erin'){const q=S.T.bel.find(x=>x.id===e.b);if(q)belErin(q,bij++*.6);}
-    else if(e.e==='open'){const p=pofs.length?pofs[pofs.length-1]:{x:W/2,y:H/2};vluchten.push({s:-2,t:t+100,d:700,x0:p.x,y0:p.y,m0:F,bel:e.b});if(b)b.slotTot=t+800;   // het slot blijft hangen tot de sleutel er is
+    else if(e.e==='open'){if(!b||!b.slotZien)continue;const p=pofs.length?pofs[pofs.length-1]:{x:W/2,y:H/2};vluchten.push({s:-2,t:t+100,d:700,x0:p.x,y0:p.y,m0:F,bel:e.b});if(b)b.slotTot=t+800;   // het slot blijft hangen tot de sleutel er is
       setTimeout(()=>{if(b)glinster(b,16);toon(600,1200,.12,'square',.06);toon(1000,1700,.2,'triangle',.12,.1);},800);}
   }
 }
@@ -2332,8 +2348,8 @@ function tik(x,y){
   for(const b of T.bel){const v=bellen.get(b.id);if(!v)continue;if(dicht(b)){if(Math.hypot(x-v.x,y-v.y)<v.r*.9&&!(best&&bd<F*.3)){best=[b,-1];bd=F*.3;}continue;}
     b.d.forEach((s,j)=>{if(s<0)return;const p=waar(v,j,t),d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=[b,j];}});}
   if(!best)return;const[b,j]=best,v=bellen.get(b.id);
-  if(j<0){v.schud=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.',6000);toon(170,120,.14,'square',.06);return;}
-  if(b.kooi&&b.kooi.j===j){v.schud=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`,6000);toon(170,120,.14,'square',.06);return;}
+  if(j<0){v.schud=t;if(b.slot)v.slotZien=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.',6000);toon(170,120,.14,'square',.06);return;}
+  if(b.kooi&&b.kooi.j===j){v.schud=t;v.kooiZien=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`,6000);toon(170,120,.14,'square',.06);return;}
   if(v.slotTot>t||(v.sleutels||[]).some(k=>k.j===j&&k.t>t)){v.schud=t;return;}   // de sleutel is nog onderweg
   const ev=tikDier(T,b,j);
   if(!ev){schudRij=t;toon(170,120,.14,'square',.06);if(vast(T,ziet)&&vast(T,z=>telt(T,z[0])))toonVast();else meld('De rij is vol. Tik op een dier dat een kom wil.');return;}
@@ -2725,7 +2741,7 @@ function tekenBel(g,b,m,t){
   else{g.save();g.translate(b.x+dx,b.y);g.scale(1+ad,1-ad);
   g.drawImage(spul(vol?'belvol':'bel',px,g=>zeepbel(g,vol)),-b.r,-b.r,R2,R2);g.restore();}
   if(!dichtNu)b.v.forEach((a,j)=>{if(a.s<0)return;const p=waar(b,j,t),d=Math.sin(a.fase*3)*.14+b.vx*.03;tekenDier(g,a,p.x+dx,p.y,F,t,{draai:d});
-    if(m.hs&&m.hs.includes(j)){const q=F*.62;g.drawImage(spul('houtsleutel',F*dpr,houtsleutel),p.x+dx-q*.35,p.y-q*.2,q,q);}
+    const hm=m.hs&&m.hs.includes(j)?sleutelMaat(b.houtT,t):0;if(hm){const q=F*.62*hm;g.drawImage(spul('houtsleutel',F*dpr,houtsleutel),p.x+dx-q*.35,p.y-q*.2,q,q);}
     const og=(b.sleutels||[]).filter(k=>k.j===j&&k.t>t).length,kn=og+(m.kooi&&m.kooi.j===j?m.kooi.n:0);
     if(kn){const q=F*1.06;g.drawImage(spul('kooi',F*1.2*dpr,kooi),p.x+dx-q/2,p.y-q/2,q,q);tekst(g,String(kn),p.x+dx,p.y,F*.42);}});
   if(m.paar&&!dichtNu){ // elk dier in een eigen netje, met een touw ertussen: tik op het ene en het andere gaat mee
@@ -2739,7 +2755,7 @@ function tekenBel(g,b,m,t){
       for(let i=0;i<9;i++){const a=i*2.4+b.fase,r=b.r*(.2+.62*((i*.37)%1)),q=stilte()?.6:.5+.5*Math.sin(t*.0011+i*1.7+b.fase);g.globalAlpha=(weg||1)*(.25+.65*q);ster(g,Math.cos(a)*r,Math.sin(a)*r,F*(.07+.09*q));}}
     else{g.drawImage(spul('balbel',px,balbel),-b.r,-b.r,R2,R2);if(m.wil>=0){const q=b.r*.42;g.fillStyle='#fff';rr(g,-q,-q,q*2,q*2,q*.25);g.fill();g.strokeStyle='#2f8fe0';g.lineWidth=q*.16;g.stroke();g.drawImage(plaatje(m.wil).rust[0],-q*.95,-q*.95,q*1.9,q*1.9);}}
     g.restore();}
-  if(m.sleutel){const k=spul('sleutel',F*dpr,sleutel),q=F*.95;g.save();g.translate(b.x,b.y+(licht?0:Math.sin(t*.003+b.fase)*2));g.rotate(licht?.1:Math.sin(t*.002+b.fase)*.15);g.drawImage(k,-q/2,-q/2,q,q);g.restore();}
+  const sm=m.sleutel?sleutelMaat(b.sleutelT,t):0;if(sm){const k=spul('sleutel',F*dpr,sleutel),q=F*.95*sm;g.save();g.translate(b.x,b.y+(licht?0:Math.sin(t*.003+b.fase)*2));g.rotate(licht?.1:Math.sin(t*.002+b.fase)*.15);g.drawImage(k,-q/2,-q/2,q,q);g.restore();}
   if(m.tape){g.drawImage(spul('tape',px,tape),b.x+dx-b.r,b.y-b.r,R2,R2);tekst(g,String(m.tape),b.x+dx,b.y,F*.8);}
   if(sl&&licht){const f=g=>{g.fillStyle='rgba(8,16,44,.34)';ei(g,0,0,48);g.fill();ketting(g,49);hangslot(g,0,0,15);};if(maat)belOpMaat(g,b,b.x+dx,b.y,'slot',f);else g.drawImage(spul('slot',px,f),b.x+dx-b.r,b.y-b.r,R2,R2);}
   else if(sl){const maak=g=>{g.fillStyle='rgba(8,16,44,.34)';ei(g,0,0,b.r*.97);g.fill();ketting(g,b.r);hangslot(g,0,0,F*.3);};   // tientallen schakels: één keer tekenen, behalve terwijl de bellen krimpen
@@ -2941,7 +2957,7 @@ function lus(){
   if(document.hidden||!$('winkel').hidden||!$('kaart').hidden){laatst=t;return;}
   // ligt alles stil, dan 30 beelden per seconde: dat spaart de batterij
   if(!druk&&!vluchten.length&&!vonken.length&&!snipper.length&&!nacht&&!pofs.length&&t-laatst<30){vooruit(t);return;}
-  if(S.T){rest_=Math.min(rest_+t-laatst,70);while(rest_>=16.6){natuur();rest_-=16.6;}waak();druk=0;for(const b of bellen.values())if(Math.abs(b.vx)+Math.abs(b.vy)>.6)druk=1;}
+  if(S.T){rest_=Math.min(rest_+t-laatst,70);while(rest_>=16.6){natuur();rest_-=16.6;}waak();sleutelsAan(t);druk=0;for(const b of bellen.values())if(Math.abs(b.vx)+Math.abs(b.vy)>.6)druk=1;}
   if(licht){const ja=moetTekenen(t);if(ja){teken(t);hapert(t);}else beeldTijd=0;}else{teken(t);vooruit(t);}
   laatst=t;
 }
