@@ -151,6 +151,16 @@ node tools/beestenboel-levels.js           # controleren
 node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een kwartier); spelers krijgen dan andere levels
 ```
 
+### Dierenpakketten
+
+Elke diersoort heeft pakketten (`PAKKET`): basis, extra, extra2 en hun glitterversies, elk apart aan of uit. In een pakket zit enkel dat dier zelf
+(bij de vissen mogen er ook zeedieren in). `LIJKT` zegt welke dieren te veel op elkaar lijken om samen in een level te staan.
+Teken je een dier bij of verander je er een, meet dat dan opnieuw, per diersoort (beide lay-outs samen):
+
+```
+node tools/beestenboel-lijkt.js vlinders
+```
+
 ## Vuurvliegjes
 
 Een level ontstaat uit zijn nummer (`maakLevel`), dus er is geen laatste level. `NIEUW` zegt vanaf welk level er iets bij komt; geef iets nieuws ook een stuk
