@@ -263,7 +263,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=14.8"></script>
+<script src="../../version.js?v=14.9"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2664,10 +2664,13 @@ $('restart').addEventListener('click',()=>{if($('start').hidden&&$('winkel').hid
 $('next').addEventListener('click',()=>{if(kistDicht){openKist();return;}if(mijlpaal){mijlpaal=false;$('over').hidden=true;$('start').style.visibility='';return;}$('over').hidden=true;begin(bonusNu&&B.bonus?bonusLevel():B.level);});$('terug').addEventListener('click',()=>{$('over').hidden=true;if(potNieuw){B.pot[B.dier]=potNieuw;ROEP[B.dier]();}begin(B.level);});
 $('go').addEventListener('click',()=>{$('start').hidden=true;$('gift').hidden=true;document.querySelector('.intro').hidden=false;if(B.stand&&B.stand.T)begin(B.stand.n,B.stand);else begin(B.level);});
 const vandaag=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+/* dagcadeau: de ene dag munten, de andere parels, en elke dag op rij wat meer. Een parel is ongeveer drie munten waard, zoals in de levels */
+const DAGGELD={munten:[40,50,60,70,80,90,100],parels:[15,15,20,20,25,25,30]};
+const dagSoort=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%2?'munten':'parels';};
 $('dag').addEventListener('click',()=>{
   if(B.dag===vandaag())return;const g=new Date();g.setDate(g.getDate()-1);const gister=g.getFullYear()+'-'+(g.getMonth()+1)+'-'+g.getDate();
-  B.reeks=B.dag===gister?B.reeks%7+1:1;B.dag=vandaag();const m=30+B.reeks*10;B.munten+=m;if(B.reeks===7){B.hussel++;B.net++;}
-  $('dag').disabled=true;$('dag').textContent=`Dag ${B.reeks}: ${m} munten`+(B.reeks===7?' + 2 hulpjes':'')+'!';kassa();toonHulp();bewaar();
+  B.reeks=B.dag===gister?B.reeks%7+1:1;B.dag=vandaag();const w=dagSoort(),m=DAGGELD[w][B.reeks-1];B[w]+=m;if(B.reeks===7){B.hussel++;B.net++;}
+  $('dag').disabled=true;$('dag').textContent=`Dag ${B.reeks}: ${m} ${w}`+(B.reeks===7?' + 2 hulpjes':'')+'!';kassa();toonHulp();bewaar();
 });
 addEventListener('resize',()=>meet());
 addEventListener('pagehide',()=>bewaar());
@@ -2712,7 +2715,7 @@ SITE_HELP([
   ['kist','Kistjes','Na elk tiende level krijg je een houten kistje met een hulpje. Af en toe staat er ook na een gewoon level een paars verrassingskistje, met munten, parels of soms een hulpje. Tik erop om het te openen. Je krijgt ze alleen bij levels die je nog niet gespeeld had.'],
   ['goud','Gouden kist',`Na elk honderdste level: ${GOUD.hulp} hulpjes en ${GOUD.parels} parels. Je krijgt vooral de hulpjes waar je er het minst van hebt.`],
   ['diamant','Diamanten kist',`Na level 1000, 2000, 3000, 4000 en 5000: ${DIAMANT.hulp} van elk hulpje, ${DIAMANT.parels} parels en een unieke pot, telkens een andere. Die potten kun je niet kopen. Ze passen bij al je dieren, en je vindt ze in de winkel bij Potten.`],
-  ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level, en elke dag een cadeau op het startscherm. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
+  ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level. Op het startscherm ligt ook elke dag een cadeau: de ene dag munten, de andere dag parels, en meer als je elke dag langskomt. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
   ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
   ['winkel','Winkel','Hier koop je alles. Hulpjes betaal je met munten. Dieren, potten en plekken betaal je met parels; ze maken het spel niet moeilijker of makkelijker.'],
   ['pakket','Pakketten',`Elk dier heeft pakketten met extra dieren: ga in de winkel naar Dieren en tik onder een dier op Pakketten. Van elk pakket dat aan staat, doet in elk level ongeveer een op de drie soorten mee, tussen je gewone dieren.${licht?' De shiny dieren herken je aan het gouden sterretje.':''} Je sorteert ze net als de andere. Op dezelfde plaats zet je een pakket aan of uit.`],
