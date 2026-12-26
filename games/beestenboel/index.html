@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=16.6"></script>
+<script src="../../version.js?v=16.7"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2265,24 +2265,23 @@ function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er 
   if(open.length){verwerk(open);bewaar();}
   let m=0;for(const v of bellen.values())m=Math.max(m,Math.abs(v.vx)+Math.abs(v.vy));stil=m<F*.02?stil+1:0;
   if(gezien||kijkt||(stil<25&&nu()-zet<5000)||vluchten.length||!vast(T,ziet))return;
-  // het dier dat nodig is, zit alleen nog achter de rij (de extra bellen tellen niet): laat het onder de rij piepen
+  // het dier dat nodig is, zit alleen nog achter de rij (de extra bellen tellen niet): laat het er half onderuit steken
   if(piep(T))return;
   gezien=1;toonVast();
 }
-/* Zit het dier dat je nodig hebt achter de rij, dan blijven alle bellen liggen en zweeft enkel dat dier tot net onder de rij. Zo kun je er juist aan.
-   Steekt zijn bel ver genoeg uit, dan blijft het erin; hangt ze helemaal achter de rij, dan komt het naar buiten in een eigen belletje. Na de volgende zet zweeft het terug. */
-const PIEPTIJD=900;
+/* Zit het dier dat je nodig hebt achter de rij, dan blijven alle bellen liggen en schuift enkel dat dier achter de rij naar de onderrand, tot het er half onderuit steekt.
+   Het vliegt dus nooit het veld in. Een tik op dat stukje gaat altijd voor (zie tik). Na de volgende zet schuift het terug. */
+const PIEPTIJD=1500,PIEPUIT=.14;   // zo ver ligt het midden van het dier onder de rij, in dierbreedtes
 function piep(T){
-  const t=nu(),y=Z.water.y0+F*.56,w=Z.water,keus=[];
-  for(const[b,j]of kanTikken(T)){const v=bellen.get(b.id);if(!v||!telt(T,b)||!past(T,b,j))continue;
-    const p=waar(v,j,t),q=v.r-F*.5,d=y-v.y,los=d>q;keus.push({v,j,p,w:(b.q&&b.q.includes(j)?9:0)+(los?3:0)+(y-p.y)/F});}
+  const t=nu(),y=Z.water.y0+F*PIEPUIT,w=Z.water,keus=[];
+  for(const[b,j]of kanTikken(T)){const v=bellen.get(b.id);if(!v||!telt(T,b)||!past(T,b,j))continue;const p=waar(v,j,t);keus.push({v,j,p,w:(b.q&&b.q.includes(j)?9:0)+(y-p.y)/F});}
   if(!keus.length)return false;
   const{v,j,p}=keus.sort((a,b)=>a.w-b.w)[0],andere=[];
-  for(const b of T.bel){const u=bellen.get(b.id);if(u)b.d.forEach((s,i)=>{if(s>=0&&!(u===v&&i===j))andere.push(waar(u,i,t));});}
-  // de plaats onder de rij waar het de andere dieren het minst bedekt, liefst dichtbij en nog in zijn eigen bel
-  let x=p.x,yy=y,best=-1e9;for(const h of[0,.25,.5])for(let i=-20;i<=20;i++){const k=Math.max(w.x0+F*.7,Math.min(w.x1-F*.7,p.x+i*F*.25)),l=y+h*F,uit=Math.hypot(k-v.x,l-v.y)>v.r-F*.45?.12:0,
-    a=Math.min(1.05,...andere.map(q=>Math.hypot(q.x-k,q.y-l)/F))-Math.abs(k-p.x)/F*.08-h*.1-uit;if(a>best){best=a;x=k;yy=l;}}
-  v.piep={j,t,x,y:yy,terug:0};kijkt=1;if(licht)wek(PIEPTIJD+300);return true;
+  for(const b of T.bel){const u=bellen.get(b.id);if(u)b.d.forEach((s,i)=>{if(s>=0&&!(u===v&&i===j)){const q=waar(u,i,t);if(q.y>w.y0-F*.4)andere.push(q);}});}
+  // de plaats langs de rij waar het de andere dieren het minst bedekt, liefst dichtbij en onder zijn eigen bel
+  let x=p.x,best=-1e9;for(let i=-32;i<=32;i++){const k=Math.max(w.x0+F*.6,Math.min(w.x1-F*.6,p.x+i*F*.2)),
+    a=Math.min(1.05,...andere.map(q=>Math.hypot(q.x-k,q.y-y)/F))-Math.abs(k-p.x)/F*.05-Math.max(0,Math.abs(k-v.x)-v.r)/F*.1;if(a>best){best=a;x=k;}}
+  v.piep={j,t,x,y,terug:0};kijkt=1;if(licht)wek(PIEPTIJD+300);return true;
 }
 function piepTerug(){kijkt=0;const t=nu();for(const v of bellen.values())if(v.piep&&!v.piep.terug){v.piep.terug=t;if(licht)wek(PIEPTIJD+300);}}
 const zacht=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
@@ -2360,10 +2359,12 @@ function tik(x,y){
   if(S.state!=='play')return;if(tot1)meld('');const T=S.T,t=nu();if(licht)wek();if(T.dood){toonVast();return;}
   for(let k=T.kom.length;k<4;k++)if(Math.abs(x-Z.k[k].x)<Z.bw/2&&y>Z.k[k].y-6&&y<Z.k[k].y+Z.bw){vraagKoop('kom');return;}
   if(T.plek<MAXPLEK&&x>Z.px-4&&x<Z.px+Z.plus+8&&y>Z.ry-6&&y<Z.ry+Z.rh){vraagKoop('plek');return;}
-  if(y<(Z.lig?62:Z.ry+Z.rh))return;   // niet vlak onder de knoppen
+  if(y<(Z.lig?62:Z.ry+Z.rh)-(kijkt?6:0))return;   // niet vlak onder de knoppen
   let best=null,bd=F*.72;
   for(const b of T.bel){const v=bellen.get(b.id);if(!v)continue;if(dicht(b)){if(Math.hypot(x-v.x,y-v.y)<v.r*.9&&!(best&&bd<F*.3)){best=[b,-1];bd=F*.3;}continue;}
     b.d.forEach((s,j)=>{if(s<0)return;const p=waar(v,j,t),d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=[b,j];}});}
+  // een dier dat maar half onder de rij uitsteekt, krijgt voorrang en een ruime rand om op te tikken
+  if(kijkt)for(const b of T.bel){const v=bellen.get(b.id),k=v&&v.piep;if(k&&!k.terug){const p=waar(v,k.j,t);if(Math.abs(x-p.x)<F*.62&&y<p.y+F*.72)best=[b,k.j];}}
   if(!best)return;const[b,j]=best,v=bellen.get(b.id);
   if(j<0){v.schud=t;if(b.slot)v.slotZien=t;meld(b.slot?'Deze bel zit op slot. Maak de bel met de sleutel leeg.':b.glans?'Deze glitterbel gaat open als ze op de bodem ligt.':b.tape?`Vul nog ${b.tape} ${b.tape>1?'kommen':'kom'}, dan gaat de tape eraf.`:'Vul een kom met het dier dat erop staat, dan gaat deze bal open.',6000);toon(170,120,.14,'square',.06);return;}
   if(b.kooi&&b.kooi.j===j){v.schud=t;v.kooiZien=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`,6000);toon(170,120,.14,'square',.06);return;}
@@ -2955,7 +2956,7 @@ function teken(t){
     // helemaal achter de rij: dat wordt hieronder toch weer weggeveegd
     if(b.y+b.r*1.35+(t-b.slotTot<400?F*3:0)<wis){b.was=m.glans?'glansbel':m.wil>=0?'balbel':b.was;continue;}
     tekenBel(g,b,m,t);}
-  for(const[b,m]of voorop){const p=waar(b,b.piep.j,t),u=Math.min(1,(Math.hypot(p.x-b.x,p.y-b.y)-b.r+F*.45)/(F*.4)),q=F*1.42;if(u>0){g.save();g.globalAlpha=u;g.drawImage(spul('bel',F*3*dpr,g=>zeepbel(g,false)),p.x-q/2,p.y-q/2,q,q);g.restore();}tekenBel(g,b,m,t);}
+  for(const[b,m]of voorop)tekenBel(g,b,m,t);
   g.restore();
   // wat boven het water hangt, verdwijnt achter de rij
   {const y0=Z.lig?0:Z.ry,y1=Z.lig?Z.water.y0-4:Z.ry+Z.rh+3,x=Z.lig?Z.water.x0-6:0,q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#000');q.addColorStop(.6,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalCompositeOperation='destination-out';g.fillStyle=q;g.fillRect(x,0,W,y1);g.restore();}
