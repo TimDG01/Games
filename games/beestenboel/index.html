@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=16.1"></script>
+<script src="../../version.js?v=16.2"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2122,7 +2122,7 @@ function vers(n){const T=start(verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0
 const zetAr=T=>{if(!T.ar)T.ar=[...T.bel,...T.wacht].reduce((a,b)=>a+STRAAL(b.d.length)**2,0)/(T.bel.length+T.wacht.length);};
 function begin(n,stand){
   S.n=n;S.T=stand?stand.T:straks&&straks.n===n&&straks.T||vers(n);if(straks)straks.T=null;kistDicht=null;$('start').style.visibility='';if(n===B.level){if(n%10===0||B.kist<2)haalKist(kistSoort(n));}
-  if(B.bonus&&n===B.bonus.van){if(!stand)houdErbij(S.T,B.bonus.kom,B.bonus.plek);B.bonus=null;}   // terug op je eigen level: gewone telling, met de kommen en plekken die je er al gekocht had
+  if(B.bonus&&n===B.bonus.van)B.bonus=null;   // terug op je eigen level: gewone telling
   const T=S.T;kiesFiguur(T);if(!T.stapel)T.stapel=[];zetAr(T);
   snipper=[];vonken=[];vuur=[];deel=[];nacht=0;vluchten=[];pofs=[];bellen.clear();S.state='play';$('level').textContent=n;$('vast').hidden=true;
   kommen=T.kom.map(k=>({fasen:[{s:k?k.s:null,start:0,aan:Array(k?k.n:0).fill(0),eind:Infinity,dieren:k?Array(k.n).fill(0).map(()=>wezen(k.s)):[]}]}));
@@ -2532,12 +2532,10 @@ function toonVast(){
 }
 $('v-door').addEventListener('click',()=>{$('vast').hidden=true;doorSpelen();});
 $('v-hulp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('vast').hidden=true;gebruik(b.dataset.red,true);});
-$('v-spaar').addEventListener('click',()=>{$('vast').hidden=true;B.bonus={van:S.n,kom:S.T.kom.length,plek:S.T.plek,al:[]};begin(bonusLevel());});
+$('v-spaar').addEventListener('click',()=>{$('vast').hidden=true;B.bonus={van:S.n,al:[]};begin(bonusLevel());});
 $('v-weer').addEventListener('click',()=>opnieuw());$('v-kijk').addEventListener('click',()=>{$('vast').hidden=true;});
-function houdErbij(T,kom,plek){T.plek=Math.max(T.plek,plek);while(T.kom.length<kom){T.kom.push(null);bestel(T,T.kom.length-1,[]);}}
-function opnieuw(){ // gekochte kommen en plekken blijven staan
-  if(S.state!=='play')return;const x=S.T.kom.length,p=S.T.plek,n=S.n;S.T=vers(n);houdErbij(S.T,x,p);
-  gewaarschuwd=false;begin(n,{T:S.T});toon(500,250,.18,'triangle',.12);
+function opnieuw(){ // echt van voren af aan: ook gekochte kommen en plekken zijn weg (wens van de eigenaar)
+  if(S.state!=='play')return;const n=S.n;gewaarschuwd=false;begin(n,{T:vers(n)});toon(500,250,.18,'triangle',.12);
 }
 $('bar').innerHTML=Object.entries(HULP).map(([k,h])=>`<button class="hulp" id="h-${k}" data-hulp="${k}" aria-label="${h.naam}">${svg(h.svg)}<span>${h.naam}</span><i></i></button>`).join('')+`<button class="hulp" data-winkel="dieren">${svg(WINKELSVG)}<span>Winkel</span></button>`;
 function toonHulp(){for(const k in HULP){const e=$('h-'+k).querySelector('i');const n=B[k]-inKist(k);e.textContent=n||'+';e.classList.toggle('leeg',!n);}toonMunten();}
@@ -3185,7 +3183,7 @@ SITE_HELP([
   ['spel','Sorteer alle dieren','Tik op een dier in een bel. Vraagt een kom erom, dan gaat het daarheen. Vraagt geen kom erom, dan gaat het naar de rij. Links in beeld zie je hoeveel dieren al gesorteerd zijn. Heb je ze allemaal, dan is het level klaar.','breed'],
   ['kom','De kommen','Op het kaartje onder de kom staat welk dier ze vraagt. Bij <b>3 dezelfde</b> is de kom vol en komt er een nieuwe. Vragen twee kommen hetzelfde dier, dan vult eerst de kom die er al het langst staat.'],
   ['rij','De rij','Hier wachten dieren waar nog geen kom om vraagt. Komt er een kom voor hen, dan gaan ze er vanzelf naartoe. In de rij is plaats voor 5 dieren.','breed'],
-  ['erbij','Een kom of plek erbij',`Tik op de groene plus. Een extra kom kost ${ERBIJ.kom.prijs} munten, een extra plek in de rij ${ERBIJ.plek.prijs}. Je houdt ze tot het einde van het level.`],
+  ['erbij','Een kom of plek erbij',`Tik op de groene plus. Een extra kom kost ${ERBIJ.kom.prijs} munten, een extra plek in de rij ${ERBIJ.plek.prijs}. Je houdt ze tot het einde van het level. Begin je het level opnieuw, dan zijn ze weer weg.`],
   ['Wanneer zit je vast?'],
   ['vol','De rij is vol','Een volle rij is nog niet erg: een dier waar een kom om vraagt, kan altijd nog weg. Hier is dat de oranje vis. Je zit pas vast als de rij vol is en <b>geen enkel dier dat je ziet</b> nog in een kom past.','breed'],
   ['','Half verstopte bellen','De bovenste bellen hangen half achter de rij. Een dier dat daar nog achter zit, kun je niet pakken. Reken er dus niet op dat het je nog redt.'],
