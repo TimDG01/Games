@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=15.8"></script>
+<script src="../../version.js?v=15.9"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -340,11 +340,13 @@ function nodig(T,b,j){
   return s===z?Math.max(0,2-vrij(s)):(vrij(s)?0:1)+(vrij(z)?0:1);
 }
 const past=(T,b,j)=>nodig(T,b,j)<=T.plek-T.rij.length;
+/* Past het niet, dan gebeurt er niets, behalve bij een netje of een vraagteken: dan is het gedaan (T.dood: 1 = netje, 2 = vraagteken).
+   Het dier achter het vraagteken blijft dan verborgen (wens van de eigenaar). */
 function tikDier(T,b,j){
   const s=b.d[j],ev=[];if(dicht(b)||s<0||b.kooi&&b.kooi.j===j)return null;
   if(s===SCHELP){b.d[j]=-1;T.schelp++;ev.push({e:'schelp',b:b.id,j});return ev;}
   const js=b.paar&&b.paar.includes(j)?b.paar.slice().sort((x,y)=>komVoor_(T,b.d[y])-komVoor_(T,b.d[x])):[j];
-  if(!past(T,b,j)){if(js.length<2)return null;T.dood=1;return[{e:'dood',b:b.id}];}
+  if(!past(T,b,j)){const raad=b.q&&b.q.includes(j);if(js.length<2&&!raad)return null;T.dood=js.length<2?2:1;return[{e:'dood',b:b.id}];}
   for(const i of js){const s=b.d[i],k=komVoor_(T,s);ev.push({e:'dier',b:b.id,j:i,s,k});pak(T,b,i,ev);if(k>=0)lever(T,k,ev);else T.rij.push(s);}
   ruimOp(T,ev);return ev;
 }
@@ -2296,7 +2298,6 @@ function verwerk(ev){
     else if(e.e==='los'){if(b){b.los=t+450;const q=S.T.bel.find(x=>x.id===e.b);if(q)q.d.forEach((s,j)=>{if(b.v[j].s>=0)b.v[j].nw=t+j*60;});glinster(b,22);toon(700,1500,.25,'triangle',.1,.05);toon(1200,2200,.2,'sine',.08,.15);}}
     else if(e.e==='dood'){if(b)b.schud=t;schudRij=t;toon(400,120,.5,'sawtooth',.1);}
     else if(e.e==='uitstapel')vertrekt(stapel,e);
-    else if(e.e==='onthul'){if(b){const m=S.T.bel.find(x=>x.id===e.b);if(m&&m.d[e.j]>=0){b.v[e.j]={...wezen(m.d[e.j]),nw:t+120};toon(700,1400,.16,'triangle',.08,.1);}}}
     else if(e.e==='nieuw')b.v[e.j]={...wezen(e.s),nw:t+180};
     else if(e.e==='schelp'){const p=b?waar(b,e.j,t):{x:W/2,y:H/2};if(b)b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:650,x0:p.x,y0:p.y,m0:F,op:1});toon(900,1800,.25,'triangle',.12);}
     else if(e.e==='kwijt'){if(b){const p=waar(b,e.j,t);b.v[e.j]=wezen(-1);vluchten.push({...wezen(SCHELP),t,d:1100,x0:p.x,y0:p.y,m0:F,zinkt:1});}toon(500,160,.35,'triangle',.1,.1);meld(`Je bent een ${figNaam()} kwijt! Tik erop voor de bel leeg is.`,6000);}
@@ -2335,7 +2336,6 @@ function tik(x,y){
   if(b.kooi&&b.kooi.j===j){v.schud=t;meld(`Pak nog ${b.kooi.n} ${b.kooi.n>1?'dieren':'dier'} met een houten sleutel.`,6000);toon(170,120,.14,'square',.06);return;}
   if(v.slotTot>t||(v.sleutels||[]).some(k=>k.j===j&&k.t>t)){v.schud=t;return;}   // de sleutel is nog onderweg
   const ev=tikDier(T,b,j);
-  if(!ev&&b.q&&b.q.includes(j)){b.q=b.q.filter(x=>x!==j);verwerk([{e:'onthul',b:b.id,j}]);schudRij=t;meld('Dit dier past nu niet, en de rij is vol.');bewaar();return;}
   if(!ev){schudRij=t;toon(170,120,.14,'square',.06);if(vast(T,ziet)&&vast(T,z=>telt(T,z[0])))toonVast();else meld('De rij is vol. Tik op een dier dat een kom wil.');return;}
   na(ev);
 }
@@ -2503,7 +2503,7 @@ function koopErbij(k){
 function toonVast(){
   if(!$('vast').hidden||!$('koop').hidden)return;const T=S.T,d=$('v-door'),kan=B.munten>=DOOR;gezien=1;
   $('vastkop').textContent=T.dood?'Geen plaats!':'De rij is vol!';
-  $('vasttekst').textContent=(T.dood?'De 2 uit het netje pasten niet samen in de kommen of in de rij.':'Geen enkel dier past nog.')+' Kies een hulpje om verder te spelen:';
+  $('vasttekst').textContent=(T.dood===2?'Geen kom wil het dier achter het vraagteken, en de rij is vol.':T.dood?'De 2 uit het netje pasten niet samen in de kommen of in de rij.':'Geen enkel dier past nog.')+' Kies een hulpje om verder te spelen:';
   $('v-uitleg').textContent=`Of betaal: de rij gaat op een stapeltje${T.kom.length<4?' en je krijgt er een kom bij':''}.`+(kan?'':` Je hebt ${B.munten} munten.`);
   d.innerHTML=`<span style="white-space:nowrap;font-size:.86em">Verder spelen <i class="munt"></i>${DOOR}</span>`;d.disabled=!kan;
   const spaar=magBonus();for(const e of[d,$('v-hulp'),$('v-uitleg')])e.hidden=spaar;$('v-spaar').hidden=!spaar;
@@ -3179,7 +3179,7 @@ SITE_HELP([
   ['hussel','Hussel','Gooit alle dieren in de bellen door elkaar. Daarna zie je weer dieren die de kommen vragen.'],
   ['Bijzondere bellen'],
   ['schelp','Figuurtjes',`Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan krijg je per figuurtje ${FIGUUR.munt} munten en ${FIGUUR.parel} parel extra. Rond een feestdag zien ze er anders uit.`],
-  ['vraag','Vraagteken','Je ziet pas welk dier het is als je erop tikt. Het gaat dan meteen naar een kom of naar de rij. Hou dus een plekje vrij.'],
+  ['vraag','Vraagteken','Je ziet pas welk dier het is als je erop tikt. Het gaat dan meteen naar een kom of naar de rij. Is de rij vol en wil geen kom het dier, dan zit je vast. Hou dus een plekje vrij.'],
   ['slot','Bel op slot','Deze dieren kun je nog niet pakken. Zoek de bel met de gouden sleutel.'],
   ['sleutel','Gouden sleutel','Maak deze bel leeg, dan gaat het slot van de andere bel open.'],
   ['tape','Tape','Het getal zegt hoeveel kommen je nog moet vullen. Dan gaat de tape eraf.'],
