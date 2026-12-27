@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.9"></script>
+<script src="../../version.js?v=17.10"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2162,7 +2162,7 @@ function kondigAan(n){
   toon(196,196,.3,'triangle',.16);toon(262,262,.3,'triangle',.16,.16);toon(g>1?370:392,g>1?370:392,.55,'triangle',.18,.32);
 }
 let meldT=0,tot1=false;
-function meld(t,ms=3500){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);tot1=!!t&&!ms;if(t&&ms)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}   // ms 0: blijft tot de volgende tik
+function meld(t,ms=3500,tikWeg=!ms){clearTimeout(meldT);const e=$('bericht');if(t)e.textContent=t;e.classList.toggle('aan',!!t);tot1=!!t&&tikWeg;if(t&&ms)meldT=setTimeout(()=>e.classList.remove('aan'),ms);}   // ms 0: blijft tot de volgende tik; tikWeg: verdwijnt ook bij een tik als er wel een tijd is
 
 /* indeling: bovenaan kommen op een plank en de rij, daaronder het water. Op een liggend scherm staan ze naast elkaar */
 let gemeten='';   // de maten waarmee de indeling berekend is
@@ -2290,7 +2290,7 @@ function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er 
   if(vroegZet!==zet&&T.rij.length===T.plek-1){vroegZet=zet;if(kanTikken(T).filter(ziet).every(([b,j])=>{const q=b.q&&b.q.includes(j),n=nodig(T,b,j);
     return(q||n>0)&&(b.v.length>0||n>1||b.d.filter(isDier).length>(b.paar&&b.paar.includes(j)?2:1));})&&piep(T,true))return;}
   if(!vast(T,ziet)){   // rij vol en er past enkel nog iets achter een vraagteken: dat kan niemand zien, dus zeg het
-    if(raadZet!==zet&&T.rij.length>=T.plek){const k=kanTikken(T).filter(z=>past(T,...z)&&ziet(z));if(k.every(([b,j])=>b.q&&b.q.includes(j))){raadZet=zet;meld('Achter minstens één vraagteken zit een juist dier. Gok, of neem een hulpje.',0);}}
+    if(raadZet!==zet&&T.rij.length>=T.plek){const k=kanTikken(T).filter(z=>past(T,...z)&&ziet(z));if(k.every(([b,j])=>b.q&&b.q.includes(j))){raadZet=zet;meld('Achter minstens één vraagteken zit een juist dier. Gok, of neem een hulpje.',6000,true);}}
     return;}
   // het dier dat nodig is, zit alleen nog achter de rij (de extra bellen tellen niet): laat het 'toevallig' tevoorschijn komen
   if(piep(T))return;
@@ -2565,7 +2565,7 @@ function redt(k){
   return kanVerder(T);
 }
 function gebruik(k,nood){ // nood: gekozen in het venster als je vastzit; dan mag het ook na een netje dat niet paste, en koop je het meteen als je er geen hebt
-  if(S.state!=='play'||S.T.dood&&!nood)return;const T=S.T,ev=[];
+  if(S.state!=='play'||S.T.dood&&!nood)return;if(tot1)meld('');const T=S.T,ev=[];
   if(k==='veeg'&&!T.rij.length){meld('De rij is al leeg.');return;}
   if(!B[k]&&!(nood&&koopHulp(k))){vraagKoop(k);return;}
   T.dood=0;
