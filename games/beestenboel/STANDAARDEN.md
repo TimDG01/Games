@@ -9,14 +9,16 @@ Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×
 
 | Soort level | Zonder hulpje | Met 1 hulpje |
 |---|---|---|
-| Gewoon | 60 tot 90 | bijna altijd |
+| Gewoon | 80 tot 90 | bijna altijd |
+| Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95 | bijna altijd |
 | 1 vlam: elk 10e level | 45 tot 75 | bijna altijd |
 | 3 vlammen: elk 30e level vanaf 120 | hoogstens 35 | minstens 70 |
 
+- Een rustlevel is een beloning na een zwaar stuk: kort en vlot. Na 1 vlam komt er geen rustlevel, anders worden het er te veel.
 - Een gewoon level mag niet vanzelf gaan: de rij moet geregeld bijna vol zijn, na zo'n 1 op de 10 tikken.
 - Een gewoon level dat zwaarder is dan een level met een vlam, is fout: daar waarschuwt niets voor.
-- Af en toe een lastiger gewoon level binnen deze grenzen is goed.
-- Levels die op 1 of 6 eindigen, zijn korter. Ze mogen wat gemakkelijker zijn, maar volgen vanaf 101 dezelfde grenzen.
+- De ene keer valt een meting iets hoger of lager uit; een paar procent ernaast is geen fout.
+- Levels die op 1 of 6 eindigen, zijn korter. Behalve de rustlevels volgen ze vanaf 101 dezelfde grenzen als een gewoon level.
 - 2 vlammen bestaat niet.
 
 ## De eerste 100 levels
@@ -24,7 +26,7 @@ Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×
 | Levels | Afspraak |
 |---|---|
 | 1 tot 50 | Gemakkelijk: je leert het spel nog. Nooit moeilijker maken. |
-| 51 tot 100 | Overgang: het wordt stilaan moeilijker. Alleen verzachten wat onder de ondergrens zakt. |
+| 51 tot 100 | Overgang: het wordt stilaan moeilijker. Alleen verzachten wat minder dan 60 op de 100 keer lukt. |
 | vanaf 101 | De tabel hierboven. |
 
 ## Wanneer iets nieuws komt

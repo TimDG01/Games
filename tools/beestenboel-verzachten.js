@@ -1,11 +1,12 @@
-// Gebruik: node tools/beestenboel-verzachten.js <van> <tot> <uitvoer.json> [gewoon,vlam1,vlam3]   (Playwright nodig)
+// Gebruik: node tools/beestenboel-verzachten.js <van> <tot> <uitvoer.json> [gewoon,vlam1,vlam3,rust]   (Playwright nodig)
 // Speelt levels in het echte spel (390x780) met een nagebootste speler, en zoekt voor uitschieters een andere verdeling (LEVELKEUS).
-// Zonder hulpje: gewoon minstens 60% (na level 100 ook niet te gemakkelijk: de rij moet geregeld bijna vol zijn), 1 vlam 45-75%, 3 vlammen hoogstens 35% en met een keer Vegen minstens 70%.
+// Zonder hulpje: gewoon 80-90% vanaf level 101 en de rij geregeld bijna vol (ervoor minstens 60%), 1 vlam 45-75%, 3 vlammen hoogstens 35% en met een keer Vegen minstens 70%.
+// Een rustlevel (net na 3 vlammen of na elk 100e level) hoort zo'n 95% te lukken. Alle afspraken: games/beestenboel/STANDAARDEN.md
 // Schrijft enkel het uitvoerbestand (`nieuw`); tools/beestenboel-keus.js zet dat in de game. Stopt het, dan gaat het de volgende keer verder.
-const{chromium}=require('playwright');const http=require('http'),fs=require('fs');const[,,VAN,TOT,UIT,SOORTEN='gewoon,vlam1,vlam3']=process.argv,MAP=require('path').join(__dirname,'..'),POORT=8400+process.pid%500;
+const{chromium}=require('playwright');const http=require('http'),fs=require('fs');const[,,VAN,TOT,UIT,SOORTEN='gewoon,vlam1,vlam3,rust']=process.argv,MAP=require('path').join(__dirname,'..'),POORT=8400+process.pid%500;
 const srv=http.createServer((q,r)=>{const f=MAP+q.url.split('?')[0].replace(/\/$/,'/index.html');fs.readFile(f,(e,x)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('webp')?'image/webp':f.endsWith('js')?'text/javascript':'text/html'});r.end(x)})}).listen(POORT);
 const KEUS=fs.readFileSync(MAP+'/games/beestenboel/index.html','utf8').match(/LEVELKEUS='([^']*)'/)[1];
-const speel=([N,P,K,H])=>{window.__stop=1;window.toon=()=>{};window.glinster=()=>{};const V=verdeel(N,P);let win=0,tik=0,druk=0;for(let q=0;q<K;q++){
+const speel=([N,P,K,H])=>{window.__stop=1;window.toon=()=>{};window.glinster=()=>{};window.bewaar=()=>{};const V=verdeel(N,P);let win=0,tik=0,druk=0;for(let q=0;q<K;q++){
  const T0=start(V);delete T0.sim;T0.extra=3;T0.streng=1;ruimOp(T0,[]);begin(N,{T:T0});const T=S.T;$('lastig').hidden=true;
  const stap=()=>{vluchten=[];natuur();waak();__o+=16.7;},rust=k=>{for(let i=0;i<k;i++)stap();},zicht=()=>kanTikken(T).filter(x=>past(T,...x)&&ziet(x));
  rust(240);let z=0,hulp=H;while(T.over>0&&z++<400){if(T.dood)break;let c=zicht();
@@ -19,14 +20,16 @@ const speel=([N,P,K,H])=>{window.__stop=1;window.toon=()=>{};window.glinster=()=
  await p.addInitScript(()=>{localStorage.setItem('beestenboel-spel',JSON.stringify({v:2,mijl:1,level:4990,munten:2000,parels:100,veeg:99,net:99,hussel:99,dier:'vis',plek:'rif',gekocht:['dier:vis'],stand:null}));window.__o=0;const e=performance.now.bind(performance);performance.now=()=>e()+__o;const ra=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__stop?0:ra(t=>f(performance.now()));});
  await p.goto('http://localhost:'+POORT+'/games/beestenboel/');await p.waitForTimeout(300);paginas.push(p);}
  const R=fs.existsSync(UIT)?JSON.parse(fs.readFileSync(UIT)):{},t0=Date.now(),bewaar=()=>fs.writeFileSync(UIT,JSON.stringify(R));let klaar=0;
- const soort=n=>n%30===0&&n>=120?'vlam3':n%10?'gewoon':n>=20?'vlam1':'',lijst=[];for(let n=+VAN;n<=+TOT;n++)if(SOORTEN.split(',').includes(soort(n))&&!R[n])lijst.push(n);
+ const soort=n=>n%30===0&&n>=120?'vlam3':n>100&&(n%100===1||n%30===1&&n>120)?'rust':n%10?'gewoon':n>=20?'vlam1':'',lijst=[];for(let n=+VAN;n<=+TOT;n++)if(SOORTEN.split(',').includes(soort(n))&&!R[n])lijst.push(n);
  // stap voor stap: stop zodra het duidelijk is. grens(w,k): 1 = goed, 0 = fout, undefined = nog niet zeker
  const meet=async(p,n,P,h,stappen,grens)=>{let w=0,k=0,a=0,d=0;for(const t of stappen){const x=await p.evaluate(speel,[n,P,t-k,h]);w+=x[0];a+=x[1];d+=x[2];k=t;const g=grens(w/k,k,d/a);if(g!==undefined)return[g,w,k,+(100*d/a).toFixed(1)];}};
  const ruim=(lo,hi)=>(x,k)=>{const m=k>=100?0:1.15*Math.sqrt(.24/k);if(x<lo-m*1.4||x>hi+m*1.4)return 0;if((lo<=0||x>=lo+m)&&(hi>=1||x<=hi-m))return 1;if(k>=100)return x>=lo&&x<=hi?1:0;};
  const S1=[8,16,28,50,100];
  const goed=async(p,n,P,s,streng)=>{   // geeft [goed?, winst zonder, potjes, winst met hulpje, potjes]
-  if(s==='gewoon'){const f=streng?ruim(.7,.88):ruim(.6,1),saai=n>100;   // druk: deel van de tikken waarna de rij bijna vol is
-   return meet(p,n,P,0,saai?[16,28,50,100]:S1,(x,k,d)=>{const g=f(x,k);return saai&&g!==0&&(streng?d<.1:d<.085&&x>.8||k>=50&&x>=.95)?0:g;});}
+  if(s==='gewoon'){if(n<=100)return meet(p,n,P,0,S1,streng?ruim(.75,.95):ruim(.6,1));
+   // 80-90%, met wat speling voor het toeval van de meting; druk: deel van de tikken waarna de rij bijna vol is
+   return meet(p,n,P,0,[16,32,70],(x,k,d)=>d<(streng?.1:.085)||x<(k<20?.65:k<40?.73:.79)?0:k<70?undefined:x<=.92?1:0);}
+  if(s==='rust')return meet(p,n,P,0,[16,28,50],(x,k)=>x<.8?0:k>=50?(x>=(streng?.94:.92)?1:0):undefined);
   if(s==='vlam1')return meet(p,n,P,0,[16,28,50,100],streng?ruim(.5,.7):ruim(.45,n<100?1:.75));
   const a=await meet(p,n,P,1,S1,streng?ruim(.75,1):ruim(.7,1));if(!a[0])return[0,null,0,a[1],a[2]];
   const b=await meet(p,n,P,0,S1,streng?ruim(0,.3):ruim(0,.35));return[b[0],b[1],b[2],a[1],a[2]];};
