@@ -13,6 +13,8 @@ const speel=([N,P,K,H])=>{window.__stop=1;window.toon=()=>{};window.glinster=()=
  const stap=()=>{vluchten=[];natuur();waak();__o+=16.7;},rust=k=>{for(let i=0;i<k;i++)stap();},raad=([b,j])=>!!(b.q&&b.q.includes(j)),kost=x=>raad(x)?1:nodig(T,...x),
   zicht=()=>kanTikken(T).filter(x=>ziet(x)&&(raad(x)?T.rij.length<T.plek:past(T,...x)));
  rust(240);let z=0,hulp=H;while(T.over>0&&z++<400){if(T.dood)break;let c=zicht(),best=null;
+  // nog 1 plek vrij en niets past: de helft van de keren kijkt ze eerst even rond, en soms komt er dan een dier tevoorschijn
+  if(T.rij.length===T.plek-1&&!c.some(x=>kost(x)===0)&&Math.random()<.5)for(let i=0;i<700;i++){stap();c=zicht();if(c.some(x=>kost(x)===0)&&!rol||!rol&&(vroegZet===zet&&i>40||i>330))break;}
   if(!c.length){$('vast').hidden=true;gezien=0;let gok=[];for(let i=0;i<1500&&$('vast').hidden;i++){stap();c=zicht();if(c.length&&!rol)break;
     if(i>330&&!rol&&!vast(T,ziet)){gok=kanTikken(T).filter(x=>raad(x)&&ziet(x));if(gok.length)break;}}
    if(!c.length){if(hulp&&!T.dood&&T.rij.length){hulp--;stapelOp(T);for(const a of rij)if(!a.weg)stapel.push(a);rij=rij.filter(a=>a.weg);rijMaat();$('vast').hidden=true;gezien=0;rust(30);continue;}

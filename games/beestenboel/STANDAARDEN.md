@@ -31,6 +31,15 @@ wat achter een vraagteken zit, ziet ze niet.
 | 356 (17.2) | 40 | 22% | te moeilijk, meteen vast |
 | 356 (17.3) | 50 | 15% | goed; blijft zo |
 
+## Een verborgen dier dat 'toevallig' tevoorschijn komt
+
+Het dier dat je nodig hebt, komt traag met een randje onder de rij uit, alsof je geluk hebt. Dat gebeurt:
+
+- als de rij vol is en enkel een verborgen dier past;
+- als er nog 1 plek vrij is, niets in beeld in een kom past en je met één tik geen bel leeg krijgt. De laatste plek vullen lijkt dan zinloos.
+
+De winstkans verandert er niet door (gemeten in 17.8).
+
 ## De eerste 100 levels
 
 | Levels | Afspraak |

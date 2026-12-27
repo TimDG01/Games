@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.7"></script>
+<script src="../../version.js?v=17.8"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2105,7 +2105,7 @@ const plop=()=>(PLOP[B.dier]||(()=>toon(240,150,.09,'triangle',.2)))();
    S.T is de stand (zie de regels). Alles wat beweegt staat los daarvan: bellen (plek en vaart), kommen (fasen in de tijd),
    rij en vluchten (dieren onderweg). Zo telt een snelle tik altijd meteen, ook als het beeld nog bezig is. */
 const S={state:'start',n:0,T:null};
-let snipper=[],vonken=[],zweef=[],vluchten=[],pofs=[],bellen=new Map(),kommen=[],rij=[],stapel=[],Z=null,F=50,dpr=1,W=0,H=0,plaatjes={},spullen={},schudRij=0,druk=0,stil=0,zet=0,rol=null,pogingen=0,gezien=0,raadZet=-1;   // F = breedte van een dier, rol = een bel die rolt om een dier te tonen (zie piep)
+let snipper=[],vonken=[],zweef=[],vluchten=[],pofs=[],bellen=new Map(),kommen=[],rij=[],stapel=[],Z=null,F=50,dpr=1,W=0,H=0,plaatjes={},spullen={},schudRij=0,druk=0,stil=0,zet=0,rol=null,pogingen=0,gezien=0,raadZet=-1,vroegZet=-1;   // F = breedte van een dier, rol = een bel die rolt om een dier te tonen (zie piep)
 const nu=()=>performance.now();
 const rustig=matchMedia('(prefers-reduced-motion:reduce)'),stilte=()=>licht||rustig.matches;   // stilte: niets wiebelt of schittert uit zichzelf
 /* eerst altijd schelpen, vanaf level 14 wisselt het figuurtje per level */
@@ -2286,6 +2286,9 @@ function waak(){ // na elke stap: ligt er een glitterbel op de bodem, en kan er 
   let m=0;for(const v of bellen.values())m=Math.max(m,Math.abs(v.vx)+Math.abs(v.vy));stil=m<F*.02?stil+1:0;
   if(rol){rolt();return;}
   if(gezien||(stil<25&&nu()-zet<5000)||vluchten.length)return;
+  // nog 1 plek vrij, niets in beeld past in een kom en met één tik krijg je geen bel leeg: de laatste plek vullen lijkt dan zinloos, dus komt het dier nu al tevoorschijn (wens van de eigenaar). Eén keer kijken per tik
+  if(vroegZet!==zet&&T.rij.length===T.plek-1){vroegZet=zet;if(kanTikken(T).filter(ziet).every(([b,j])=>{const q=b.q&&b.q.includes(j),n=nodig(T,b,j);
+    return(q||n>0)&&(b.v.length>0||n>1||b.d.filter(isDier).length>(b.paar&&b.paar.includes(j)?2:1));})&&piep(T,true))return;}
   if(!vast(T,ziet)){   // rij vol en er past enkel nog iets achter een vraagteken: dat kan niemand zien, dus zeg het
     if(raadZet!==zet&&T.rij.length>=T.plek){const k=kanTikken(T).filter(z=>past(T,...z)&&ziet(z));if(k.every(([b,j])=>b.q&&b.q.includes(j))){raadZet=zet;meld('Achter minstens één vraagteken zit een juist dier. Gok, of neem een hulpje.',0);}}
     return;}
@@ -2320,10 +2323,10 @@ function wisselDier(T,a,i,b,j){ // enkel als ze allebei verborgen zijn
   const v=bellen.get(a.id),w=bellen.get(b.id),d=-F*Math.max(diep(v.v[i].s),diep(w.v[j].s));if(hoogte([a,i])>d||hoogte([b,j])>d)return false;
   [a.d[i],b.d[j]]=[b.d[j],a.d[i]];[v.v[i],w.v[j]]=[w.v[j],v.v[i]];bewaar();return true;
 }
-function piep(T){
-  const y0=Z.water.y0,extra=(v,k)=>reikt(v,k,0)?0:2500,keus=kanTikken(T).filter(z=>telt(T,z[0])&&past(T,...z)&&bellen.has(z[0].id));
-  if(!keus.length||pogingen++>3)return false;
+function piep(T,vroeg){ // vroeg: er is nog 1 plek vrij, toon dan enkel een dier dat meteen in een kom past
   const raad=(b,j)=>b.q&&b.q.includes(j)?1:0;   // liefst een dier zonder vraagteken: anders verraadt het beeld wat erachter zit
+  const y0=Z.water.y0,extra=(v,k)=>reikt(v,k,0)?0:2500,keus=kanTikken(T).filter(z=>telt(T,z[0])&&(vroeg?nodig(T,...z)===0&&!raad(...z):past(T,...z))&&bellen.has(z[0].id));
+  if(!keus.length||pogingen++>3)return false;
   let kost=1e9,doe=null;const kan=(k,f)=>{if(k<kost){kost=k;doe=f;}};
   for(const[b,j]of keus){const v=bellen.get(b.id);if(!reikt(v,kier(v,j),ZAK))continue;const p=rolPlan(v,j,true);if(p.vrij)kan(p.duur+extra(v,kier(v,j))+raad(b,j)*1e5,()=>rolNaar(v,j,true));}
   const los=(b,j)=>isDier(b.d[j])&&!raad(b,j)&&!(b.paar&&b.paar.includes(j))&&!(b.kooi&&b.kooi.j===j)&&!(b.hs&&b.hs.includes(j)),ws=([b,j])=>bellen.get(b.id).v[j].s,van=keus.find(z=>los(...z)&&hoogte(z)<-F*diep(ws(z)));
