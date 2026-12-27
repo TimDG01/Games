@@ -5,27 +5,23 @@ de hulpjes of de prijzen, controleer dan of dit nog klopt. Wijzig een standaard 
 
 ## Hoe moeilijk een level mag zijn
 
-Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×780). Die speler mag nooit meer weten dan een mens:
-wat achter een vraagteken zit, ziet ze niet.
-
-**Let op:** deze grenzen zijn gekozen met een oudere, betere tester. Met de vaste tester vallen dezelfde levels zo'n 12 punten lager uit.
-De eigenaar kiest nog of de grenzen mee zakken; verander tot dan geen levels.
+Zo vaak wint de vaste tester op 100 keer. Hoe die speelt, staat verderop. Deze grenzen koos de eigenaar op 27-12-2026 en ze gelden voor alle levels vanaf 101 tot en met 5000.
 
 | Soort level | Zonder hulpje | Met 1 hulpje |
 |---|---|---|
-| Gewoon, ook met vraagtekens | 70 tot 90 | bijna altijd |
-| Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95 | bijna altijd |
-| 1 vlam: elk 10e level | 45 tot 75 | bijna altijd |
-| 3 vlammen: elk 30e level vanaf 120 | hoogstens 35 | minstens 70 |
+| Gewoon, ook met vraagtekens | 65 tot 85 | bijna altijd |
+| Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95, minstens 90 | bijna altijd |
+| 1 vlam: elk 10e level | 30 tot 55 | meestal |
+| 3 vlammen: elk 30e level vanaf 120 | 10 tot 25 | minstens 50 |
 
+- Een vlam betekent overal hetzelfde: op level 200 even zwaar als op level 4000.
 - Een rustlevel is een beloning na een zwaar stuk: kort en vlot. Na 1 vlam komt er geen rustlevel, anders worden het er te veel.
-- Gewone levels: na 8 tot 20 op de 100 tikken is de rij bijna vol (hoogstens 1 plek vrij). Dat bepaalt vooral hoe zwaar een level voelt: onder 5 gaat het vanzelf, boven 20 is het te zwaar.
+- Gewone levels: na 10 tot 27 op de 100 tikken is de rij bijna vol (hoogstens 1 plek vrij). Eronder gaat het vanzelf, erboven voelt het te zwaar.
 - Een gewoon level dat zwaarder is dan een level met een vlam, is fout: daar waarschuwt niets voor.
-- De ene keer valt een meting iets hoger of lager uit; een paar procent ernaast is geen fout.
-- Levels die op 1 of 6 eindigen, zijn korter. Behalve de rustlevels volgen ze vanaf 101 dezelfde grenzen als een gewoon level.
-- 2 vlammen bestaat niet.
-
-Er zijn geen uitzonderingen: ook 356 moet binnen de grenzen vallen (beslist op 27-12-2026). Hoe levels aanvoelden voor de eigenaar, staat bij de controlelevels onderaan.
+- Een paar punten naast de grens is geen fout: de ene meting valt iets hoger uit dan de andere.
+- Levels die op 1 of 6 eindigen, zijn korter. Behalve de rustlevels volgen ze dezelfde grenzen als een gewoon level.
+- Er zijn geen uitzonderingen, ook 356 niet. 2 vlammen bestaat niet.
+- Voelen de levels niet goed, verander dan deze percentages, nooit de tester.
 
 ## Een verborgen dier dat 'toevallig' tevoorschijn komt
 
@@ -41,7 +37,7 @@ De winstkans verandert er niet door (gemeten in 17.8).
 | Levels | Afspraak |
 |---|---|
 | 1 tot 50 | Gemakkelijk: je leert het spel nog. Nooit moeilijker maken. |
-| 51 tot 100 | Overgang: het wordt stilaan moeilijker. Alleen verzachten wat minder dan 60 op de 100 keer lukt. |
+| 51 tot 100 | Overgang: het wordt stilaan moeilijker. Alleen verzachten wat minder dan 50 op de 100 keer lukt met de vaste tester. |
 | vanaf 101 | De tabel hierboven. |
 
 ## Wanneer iets nieuws komt
@@ -85,16 +81,30 @@ node tools/beestenboel-tester.js 300 356:15 358+1  # verdeling 15 van level 356,
 **De tester ligt vast (beslist door de eigenaar op 27-12-2026).** Pas hem niet meer aan. Voelen de levels niet goed, draai dan aan de grenzen
 bovenaan. Zo blijven alle cijfers met elkaar te vergelijken. Alleen als de spelregels zelf veranderen, of als hij echt iets weet wat een mens niet ziet, mag hij mee.
 
-**Hoe hij speelt** (vaste instellingen, afgesteld op echte potjes van de eigenaar)
+**Zo speelt hij een potje, stap voor stap** (vaste instellingen, afgesteld op echte potjes van de eigenaar)
 
-- Past er iets in een kom, dan neemt hij dat. Anders kiest hij een dier dat al in de rij ligt, of een bel die bijna leeg is.
-- 3 op de 10 tikken zijn willekeurig: een mens let niet altijd op.
-- 1 op de 10 keer ziet hij niet dat er iets past. Is de rij dan vol, dan gokt hij op een vraagteken als er een is.
-- Vraagtekens met minstens 3 vrije plekken: hij opent ze als er niets past. In de helft van de potjes opent hij ze soms al vroeger (15 op de 100 tikken), ook al past er iets anders.
-- Vraagtekens met 2 vrije plekken: liever eerst een gewoon dier. Met 1 vrije plek: enkel als hij ook geen bel leeg krijgt.
-- Is de rij vol en past er enkel nog iets achter een vraagteken, dan moet hij gokken. Een foute gok is verloren. Mag hij een hulpje gebruiken, dan neemt hij dat in de plaats.
-- Is er nog 1 plek vrij en past er niets, dan wacht hij de helft van de keren even: soms komt er een dier tevoorschijn.
-- Zonder hulpje: komt het venster "De rij is vol!", dan is het verloren. Met 1 hulpje: hij gebruikt dan één keer Vegen.
+Voor het begint: het level start zoals voor een echte speler, met 2 kommen, 5 plekken in de rij en geen gekochte hulp. Hij wacht 4 seconden tot de bellen liggen.
+In de helft van de potjes is hij een "vroege opener" (zie stap 4). Daarna herhaalt hij dit voor elke tik:
+
+1. **Kijken.** Welke dieren zijn in beeld en mogen getikt worden? Een dier dat in een open kom past, kost 0 plekken. Een ander dier of een vraagteken kost 1 plek, een netje met een onzichtbaar dier 2. Wat niet meer in de rij kan, valt af.
+2. **Nog 1 plek vrij en past er niets?** In de helft van de gevallen wacht hij eerst tot er een dier tevoorschijn komt: hoogstens zo'n 12 seconden.
+3. **Kan er niets meer?** Dan wacht hij tot er een dier tevoorschijn komt of tot het venster "De rij is vol!" verschijnt.
+   - Met een hulpje: hij gebruikt één keer Vegen en speelt verder.
+   - Zonder hulpje: zijn er nog vraagtekens en toont het spel geen venster, dan gokt hij op een willekeurig vraagteken. Fout gegokt of het venster, dan is het potje verloren.
+4. **Vroeg een vraagteken?** Is hij een vroege opener en zijn er minstens 3 plekken vrij, dan opent hij in 15 op de 100 tikken een vraagteken dat in beeld is, ook al past er iets anders.
+5. **Iets over het hoofd zien.** Bij 1 op de 10 tikken ziet hij niet dat er iets past. Is de rij vol en is er een vraagteken, dan gokt hij daarop. Anders kiest hij uit wat niet past.
+6. **Kiezen uit welke dieren?** Past er iets in een kom, dan kiest hij enkel daaruit. Anders uit al de rest.
+7. **3 op de 10 tikken zijn willekeurig** binnen die groep.
+8. **De andere tikken zijn doordacht.** Hij neemt het dier met de laagste score:
+   - past er niets in een kom: +1 voor elk dier in die bel dat nergens past. Vraagtekens en dieren achter de rij tellen mee als "past niet";
+   - +0,3 voor elk dier in die bel (liever een bel die bijna leeg is);
+   - -0,8 als er een zichtbare sleutel in zit;
+   - -0,35 als hetzelfde dier al in de rij ligt;
+   - een vraagteken: -50 (eerst openen) met minstens 3 vrije plekken, of met 1 vrije plek als hij geen enkele bel leeg krijgt; anders +50 (liever niet);
+   - een beetje toeval: 0 tot 0,3.
+9. **Tikken en wachten.** Na elke tik wacht hij kort: de ene helft van de keren een halve seconde, de andere helft bijna niet. Trager tikken veranderde de cijfers bijna niet.
+
+Het potje is gewonnen als alle dieren weg zijn. Verder spelen met munten, een extra kom of een extra plek gebruikt hij nooit.
 
 **Wat hij meet**
 
@@ -117,7 +127,7 @@ bovenaan. Zo blijven alle cijfers met elkaar te vergelijken. Alleen als de spelr
 | 356, verdeling 22 | 61 | 16% | 80% | veel beter |
 | 358, verdeling 4 | 68 | 20% | 75% | 3 keer verloren, daarna gelukt |
 
-Wijken je cijfers meer dan 6 punten af, zoek dan eerst waarom.
+Krijg je dezelfde cijfers (hoogstens 6 punten verschil), dan meet je op dezelfde manier. Wijken ze meer af, zoek dan eerst waarom en verander nog niets.
 
 **Vergeleken met een echte speler (27-12-2026).** De eigenaar speelde zonder hulpjes en telde hoe vaak het duurde. Eén keer bij 278 was een tikfout.
 
@@ -138,11 +148,18 @@ De eerste 8 levels dienden om de tester af te stellen, 217 en 208 waren een cont
 
 ## Meten en bijwerken
 
-```
-node tools/beestenboel-verzachten.js 1 1000 uit.json   # speelt de levels en zoekt een andere verdeling voor wat buiten de grenzen valt
-node tools/beestenboel-keus.js uit.json                # zet die verdelingen in het spel
-node tools/beestenboel-levels.js                       # controleert of alle 5000 levels uit te spelen zijn
-```
+Zo doe je het, stap voor stap. Je hebt Node en Playwright nodig.
+
+1. Meet de controlelevels hierboven. Kloppen ze, dan werkt alles zoals het hoort.
+2. Laat levels nakijken. Dit verandert nog niets aan het spel:
+   `node tools/beestenboel-verzachten.js 101 450 uit.json`
+3. Lees de uitvoer. Achter een level dat buiten de grenzen valt, staat de nieuwe verdeling. Staat er BIJNA achter, dan past geen enkele verdeling: kies de beste en noteer het.
+4. Zet de nieuwe verdelingen in het spel: `node tools/beestenboel-keus.js uit.json`
+5. Controleer dat alle 5000 levels uit te spelen zijn: `node tools/beestenboel-levels.js` (nooit met `--kies`: dat maakt alles hierboven ongedaan)
+6. Speel een level in de browser uit in beide lay-outs, verhoog de versie en zet het online.
+
+`beestenboel-verzachten.js` speelt eerst 8 of 16 potjes en gaat pas verder als dat nodig is: tot 70 voor een gewoon level, 60 voor een rustlevel en 100 voor vlammen.
+Een nieuwe verdeling moet ruim binnen de grenzen vallen en wordt daarna nog eens apart 100 keer gespeeld. Een level heeft 24 mogelijke verdelingen.
 
 De winstkans die `beestenboel-levels.js` zelf berekent, is te hoog: dat script kijkt niet naar wat er echt in beeld is.
 Een level waar iemand al in bezig is, verandert niet.

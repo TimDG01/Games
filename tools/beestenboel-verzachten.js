@@ -18,7 +18,7 @@ const{speel,openen,KEUS}=require('./beestenboel-tester.js'),fs=require('fs');con
    return meet(p,n,P,0,[16,32,70],(x,k,d)=>d<(streng?.12:.1)||d>(streng?.25:k<70?.3:.27)||x<(k<20?.45:k<40?.54:streng?.69:.63)?0:k<70?undefined:x<=(streng?.82:.87)?1:0);}
   if(s==='rust')return meet(p,n,P,0,[16,28,60],(x,k)=>x<.8?0:k>=60?(x>=(streng?.93:.9)?1:0):undefined);
   if(s==='vlam1')return meet(p,n,P,0,S1,streng?ruim(.34,.51):ruim(.3,n<100?1:.55));
-  const b=await meet(p,n,P,0,S1,streng?ruim(.12,.23):ruim(.09,.26));if(!b[0])return b;
+  const b=await meet(p,n,P,0,S1,streng?ruim(.12,.23):ruim(.1,.26));if(!b[0])return b;
   const a=await meet(p,n,P,1,S1,streng?ruim(.55,1):ruim(.49,1));return[a[0],b[1],b[2],b[3],a[1],a[2]];};
  // nameting van een nieuwe verdeling, los van de keuze: wie de beste kiest, heeft soms gewoon geluk gehad
  const NA={gewoon:[.64,.86],rust:[.9,1],vlam1:[.29,.56],vlam3:[.08,.27]},midden={gewoon:.75,rust:.96,vlam1:.43,vlam3:.17};
