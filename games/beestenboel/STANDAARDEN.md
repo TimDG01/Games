@@ -1,0 +1,57 @@
+# Beestenboel: onze standaarden
+
+Hier staat wat afgesproken is over hoe moeilijk de levels zijn en wat je verdient. Verander je iets aan de levels, de regels,
+de hulpjes of de prijzen, controleer dan of dit nog klopt. Wijzig een standaard alleen als de eigenaar dat vraagt, en pas dan dit bestand aan.
+
+## Hoe moeilijk een level mag zijn
+
+Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×780).
+
+| Soort level | Zonder hulpje | Met 1 hulpje |
+|---|---|---|
+| Gewoon | 60 tot 90 | bijna altijd |
+| 1 vlam: elk 10e level | 45 tot 75 | bijna altijd |
+| 3 vlammen: elk 30e level vanaf 120 | hoogstens 35 | minstens 70 |
+
+- Een gewoon level mag niet vanzelf gaan: de rij moet geregeld bijna vol zijn, na zo'n 1 op de 10 tikken.
+- Een gewoon level dat zwaarder is dan een level met een vlam, is fout: daar waarschuwt niets voor.
+- Af en toe een lastiger gewoon level binnen deze grenzen is goed.
+- Levels die op 1 of 6 eindigen, zijn korter. Ze mogen wat gemakkelijker zijn, maar volgen vanaf 101 dezelfde grenzen.
+- 2 vlammen bestaat niet.
+
+## De eerste 100 levels
+
+| Levels | Afspraak |
+|---|---|
+| 1 tot 50 | Gemakkelijk: je leert het spel nog. Nooit moeilijker maken. |
+| 51 tot 100 | Overgang: het wordt stilaan moeilijker. Alleen verzachten wat onder de ondergrens zakt. |
+| vanaf 101 | De tabel hierboven. |
+
+## Wanneer iets nieuws komt
+
+Vraagteken vanaf 17, slot en sleutel 30, tape 75, glitterbel 151, netje 250, kooitje 403, dichte bal 602.
+Bij iets nieuws hoort een uitleg met een knop. Hoogstens 1 op de 3 bellen is dicht en hoogstens 5% van de dieren zit achter een vraagteken.
+
+## Hulpjes in evenwicht
+
+De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen overvloed, maar ook geen tekort.
+
+- Uit kistjes: zo'n 15 hulpjes per 100 nieuwe levels.
+- Te koop met munten: nog zo'n 11 per 100 levels, als je aan niets anders munten uitgeeft.
+- Nodig: reken dit na uit de gemeten winstkansen als de levels veranderen. Samen mogen de kistjes en de munten er maar weinig boven zitten.
+
+| Betaal je met | Wat |
+|---|---|
+| Munten | Net 450, Vegen 400, Hussel 350, extra kom 400, extra plek in de rij 250, verder spelen 600 |
+| Parels | Het uiterlijk: dieren, potten en achtergronden |
+
+## Meten en bijwerken
+
+```
+node tools/beestenboel-verzachten.js 1 1000 uit.json   # speelt de levels en zoekt een andere verdeling voor wat buiten de grenzen valt
+node tools/beestenboel-keus.js uit.json                # zet die verdelingen in het spel
+node tools/beestenboel-levels.js                       # controleert of alle 5000 levels uit te spelen zijn
+```
+
+De winstkans die `beestenboel-levels.js` zelf berekent, is te hoog: dat script kijkt niet naar wat er echt in beeld is.
+Een level waar iemand al in bezig is, verandert niet.

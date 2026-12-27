@@ -140,6 +140,8 @@ De mooie lay-out tekent zware dingen maar één keer. Hou je daaraan als je er i
 
 ## Beestenboel: levels
 
+De afspraken over moeilijkheid, hulpjes en prijzen staan in `games/beestenboel/STANDAARDEN.md`.
+
 Elk level ontstaat uit zijn nummer; `LEVELKEUS` in `games/beestenboel/index.html` zegt welke verdeling het werd.
 Verander je iets tussen `/*LOGICA*/` en `/*EINDE LOGICA*/`, controleer dan of alle 5000 levels nog uit te spelen zijn:
 
