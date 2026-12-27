@@ -8,6 +8,9 @@ de hulpjes of de prijzen, controleer dan of dit nog klopt. Wijzig een standaard 
 Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×780). Die speler mag nooit meer weten dan een mens:
 wat achter een vraagteken zit, ziet ze niet.
 
+**Let op:** deze grenzen zijn gekozen met een oudere, betere tester. Met de vaste tester vallen dezelfde levels zo'n 12 punten lager uit.
+De eigenaar kiest nog of de grenzen mee zakken; verander tot dan geen levels.
+
 | Soort level | Zonder hulpje | Met 1 hulpje |
 |---|---|---|
 | Gewoon, ook met vraagtekens | 70 tot 90 | bijna altijd |
