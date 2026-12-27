@@ -5,21 +5,31 @@ de hulpjes of de prijzen, controleer dan of dit nog klopt. Wijzig een standaard 
 
 ## Hoe moeilijk een level mag zijn
 
-Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×780).
+Zo vaak wint de nagebootste speler op 100 keer, gemeten in het echte spel (390×780). Die speler mag nooit meer weten dan een mens:
+wat achter een vraagteken zit, ziet ze niet.
 
 | Soort level | Zonder hulpje | Met 1 hulpje |
 |---|---|---|
-| Gewoon | 80 tot 90 | bijna altijd |
+| Gewoon, ook met vraagtekens | 70 tot 90 | bijna altijd |
 | Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95 | bijna altijd |
 | 1 vlam: elk 10e level | 45 tot 75 | bijna altijd |
 | 3 vlammen: elk 30e level vanaf 120 | hoogstens 35 | minstens 70 |
 
 - Een rustlevel is een beloning na een zwaar stuk: kort en vlot. Na 1 vlam komt er geen rustlevel, anders worden het er te veel.
-- Een gewoon level mag niet vanzelf gaan: de rij moet geregeld bijna vol zijn, na zo'n 1 op de 10 tikken.
+- Gewone levels: na 8 tot 20 op de 100 tikken is de rij bijna vol (hoogstens 1 plek vrij). Dat bepaalt vooral hoe zwaar een level voelt: onder 5 gaat het vanzelf, boven 20 is het te zwaar.
 - Een gewoon level dat zwaarder is dan een level met een vlam, is fout: daar waarschuwt niets voor.
 - De ene keer valt een meting iets hoger of lager uit; een paar procent ernaast is geen fout.
 - Levels die op 1 of 6 eindigen, zijn korter. Behalve de rustlevels volgen ze vanaf 101 dezelfde grenzen als een gewoon level.
 - 2 vlammen bestaat niet.
+
+### Ter vergelijking: hoe levels aanvoelden voor de eigenaar
+
+| Level | Lukt | Rij bijna vol | Gevoel |
+|---|---|---|---|
+| 346 en 347 (17.2) | 99 en 96 | 1 en 4% | veel te gemakkelijk |
+| 355 (17.2) | 77 | 24% | moeilijk |
+| 356 (17.2) | 40 | 22% | te moeilijk, meteen vast |
+| 356 (17.3) | 50 | 15% | goed; blijft zo |
 
 ## De eerste 100 levels
 
@@ -40,7 +50,7 @@ De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen over
 
 - Uit kistjes: zo'n 15 hulpjes per 100 nieuwe levels.
 - Te koop met munten: nog zo'n 11 per 100 levels, als je aan niets anders munten uitgeeft.
-- Nodig: reken dit na uit de gemeten winstkansen als de levels veranderen. Samen mogen de kistjes en de munten er maar weinig boven zitten.
+- Nodig: zo'n 24 per 100 levels. Reken dit opnieuw na als de levels veranderen. Samen mogen de kistjes en de munten er maar weinig boven zitten.
 
 | Betaal je met | Wat |
 |---|---|
