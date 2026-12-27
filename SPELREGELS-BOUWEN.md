@@ -73,6 +73,7 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Veranderde er iets dat meer spellen delen, zoals `version.js`, open dan alle spellen.
 - [ ] Vergelijk oud en nieuw met vast toeval en een vaste klok, zodat beide hetzelfde potje spelen. Vergelijk ook eens oud met oud: kleine verschillen komen soms van de browser zelf.
 - [ ] Beestenboel, levels veranderd: draai `node tools/beestenboel-levels.js`. Hoe moeilijk een level mag zijn, staat in `games/beestenboel/STANDAARDEN.md`; hou je daaraan.
+- [ ] Meet je hoe moeilijk een spel is met een nagebootste speler, dan mag die nooit meer weten dan een mens ziet (vraagtekens, verborgen dieren, wat nog komt). Hoe dat moet, staat in hetzelfde bestand onder "Hoe een tester moet spelen".
 - [ ] Beestenboel, levels veranderd: een speler kan nog midden in het oude level zitten. Test ook: oud level bewaard, openen, en dan ↻. Bewaarde beeldjes horen bij de soorten van dat level (`plaatSleutel`), anders krijgen twee soorten hetzelfde beeld (fout tot 17.4).
 - [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.

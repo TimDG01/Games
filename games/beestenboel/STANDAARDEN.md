@@ -24,12 +24,12 @@ wat achter een vraagteken zit, ziet ze niet.
 
 ### Ter vergelijking: hoe levels aanvoelden voor de eigenaar
 
-| Level | Lukt | Rij bijna vol | Gevoel |
+| Level (verdeling) | Lukt | Rij bijna vol | Gevoel |
 |---|---|---|---|
-| 346 en 347 (17.2) | 99 en 96 | 1 en 4% | veel te gemakkelijk |
-| 355 (17.2) | 77 | 24% | moeilijk |
-| 356 (17.2) | 40 | 22% | te moeilijk, meteen vast |
-| 356 (17.3) | 50 | 15% | goed; blijft zo |
+| 346 en 347 (17.2: 15 en 14) | 99 en 96 | 1 en 4% | veel te gemakkelijk |
+| 355 (17.2: 11) | 77 | 24% | moeilijk |
+| 356 (17.2: 15) | 40 | 22% | te moeilijk, meteen vast |
+| 356 (17.3: 22) | 50 | 15% | goed; blijft zo |
 
 ## Een verborgen dier dat 'toevallig' tevoorschijn komt
 
@@ -66,7 +66,39 @@ De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen over
 | Munten | Net 450, Vegen 400, Hussel 350, extra kom 400, extra plek in de rij 250, verder spelen 600 |
 | Parels | Het uiterlijk: dieren, potten en achtergronden |
 
+## Hoe een tester moet spelen
+
+Alle cijfers hierboven gelden alleen voor een tester die speelt zoals een mens. Speelt hij slimmer, dan lijken levels gemakkelijker dan ze zijn:
+met een tester die de vraagtekens kende, leek de oude 356 op 72 te zitten, terwijl het er 40 waren.
+
+**Wat de tester mag weten**
+
+- Hij speelt in het echte spel op telefoonformaat, en tikt enkel op wat een mens op dat moment op het scherm ziet (`ziet()`). Een dier achter de rij bestaat niet voor hem.
+- Hij weet nooit welk dier achter een vraagteken zit. Let op: `kanTikken()`, `past()` en `nodig()` geven in de code wel het echte dier. Gebruik ze dus niet zomaar voor plekken uit `b.q`.
+- Hij kent de volgorde niet waarin de kommen vragen, en ook niet welke bellen nog komen.
+
+**Hoe hij speelt**
+
+- Past er iets in een kom, dan neemt hij dat. Anders kiest hij een dier dat al in de rij ligt, of een bel die bijna leeg is.
+- 1 op de 5 tikken is willekeurig: een mens let niet altijd op.
+- Een vraagteken opent hij als er niets past en er nog minstens 3 plekken vrij zijn. Liever niet als de rij voller is.
+- Is de rij vol en past er enkel nog iets achter een vraagteken, dan moet hij gokken. Een foute gok is verloren. Mag hij een hulpje gebruiken, dan neemt hij dat in de plaats.
+- Is er nog 1 plek vrij en past er niets, dan wacht hij de helft van de keren even: soms komt er een dier tevoorschijn.
+- Zonder hulpje: komt het venster "De rij is vol!", dan is het verloren. Met 1 hulpje: hij gebruikt dan één keer Vegen.
+
+**Wat er gemeten wordt**
+
+- **Lukt:** hoe vaak hij het level uitspeelt, op 100 keer.
+- **Rij bijna vol:** na hoeveel van de 100 tikken er hoogstens 1 van de 5 plekken vrij is.
+- Speel een level minstens 70 keer voor je beslist dat het goed is. Met 16 potjes zie je enkel wat er ver naast zit.
+- Meet een nieuwe verdeling daarna nog eens apart: wie uit veel verdelingen de beste kiest, heeft soms gewoon geluk gehad.
+
+**Klopt de tester nog?** Verander je iets aan het spel of aan de tester, meet dan eerst de levels uit de tabel "hoe levels aanvoelden". Komen die cijfers
+niet meer uit, of voelt een level voor een echte speler anders dan de meting zegt, zoek dan eerst de fout in de tester en verander pas daarna levels.
+
 ## Meten en bijwerken
+
+De tester zelf is de functie `speel` in `tools/beestenboel-verzachten.js`.
 
 ```
 node tools/beestenboel-verzachten.js 1 1000 uit.json   # speelt de levels en zoekt een andere verdeling voor wat buiten de grenzen valt
