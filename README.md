@@ -153,7 +153,7 @@ node tools/beestenboel-levels.js           # controleren
 node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een kwartier); spelers krijgen dan andere levels
 ```
 
-Die nagebootste speler kijkt niet naar wat er echt in beeld is en wint daardoor te vaak. `tools/beestenboel-verzachten.js` speelt de gewone
+Die nagebootste speler kijkt niet naar wat er echt in beeld is en wint daardoor te vaak. Meet daarom altijd met `tools/beestenboel-tester.js`. `tools/beestenboel-verzachten.js` speelt de gewone
 levels in het echte spel. Lukt er een minder dan 60 op de 100 keer, dan zoekt het een zachtere verdeling en schrijft die in het
 uitvoerbestand (`nieuw`); zet die zelf in `LEVELKEUS`. In 17.2 is dat gebeurd voor 67 levels tot en met 1000: `--kies` maakt dat ongedaan.
 

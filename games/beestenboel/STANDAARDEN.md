@@ -22,14 +22,7 @@ wat achter een vraagteken zit, ziet ze niet.
 - Levels die op 1 of 6 eindigen, zijn korter. Behalve de rustlevels volgen ze vanaf 101 dezelfde grenzen als een gewoon level.
 - 2 vlammen bestaat niet.
 
-### Ter vergelijking: hoe levels aanvoelden voor de eigenaar
-
-| Level (verdeling) | Lukt | Rij bijna vol | Gevoel |
-|---|---|---|---|
-| 346 en 347 (17.2: 15 en 14) | 99 en 96 | 1 en 4% | veel te gemakkelijk |
-| 355 (17.2: 11) | 77 | 24% | moeilijk |
-| 356 (17.2: 15) | 40 | 22% | te moeilijk, meteen vast |
-| 356 (17.3: 22) | 50 | 15% | goed; blijft zo |
+Er zijn geen uitzonderingen: ook 356 moet binnen de grenzen vallen (beslist op 27-12-2026). Hoe levels aanvoelden voor de eigenaar, staat bij de controlelevels onderaan.
 
 ## Een verborgen dier dat 'toevallig' tevoorschijn komt
 
@@ -68,14 +61,23 @@ De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen over
 
 ## Hoe een tester moet spelen
 
-Alle cijfers hierboven gelden alleen voor een tester die speelt zoals een mens. Speelt hij slimmer, dan lijken levels gemakkelijker dan ze zijn:
-met een tester die de vraagtekens kende, leek de oude 356 op 72 te zitten, terwijl het er 40 waren.
+**Er is maar één tester: `tools/beestenboel-tester.js`.** Elke meting gebruikt die, ook als je maar één level wilt nakijken. Maak geen eigen versie:
+met een andere tester kun je de cijfers niet vergelijken met de grenzen hierboven.
 
-**Wat de tester mag weten**
+```
+node tools/beestenboel-tester.js 1000 358          # 1000 potjes van level 358
+node tools/beestenboel-tester.js 300 356:15 358+1  # verdeling 15 van level 356, en level 358 met 1 hulpje (Vegen)
+```
 
-- Hij speelt in het echte spel op telefoonformaat, en tikt enkel op wat een mens op dat moment op het scherm ziet (`ziet()`). Een dier achter de rij bestaat niet voor hem.
-- Hij weet nooit welk dier achter een vraagteken zit. Let op: `kanTikken()`, `past()` en `nodig()` geven in de code wel het echte dier. Gebruik ze dus niet zomaar voor plekken uit `b.q`.
+**Wat de tester weet: enkel wat een mens op het scherm ziet**
+
+- Hij speelt het echte spel op telefoonformaat (390×780) en tikt enkel op dieren die in beeld zijn.
+- Een dier achter een vraagteken is onbekend, tot het wegvliegt.
+- Een dier dat nog achter de rij hangt, is ook onbekend. Hij ziet aan de bel dat er nog iets zit, maar niet wat. Hij rekent erop dat het niet past.
+- Hangt een dier in een netje samen met een dier dat niet te zien is, dan rekent hij op 2 plekken in de rij.
+- Een sleutel telt pas mee als hij te zien is.
 - Hij kent de volgorde niet waarin de kommen vragen, en ook niet welke bellen nog komen.
+- Let op: `kanTikken()`, `past()` en `nodig()` in de code kennen wel elk dier. Gebruik ze nooit voor een dier dat een mens niet ziet.
 
 **Hoe hij speelt**
 
@@ -86,19 +88,34 @@ met een tester die de vraagtekens kende, leek de oude 356 op 72 te zitten, terwi
 - Is er nog 1 plek vrij en past er niets, dan wacht hij de helft van de keren even: soms komt er een dier tevoorschijn.
 - Zonder hulpje: komt het venster "De rij is vol!", dan is het verloren. Met 1 hulpje: hij gebruikt dan één keer Vegen.
 
-**Wat er gemeten wordt**
+**Wat hij meet**
 
 - **Lukt:** hoe vaak hij het level uitspeelt, op 100 keer.
 - **Rij bijna vol:** na hoeveel van de 100 tikken er hoogstens 1 van de 5 plekken vrij is.
-- Speel een level minstens 70 keer voor je beslist dat het goed is. Met 16 potjes zie je enkel wat er ver naast zit.
+- **Per tiende van het level:** hetzelfde, maar apart voor elk stuk. Zo zie je een zwaar stuk dat het gemiddelde verbergt. Hier is nog geen grens voor afgesproken.
+- Aantal potjes: minstens 70 om te beslissen of een level goed is, 300 voor een cijfer dat je aan iemand meldt (5 punten speling), 1000 voor een zeker cijfer (3 punten speling). Met 16 potjes zie je enkel wat er ver naast zit.
 - Meet een nieuwe verdeling daarna nog eens apart: wie uit veel verdelingen de beste kiest, heeft soms gewoon geluk gehad.
 
-**Klopt de tester nog?** Verander je iets aan het spel of aan de tester, meet dan eerst de levels uit de tabel "hoe levels aanvoelden". Komen die cijfers
-niet meer uit, of voelt een level voor een echte speler anders dan de meting zegt, zoek dan eerst de fout in de tester en verander pas daarna levels.
+**Klopt de tester nog?** Verander je iets aan de tester of aan de spelregels, meet dan eerst deze controlelevels:
+
+`node tools/beestenboel-tester.js 300 346:15 347:14 355:11 356:15 356:22 358:4`
+
+| Level en verdeling | Lukt | Rij bijna vol | Zwaarste tiende | Gevoel van de eigenaar |
+|---|---|---|---|---|
+| 346, verdeling 15 | 99 | 1% | 3% | veel te gemakkelijk |
+| 347, verdeling 14 | 93 | 4% | 12% | veel te gemakkelijk |
+| 355, verdeling 11 | 73 | 22% | 54% | moeilijk |
+| 356, verdeling 15 | 35 | 24% | 95% | te moeilijk, meteen vast |
+| 356, verdeling 22 | 48 | 15% | 81% | veel beter, maar 2 keer opnieuw begonnen |
+| 358, verdeling 4 | 79 | 15% | 67% | 3 keer verloren |
+
+Wijken je cijfers meer dan 6 punten af, zoek dan eerst waarom. Past de tester aan, dan moeten deze tabel en de grenzen bovenaan mee.
+Voelt een level voor een echte speler anders dan de meting zegt, zoek dan eerst de fout in de tester en verander pas daarna levels.
+
+De tester is geen exacte mens. Laat je hem slordiger spelen (1 op de 3 tikken willekeurig), dan lukt 358 nog 66 op de 100 keer en 356 (verdeling 22) nog 32.
+De volgorde van gemakkelijk naar moeilijk blijft dezelfde. De grenzen hierboven horen bij 1 op de 5.
 
 ## Meten en bijwerken
-
-De tester zelf is de functie `speel` in `tools/beestenboel-verzachten.js`.
 
 ```
 node tools/beestenboel-verzachten.js 1 1000 uit.json   # speelt de levels en zoekt een andere verdeling voor wat buiten de grenzen valt
