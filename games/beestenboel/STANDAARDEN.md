@@ -112,6 +112,22 @@ node tools/beestenboel-tester.js 300 356:15 358+1  # verdeling 15 van level 356,
 Wijken je cijfers meer dan 6 punten af, zoek dan eerst waarom. Past de tester aan, dan moeten deze tabel en de grenzen bovenaan mee.
 Voelt een level voor een echte speler anders dan de meting zegt, zoek dan eerst de fout in de tester en verander pas daarna levels.
 
+**Vergeleken met een echte speler (27-12-2026).** De eigenaar speelde 6 levels zonder hulpjes en telde hoe vaak het duurde. Eén keer was een tikfout.
+
+| Level en verdeling | Tester: lukt | Eigenaar: aantal keer |
+|---|---|---|
+| 214, verdeling 9 | 81 | 1 |
+| 253, verdeling 16 | 65 | 2 |
+| 283, verdeling 9 | 88 | 1 |
+| 203, verdeling 5 | 66 | 1 |
+| 278, verdeling 14 | 80 | 3 (1 tikfout) |
+| 293, verdeling 16 | 88 | 1 |
+| Samen | verwacht: 8 keer | 9 keer |
+
+Dat past goed, maar 6 levels is weinig: een iets slordiger speler past ook nog. 356 en 358 kostten meer pogingen dan verwacht.
+Tempo maakt weinig uit: even traag tikken als op de opnames (ongeveer 1 tik per seconde) geeft bijna dezelfde cijfers.
+Vraagtekens maken veel uit: wie ze vroeg opent, als de rij nog bijna leeg is, haalt 356 (verdeling 22) 77 op de 100 keer; wie ze lang uitstelt, 7. De tester zit ertussen.
+
 De tester is geen exacte mens. Laat je hem slordiger spelen (1 op de 3 tikken willekeurig), dan lukt 358 nog 66 op de 100 keer en 356 (verdeling 22) nog 32.
 De volgorde van gemakkelijk naar moeilijk blijft dezelfde. De grenzen hierboven horen bij 1 op de 5.
 
