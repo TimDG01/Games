@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.4"></script>
+<script src="../../version.js?v=17.5"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2036,15 +2036,21 @@ const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.sh
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
 const LIJKT={konijnen:'0207020a010d020e050h0a0h0e0h0h0v0e130t14001802190v19001b021b071b021d031d011e021g031g051g001h181h021i031i0b1i1d1i1g1i081j1f1j091l011m061m1d1m1m1n021o071o0a1o1d1o001p181p1n1q1g1r041v021x071x1o1x1p210v281928092a272b022c0a2c0h2c0v2c1d2c1o2c1r2c1s2c1x2c0w2d0l2e0x2e1u2e0y2f0z2g112i122j0e2k132k0g2l0t2l142l152m162n172o0o2p0q2r0c2t0s2t0t2u2l2u0103020600090j0r0i0y0i2f',honden:'0108070k0d0k0c0p0l0u0k0v0d0w0h0x0d130w1301190319071908190k19021e031g191g071j0k1j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s071v071w0k1w0v1w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a032c072c0k2c0v2c0w2c192c1m2c1o2c1w2c202c212c272c0w2d0h2e0x2e0y2f0z2g102h0d2k0w2k132k0i2l142l152m162n0n2p0c2q0p2q0q2r0r2s282s0e2t292t0t2u0u2v010704090j0r0m2f0j2s',katten:'0106020b020e020n0b0n0e0n0k0p020v0b0v0n0v0e0w0l0x0j0y0d100e130w130u170219071a0a1a021b051b0b1b0n1b0v1b081c021d191d001e021f051f0b1f0n1f0v1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o0v1o1f1o011q051q061q1n1q021r051r0b1r0n1r0v1r1b1r1f1r1n1r021w0v1w1f1z1n1z1r1z1f201o201q2002221w221t230a2602270n270v271f271r271w270n2a0v2a1b2a1r2a272a022c052c0b2c0n2c0v2c1b2c1f2c1r2c1w2c202c272c2a2c0w2d1b2d0l2e0x2e1u2e0y2f0d2h102h112i0e2k0w2k132k0c2l142l212l152m162n172o0o2p0q2r0r2s0f2t0s2t0u2v020302040408070a0v0w0w2c0z2g0y2r2f2r0t2u2l2u',vogels:'0708020e070j080j0m130c140a1n0a1r20210a220723062407270v2c1h2c0w2d0x2e0w2k132k162n172o0h2s0a0m0k0v0m0v0f0x0l0y0m2c132c132d0f2e112i0m2k2d2k152m0o2p0l2r0q2r0r2s0g2t0t2u0n2v0u2v',vissen:'000c020e050h060i070j090l0p191d1e081h0l1i141o061v001w061w0i1w09200429072a0l2c1i2c0f2e0a2f2c2k2d2k2a2n002q022q1w2q0j2s042t292t0d0h0c0i0e0i080k0j0n0l0n0w2d2c2d0y2f0w2k152m0q2r0y2r2c2r2f2r0r2s0i2u2n2u0u2v',vlinders:'0003030a080k040m0b0n0k0r0h0s0i0u040v0n0y0g130v130m190b1b0v1d1c1n041o0v1o0v1p0v1r0h1t0s1t1g1u091v191v0b1w0n1w0y1w1n1x1h1y1c201c211n2120211923222412291p2924291c2b1n2b1x2b212b042c0v2c1o2c1p2c0w2d222d0f2e0b2f0n2f0y2f1w2f0z2g102h112i0d2j122j242j0g2k132k0c2l142l212l152m162n172o0l2p0p2q1n2q212q0q2r0r2s0h2t0s2t1t2t0c2u0i2v050h0g0m0m0n0l0o0n0q0g0v0m0v0m0w0b0y0q0y0l100c141215191a1m1w1p1w1r290g2c0m2c132c122d132d0q2f0s2i0v2k2c2k2d2k0t2l0o2p0e2q2l2q0n2r0y2r0k2s0t2u2l2u',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
+/* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
+const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b7~yZeemeerminvis,b5~yZuurstokvis,b3~yKemphaan',
+  katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
+  konijnen:'yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
 const lijktOp={};
 function lijken(d,a,b){
-  let L=lijktOp[d];if(!L){const ids=idLijst(d),t=LIJKT[d]||'';L=lijktOp[d]=new Set();for(let i=0;i<t.length;i+=4){const x=ids[parseInt(t.slice(i,i+2),36)],y=ids[parseInt(t.slice(i+2,i+4),36)];L.add(x+'|'+y).add(y+'|'+x);}}
+  let L=lijktOp[d];if(!L){const ids=idLijst(d),t=LIJKT[d]||'';L=lijktOp[d]=new Set();for(let i=0;i<t.length;i+=4){const x=ids[parseInt(t.slice(i,i+2),36)],y=ids[parseInt(t.slice(i+2,i+4),36)];L.add(x+'|'+y).add(y+'|'+x);}
+    for(const p of LIJKT_OOK[d].split(',')){const[x,y]=p.split('~');L.add(x+'|'+y).add(y+'|'+x);}}
   return a.slice(1)===b.slice(1)||L.has(a+'|'+b);
 }
 /* de soorten waarmee het level begon; ze reizen mee met de stand, zodat een level waar je mee bezig bent er hetzelfde uit blijft zien als er iets aan de levels verandert */
+const soortenIn={};
 function soortenVan(n){
   const T=S.T?S.n===n?S.T:null:B.stand&&B.stand.n===n?B.stand.T:null;if(T&&T.er)return T.er;
-  const er=new Set();for(const b of verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0).bellen)for(const s of b.d)if(isDier(s))er.add(s);
+  let er=soortenIn[n];if(!er){er=soortenIn[n]=new Set();for(const b of verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0).bellen)for(const s of b.d)if(isDier(s))er.add(s);}
   let u=[...er];
   if(T){const nu_=new Set([...[...T.bel,...T.wacht].reduce((a,b)=>a.concat(b.d,b.v),[]),...T.rij,...T.stapel,...T.orders,...T.kom.filter(k=>k).map(k=>k.s)].filter(isDier));if([...nu_].some(s=>!er.has(s)))u=[...nu_];}
   u.sort((a,b)=>a-b);if(T)T.er=u;return u;
@@ -2188,7 +2194,7 @@ function tekenPlek(){
   const R=rng(3);zweef=[...Array(16)].map(()=>({x:R(),y:R(),r:.5+R(),f:R()*7}));zweef.soort=PLEKKEN[k].zweef;
 }
 const levelDier=(px,s,n)=>{const w=bijzonder(s,n);return w[0]==='b'?DIEREN[B.dier].teken(px,+w.slice(1),kostuum(B.dier,s,n)):pakDier(B.dier,px,w);};
-const plaatMaat=f=>Math.max(40,Math.min(230,Math.round(Math.max(f,Z.bw*.5)*1.14*dpr))),plaatSleutel=(f,n)=>B.dier+plaatMaat(f)+'-'+n;
+const plaatMaat=f=>Math.max(40,Math.min(230,Math.round(Math.max(f,Z.bw*.5)*1.14*dpr))),plaatSleutel=(f,n)=>B.dier+plaatMaat(f)+'-'+n+'-'+soortenVan(n);   // ook de soorten: na een wijziging aan de levels kan een bewaard level andere soorten hebben dan hetzelfde level opnieuw
 /* Vooruit werken, alleen in de mooie lay-out: de dieren van het volgende level worden één voor één getekend terwijl alles stil ligt of er een venster openstaat.
    Zo hapert het begin van een level niet. Wat niet op tijd klaar is, tekent plaatje() zelf. */
 const proefvel=mk(1);   // even gebruiken: anders stelt de browser het echte tekenen uit tot het eerste beeld
