@@ -143,7 +143,10 @@ Krijg je dezelfde cijfers (hoogstens 6 punten verschil), dan meet je op dezelfde
 | 358, verdeling 4 | 68 | 4 of 5 |
 | Controle achteraf: 217, verdeling 22 | 50 | 1 |
 | Controle achteraf: 208, verdeling 13 | 63 | 1 |
+| Na het vastzetten: 360, verdeling 7 (3 vlammen) | 19 | 3 |
+| Tweede speler: 300 in 17.9 (3 vlammen) | 1 | 1, met 2 keer het scherm draaien |
 
+De tester draait het scherm nooit. Gekanteld zie je andere bellen, dus dat kan een voordeel zijn dat hij niet meet.
 De eerste 8 levels dienden om de tester af te stellen, 217 en 208 waren een controle. Twee levels bewijzen weinig: de kans dat allebei in 1 keer lukken, was 3 op 10.
 
 ## Meten en bijwerken
