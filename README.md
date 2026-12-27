@@ -198,6 +198,9 @@ node tools/snoetjes-levels.js --maak   # nieuwe borden maken (halve minuut); spe
 node tools/snoetjes-levels.js --maak-tweelingen   # hetzelfde voor Tweelingen
 ```
 
+Wijst de lamp rode kruisjes aan omdat er anders geen plaats overblijft (`raakt`), dan zegt `gevolg` per omrand vakje waarom het wegvalt. De cijfers op het bord horen bij de redenen in
+het kaartje. Zijn er meer rode kruisjes, dan legt het kaartje het omcirkelde uit (`tips.kies`) en kies je een ander door erop te tikken.
+
 Tweelingen is de tweede versie, met precies twee dieren per kleur, rij en kolom. Ze komt vrij na level 50 van de gewone versie (`VRIJ`, `tweeOpen`; wie al begonnen was, mag verder). De speler kiest dan op het startscherm of in het menu. Ze heeft eigen borden (`LEVELS2`, 800 stuks), een eigen redenering
 (`volgendeStap2`), een eigen level (`snoetjes-tweelingen-level`) en een eigen bewaard bord (`B.bezig2`). Munten, dieren en hulpjes zijn gedeeld. `P.d` zegt hoeveel dieren er per groep in moeten,
 `P.opl` is de lijst van vakjes waar ze zitten.
