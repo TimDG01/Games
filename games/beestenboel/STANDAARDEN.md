@@ -79,11 +79,16 @@ node tools/beestenboel-tester.js 300 356:15 358+1  # verdeling 15 van level 356,
 - Hij kent de volgorde niet waarin de kommen vragen, en ook niet welke bellen nog komen.
 - Let op: `kanTikken()`, `past()` en `nodig()` in de code kennen wel elk dier. Gebruik ze nooit voor een dier dat een mens niet ziet.
 
-**Hoe hij speelt**
+**De tester ligt vast (beslist door de eigenaar op 27-12-2026).** Pas hem niet meer aan. Voelen de levels niet goed, draai dan aan de grenzen
+bovenaan. Zo blijven alle cijfers met elkaar te vergelijken. Alleen als de spelregels zelf veranderen, of als hij echt iets weet wat een mens niet ziet, mag hij mee.
+
+**Hoe hij speelt** (vaste instellingen, afgesteld op echte potjes van de eigenaar)
 
 - Past er iets in een kom, dan neemt hij dat. Anders kiest hij een dier dat al in de rij ligt, of een bel die bijna leeg is.
-- 1 op de 5 tikken is willekeurig: een mens let niet altijd op.
-- Een vraagteken opent hij als er niets past en er nog minstens 3 plekken vrij zijn. Liever niet als de rij voller is.
+- 3 op de 10 tikken zijn willekeurig: een mens let niet altijd op.
+- 1 op de 10 keer ziet hij niet dat er iets past. Is de rij dan vol, dan gokt hij op een vraagteken als er een is.
+- Vraagtekens met minstens 3 vrije plekken: hij opent ze als er niets past. In de helft van de potjes opent hij ze soms al vroeger (15 op de 100 tikken), ook al past er iets anders.
+- Vraagtekens met 2 vrije plekken: liever eerst een gewoon dier. Met 1 vrije plek: enkel als hij ook geen bel leeg krijgt.
 - Is de rij vol en past er enkel nog iets achter een vraagteken, dan moet hij gokken. Een foute gok is verloren. Mag hij een hulpje gebruiken, dan neemt hij dat in de plaats.
 - Is er nog 1 plek vrij en past er niets, dan wacht hij de helft van de keren even: soms komt er een dier tevoorschijn.
 - Zonder hulpje: komt het venster "De rij is vol!", dan is het verloren. Met 1 hulpje: hij gebruikt dan één keer Vegen.
@@ -96,40 +101,37 @@ node tools/beestenboel-tester.js 300 356:15 358+1  # verdeling 15 van level 356,
 - Aantal potjes: minstens 70 om te beslissen of een level goed is, 300 voor een cijfer dat je aan iemand meldt (5 punten speling), 1000 voor een zeker cijfer (3 punten speling). Met 16 potjes zie je enkel wat er ver naast zit.
 - Meet een nieuwe verdeling daarna nog eens apart: wie uit veel verdelingen de beste kiest, heeft soms gewoon geluk gehad.
 
-**Klopt de tester nog?** Verander je iets aan de tester of aan de spelregels, meet dan eerst deze controlelevels:
+**Klopt de tester nog?** Zijn de spelregels veranderd, meet dan eerst deze controlelevels:
 
 `node tools/beestenboel-tester.js 300 346:15 347:14 355:11 356:15 356:22 358:4`
 
 | Level en verdeling | Lukt | Rij bijna vol | Zwaarste tiende | Gevoel van de eigenaar |
 |---|---|---|---|---|
-| 346, verdeling 15 | 99 | 1% | 3% | veel te gemakkelijk |
-| 347, verdeling 14 | 93 | 4% | 12% | veel te gemakkelijk |
-| 355, verdeling 11 | 73 | 22% | 54% | moeilijk |
-| 356, verdeling 15 | 35 | 24% | 95% | te moeilijk, meteen vast |
-| 356, verdeling 22 | 48 | 15% | 81% | veel beter, maar 2 keer opnieuw begonnen |
-| 358, verdeling 4 | 79 | 15% | 67% | 3 keer verloren |
+| 346, verdeling 15 | 96 | 6% | 9% | veel te gemakkelijk |
+| 347, verdeling 14 | 90 | 10% | 21% | veel te gemakkelijk |
+| 355, verdeling 11 | 72 | 28% | 73% | moeilijk |
+| 356, verdeling 15 | 19 | 31% | 97% | te moeilijk, meteen vast |
+| 356, verdeling 22 | 61 | 16% | 80% | veel beter |
+| 358, verdeling 4 | 68 | 20% | 75% | 3 keer verloren, daarna gelukt |
 
-Wijken je cijfers meer dan 6 punten af, zoek dan eerst waarom. Past de tester aan, dan moeten deze tabel en de grenzen bovenaan mee.
-Voelt een level voor een echte speler anders dan de meting zegt, zoek dan eerst de fout in de tester en verander pas daarna levels.
+Wijken je cijfers meer dan 6 punten af, zoek dan eerst waarom.
 
-**Vergeleken met een echte speler (27-12-2026).** De eigenaar speelde 6 levels zonder hulpjes en telde hoe vaak het duurde. Eén keer was een tikfout.
+**Vergeleken met een echte speler (27-12-2026).** De eigenaar speelde zonder hulpjes en telde hoe vaak het duurde. Eén keer bij 278 was een tikfout.
 
 | Level en verdeling | Tester: lukt | Eigenaar: aantal keer |
 |---|---|---|
-| 214, verdeling 9 | 81 | 1 |
-| 253, verdeling 16 | 65 | 2 |
-| 283, verdeling 9 | 88 | 1 |
-| 203, verdeling 5 | 66 | 1 |
-| 278, verdeling 14 | 80 | 3 (1 tikfout) |
-| 293, verdeling 16 | 88 | 1 |
-| Samen | verwacht: 8 keer | 9 keer |
+| 214, verdeling 9 | 71 | 1 |
+| 253, verdeling 16 | 51 | 2 |
+| 283, verdeling 9 | 86 | 1 |
+| 203, verdeling 5 | 59 | 1 |
+| 278, verdeling 14 | 71 | 3 |
+| 293, verdeling 16 | 82 | 1 |
+| 356, verdeling 22 | 61 | 3, later nog eens 1 |
+| 358, verdeling 4 | 68 | 4 of 5 |
+| Controle achteraf: 217, verdeling 22 | 50 | 1 |
+| Controle achteraf: 208, verdeling 13 | 63 | 1 |
 
-Dat past goed, maar 6 levels is weinig: een iets slordiger speler past ook nog. 356 en 358 kostten meer pogingen dan verwacht.
-Tempo maakt weinig uit: even traag tikken als op de opnames (ongeveer 1 tik per seconde) geeft bijna dezelfde cijfers.
-Vraagtekens maken veel uit: wie ze vroeg opent, als de rij nog bijna leeg is, haalt 356 (verdeling 22) 77 op de 100 keer; wie ze lang uitstelt, 7. De tester zit ertussen.
-
-De tester is geen exacte mens. Laat je hem slordiger spelen (1 op de 3 tikken willekeurig), dan lukt 358 nog 66 op de 100 keer en 356 (verdeling 22) nog 32.
-De volgorde van gemakkelijk naar moeilijk blijft dezelfde. De grenzen hierboven horen bij 1 op de 5.
+De eerste 8 levels dienden om de tester af te stellen, 217 en 208 waren een controle. Twee levels bewijzen weinig: de kans dat allebei in 1 keer lukken, was 3 op 10.
 
 ## Meten en bijwerken
 
