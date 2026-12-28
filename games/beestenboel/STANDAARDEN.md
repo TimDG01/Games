@@ -158,8 +158,8 @@ Zo doe je het, stap voor stap. Je hebt Node en Playwright nodig.
 1. Meet de controlelevels hierboven. Kloppen ze, dan werkt alles zoals het hoort.
 2. Laat levels nakijken. Dit verandert nog niets aan het spel:
    `node tools/beestenboel-verzachten.js 101 450 uit.json`
-3. Lees de uitvoer. Achter een level dat buiten de grenzen valt, staat de nieuwe verdeling. Staat er BIJNA achter, dan past geen enkele verdeling: kies de beste en noteer het.
-4. Zet de nieuwe verdelingen in het spel: `node tools/beestenboel-keus.js uit.json`
+3. Lees de uitvoer. Achter een level dat buiten de grenzen valt, staat de nieuwe verdeling. Staat er BIJNA of NIETS achter, dan past geen enkele verdeling. Geef het level dan wat extra dieren (idee van de eigenaar): `node tools/beestenboel-meer.js meer.json 570 870`. Dat probeert 3, 6, 9 of 12 dieren meer, van de soorten die er al zijn, en geeft zo telkens 24 nieuwe verdelingen. Het aantal staat in `MEER` in het spel. Lukt het ook dan niet, kies de beste en noteer het.
+4. Zet de nieuwe verdelingen in het spel: `node tools/beestenboel-keus.js uit.json` (en ook `meer.json`)
 5. Controleer dat alle 5000 levels uit te spelen zijn: `node tools/beestenboel-levels.js` (nooit met `--kies`: dat maakt alles hierboven ongedaan)
 6. Speel een level in de browser uit in beide lay-outs, verhoog de versie en zet het online.
 

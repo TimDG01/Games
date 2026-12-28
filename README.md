@@ -154,7 +154,7 @@ node tools/beestenboel-levels.js --kies    # opnieuw kiezen (duurt een kwartier)
 ```
 
 Die nagebootste speler kijkt niet naar wat er echt in beeld is en wint daardoor te vaak. Meet daarom altijd met `tools/beestenboel-tester.js`. Welke levels buiten de afgesproken
-grenzen vallen, zoekt `tools/beestenboel-verzachten.js` uit; `tools/beestenboel-keus.js` zet de gevonden verdelingen in `LEVELKEUS`. De grenzen, de vaste tester
+grenzen vallen, zoekt `tools/beestenboel-verzachten.js` uit; `tools/beestenboel-keus.js` zet de gevonden verdelingen in `LEVELKEUS`. Past er geen, dan zoekt `tools/beestenboel-meer.js` met wat extra dieren (`MEER`). De grenzen, de vaste tester
 en alle stappen staan in `games/beestenboel/STANDAARDEN.md`. `--kies` maakt die aanpassingen ongedaan.
 
 ### Dierenpakketten
