@@ -78,4 +78,5 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Beestenboel, keuze van de dieren: ze komen om de beurt (`omDeBeurt`, `B.beurt`), wie het langst niet kwam gaat voor. De keuze reist mee met de stand (`T.wie`): een level waar iemand mee bezig is, moet na een update en na herladen dezelfde dieren houden. ↻ geeft andere dieren.
 - [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
 - [ ] Beestenboel, dieren die op hun kom wachten (`wachters`) staan enkel voor het oog in of onder de rij: ze tellen nooit mee in `T.rij`, anders verlies je door snel te tikken.
+- [ ] Beestenboel, een kom met een klok (`KLOK`): kies er een waarvan de 3 dieren al snel in beeld zijn, en reken 2,5 seconde per tik. Tel bij het meten ook de potjes mee waarin de kom nooit vol raakte. De eerste proef vergat dat, en de eigenaar haalde ze 1 keer op 5.
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.

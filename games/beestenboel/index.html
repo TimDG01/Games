@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.38"></script>
+<script src="../../version.js?v=17.39"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -293,7 +293,7 @@ const LEVELKEUS='9kcd4i5fal6631172e1ne2bd2hhd76i52lagde86m101kmban5c7c0kndl18ihd
    kooi = {j,n}: het dier op plek j zit in een kooitje en is vrij na n houten sleutels, hs = plekken van dieren die zo'n sleutel dragen.
    Vegen legt de rij op een stapeltje; een nieuwe kom pakt daar vanzelf uit wat ze vraagt. Vragen twee kommen hetzelfde, dan vult de oudste eerst.
    De game toont een paar bellen meer (extra) dan waarmee de levels zijn nagerekend: dat geeft de speler alleen maar meer keuze.
-   Klok: T.klok = {hoeveelste bestelling:seconden}. De kom die dan komt, krijgt m.klok (milliseconden over) en m.duur. Is de tijd om, dan is het gedaan (T.dood 3, T.laat = welke kom).
+   Klok: T.klok = {hoeveelste bestelling:seconden}. De kom die dan komt, krijgt m.klok (milliseconden over) en m.duur. De klok begint pas als je genoeg dieren voor die kom ziet (tikKlok). Is de tijd om, dan is het gedaan (T.dood 3, T.laat = welke kom).
    T is de hele stand en gaat zo in de opslag; de functies geven een lijst gebeurtenissen terug voor de animatie. */
 const LEVELS=5000,SCHELP=50;
 function rng(s){s=Math.imul(s^0x9e3779b9,0x85ebca6b)>>>0;return()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -2466,8 +2466,9 @@ const STRAAL=n=>[.75,.75,.98,1.1,1.22,1.36,1.44][Math.min(6,n)];
 
 /* een nieuw level: de bellen die boven het water klaarliggen komen er meteen bij */
 /* PROEF: levels met 2 vlammen, waar een kom een klok heeft: {de hoeveelste kom die iets vraagt:seconden}.
-   De tijd is gemeten met de vaste tester op 1 tik per seconde: 85 van de 100 keer is die kom dan vol, plus een kwart extra */
-const KLOK={410:{9:45}};
+   Kies een kom waarvan de 3 dieren al snel in beeld zijn, en reken ruim: wie een klok ziet, speelt trager en maakt meer fouten dan de tester.
+   Hier heeft de tester in 95 van de 100 potjes hoogstens 16 tikken nodig, en 45 seconden is 2,5 seconde per tik en nog wat extra */
+const KLOK={410:{5:45}};
 function vers(n){const T=start(verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0));delete T.sim;if(KLOK[n])T.klok=KLOK[n];T.extra=3;T.streng=1;ruimOp(T,[]);return T;}
 const zetAr=T=>{if(!T.ar)T.ar=[...T.bel,...T.wacht].reduce((a,b)=>a+STRAAL(b.d.length)**2,0)/(T.bel.length+T.wacht.length);};
 function begin(n,stand){
@@ -2881,7 +2882,7 @@ function wint(){
 /* ---------- hulpjes ---------- */
 /* wat net en hussel met het level doen, los van het beeld: zo kan redt() ze eerst op een kopie proberen */
 function netOp(T,ev){ // vul de kom die het verst is, of de kom met een klok: eerst uit de bellen, dan wat nog moet komen
-  let kom=T.kom.findIndex(q=>q&&q.klok!==undefined);if(kom<0)T.kom.forEach((q,i)=>{if(q&&(kom<0||q.n>T.kom[kom].n))kom=i;});if(kom<0)return false;
+  let kom=T.kom.findIndex(q=>q&&q.klok<q.duur);if(kom<0)T.kom.forEach((q,i)=>{if(q&&(kom<0||q.n>T.kom[kom].n))kom=i;});if(kom<0)return false;
   const s=T.kom[kom].s,nodig=3-T.kom[kom].n;
   for(let q=0;q<nodig;q++){
     let b,j;const alle=[...T.bel,...T.wacht];
@@ -2924,13 +2925,14 @@ function gebruik(k,nood){ // nood: gekozen in het venster als je vastzit; dan ma
   B[k]--;gewaarschuwd=false;$('vast').hidden=true;na(ev);
 }
 /* de klok van een kom loopt enkel terwijl je echt kunt spelen: niet achter een venster of uitleg, niet in een andere app, en pas als de kom er staat */
-const klokKom=()=>S.T&&S.T.klok?S.T.kom.findIndex(k=>k&&k.klok!==undefined):-1;
+const klokKom=()=>S.T&&S.T.klok?S.T.kom.findIndex(k=>k&&k.klok<k.duur):-1;   // de kom waarvan de klok loopt
+const klokKan=m=>kanTikken(S.T).filter(([b,j])=>b.d[j]===m.s&&!(b.q&&b.q.includes(j))&&ziet([b,j])).length>=3-m.n;   // je ziet alles wat er nog in moet
 const klokUit=()=>S.state!=='play'||S.T.dood||document.hidden||['start','lastig','vast','koop','winkel','kaart','over'].some(id=>!$(id).hidden)||!!$('nieuw')&&!$('nieuw').hidden;
 let klokT=0;
 function tikKlok(t){
-  const d=Math.min(250,t-klokT),k=klokKom();klokT=t;if(k<0||klokUit()||kommen[k].fasen.length>1||t-laatste(k).start<400)return;
+  const d=Math.min(250,t-klokT),k=S.T.klok?S.T.kom.findIndex(k=>k&&k.klok!==undefined):-1;klokT=t;if(k<0||klokUit()||kommen[k].fasen.length>1||t-laatste(k).start<400)return;
   const T=S.T,m=T.kom[k],oud=Math.ceil(m.klok/1000);
-  if(m.klok===m.duur){m.klok-=1;if(licht)wek();toon(1050,1050,.09,'triangle',.14);toon(1400,1400,.14,'triangle',.14,.12);if(SITE_UITLEG(['klok'],()=>wek()))return;}
+  if(m.klok===m.duur){if(!klokKan(m))return;m.klok-=1;if(licht)wek();toon(1050,1050,.09,'triangle',.14);toon(1400,1400,.14,'triangle',.14,.12);if(SITE_UITLEG(['klok'],()=>wek()))return;}
   m.klok=Math.max(0,m.klok-d);const s=Math.ceil(m.klok/1000);if(s===oud)return;
   if(licht)wek(300);if(s>0&&s<=10)toon(s%2?900:720,s%2?900:720,.05,'square',.05);
   if(!s){T.dood=3;T.laat=k;rol=null;schudRij=0;toon(1200,1200,.5,'square',.05);toon(980,980,.5,'square',.05,.06);bewaar();setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},700);}
@@ -3315,7 +3317,7 @@ function laag_(g,naam,sl,x,y,w,h,f){
 if(document.fonts&&document.fonts.ready){const weer=()=>{lagen={};};document.fonts.ready.then(weer);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',weer);}
 /* het wekkertje op een kom: een ring die leegloopt, met de seconden erin. Bijna op = rood */
 function tekenKlok(g,k,t){
-  const m=S.T.kom[k];if(!m||m.klok===undefined||kommen[k].fasen.length>1)return;
+  const m=S.T.kom[k];if(!m||!(m.klok<m.duur)||kommen[k].fasen.length>1)return;
   const q=m.klok/m.duur,s=Math.ceil(m.klok/1000),nood=s<=10,kl=nood?'#ff3b4e':q>.5?'#2fb865':'#ffa51f',klop=nood&&s&&!stilte()?1+.1*Math.pow(1-m.klok%1000/1000,3):1,R=Z.bw*.235*klop,x=Z.k[k].x+Z.bw*.36,y=Z.k[k].y+Z.bw*.32;
   g.save();g.lineCap='round';g.fillStyle='#c98a1c';for(const e of[-1,1]){ei(g,x+e*R*.62,y-R*.95,R*.36,R*.28,e*.6);g.fill();}
   if(!licht){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6*dpr;g.shadowOffsetY=2*dpr;const z=g.createLinearGradient(0,y-R,0,y+R);z.addColorStop(0,'#ffe08a');z.addColorStop(1,'#c8841a');g.fillStyle=z;}else g.fillStyle='#e8a93a';
@@ -3335,7 +3337,7 @@ function tekenKop(g,t){
     if(!K){g.save();g.globalAlpha=.75;if(P)tekenPot(g,P,k,{aan:[],dieren:[]},0);else{g.drawImage(achter,x,y,bw,bw);g.drawImage(voor,x,y,bw,bw);}g.restore();plusje(g,p.x,y+bw*.47,bw*.36);return;}
     while(K.fasen.length>1&&t>=K.fasen[0].eind)K.weg=K.fasen.shift();const f=K.fasen[0],in_=Math.min(1,Math.max(0,(t-f.start)/220)),rest=f.eind-t;
     let sp=0,al=1;if(rest<420){const q=1-rest/420;sp=Math.sin(q*Math.PI)*.12;al=Math.min(1,rest/160);}
-    const kk=f===laatste(k)&&T.kom[k];if(kk&&kk.klok!==undefined)gloed(g,p.x,y+bw*.5,bw*.9*in_,kk.klok>10000?'#ffd050':'#ff4050',.7);
+    const kk=f===laatste(k)&&T.kom[k];if(kk&&kk.klok<kk.duur)gloed(g,p.x,y+bw*.5,bw*.9*in_,kk.klok>10000?'#ffd050':'#ff4050',.7);
     if(P){
       if(rest<420)gloed(g,p.x,y+bw*.4,bw*.8,'#fff0a0',.6*Math.min(1,(420-rest)/200));
       const w=K.weg,start=f.eind-(f.duur||0);g.save();tekenPot(g,P,k,f,t,{in_:rustig.matches?1:in_,u:f.duur?Math.min(1,Math.max(0,(t-start)/f.duur)):0});g.restore();
@@ -3657,7 +3659,7 @@ SITE_HELP([
   ['erbij','Een kom of plek erbij',`Tik op de groene plus. Een extra kom kost ${ERBIJ.kom.prijs} munten, een extra plek in de rij ${ERBIJ.plek.prijs}. Je houdt ze tot het einde van het level. Begin je het level opnieuw, dan zijn ze weer weg.`],
   ['Wanneer zit je vast?'],
   ['vol','De rij is vol','Een volle rij is nog niet erg: een dier waar een kom om vraagt, kan altijd nog weg. Hier is dat de oranje vis. Je zit pas vast als de rij vol is en <b>geen enkel dier dat je ziet</b> nog in een kom past.','breed'],
-  ['klok','Kom met een klok',`Vul deze kom voor de tijd om is. Ben je te laat, dan kun je ze laten vullen met een Net of voor ${HULP.net.prijs} munten en verder spelen, of opnieuw beginnen. In een venster en als je even weg bent, staat de klok stil.`],
+  ['klok','Kom met een klok',`Vul deze kom voor de tijd om is. De klok begint pas als je de dieren ervoor kunt zien. Ben je te laat, dan kun je ze laten vullen met een Net of voor ${HULP.net.prijs} munten en verder spelen, of opnieuw beginnen. In een venster of buiten het spel staat de klok stil.`],
   ['','Half verstopte bellen','De bovenste bellen hangen half achter de rij. Een dier dat daar nog achter zit, kun je niet pakken. Reken er dus niet op dat het je nog redt.'],
   ['','Toch vast?',`Kies zelf welk hulpje je gebruikt: Net, Vegen of Hussel. Heb je er geen, dan kun je het daar meteen kopen. Staat er "helpt nu niet", dan zou je daarna nog altijd vastzitten. Of speel verder voor ${DOOR} munten: de rij gaat dan op een stapeltje en je krijgt er een kom bij als dat nog kan. Opnieuw beginnen is gratis.`],
   ['Hulpjes'],
