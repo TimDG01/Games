@@ -159,7 +159,7 @@ en alle stappen staan in `games/beestenboel/STANDAARDEN.md`. `--kies` maakt die 
 
 ### Dierenpakketten
 
-Elke diersoort heeft pakketten (`PAKKET`): basis, extra, extra2 en hun glitterversies, en fel (`EXTRA3`, felle kleuren zonder glitter), elk apart aan of uit. In een pakket zit enkel dat dier zelf
+Elke diersoort heeft pakketten (`PAKKET`): basis, extra, extra2 en hun glitterversies, en fel (`EXTRA3`, in de winkel "Fluokatten" enzovoort, zonder glitter), elk apart aan of uit. In een pakket zit enkel dat dier zelf
 (bij de vissen mogen er ook zeedieren in). `LIJKT` zegt welke dieren te veel op elkaar lijken om samen in een level te staan.
 Teken je een dier bij of verander je er een, meet dat dan opnieuw, per diersoort (beide lay-outs samen):
 
