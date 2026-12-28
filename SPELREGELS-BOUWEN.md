@@ -77,4 +77,5 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Beestenboel, levels veranderd: een speler kan nog midden in het oude level zitten. Test ook: oud level bewaard, openen, en dan ↻. Bewaarde beeldjes horen bij de soorten van dat level (`plaatSleutel`), anders krijgen twee soorten hetzelfde beeld (fout tot 17.4).
 - [ ] Beestenboel, keuze van de dieren: ze komen om de beurt (`omDeBeurt`, `B.beurt`), wie het langst niet kwam gaat voor. De keuze reist mee met de stand (`T.wie`): een level waar iemand mee bezig is, moet na een update en na herladen dezelfde dieren houden. ↻ geeft andere dieren.
 - [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
+- [ ] Beestenboel, dieren die op hun kom wachten (`wachters`) staan enkel voor het oog in of onder de rij: ze tellen nooit mee in `T.rij`, anders verlies je door snel te tikken.
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.

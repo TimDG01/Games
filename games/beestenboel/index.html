@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.23"></script>
+<script src="../../version.js?v=17.24"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2413,7 +2413,8 @@ const komIn=k=>({x:Z.k[k].x,y:Z.k[k].y+Z.bw*.5}), plekIn=i=>({x:Z.rx+Z.sw*(i+.5)
 const laatste=k=>kommen[k].fasen[kommen[k].fasen.length-1];
 function naarKom(k,s,van,t){
   const f=laatste(k),d=rustig.matches?1:480,aan=Math.max(t+d,f.start+160),i=f.aan.length,w=wezen(s);f.aan.push(aan);f.dieren.push(w);
-  vluchten.push({...w,t:aan-d,d,x0:van.x,y0:van.y,m0:van.m||F,k,i});const wacht=aan-t;setTimeout(plop,wacht);
+  // staat de kom nog niet klaar, dan wacht het dier zolang in de rij: enkel voor het oog, in de spelregels zit het al in de kom
+  vluchten.push({...w,t:aan-d,d,x0:van.x,y0:van.y,m0:van.m||F,k,i,via:!van.m&&aan-d-t>200?{t,x:van.x,y:van.y,m:van.m||F}:null});const wacht=aan-t;setTimeout(plop,wacht);
 }
 /* Een dier uit de rij of van het stapeltje blijft liggen tot de nieuwe kom er staat (weg = wanneer het vertrekt). Pas dan schuift de rest op.
    In de spelregels is het dan al uit de rij: e.i telt dus enkel de dieren die nog niet op vertrekken staan. */
@@ -3053,8 +3054,16 @@ function toonTeller(){ // bovenaan naast het level: hoeveel figuurtjes je al heb
 }
 function tellerPlek(){const r=$('figuren').firstChild.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,m:r.width};}
 const belPlek=(v,t)=>{const b=bellen.get(v.bel);return b?v.bj===undefined?b:waar(b,v.bj,t):{x:W/2,y:H/2};};
+/* Dieren die op hun kom wachten, vliegen eerst naar de vrije plekken in de rij. Zijn het er te veel, dan schuiven ze wat dichter bij elkaar, en de rest wacht vlak onder de rij.
+   Dat is enkel voor het oog: T.rij weet er niets van, dus de rij raakt er nooit vol door en je kunt er niet door verliezen (wens van de eigenaar). */
+function wachters(t){
+  const L=vluchten.filter(v=>v.via&&t<v.t).sort((a,b)=>a.t-b.t),vrij=Math.max(0,S.T.plek-rij.length),m=Math.min(L.length,Math.floor(vrij*1.4)),onder=L.length-m;
+  L.forEach((v,n)=>{const in_=n<m,stap=Math.min(1,in_?vrij/m:S.T.plek/onder),p=plekIn((in_?rij.length+n*stap:(n-m)*stap)+(stap-1)/2),a=v.via,z=zacht((t-a.t)/380);
+    if(!in_)p.y+=Z.rh*.95;if(a.px===undefined){a.px=p.x;a.py=p.y;}a.px+=(p.x-a.px)*.25;a.py+=(p.y-a.py)*.25;
+    v.x0=a.x+(a.px-a.x)*z;v.y0=a.y+(a.py-a.y)*z;v.m0=a.m+(Math.min(Z.sw*.92,Z.rh*1.05)-a.m)*z;});
+}
 function tekenVluchten(g,t){
-  vluchten=vluchten.filter(v=>t<v.t+v.d);
+  vluchten=vluchten.filter(v=>t<v.t+v.d);wachters(t);
   for(const v of vluchten){const u=(t-v.t)/v.d;if(v.wacht||u<0&&v.k===undefined&&!v.rij)continue;const w=Math.max(0,u);let x,y,m=v.m0,d,z;
     if(v.k!==undefined){const p=Z.k[v.k],dx=p.x,dy=p.y-F*.1;z=Math.min(1,w/.8);z=z*z*(3-2*z);x=v.x0+(dx-v.x0)*z;y=v.y0+(dy-v.y0)*z;if(w>.8)y=dy+(w-.8)/.2*Z.bw*.38;m+=(Z.bw*.47-m)*z;d=dx-v.x0;}
     else{const p=v.rij?plekIn(Math.min(S.T.plek-1,Math.max(0,rij.indexOf(v.rij)))):v.bel!==undefined?belPlek(v,t):v.zinkt?{x:v.x0,y:v.y0+F*2.2}:tellerPlek();z=w*w*(3-2*w);x=v.x0+(p.x-v.x0)*z;y=v.y0+(p.y-v.y0)*z;if(v.rij)m+=(Z.sw*.92-m)*z;if(v.op)m+=(p.m-m)*z;d=p.x-v.x0;}
