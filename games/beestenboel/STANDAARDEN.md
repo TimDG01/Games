@@ -50,8 +50,10 @@ Bij iets nieuws hoort een uitleg met een knop. Hoogstens 1 op de 3 bellen is dic
 De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen overvloed, maar ook geen tekort.
 
 - Uit kistjes: zo'n 15 hulpjes per 100 nieuwe levels.
-- Te koop met munten: nog zo'n 11 per 100 levels, als je aan niets anders munten uitgeeft.
-- Nodig: zo'n 24 per 100 levels. Reken dit opnieuw na als de levels veranderen. Samen mogen de kistjes en de munten er maar weinig boven zitten.
+- Te koop met munten: nog 13 of 14 per 100 levels (zo'n 5450 munten rond level 300 tot 400), als je aan niets anders munten uitgeeft. Het dagcadeau komt daar nog bij.
+- Nodig: niets voor wie opnieuw begint, zo'n 10 per 100 levels voor wie enkel bij vlammen een hulpje neemt, en zo'n 37 voor wie er altijd een neemt als het fout loopt.
+- Gemeten met de vaste tester (level 201 tot 700, Vegen), zonder en met 1 hulpje: gewoon 72 en 92%, 1 vlam 42 en 72%, 3 vlammen 13 en 60%.
+- Besluit van de eigenaar op 28 december 2026: bedragen en prijzen blijven zo. Reken dit opnieuw na als de levels of de grenzen veranderen.
 
 | Betaal je met | Wat |
 |---|---|
