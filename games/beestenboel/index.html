@@ -42,12 +42,12 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 #rood.aan{animation:rood .55s 3}
 @keyframes rood{50%{opacity:.9}}
 /* moeilijk level: vlammetjes bij het nummer, en een bord bij de start */
-#levelknop{position:relative}#vlammen{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center}.pil.lastig,.pil.heel{padding-bottom:4px}#vlammen svg{width:17px;height:21px;filter:drop-shadow(0 0 4px rgba(255,150,40,.8))}#vlammen svg + svg{margin-left:-3px}
-.pil.lastig{background:linear-gradient(#d9661c,#7e2c08)}.pil.heel{background:linear-gradient(#d0263f,#6b0a24)}
+#levelknop{position:relative}#vlammen{position:absolute;left:0;right:0;bottom:-10px;display:flex;justify-content:center}.pil.lastig,.pil.extra,.pil.heel{padding-bottom:4px}#vlammen svg{width:17px;height:21px;filter:drop-shadow(0 0 4px rgba(255,150,40,.8))}#vlammen svg + svg{margin-left:-3px}
+.pil.lastig{background:linear-gradient(#d9661c,#7e2c08)}.pil.extra{background:linear-gradient(#d6442a,#741a12)}.pil.heel{background:linear-gradient(#d0263f,#6b0a24)}
 #lastig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:rgba(8,14,34,.45)}
 #lastigbord{position:absolute;left:50%;width:86vw;width:min(86vw,350px);padding:44px 18px 18px;border-radius:20px;text-align:center;color:#fff;transform:translate(-50%,-50%);
   background:linear-gradient(#e8741f,#9c3a0c);border:3px solid #ffd27a;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(70,16,0,.4),0 12px 30px rgba(0,0,0,.55);animation:bordje .4s both}
-#lastig.heel #lastigvlam{top:-60px}#lastig.heel #lastigbord{background:linear-gradient(#d52a45,#6d0a26)}
+#lastig.extra #lastigbord{background:linear-gradient(#dc4a2c,#74190f)}#lastig.heel #lastigvlam{top:-60px}#lastig.heel #lastigbord{background:linear-gradient(#d52a45,#6d0a26)}
 #lastig[hidden]{display:none}
 #lastigvlam{position:absolute;left:0;right:0;top:-42px;display:flex;justify-content:center;align-items:flex-end}
 #lastigvlam svg{width:62px;height:78px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transform-origin:50% 100%;animation:flakker .5s infinite alternate}
@@ -197,12 +197,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 @media (prefers-reduced-motion:reduce){.munt.hop,.parel.hop{animation:none}}
 /* klassieke modus: vlakke knoppen, geen schaduw, gloed of animatie die blijft lopen */
 .licht .home,.licht .restart,.licht .top .sndbtn,.licht .pil{background:#1c2a4e;box-shadow:none}
-.licht .pil.lastig{background:#b8501a}.licht .pil.heel{background:#a81c38}
+.licht .pil.lastig{background:#b8501a}.licht .pil.extra{background:#b03424}.licht .pil.heel{background:#a81c38}
 .licht .hulp,.licht #v-hulp button,.licht .waar button{background:#ffc04a;box-shadow:0 3px 0 #8f4f0a}
 .licht #v-hulp button:disabled{background:#2a3358;box-shadow:none}.licht .waar button.heb{background:#3a5492;box-shadow:0 3px 0 #1a2a54}.licht .waar button:disabled{background:rgba(0,0,0,.3);box-shadow:none}
 .licht #bericht,.licht .waar,.licht .panel{box-shadow:none}.licht .vol{background:#16294f}
 .licht .munt{background:#f0bc42;box-shadow:inset 0 0 0 2px #b57a18}.licht .parel{background:#ece4f6;box-shadow:inset 0 0 0 2px #a99cc8}
-.licht .waar.uniek{background:#3a3270}.licht #vlammen svg,.licht #lastigvlam svg{filter:none;animation:none}.licht #lastigbord{background:#c85a16;box-shadow:none}.licht #lastig.heel #lastigbord{background:#a81c38}.licht #lastigstart{background:#ffc04a;box-shadow:none}.licht #lastigkop{text-shadow:none}
+.licht .waar.uniek{background:#3a3270}.licht #vlammen svg,.licht #lastigvlam svg{filter:none;animation:none}.licht #lastigbord{background:#c85a16;box-shadow:none}.licht #lastig.extra #lastigbord{background:#b03424}.licht #lastig.heel #lastigbord{background:#a81c38}.licht #lastigstart{background:#ffc04a;box-shadow:none}.licht #lastigkop{text-shadow:none}
 .licht .munt.hop,.licht .parel.hop,.licht #kist.dicht canvas,.licht #buit{animation:none}.licht #stralen{display:none}.licht #buit svg{filter:none}.licht #buit b{text-shadow:0 2px 0 #3a1c02}
 /* oudere browsers zonder ruimte (gap) in een flexrij: zie geengap in de code */
 .geengap .top > * + *,.geengap .rij > * + *,.geengap .tabs > * + *,.geengap .kopje > * + *,.geengap .big > * + *{margin-left:8px}.geengap .top > * + *{margin-left:5px}.geengap #figuren > * + *{margin-left:4px}
@@ -256,7 +256,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 
 <div class="overlay" id="vast" hidden><div class="panel">
   <h1 id="vastkop">De rij is vol!</h1><p id="vasttekst"></p>
-  <div id="v-hulp"></div><p id="v-uitleg"></p><button class="tweede" id="v-door"></button><button id="v-spaar" hidden>Munten verdienen</button><button class="tweede" id="v-weer">Opnieuw</button><button class="link" id="v-kijk">Eerst even kijken</button>
+  <div id="v-hulp"></div><p id="v-uitleg"></p><button id="v-net" hidden></button><button class="tweede" id="v-door"></button><button id="v-spaar" hidden>Munten verdienen</button><button class="tweede" id="v-weer">Opnieuw</button><button class="link" id="v-kijk">Eerst even kijken</button>
 </div></div>
 
 <div class="overlay" id="koop" role="dialog" aria-label="Hulpje kopen" hidden><div class="panel">
@@ -275,12 +275,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.37"></script>
+<script src="../../version.js?v=17.38"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
 try{$('ver').textContent=SITE_VERSION}catch(e){}
-const LEVELKEUS='9kcd4i5fal6631172e1ne2bd2hhd76i52lagde86m101kmban5c7c0kndl18ihdnkj8aj32hje5bkjinb9gk4i1injnhajkkin4d6hg9hh2658hfg6bl2j895fbecid67l0g53a6ccichim5ejnk0i8f6a3f9g90jgli5n5728ebhedaefg327i3495i4dkdk8nnnmfakhcjjmbmbd4b492nbcjhl9lhdhhmmkn58kji7a8f8842bgn2agl9ki789mjgjfnhnem5445l9li55e2fdn926nkha4gb0gm4hjk03e65m41dl7i45m0dhg1hkm4k2jfa5hn72jjnbibjjeb3ljl984lk1lclk4i73h84fcb286ln96nb4hj7a1ill20j9ll6madc08l07gd4a80gegmk4kmd5adffe2cm8mj2662ndd93g82n7jl0d4demfl4ae9kcd3df9jf44ij119nb8n65ck8jd407f516e4bm3bm98bd44klj4fi869jl69naj1254klj8804gdc40g46666di6kk148iid7mf658hia2n54nebf55cal4aellcekn15mb1jimef48hh7cj2fal3d3ed189fc54c9f1faagk5ci23l9eckfa453kkfjf5c2gll3132368153ad66lb5bchfcmmbnk1650cdch6bh79h3h98nic2gd2cejlj0fj8b0a6b3i4l888f86kk7e5jgk4a3nll66ldlcladn7in9n723286g2hng1g29d0anaiab7nab2kf5j98k737896lc94nil3ij58c61g2bnfmcn6cdlacjndeic0hfcnl8j96j84hl83df5l98le1el6d42a4bn1dk00n6iefhifg6g91f3jn7nba16igk53gfhf7m7bhm08i59lhfb4lgjadn4446aa4lj71kanknn91da3njhgndmd0ba1n0ml45f30bn503dkfnjk1acfb370f99l4ab269i5gk2jjd0ng8a34n416m2imj2639d466bjbhm40l102dbm25id51d193c5dcf1cb1406k858f56b962ni29f2k5f0j899m4nj6f8hcb79139808b503bf5gfg7n27d7a2ljlldd0d8bi00i1jgdjnkmld836bli43e7e2d5c2kekgfm246iika35abgdb35nhcc2nb225375f93e086i9n9jgihjf5d392565901583b50bigf263h291gi59m5m8g42i0n182gci4jgkn856a3ld0k3lj84237g011ej1k2cih8j7l27d75141ande9aie1da576f4fdmbjbngf8636lljjdnebjc6m3lm42knhfa1i92iajd411hd9h76lencll79kb2akidmj4i12bbba2c47incdjilamn7f3ba58k2hi0e9780h08322h7bj3g8aeeami53e4n8m718ja428j8jfnjc7kd5c1fnbbi50mgj3aljijfki03e431fd87g71fdem6k3i14ae5jicf24gbj82nnkc202c8hfb7g83c2bf6l18k1ab8399ih76cj80lkf36g4mg997lhl3l2fhdjcf4ka84e150c7jnhikh00ikm59daan1ifj9f15nm7l6i2j7a6hj4c1m08fja2djc82bid7blmd5jldj7b2ai10hgjencjj5cddmemid7n2f6a8h66dej07a03h2d21f9kg8em25d70ib525f8578hb118nbh70j51m471b0d43fkk916ab4ada9ek6cdm6kj255eee7l5ba7gd9gcdgjgccjl48enibneandjdgng29i8562e78jnd5845j5baij5em315dc87jag463hijja21mbnbm9n262kae8k49iifjcnb4ancah99jm6h50023bnlh4fjme3fcm99d54bhn5a1b86lbcfa06aac9g6f66c15lg1e3kg3ecae8i9fgj283kl659f5bf96gifj5309c1nib3bhcfb3679h44cc4h2cee0e5nf111f0g7j3kfai67g97lgeacc6jnnacgd82k4kg6k2ga4ne130e4k97j6239i3d2cdhjh6l8mmm17n270gfen02c2ccf8lmmgmninn8b91c4i7749a923cdnbmfae84f5nk6in9i6cdiddnmc6n055mk7mh3mfgeng11gebjn1a1b5kf11ece78gj750m1bgl0i6cb0mn12e6hi435k7h70k2275fmk77gi8bdk2f9lilkn7kda827b3falcjah1ndag8a97f90099n1fjbf9g920hd36gdm3mh52fmm13d27l2ebad2bk4b8lh6n3bgdal8ebhn79ce3nmc6ceicdf04laj72lfmil31cdf2en5ljeilhbh1il4mcd40neh6mfg1a9deb9njnjgn0e72783k01c93f7ffbk43lm8f88icdf33d9kin8jc4c52g62m74g64gbl5i7834bdijagngbcaine96g67icfi6k47dlg840jd61i31mai0jcnccd7mj5m0d97j42ka94fd63125jl838nijflbldbb7a2gammhi5l5kdlh36284068d75h5j347b8ln816420g2385ie0gk5hg3676m3hk40na60989lc4d9k85189c9jadeg0fgfb9c975acf2l26f1j0752n610ihie9bh4k393kf3j32l6lcnn72eci95b3l4kkb490a9aml6bb85ccb3j6c1h5e7ma641d7nmmkimg007j6jn426c855b549e60e27l08135fecm6gc5fe92aikj51hnbjlcj0i42mmlg8d80c2df7cmc6a47hl4ki89ki12h7ekf576icld92d1k4jlcnl84lef648h64mc7kd4c1dd7kalm9la65ei022d0h2l18eafn61e7l11idj96j516beh1dj7f1fb0c09jngggmignj6m2a1d4k630407c9lmlh5en8mbmkcb6e3g3355a9f7enk7h52h9lf4h9a7281dn5aa1kk84m39hhjk5dij87l41dm7hc1ja6a048neb1n4lgg97e9ige5ebkdddhc93j3l7d332kcaflcdmbh75jannd53kbd15nk8gcf203ab0gl0b85nh3ch39n6g72849n88167l98ecmabef85fcgm2kk9im1na7n6h7b9k5cae733hi9a4d16g3a51g5cf3cgf9hb6l6c4iaadkc46k6nekb0ahhljl18k5kd0aa27e34933kmdk40c1373k846l63dald9cnn4k796i9i6cjkkc62bm9klhdfdci3bf3bcb890hl58e66a1e9l5kn3e1a3bj0gnc0kd21d14dl4bag0geihn1h7j9bjahe106k1dia355a83a9a5h8lj51hlifjh53eh0820gd924h2kbb1bjmd7m4cgkb1h70e7g93jh3fedj2m91c5858ak3njmc9ih7cc1ahhjana3ff15c49f59a8kg5ie57h06caf6b59b8f6mi62bij8h165jkc1j73gg908eghgm3i544j22g4andb949g9liaihj5n2df1djd1l3jg46edni7144fd6jgf0eih6cj4c48hk1791khmnli70lnj0dcb04k708ic3clgi39980klgeigimn4m749dghjl5e8727944j0849abm1ae59nkef851270fnifak9chgl37gef1h1iif31i52glaffdk9f78526ncc7b3nl66nch9ckg1g7ee2i9b0mn26b5kk716497ln80n3f2i5dh1jf1l9d13fbhjc4hf218ek2fb610ij2kb339f312d8mggdfm2gdd4bdee7de2m79n1997lgf7l2h4dh66hj6nd5n45e1ml86h4lman23gb09e9n4e868ll0a122jkbjf36mk41mbn4lhbjacf8kmm74921n9e7flk44cckdck957c94a5llk5kakdk2nbn6aa935bf040l7fb3ni9le5cngjim1658f7n2955n2ahkf0dnb39iag0a88e1h714lfcg716lcf6mj4n11n7gbnja4i5b30fab7dlmeddde724h139f1b69f30alhjhijejbn1lm48b6fi50ecengca6a2eh6al6h68n1mlb6l59khac3a8k3b31hgnigl2di078858af8jd0k8k6mn2hd0kmnh2i7mijbgime1dk6e263km7l3l067kbhm06gj372mh2nk7e64i2564iaah62c8l7b21aiha1015bb4dha4nkac16jf771g1knilckmnkb5j73i0h005ag2aih823mg1lil5814gengi5b3ae9fhcleheem36hlm7eek469aaj50lkha68bbkiglcch541eaca78n4b0cihb5d69fn15d37g4bbf583nell4k6b1eikdd81cg8hhb5l8259m6h306bafgnmkjk6llj70bln78mh0f0hlf0ikeg063a234ci5e9ahe1d2d2aam0k4590mdg4m03975bimjadil0mibj95084dk6bihnnfl6592j05am1mfg5g16306gk4nm46lh9fm2gii1dke293fdd75hfkk539076c2mhe5icagfe7ebkb9gffah5dji0i80ja6ea72cekelifhhd3gh36knlce68kh0eh268ai5h7gldkmd146ci179lhfmhl1nih4jckhc2nbfm6k9i3ec9i7gmb442gg6lhnh4mdmi4ki96a7chknc17d3ik7516najc6df97fml3chlb370dh1cin05e4m3ib4f7njh80kih8ikaa11bcee4h86cef8jndcffda6jcgkkc22f15l1fml8c69k5amicb36c9bhn1c0k8h8ff028fbcj3i2mn8lke0bdk1g0533dfki4ef6jae1j02lfjc8k0n045db6jmgc5k6d07n965jh9ca';
+const LEVELKEUS='9kcd4i5fal6631172e1ne2bd2hhd76i52lagde86m101kmban5c7c0kndl18ihdnkj8aj32hje5bkjinb9gk4i1injnhajkkin4d6hg9hh2658hfg6bl2j895fbecid67l0g53a6ccichim5ejnk0i8f6a3f9g90jgli5n5728ebhedaefg327i3495i4dkdk8nnnmfakhcjjmbmbd4b492nbcjhl9lhdhhmmkn58kji7a8f8842bgn2agl9ki789mjgjfnhnem5445l9li55e2fdn926nkha4gb0gm4hjk03e65m41dl7i45m0dhg1hkm4k2jfa5hn72jjnbibjjeb3ljl984lk1lclk4i73h84fcb286ln96nb4hj7a1ill20j9ll6madc08l07gd4a80ge5mk4kmd5adffe2cm8mj2662ndd93g82n7jl0d4demfl4ae9kcd3df9jf44ij119nb8n65ck8jd407f516e4bm3bm98bd44klj4fi869jl69naj1254klj8804gdc40g46666di6kk148iid7mf658hia2n54nebf55cal4aellcekn15mb1jimef48hh7cj2fal3d3ed189fc54c9f1faagk5ci23l9eckfa453kkfjf5c2gll3132368153ad66lb5bchfcmmbnk1650cdch6bh79h3h98nic2gd2cejlj0fj8b0a6b3i4l888f86kk7e5jgk4a3nll66ldlcladn7in9n723286g2hng1g29d0anaiab7nab2kf5j98k737896lc94nil3ij58c61g2bnfmcn6cdlacjndeic0hfcnl8j96j84hl83df5l98le1el6d42a4bn1dk00n6iefhifg6g91f3jn7nba16igk53gfhf7m7bhm08i59lhfb4lgjadn4446aa4lj71kanknn91da3njhgndmd0ba1n0ml45f30bn503dkfnjk1acfb370f99l4ab269i5gk2jjd0ng8a34n416m2imj2639d466bjbhm40l102dbm25id51d193c5dcf1cb1406k858f56b962ni29f2k5f0j899m4nj6f8hcb79139808b503bf5gfg7n27d7a2ljlldd0d8bi00i1jgdjnkmld836bli43e7e2d5c2kekgfm246iika35abgdb35nhcc2nb225375f93e086i9n9jgihjf5d392565901583b50bigf263h291gi59m5m8g42i0n182gci4jgkn856a3ld0k3lj84237g011ej1k2cih8j7l27d75141ande9aie1da576f4fdmbjbngf8636lljjdnebjc6m3lm42knhfa1i92iajd411hd9h76lencll79kb2akidmj4i12bbba2c47incdjilamn7f3ba58k2hi0e9780h08322h7bj3g8aeeami53e4n8m718ja428j8jfnjc7kd5c1fnbbi50mgj3aljijfki03e431fd87g71fdem6k3i14ae5jicf24gbj82nnkc202c8hfb7g83c2bf6l18k1ab8399ih76cj80lkf36g4mg997lhl3l2fhdjcf4ka84e150c7jnhikh00ikm59daan1ifj9f15nm7l6i2j7a6hj4c1m08fja2djc82bid7blmd5jldj7b2ai10hgjencjj5cddmemid7n2f6a8h66dej07a03h2d21f9kg8em25d70ib525f8578hb118nbh70j51m471b0d43fkk916ab4ada9ek6cdm6kj255eee7l5ba7gd9gcdgjgccjl48enibneandjdgng29i8562e78jnd5845j5baij5em315dc87jag463hijja21mbnbm9n262kae8k49iifjcnb4ancah99jm6h50023bnlh4fjme3fcm99d54bhn5a1b86lbcfa06aac9g6f66c15lg1e3kg3ecae8i9fgj283kl659f5bf96gifj5309c1nib3bhcfb3679h44cc4h2cee0e5nf111f0g7j3kfai67g97lgeacc6jnnacgd82k4kg6k2ga4ne130e4k97j6239i3d2cdhjh6l8mmm17n270gfen02c2ccf8lmmgmninn8b91c4i7749a923cdnbmfae84f5nk6in9i6cdiddnmc6n055mk7mh3mfgeng11gebjn1a1b5kf11ece78gj750m1bgl0i6cb0mn12e6hi435k7h70k2275fmk77gi8bdk2f9lilkn7kda827b3falcjah1ndag8a97f90099n1fjbf9g920hd36gdm3mh52fmm13d27l2ebad2bk4b8lh6n3bgdal8ebhn79ce3nmc6ceicdf04laj72lfmil31cdf2en5ljeilhbh1il4mcd40neh6mfg1a9deb9njnjgn0e72783k01c93f7ffbk43lm8f88icdf33d9kin8jc4c52g62m74g64gbl5i7834bdijagngbcaine96g67icfi6k47dlg840jd61i31mai0jcnccd7mj5m0d97j42ka94fd63125jl838nijflbldbb7a2gammhi5l5kdlh36284068d75h5j347b8ln816420g2385ie0gk5hg3676m3hk40na60989lc4d9k85189c9jadeg0fgfb9c975acf2l26f1j0752n610ihie9bh4k393kf3j32l6lcnn72eci95b3l4kkb490a9aml6bb85ccb3j6c1h5e7ma641d7nmmkimg007j6jn426c855b549e60e27l08135fecm6gc5fe92aikj51hnbjlcj0i42mmlg8d80c2df7cmc6a47hl4ki89ki12h7ekf576icld92d1k4jlcnl84lef648h64mc7kd4c1dd7kalm9la65ei022d0h2l18eafn61e7l11idj96j516beh1dj7f1fb0c09jngggmignj6m2a1d4k630407c9lmlh5en8mbmkcb6e3g3355a9f7enk7h52h9lf4h9a7281dn5aa1kk84m39hhjk5dij87l41dm7hc1ja6a048neb1n4lgg97e9ige5ebkdddhc93j3l7d332kcaflcdmbh75jannd53kbd15nk8gcf203ab0gl0b85nh3ch39n6g72849n88167l98ecmabef85fcgm2kk9im1na7n6h7b9k5cae733hi9a4d16g3a51g5cf3cgf9hb6l6c4iaadkc46k6nekb0ahhljl18k5kd0aa27e34933kmdk40c1373k846l63dald9cnn4k796i9i6cjkkc62bm9klhdfdci3bf3bcb890hl58e66a1e9l5kn3e1a3bj0gnc0kd21d14dl4bag0geihn1h7j9bjahe106k1dia355a83a9a5h8lj51hlifjh53eh0820gd924h2kbb1bjmd7m4cgkb1h70e7g93jh3fedj2m91c5858ak3njmc9ih7cc1ahhjana3ff15c49f59a8kg5ie57h06caf6b59b8f6mi62bij8h165jkc1j73gg908eghgm3i544j22g4andb949g9liaihj5n2df1djd1l3jg46edni7144fd6jgf0eih6cj4c48hk1791khmnli70lnj0dcb04k708ic3clgi39980klgeigimn4m749dghjl5e8727944j0849abm1ae59nkef851270fnifak9chgl37gef1h1iif31i52glaffdk9f78526ncc7b3nl66nch9ckg1g7ee2i9b0mn26b5kk716497ln80n3f2i5dh1jf1l9d13fbhjc4hf218ek2fb610ij2kb339f312d8mggdfm2gdd4bdee7de2m79n1997lgf7l2h4dh66hj6nd5n45e1ml86h4lman23gb09e9n4e868ll0a122jkbjf36mk41mbn4lhbjacf8kmm74921n9e7flk44cckdck957c94a5llk5kakdk2nbn6aa935bf040l7fb3ni9le5cngjim1658f7n2955n2ahkf0dnb39iag0a88e1h714lfcg716lcf6mj4n11n7gbnja4i5b30fab7dlmeddde724h139f1b69f30alhjhijejbn1lm48b6fi50ecengca6a2eh6al6h68n1mlb6l59khac3a8k3b31hgnigl2di078858af8jd0k8k6mn2hd0kmnh2i7mijbgime1dk6e263km7l3l067kbhm06gj372mh2nk7e64i2564iaah62c8l7b21aiha1015bb4dha4nkac16jf771g1knilckmnkb5j73i0h005ag2aih823mg1lil5814gengi5b3ae9fhcleheem36hlm7eek469aaj50lkha68bbkiglcch541eaca78n4b0cihb5d69fn15d37g4bbf583nell4k6b1eikdd81cg8hhb5l8259m6h306bafgnmkjk6llj70bln78mh0f0hlf0ikeg063a234ci5e9ahe1d2d2aam0k4590mdg4m03975bimjadil0mibj95084dk6bihnnfl6592j05am1mfg5g16306gk4nm46lh9fm2gii1dke293fdd75hfkk539076c2mhe5icagfe7ebkb9gffah5dji0i80ja6ea72cekelifhhd3gh36knlce68kh0eh268ai5h7gldkmd146ci179lhfmhl1nih4jckhc2nbfm6k9i3ec9i7gmb442gg6lhnh4mdmi4ki96a7chknc17d3ik7516najc6df97fml3chlb370dh1cin05e4m3ib4f7njh80kih8ikaa11bcee4h86cef8jndcffda6jcgkkc22f15l1fml8c69k5amicb36c9bhn1c0k8h8ff028fbcj3i2mn8lke0bdk1g0533dfki4ef6jae1j02lfjc8k0n045db6jmgc5k6d07n965jh9ca';
 /*LOGICA*/
 /* ---------- de regels ----------
    Dieren zitten in bellen. Tik je op een dier, dan gaat het naar de kom die om die soort vraagt, en anders naar de rij.
@@ -293,6 +293,7 @@ const LEVELKEUS='9kcd4i5fal6631172e1ne2bd2hhd76i52lagde86m101kmban5c7c0kndl18ihd
    kooi = {j,n}: het dier op plek j zit in een kooitje en is vrij na n houten sleutels, hs = plekken van dieren die zo'n sleutel dragen.
    Vegen legt de rij op een stapeltje; een nieuwe kom pakt daar vanzelf uit wat ze vraagt. Vragen twee kommen hetzelfde, dan vult de oudste eerst.
    De game toont een paar bellen meer (extra) dan waarmee de levels zijn nagerekend: dat geeft de speler alleen maar meer keuze.
+   Klok: T.klok = {hoeveelste bestelling:seconden}. De kom die dan komt, krijgt m.klok (milliseconden over) en m.duur. Is de tijd om, dan is het gedaan (T.dood 3, T.laat = welke kom).
    T is de hele stand en gaat zo in de opslag; de functies geven een lijst gebeurtenissen terug voor de animatie. */
 const LEVELS=5000,SCHELP=50;
 function rng(s){s=Math.imul(s^0x9e3779b9,0x85ebca6b)>>>0;return()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -304,7 +305,7 @@ const komVoor_=(T,s)=>{let u=-1;T.kom.forEach((k,i)=>{if(k&&k.s===s&&k.n<3&&(u<0
 
 function bestel(T,k,ev){ // kom k vraagt de volgende soort, en pakt meteen wat er al op het stapeltje of in de rij ligt
   if(!T.orders.length&&T.kies)T.kies(T);
-  const s=T.orders.length?T.orders.shift():null,m=T.kom[k]=s===null?null:{s,n:0,t:T.tel=(T.tel||0)+1};ev.push({e:'bestel',k,s});
+  const s=T.orders.length?T.orders.shift():null,m=T.kom[k]=s===null?null:{s,n:0,t:T.tel=(T.tel||0)+1};if(m&&T.klok&&T.klok[m.t])m.klok=m.duur=T.klok[m.t]*1000;ev.push({e:'bestel',k,s});
   if(s===null)return;
   for(const[a,e]of[[T.stapel,'uitstapel'],[T.rij,'uitrij']])for(let i=0;i<a.length&&T.kom[k]===m;)if(a[i]===s){a.splice(i,1);ev.push({e,i,k,s});lever(T,k,ev);}else i++;
 }
@@ -358,7 +359,7 @@ const vast=(T,zie=()=>true)=>T.over>0&&!kanTikken(T).some(z=>past(T,...z)&&zie(z
 
 /* ---------- levels: elk level komt uit zijn nummer ---------- */
 /* voor deze levels bestond geen verdeling binnen de grenzen (STANDAARDEN.md): zoveel keer 3 dieren meer, dan wel. Ingevuld door tools/beestenboel-keus.js */
-const MEER={252:1,528:1,570:1,630:3,870:2,901:1,966:1,1081:1,1200:3,1380:3,1410:3,1470:1,1501:1,1590:1,1650:4,1709:1,1710:2,1724:1,1801:4,1830:4,1860:1,1920:2,1980:2,1981:1,2001:1,2010:1,2041:2,2101:3,2340:1,2384:1,2461:1,2501:4,2502:1,2529:1,2619:1,2624:1,2629:1,2648:1,2649:1,2664:1,2669:1,2672:3,2677:2,2709:1,2713:1,2730:4,2761:3,2785:1,2789:1,2790:4,2797:1,2805:1,2809:1,2816:1,2834:1,2845:1,2858:1,2864:1,2877:1,2885:1,2933:1,2942:1,2945:1,2977:3,2993:1,2997:1,3014:1,3017:4,3025:1,3045:1,3060:3,3065:1,3068:2,3074:1,3081:1,3089:2,3098:1,3117:1,3121:2,3122:1,3134:1,3144:1,3149:1,3158:1,3169:1,3177:1,3185:2,3189:1,3209:1,3225:1,3233:2,3249:2,3269:1,3272:1,3297:1,3309:1,3313:1,3314:1,3317:1,3329:1,3330:1,3333:2,3337:1,3365:2,3369:1,3383:1,3404:1,3422:2,3434:2,3457:1,3464:1,3469:1,3493:1,3494:2,3497:1};
+const MEER={252:1,410:2,528:1,570:1,630:3,870:2,901:1,966:1,1081:1,1200:3,1380:3,1410:3,1470:1,1501:1,1590:1,1650:4,1709:1,1710:2,1724:1,1801:4,1830:4,1860:1,1920:2,1980:2,1981:1,2001:1,2010:1,2041:2,2101:3,2340:1,2384:1,2461:1,2501:4,2502:1,2529:1,2619:1,2624:1,2629:1,2648:1,2649:1,2664:1,2669:1,2672:3,2677:2,2709:1,2713:1,2730:4,2761:3,2785:1,2789:1,2790:4,2797:1,2805:1,2809:1,2816:1,2834:1,2845:1,2858:1,2864:1,2877:1,2885:1,2933:1,2942:1,2945:1,2977:3,2993:1,2997:1,3014:1,3017:4,3025:1,3045:1,3060:3,3065:1,3068:2,3074:1,3081:1,3089:2,3098:1,3117:1,3121:2,3122:1,3134:1,3144:1,3149:1,3158:1,3169:1,3177:1,3185:2,3189:1,3209:1,3225:1,3233:2,3249:2,3269:1,3272:1,3297:1,3309:1,3313:1,3314:1,3317:1,3329:1,3330:1,3333:2,3337:1,3365:2,3369:1,3383:1,3404:1,3422:2,3434:2,3457:1,3464:1,3469:1,3493:1,3494:2,3497:1};
 /* de bijzondere bellen komen er traag bij: slot vanaf 30, tape 75, glitter 150, netje 250, kooitje 400, dichte bal 600 */
 function recept(n){
   const L=Math.log10(n),zwaar=n%10===0,m=n%10;let t=3+6*L+3.2*L*L;
@@ -2296,7 +2297,7 @@ function vier(){const f=showNu();vuur=[];deel=[];nacht=nu();f();}
 /* Twee soorten geld. Munten zijn om te spelen: een level geeft er 30 tot 60 (figuurtjes meegeteld), dus een hulpje kost een stuk of tien levels.
    Parels zijn voor het mooi (dieren, potten en plekken): je krijgt ze voor een nieuw level, zo'n 11 per level. Met
    de figuurtjes erbij zijn het er zo'n 14: het eerste dier kost dan een twintigtal levels sparen, en alles samen een kleine duizend. De ene soort is niet te ruilen voor de andere. */
-const PARELS=[10,20,30];   // voor een gewoon, een lastig en een heel lastig level
+const PARELS=[10,20,25,30];   // per aantal vlammen: gewoon, 1, 2 en 3
 const FIGUUR={munt:5,parel:1};   // wat elk figuurtje opbrengt als je ze allemaal hebt
 const HULP={
   net:{naam:'Net',tekst:'Vangt de dieren die één kom nog nodig heeft. Die is meteen vol en er komt een nieuwe.',prijs:450,svg:'<ellipse cx="13" cy="11.500" rx="9.500" ry="8.500" fill="#d8f4ff" stroke="#e8404a" stroke-width="3.200"/><path d="M7 7l12 9M6 13l8 6M12 4l9 7M19 6.500l-11 10M21 11l-7 8M13 4l-8 8" stroke="#4a90b8" stroke-width="1.100"/><path d="M20 18l8.500 9.500" stroke="#7a3c04" stroke-width="5.500" stroke-linecap="round"/><path d="M20.500 18.500l8 9" stroke="#e8b060" stroke-width="2.600" stroke-linecap="round"/>'},
@@ -2464,7 +2465,10 @@ const PLAATS=n=>{if(n<2)return[[0,0]];if(n===2)return[[-.32,-.3],[.32,.32]];cons
 const STRAAL=n=>[.75,.75,.98,1.1,1.22,1.36,1.44][Math.min(6,n)];
 
 /* een nieuw level: de bellen die boven het water klaarliggen komen er meteen bij */
-function vers(n){const T=start(verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0));delete T.sim;T.extra=3;T.streng=1;ruimOp(T,[]);return T;}
+/* PROEF: levels met 2 vlammen, waar een kom een klok heeft: {de hoeveelste kom die iets vraagt:seconden}.
+   De tijd is gemeten met de vaste tester op 1 tik per seconde: 85 van de 100 keer is die kom dan vol, plus een kwart extra */
+const KLOK={410:{9:45}};
+function vers(n){const T=start(verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0));delete T.sim;if(KLOK[n])T.klok=KLOK[n];T.extra=3;T.streng=1;ruimOp(T,[]);return T;}
 const zetAr=T=>{if(!T.ar)T.ar=[...T.bel,...T.wacht].reduce((a,b)=>a+STRAAL(b.d.length)**2,0)/(T.bel.length+T.wacht.length);};
 function begin(n,stand){
   S.n=n;S.T=stand?stand.T:straks&&straks.n===n&&straks.T||vers(n);if(straks)straks.T=null;kistDicht=null;$('start').style.visibility='';if(n===B.level){if(n%10===0||B.kist<2)haalKist(kistSoort(n));}
@@ -2489,15 +2493,15 @@ function nieuwIn(T,n){
   return[n===2&&'rij',is(b=>b.d.includes(SCHELP))&&'schelp',is(b=>b.q&&b.q.length)&&'vraag',is(b=>b.slot)&&'slot',is(b=>b.tape)&&'tape',is(b=>b.glans)&&'glitter',
     is(b=>b.paar)&&'netje',is(b=>b.kooi)&&'kooi',is(b=>b.kooi)&&'houtsleutel',is(b=>b.wil>=0)&&'bal'];
 }
-/* moeilijke levels: 1 vlam voor elk 10e level, 3 vlammen als je allicht een hulpje nodig hebt. Een bord bij de start dat blijft staan tot je op Start tikt, en vlammetjes bij het nummer zolang het level duurt */
-const graad=n=>{const R=recept(n);return R.boost?2:R.zwaar?1:0;};
-const vlammen=g=>'<svg viewBox="0 0 32 40" aria-hidden="true"><use href="#vlam"/></svg>'.repeat(g>1?3:g);
-function toonGraad(n){const g=graad(n);$('levelknop').classList.toggle('lastig',g===1);$('levelknop').classList.toggle('heel',g===2);$('vlammen').innerHTML=vlammen(g);
-  $('levelknop').setAttribute('aria-label',['','Lastig level. ','Heel lastig level. '][g]+'Levels bekijken');}
+/* moeilijke levels: 1 vlam voor elk 10e level, 2 als een kom er een klok heeft, 3 als je allicht een hulpje nodig hebt. Een bord bij de start dat blijft staan tot je op Start tikt, en vlammetjes bij het nummer zolang het level duurt */
+const graad=n=>{const R=recept(n);return R.boost?3:KLOK[n]?2:R.zwaar?1:0;};   // hoeveel vlammen
+const vlammen=g=>'<svg viewBox="0 0 32 40" aria-hidden="true"><use href="#vlam"/></svg>'.repeat(g);
+function toonGraad(n){const g=graad(n);$('levelknop').classList.toggle('lastig',g===1);$('levelknop').classList.toggle('extra',g===2);$('levelknop').classList.toggle('heel',g===3);$('vlammen').innerHTML=vlammen(g);
+  $('levelknop').setAttribute('aria-label',['','Lastig level. ','Extra lastig level. ','Heel lastig level. '][g]+'Levels bekijken');}
 function kondigAan(n){
-  const g=graad(n),e=$('lastig');e.hidden=true;e.className=g>1?'heel':'';$('lastigbord').style.top=Math.round(Z.lig?H/2:Z.water.y0+(Z.water.y1-Z.water.y0)*.45)+'px';
-  $('lastigvlam').innerHTML=vlammen(g);$('lastigkop').textContent=g>1?'Heel lastig level!':'Lastig level!';
-  $('lastigtekst').textContent=(g>1?'Hier heb je allicht een hulpje nodig.':'Denk goed na voor je tikt.')+(n===B.level?' Winnen geeft extra munten en parels, en een hulpje.':'');
+  const g=graad(n),e=$('lastig');e.hidden=true;e.className=['','','extra','heel'][g];$('lastigbord').style.top=Math.round(Z.lig?H/2:Z.water.y0+(Z.water.y1-Z.water.y0)*.45)+'px';
+  $('lastigvlam').innerHTML=vlammen(g);$('lastigkop').textContent=['','Lastig level!','Extra lastig level!','Heel lastig level!'][g];
+  $('lastigtekst').textContent=['','Denk goed na voor je tikt.','Eén kom krijgt een klok. Vul ze voor de tijd om is.','Hier heb je allicht een hulpje nodig.'][g]+(n===B.level?' Winnen geeft extra munten en parels, en een hulpje.':'');
   e.hidden=false;$('lastigstart').focus({preventScroll:true});
   toon(196,196,.3,'triangle',.16);toon(262,262,.3,'triangle',.16,.16);toon(g>1?370:392,g>1?370:392,.55,'triangle',.18,.32);
 }
@@ -2876,8 +2880,8 @@ function wint(){
 
 /* ---------- hulpjes ---------- */
 /* wat net en hussel met het level doen, los van het beeld: zo kan redt() ze eerst op een kopie proberen */
-function netOp(T,ev){ // vul de kom die het verst is: eerst uit de bellen, dan wat nog moet komen
-  let kom=-1;T.kom.forEach((q,i)=>{if(q&&(kom<0||q.n>T.kom[kom].n))kom=i;});if(kom<0)return false;
+function netOp(T,ev){ // vul de kom die het verst is, of de kom met een klok: eerst uit de bellen, dan wat nog moet komen
+  let kom=T.kom.findIndex(q=>q&&q.klok!==undefined);if(kom<0)T.kom.forEach((q,i)=>{if(q&&(kom<0||q.n>T.kom[kom].n))kom=i;});if(kom<0)return false;
   const s=T.kom[kom].s,nodig=3-T.kom[kom].n;
   for(let q=0;q<nodig;q++){
     let b,j;const alle=[...T.bel,...T.wacht];
@@ -2919,6 +2923,23 @@ function gebruik(k,nood){ // nood: gekozen in het venster als je vastzit; dan ma
   }
   B[k]--;gewaarschuwd=false;$('vast').hidden=true;na(ev);
 }
+/* de klok van een kom loopt enkel terwijl je echt kunt spelen: niet achter een venster of uitleg, niet in een andere app, en pas als de kom er staat */
+const klokKom=()=>S.T&&S.T.klok?S.T.kom.findIndex(k=>k&&k.klok!==undefined):-1;
+const klokUit=()=>S.state!=='play'||S.T.dood||document.hidden||['start','lastig','vast','koop','winkel','kaart','over'].some(id=>!$(id).hidden)||!!$('nieuw')&&!$('nieuw').hidden;
+let klokT=0;
+function tikKlok(t){
+  const d=Math.min(250,t-klokT),k=klokKom();klokT=t;if(k<0||klokUit()||kommen[k].fasen.length>1||t-laatste(k).start<400)return;
+  const T=S.T,m=T.kom[k],oud=Math.ceil(m.klok/1000);
+  if(m.klok===m.duur){m.klok-=1;if(licht)wek();toon(1050,1050,.09,'triangle',.14);toon(1400,1400,.14,'triangle',.14,.12);if(SITE_UITLEG(['klok'],()=>wek()))return;}
+  m.klok=Math.max(0,m.klok-d);const s=Math.ceil(m.klok/1000);if(s===oud)return;
+  if(licht)wek(300);if(s>0&&s<=10)toon(s%2?900:720,s%2?900:720,.05,'square',.05);
+  if(!s){T.dood=3;T.laat=k;rol=null;schudRij=0;toon(1200,1200,.5,'square',.05);toon(980,980,.5,'square',.05,.06);bewaar();setTimeout(()=>{if(S.T===T&&T.dood)toonVast();},700);}
+}
+function vulLaat(net){ // te laat: die ene kom wordt gevuld en je speelt verder. Je krijgt er geen kom bij
+  const T=S.T,ev=[];if(S.state!=='play'||T.dood!==3||(net?!B.net:B.munten<HULP.net.prijs))return;
+  if(net)B.net--;else{B.munten-=HULP.net.prijs;kassa();}
+  T.dood=0;delete T.laat;$('vast').hidden=true;netOp(T,ev);na(ev);
+}
 function opStapel(){ // de hele rij schuift samen naar rechts
   stapelOp(S.T);for(const a of rij)if(!a.weg){a.y=Z.ry+Z.rh/2;stapel.push(a);}rij=rij.filter(a=>a.weg);rijMaat();for(let i=0;i<5;i++)toon(900-i*120,500-i*60,.09,'triangle',.08,i*.05);
 }
@@ -2943,10 +2964,16 @@ function toonVast(){
   if(spaar){$('vastkop').textContent='Munten op?';$('vasttekst').textContent=`Je zit vast, en je hebt geen hulpjes en te weinig munten. Speel een paar oudere levels: die geven nu even ${BONUS} munten per level, tot je een hulpje kunt kopen.`;$('v-spaar').textContent='Munten verdienen';}
   if(!spaar)$('v-hulp').innerHTML=Object.entries(HULP).map(([k,h])=>{const ok=redt(k),n=B[k],duur=!n&&B.munten<h.prijs;
     return`<button data-red="${k}" ${ok&&!duur?'':'disabled'}>${svg(h.svg)}<b>${h.naam}</b><small>${!ok?'helpt nu niet':n?`je hebt er ${n}`:`<i class="munt"></i>${h.prijs}`}</small></button>`;}).join('');
+  const laat=T.dood===3;$('v-net').hidden=!laat||spaar||!B.net;
+  if(laat&&!spaar){const p=HULP.net.prijs,gaat=B.munten>=p;
+    $('vastkop').textContent='De tijd is om!';$('vasttekst').textContent='Deze kom was niet op tijd vol. Je kunt ze laten vullen, dan speel je gewoon verder.';$('v-hulp').hidden=true;
+    $('v-uitleg').textContent=gaat?'':B.net?`Je hebt ${B.munten} munten.`:`Je hebt ${B.munten} munten. Opnieuw beginnen is gratis.`;$('v-uitleg').hidden=gaat;
+    $('v-net').textContent=`Net gebruiken (${B.net})`;d.innerHTML=`<span style="white-space:nowrap;font-size:.86em">Kom vullen <i class="munt"></i>${p}</span>`;d.disabled=!gaat;
+  }else if(laat)$('vasttekst').textContent=$('vasttekst').textContent.replace('Je zit vast, en je hebt','De tijd is om, en je hebt');
   $('v-kijk').hidden=!!T.dood;
   toon(400,150,.5,'sawtooth',.1);$('vast').hidden=false;
 }
-$('v-door').addEventListener('click',()=>{$('vast').hidden=true;doorSpelen();});
+$('v-door').addEventListener('click',()=>{if(S.T.dood===3){vulLaat();return;}$('vast').hidden=true;doorSpelen();});$('v-net').addEventListener('click',()=>vulLaat(true));
 $('v-hulp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('vast').hidden=true;gebruik(b.dataset.red,true);});
 $('v-spaar').addEventListener('click',()=>{$('vast').hidden=true;B.bonus={van:S.n,al:[]};begin(bonusLevel());});
 $('v-weer').addEventListener('click',()=>opnieuw());$('v-kijk').addEventListener('click',()=>{$('vast').hidden=true;});
@@ -3031,7 +3058,7 @@ function pakketBlad(dier){
 function toonWinkel(){
   toonMunten();document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   const knop=(id,prijs,actief)=>actief?'<button disabled>In gebruik</button>':heeft(id,prijs)?`<button class="heb" data-neem="${id}">Kies</button>`:`<button ${B.parels>=prijs?`data-koop="${id}"`:'disabled'}><i class="parel"></i>${prijs}</button>`;
-  let h=`<p class="uitleg">${tab==='hulp'?'Hulpjes koop je met munten. Die verdien je met levels en figuurtjes. Elk tiende level geeft dubbel, met een hulpje erbij.':`Dit koop je met parels. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} of ${PARELS[2]}.`}</p><div class="waren">`;
+  let h=`<p class="uitleg">${tab==='hulp'?'Hulpjes koop je met munten. Die verdien je met levels en figuurtjes. Elk tiende level geeft dubbel, met een hulpje erbij.':`Dit koop je met parels. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} tot ${PARELS[3]}.`}</p><div class="waren">`;
   if(tab==='dieren'&&pakketVan)h+=pakketBlad(pakketVan);
   else if(tab==='dieren')for(const[k,d]of Object.entries(DIEREN))h+=`<div class="waar${B.dier===k?' kies':''}"><canvas width="330" height="213" data-proef="dier:${k}"></canvas><b>${d.naam}</b>${knop('dier:'+k,d.prijs,B.dier===k)}<button class="meer" data-pakketten="${k}">Pakketten</button></div>`;
   if(tab==='plekken'){for(const[k,p]of Object.entries(PLEKKEN))h+=`<div class="waar${B.plek===k?' kies':''}"><canvas width="330" height="213" data-proef="plek:${k}"></canvas><b>${p.naam}</b>${knop('plek:'+k,p.prijs,B.plek===k)}</div>`;}
@@ -3069,7 +3096,7 @@ document.querySelectorAll('[data-sluit]').forEach(b=>b.addEventListener('click',
 let blad=0;
 function toonKaart(){
   const a=blad*100+1,z=Math.min(LEVELS,a+99);$('reeks').textContent=`${a} – ${z}`;$('vorige').disabled=blad===0;$('volgende').disabled=z>=LEVELS;
-  let h='<div class="velden">';for(let n=a;n<=z;n++)h+=`<button data-n="${n}" class="${n===B.level?'nu ':''}${['','zwaar','zwaar heel'][graad(n)]}" ${n>B.level?'disabled':''}>${n}${graad(n)?`<b>${vlammen(graad(n))}</b>`:''}</button>`;$('velden').innerHTML=h+'</div>';
+  let h='<div class="velden">';for(let n=a;n<=z;n++)h+=`<button data-n="${n}" class="${n===B.level?'nu ':''}${['','zwaar','zwaar extra','zwaar heel'][graad(n)]}" ${n>B.level?'disabled':''}>${n}${graad(n)?`<b>${vlammen(graad(n))}</b>`:''}</button>`;$('velden').innerHTML=h+'</div>';
 }
 function openKaart(){blad=Math.min(LEVELS/100-1,Math.floor((B.level-1)/100));$('kaart').hidden=false;toonKaart();const e=$('velden').querySelector('.nu');$('velden').scrollTop=e?Math.max(0,e.offsetTop-$('velden').offsetTop-150):0;$('kaart').focus({preventScroll:true});}
 $('vorige').addEventListener('click',()=>{blad--;toonKaart();$('velden').scrollTop=0;});$('volgende').addEventListener('click',()=>{blad++;toonKaart();$('velden').scrollTop=0;});
@@ -3286,6 +3313,17 @@ function laag_(g,naam,sl,x,y,w,h,f){
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(q.c,X,Y);g.restore();
 }
 if(document.fonts&&document.fonts.ready){const weer=()=>{lagen={};};document.fonts.ready.then(weer);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',weer);}
+/* het wekkertje op een kom: een ring die leegloopt, met de seconden erin. Bijna op = rood */
+function tekenKlok(g,k,t){
+  const m=S.T.kom[k];if(!m||m.klok===undefined||kommen[k].fasen.length>1)return;
+  const q=m.klok/m.duur,s=Math.ceil(m.klok/1000),nood=s<=10,kl=nood?'#ff3b4e':q>.5?'#2fb865':'#ffa51f',klop=nood&&s&&!stilte()?1+.1*Math.pow(1-m.klok%1000/1000,3):1,R=Z.bw*.235*klop,x=Z.k[k].x+Z.bw*.36,y=Z.k[k].y+Z.bw*.32;
+  g.save();g.lineCap='round';g.fillStyle='#c98a1c';for(const e of[-1,1]){ei(g,x+e*R*.62,y-R*.95,R*.36,R*.28,e*.6);g.fill();}
+  if(!licht){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6*dpr;g.shadowOffsetY=2*dpr;const z=g.createLinearGradient(0,y-R,0,y+R);z.addColorStop(0,'#ffe08a');z.addColorStop(1,'#c8841a');g.fillStyle=z;}else g.fillStyle='#e8a93a';
+  ei(g,x,y,R*1.16);g.fill();g.shadowColor='transparent';g.fillStyle='#fff';ei(g,x,y,R*.98);g.fill();
+  g.strokeStyle='#dfe6ef';g.lineWidth=R*.2;g.beginPath();g.arc(x,y,R*.84,0,7);g.stroke();
+  if(q>0){g.strokeStyle=kl;g.beginPath();g.arc(x,y,R*.84,-1.571,-1.571+6.283*q);g.stroke();}
+  g.font=`400 ${R*.92}px Bungee, Impact, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=nood?'#c80f28':'#17345f';g.fillText(s,x,y+R*.05);g.restore();
+}
 function tekenKop(g,t){
   const T=S.T,bw=Z.bw,y=Z.k[0].y,pb=bw*dpr;
   // plank
@@ -3297,6 +3335,7 @@ function tekenKop(g,t){
     if(!K){g.save();g.globalAlpha=.75;if(P)tekenPot(g,P,k,{aan:[],dieren:[]},0);else{g.drawImage(achter,x,y,bw,bw);g.drawImage(voor,x,y,bw,bw);}g.restore();plusje(g,p.x,y+bw*.47,bw*.36);return;}
     while(K.fasen.length>1&&t>=K.fasen[0].eind)K.weg=K.fasen.shift();const f=K.fasen[0],in_=Math.min(1,Math.max(0,(t-f.start)/220)),rest=f.eind-t;
     let sp=0,al=1;if(rest<420){const q=1-rest/420;sp=Math.sin(q*Math.PI)*.12;al=Math.min(1,rest/160);}
+    const kk=f===laatste(k)&&T.kom[k];if(kk&&kk.klok!==undefined)gloed(g,p.x,y+bw*.5,bw*.9*in_,kk.klok>10000?'#ffd050':'#ff4050',.7);
     if(P){
       if(rest<420)gloed(g,p.x,y+bw*.4,bw*.8,'#fff0a0',.6*Math.min(1,(420-rest)/200));
       const w=K.weg,start=f.eind-(f.duur||0);g.save();tekenPot(g,P,k,f,t,{in_:rustig.matches?1:in_,u:f.duur?Math.min(1,Math.max(0,(t-start)/f.duur)):0});g.restore();
@@ -3315,6 +3354,7 @@ function tekenKop(g,t){
       if(in_<1)kaart(g);else laag_(g,'kaart'+k,f.s+'-'+n,p.x-kw/2-10,ky-kh*.75-10,kw+20,kh*1.25+22,kaart);
     }
   });
+  const kl=klokKom();if(kl>=0)tekenKlok(g,kl,t);
   // de rij, met links hoeveel dieren er al gesorteerd zijn, van het totaal
   const ry=Z.ry,rh=Z.rh,tr=t-schudRij<350?Math.sin((t-schudRij)*.05)*4:0,over=T.over+vluchten.filter(v=>v.k!==undefined&&!v.net).length;
   const balk=g=>{const q=g.createLinearGradient(0,ry,0,ry+rh);q.addColorStop(0,'#3a9ae8');q.addColorStop(1,'#1450a8');g.fillStyle=q;rr(g,Z.kx,ry+2,Z.pil,rh-4,rh*.28);g.fill();g.strokeStyle='rgba(200,236,255,.8)';g.lineWidth=1.5;g.stroke();
@@ -3381,10 +3421,10 @@ function lus(){
   requestAnimationFrame(lus);const t=nu();
   // draai je een iPhone, dan komt 'resize' soms voor de pagina zelf mee gedraaid is, en daarna niets meer: kijk dus zelf of alles nog past
   if(maten()!==gemeten)meet();
-  if(document.hidden||!$('winkel').hidden||!$('kaart').hidden){laatst=t;return;}
+  if(document.hidden||!$('winkel').hidden||!$('kaart').hidden){laatst=klokT=t;return;}
   // ligt alles stil, dan 30 beelden per seconde: dat spaart de batterij
   if(!druk&&!vluchten.length&&!vonken.length&&!snipper.length&&!nacht&&!pofs.length&&t-laatst<30){vooruit(t);return;}
-  if(S.T){rest_=Math.min(rest_+t-laatst,70);while(rest_>=16.6){natuur();rest_-=16.6;}waak();sleutelsAan(t);druk=0;for(const b of bellen.values())if(Math.abs(b.vx)+Math.abs(b.vy)>.6)druk=1;}
+  if(S.T){rest_=Math.min(rest_+t-laatst,70);while(rest_>=16.6){natuur();rest_-=16.6;}waak();sleutelsAan(t);tikKlok(t);druk=0;for(const b of bellen.values())if(Math.abs(b.vx)+Math.abs(b.vy)>.6)druk=1;}
   if(licht){const ja=moetTekenen(t);if(ja){teken(t);hapert(t);}else beeldTijd=0;}else{teken(t);vooruit(t);}
   laatst=t;
 }
@@ -3495,6 +3535,7 @@ function kopStand(t){
   for(let i=0;i<4;i++){const K=kommen[i];if(!K){k.push('-');continue;}
     const f=K.fasen[0];if(t-f.start<170||f.eind-t<430||f.dieren.some(a=>a.nw))return null;
     k.push(f.s+':'+f.dieren.map((a,i)=>naam(a)+(f.aan[i]>t?'-':'')));}
+  const kl=klokKom();if(kl>=0)k.push('klok'+kl+'-'+Math.ceil(T.kom[kl].klok/1000));
   return[k.join('/'),rij.map(naam),stapel.map(naam),T.over+vluchten.filter(v=>v.k!==undefined&&!v.net).length,T.totaal,T.plek,T.rij.length,pot?pot.k:'',B.dier].join('|');
 }
 function kopStil(g,t){
@@ -3518,6 +3559,7 @@ function lichtKop(g,t){ // de plank met kommen, en de rij: hetzelfde als tekenKo
       g.fillStyle='#f2f8ff';ei(g,p.x,ky,kw/2,kh/2);g.fill();g.strokeStyle='#5aa2d4';g.lineWidth=2;g.stroke();g.drawImage(plaatje(f.s).rust[0],p.x-kw*.16-m/2,ky-m/2,m,m);
       g.font=`400 ${bw*.18*in_}px Bungee, Impact, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#173a6c';g.fillText(f.aan.filter(a=>a<=t).length+'/3',p.x+kw*.29,ky+kh*.04);}
   });
+  const kl=klokKom();if(kl>=0)tekenKlok(g,kl,t);
   const ry=Z.ry,rh=Z.rh,tr=t-schudRij<350?Math.sin((t-schudRij)*.05)*4:0,over=T.over+vluchten.filter(v=>v.k!==undefined&&!v.net).length,bijna=T.plek-T.rij.length===1;
   g.fillStyle='#1c5cb0';rr(g,Z.kx,ry+2,Z.pil,rh-4,rh*.2);g.fill();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#cfeaff';g.font=`400 ${rh*.2}px Bungee, Impact, sans-serif`;g.fillText(DIEREN[B.dier].naam.toUpperCase(),Z.kx+Z.pil*.5,ry+rh*.27);
@@ -3615,10 +3657,11 @@ SITE_HELP([
   ['erbij','Een kom of plek erbij',`Tik op de groene plus. Een extra kom kost ${ERBIJ.kom.prijs} munten, een extra plek in de rij ${ERBIJ.plek.prijs}. Je houdt ze tot het einde van het level. Begin je het level opnieuw, dan zijn ze weer weg.`],
   ['Wanneer zit je vast?'],
   ['vol','De rij is vol','Een volle rij is nog niet erg: een dier waar een kom om vraagt, kan altijd nog weg. Hier is dat de oranje vis. Je zit pas vast als de rij vol is en <b>geen enkel dier dat je ziet</b> nog in een kom past.','breed'],
+  ['klok','Kom met een klok',`Vul deze kom voor de tijd om is. Ben je te laat, dan kun je ze laten vullen met een Net of voor ${HULP.net.prijs} munten en verder spelen, of opnieuw beginnen. In een venster en als je even weg bent, staat de klok stil.`],
   ['','Half verstopte bellen','De bovenste bellen hangen half achter de rij. Een dier dat daar nog achter zit, kun je niet pakken. Reken er dus niet op dat het je nog redt.'],
   ['','Toch vast?',`Kies zelf welk hulpje je gebruikt: Net, Vegen of Hussel. Heb je er geen, dan kun je het daar meteen kopen. Staat er "helpt nu niet", dan zou je daarna nog altijd vastzitten. Of speel verder voor ${DOOR} munten: de rij gaat dan op een stapeltje en je krijgt er een kom bij als dat nog kan. Opnieuw beginnen is gratis.`],
   ['Hulpjes'],
-  ['net','Net','Maakt één kom meteen vol. Het kiest de kom die al het verst is. Handig als het dier dat je zoekt nergens te zien is.'],
+  ['net','Net','Maakt één kom meteen vol. Het kiest de kom die al het verst is, of de kom met een klok. Handig als het dier dat je zoekt nergens te zien is.'],
   ['veeg','Vegen','Maakt de rij leeg. De dieren gaan op een stapeltje rechts en springen vanzelf in een kom die erom vraagt.'],
   ['hussel','Hussel','Gooit alle dieren in de bellen door elkaar. Daarna zie je weer dieren die de kommen vragen.'],
   ['Bijzondere bellen'],
@@ -3633,12 +3676,12 @@ SITE_HELP([
   ['houtsleutel','Houten sleutel','Sorteer het dier dat de sleutel draagt, dan telt hij mee voor het kooitje.'],
   ['bal','Dichte bal','Vul een kom met het dier dat erop staat, dan gaat de bal open.'],
   ['Levels, munten en parels'],
-  ['lastig','Vlammetjes','Eén vlam is een lastig level: elk tiende level. Drie vlammen is heel lastig, daar heb je bijna altijd een hulpje nodig. Win je, dan krijg je dubbele munten, extra parels en een kistje met een hulpje.'],
+  ['lastig','Vlammetjes','Eén vlam is een lastig level: elk tiende level. Bij twee vlammen heeft een kom een klok; dat is nog een proef, enkel in level 410. Drie vlammen is heel lastig, daar heb je bijna altijd een hulpje nodig. Win je, dan krijg je dubbele munten, extra parels en een kistje met een hulpje.'],
   ['kist','Kistjes','Na elk tiende level krijg je een houten kistje met een hulpje. Af en toe staat er ook na een gewoon level een paars verrassingskistje, met munten, parels of soms een hulpje. Tik erop om het te openen. Je krijgt ze alleen bij levels die je nog niet gespeeld had.'],
   ['goud','Gouden kist',`Na elk honderdste level: ${GOUD.hulp} hulpjes en ${GOUD.parels} parels. Je krijgt vooral de hulpjes waar je er het minst van hebt.`],
   ['diamant','Diamanten kist',`Na level 1000, 2000, 3000, 4000 en 5000: ${DIAMANT.hulp} van elk hulpje, ${DIAMANT.parels} parels en een unieke pot, telkens een andere. Die potten kun je niet kopen. Ze passen bij al je dieren, en je vindt ze in de winkel bij Potten.`],
   ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level. Op het startscherm ligt ook elke dag een doosje klaar, met munten of parels: wat erin zit, zie je pas als het opengaat. Kom je elke dag, dan krijg je telkens meer. Op de zevende dag is het een groot doosje, met nog iets extra. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
-  ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
+  ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} tot ${PARELS[3]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
   ['winkel','Winkel','Hier koop je alles. Hulpjes betaal je met munten. Dieren, potten en plekken betaal je met parels; ze maken het spel niet moeilijker of makkelijker.'],
   ['pakket','Pakketten',`Elk dier heeft pakketten: ga in de winkel naar Dieren en tik onder een dier op Pakketten. De gewone dieren zijn ook een pakket. Elk pakket zet je apart aan of uit, en wat aan staat, zie je door elkaar in de levels. Er staat altijd minstens één pakket aan.${licht?' Glitterdieren herken je aan het gouden sterretje.':''} Je sorteert ze net als de andere.`],
 ].map(r=>licht&&r[1]&&r[0]?['klassiek/'+r[0],...r.slice(1)]:r));   // de klassieke modus heeft eigen plaatjes

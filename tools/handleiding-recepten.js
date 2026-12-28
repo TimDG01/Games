@@ -13,6 +13,8 @@ module.exports={
     await knip('rij',z.rx-6,z.ry-6,390-z.rx,z.rh+12,840);
     await zet(25,"T=>{const s=[0,1,2,3,4,5,6,7,8,9,10,11].filter(s=>!T.kom.some(k=>k&&k.s===s));T.rij=[s[0],s[3],s[5],s[1],s[4]];T.stapel=[];}");
     await p.waitForTimeout(500);await knip('vol',0,z.ry-46,390,170);
+    await zet(25,"T=>{T.kom[1].n=1;T.kom[1].klok=28000;T.kom[1].duur=45000;T.klok={};}");
+    await p.waitForTimeout(500);z=await Z();await knip('klok',z.k[1].x-z.bw*.72,z.k[1].y-10,z.bw*1.44,z.bw*1.44);
     // losse bellen, getekend door het spel zelf
     const bel=(plaat,m,o={})=>teken(plaat,([m,o])=>{
       const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d');g.scale(2.16,2.16);
