@@ -95,6 +95,7 @@ h1 span{color:var(--accent)}
 .knoppen svg{margin-right:7px;width:18px;height:18px;color:var(--accent)}
 .knoppen button[hidden]{display:none}
 @media (max-width:429px){.knoppen{gap:6px}.knoppen button{font-size:13px;padding:9px 8px}.knoppen svg{margin-right:5px;width:17px;height:17px}}
+@media (max-width:389px){.knoppen button{padding:9px 6px}}
 .knoppen button:focus-visible,#records a:focus-visible,dialog button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #herinner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 #herinner[hidden],#herinner button[hidden]{display:none}
@@ -159,7 +160,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
       <h1>Games<span>.</span></h1>
       <div class="knoppen">
         <button type="button" id="records-knop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3.5 1.5 5 3.800 5M17 6h3.5c0 3.5-1.5 5-3.800 5M12 15v5M8 20h8"/></svg>Mijn records</button>
-        <button type="button" id="spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></svg>Mijn spullen</button>
+        <button type="button" id="spullen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></svg>Spullen opslaan</button>
         <button type="button" id="orden-knop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>Ordenen</button>
       </div>
     </div>
@@ -187,13 +188,13 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <dialog id="reserve" aria-labelledby="reserve-titel">
   <div id="reserve-start">
-    <h2 id="reserve-titel" tabindex="-1">Mijn spullen</h2>
+    <h2 id="reserve-titel" tabindex="-1">Spullen opslaan of terugzetten</h2>
     <p class="melding" id="reserve-melding" role="status"></p>
     <p>Bewaar je munten, aankopen, levels en records van alle games in één bestand. Kies op je iPhone "Bewaar in Bestanden" en dan iCloud Drive. Staat er al een bestand? Kies dan "Vervang".</p>
-    <button type="button" class="hoofd" id="bewaar">Bewaar mijn spullen</button>
+    <button type="button" class="hoofd" id="bewaar">Spullen opslaan</button>
     <p class="klein" id="laatst"></p>
     <p>Iets kwijt, of een ander toestel? Kies dan het bestand dat je bewaard hebt.</p>
-    <button type="button" id="terug">Zet mijn spullen terug</button>
+    <button type="button" id="terug">Spullen terugzetten</button>
     <button type="button" class="stil" data-sluit>Sluiten</button>
   </div>
   <div id="reserve-zeker" hidden>
@@ -207,7 +208,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=17.36"></script>
+<script src="version.js?v=17.37"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
