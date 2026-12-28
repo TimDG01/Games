@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.26"></script>
+<script src="../../version.js?v=17.27"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1554,7 +1554,10 @@ const eigen=(dier,naam)=>{const a=EXTRA.namen[dier].indexOf(naam);return VAST[di
 /* glittervlinders met een lijfje in een eigen kleur, over het omgekleurde plaatje heen: [ring, lichte ring] */
 const LIJF={Avondrood:['#e6e0f0','#ffffff']};
 const metLijf=(c,dier,naam,maat=1)=>dier==='vlinders'&&LIJF[naam]?vlak(c.width,g=>{g.drawImage(c,-50,-50,100,100);g.scale(maat,maat);EXTRA.lijfje(g,c.width*maat,...LIJF[naam]);}):c;
-const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metLijf(metOgen(S,f,eigen(dier,naam)),dier,naam));p.shiny=1;return p;};
+/* glittervissen die altijd een sjaaltje dragen (de pakketdieren krijgen geen kostuum, dus dat botst nooit): [x, y, breed, hoog, draai, kleur] */
+const SJAAL={Zeepaardje:[-5.6,-13.6,.45,.78,.12,'#2f7be8']};
+const metSjaal=(c,dier,naam,maat=1)=>dier==='vissen'&&SJAAL[naam]?vlak(c.width,g=>{const[x,y,b,h,r,k]=SJAAL[naam];g.drawImage(c,-50,-50,100,100);g.scale(maat,maat);g.translate(x,y);g.rotate(r);g.scale(b,h);NEK.sjaal(g,k);}):c;
+const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metSjaal(metLijf(metOgen(S,f,eigen(dier,naam)),dier,naam),dier,naam));p.shiny=1;return p;};
 /* glittervlinders uit de basis met sterretjes en stipjes op de vleugels, zoals de Goudsprenkelvlinder: [sprenkel, randje] */
 const SPRENKEL={2:['#ffffff','#b06a08']};
 const metSprenkels=(c,i,open)=>{if(!SPRENKEL[i])return c;const S=c.width,h=mk(S/2+2,S),d=h.getContext('2d'),[k,rand]=SPRENKEL[i];d.scale(S/100,S/100);d.translate(0,50);
@@ -1569,7 +1572,7 @@ const maak=(S,dier,i)=>{
   // vogels: eerst zonder ogen omkleuren, daarna de ogen in hun gewone kleur
   const v=st=>metOgen(S,()=>vlak(S,g=>vogel(g,S,VOGELS[i],i,st,null)),naam);
   return uit({rust:[v('zit')],sprong:slagV(v),shiny:1},'dicht',()=>v('dicht'));};
-const plat=(im,dier,w)=>{const c=glans(im,typeof w==='number'?KLEUREN[dier][w]:eigen(dier,w));return dier==='vlinders'?typeof w==='number'?metSprenkels(c,w,1):metLijf(c,dier,w,.94):c;};   // klassiek
+const plat=(im,dier,w)=>{const c=glans(im,typeof w==='number'?KLEUREN[dier][w]:eigen(dier,w));return dier==='vlinders'?typeof w==='number'?metSprenkels(c,w,1):metLijf(c,dier,w,.94):metSjaal(c,dier,w,.94);};   // klassiek
 return{maak,extra,plat};
 })();
 /* tweede kleurslag van vogels en vlinders: zelfde hoofdkleur, ander patroon */
@@ -2083,10 +2086,10 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g001h181h021i031i1g1i081j1f1j061m121m021o0a1o1d1o001p181p1n1q1g1r1m1r1928272b0d2l0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
+const LIJKT={vissen:'1d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g001h181h021i031i1g1i081j1f1j061m121m021o0a1o1d1o001p181p1n1q1g1r1m1r1928272b0d2l0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 /* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
-const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis',
+const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis,xZeepaardje~yZeepaardje',
   katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
   konijnen:'b4~g1,b4~xWortelkonijn,g10~yTankonijn,yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
 const lijktOp={};
