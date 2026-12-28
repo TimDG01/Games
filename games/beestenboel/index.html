@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.17"></script>
+<script src="../../version.js?v=17.18"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -566,11 +566,11 @@ const VISSEN=[
   ['Kroonkoi',g=>({h:18,p:.68,sluier:1,rug:11,waaier:1.8,vin:'#ffffff',vin2:'#f4d8d0',iris:'#222222',kl:(u,v,x,y)=>Math.hypot((u-.22)/.13,(v+.75)/.6)<1||Math.hypot((u-.62)/.12,(v+.4)/.55)<1?[228,40,30]:[253,251,247]})],
 ];
 /* ----- shiny vissen: een pakket uit de winkel -----
-   Edelmetaal en edelsteen. Elke soort houdt de vorm en hoofdkleur van de gewone vis met hetzelfde nummer en komt in haar plaats,
-   zodat er nooit twee op elkaar lijken in een level. Rond glanzend lijf: de omgeving weerspiegelt erin (donkere rand, lichte lucht). */
+   Edelmetaal en edelsteen. Elke soort houdt de vorm van de gewone vis met hetzelfde nummer, maar krijgt andere kleuren;
+   ze komen nooit samen in een level. Rond glanzend lijf: de omgeving weerspiegelt erin (donkere rand, lichte lucht). */
 const SHINY=(()=>{
   const H=h=>hx(h),ramp=(R,t)=>{t=Math.max(0,Math.min(1,t))*(R.length-1);const i=Math.min(R.length-2,Math.floor(t));return mix(R[i],R[i+1],t-i);},K=(...a)=>a.map(H);
-  const M={koper:K('#4a1200','#c2440c','#ff8a3c','#ffd2a0','#fffaf2'),saffier:K('#020a4a','#0a35c8','#2f7dff','#a4d2ff','#ffffff'),goud:K('#5a3000','#d08a00','#ffcf1a','#fff08a','#fffff4'),robijn:K('#3c0010','#b8001e','#ff1f3c','#ff9aa2','#ffffff'),
+  const M={turk:K('#002c38','#0888a0','#28dce0','#c0fff8','#ffffff'),limoen:K('#1c3a00','#5a9a00','#a8ee1a','#e8ffa0','#ffffff'),oranje:K('#4a1a00','#c85a00','#ff9a1a','#ffdc9a','#ffffff'),koper:K('#4a1200','#c2440c','#ff8a3c','#ffd2a0','#fffaf2'),saffier:K('#020a4a','#0a35c8','#2f7dff','#a4d2ff','#ffffff'),goud:K('#5a3000','#d08a00','#ffcf1a','#fff08a','#fffff4'),robijn:K('#3c0010','#b8001e','#ff1f3c','#ff9aa2','#ffffff'),
    smaragd:K('#00281a','#00804a','#0fd07a','#9dffce','#ffffff'),amethist:K('#1e0048','#6414c0','#a44bff','#dcb4ff','#ffffff'),brons:K('#2e1a0c','#7a4c26','#b98450','#ecc99a','#fff8ea'),roze:K('#5a0a3c','#d8328c','#ff7cc4','#ffd0ea','#ffffff'),
    onyx:K('#000004','#14121e','#34303f','#8c88a8','#ffffff'),zilver:K('#2c3444','#8794ac','#cdd8e8','#f4f8ff','#ffffff'),parel:K('#8a90b8','#d6d4ee','#f4f0fa','#ffffff','#ffffff')};
   const hsv=(h,s,v)=>{const f=n=>{const k=(n+h*6)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)));};return[f(5),f(3),f(1)];},regen=(h,l=0)=>{const c=hsv(((h%1)+1)%1,.86,1);return[keer(c,.28),keer(c,.72),mix(c,WIT,.12+l),mix(c,WIT,.62),WIT];};
@@ -585,15 +585,18 @@ const SHINY=(()=>{
    let e=spiegel(nx,ny+(sd<9?ry_*.10*sch:0),nz,x,y);e+=sch*(rand*.20-.10*(sd<9?glad(.75,.2,sd):0)-(sd===9?.12:0));
    const hot=Math.pow(Math.max(0,.12*nx-.6*ny+.79*nz),34);e+=hot*.75;return ramp(kies(u,v,x,y,ny),e);};
   const V=(i,naam,r,vin,vin2,extra={})=>[naam,()=>({...VISSEN[i][1](),glans:glans(typeof r==='function'?r:()=>r),vin,vin2,...extra})];
+  /* twee sterk verschillende kleuren, zodat niemand op de gewone vis met dezelfde vorm lijkt (wens van Jedi): A voor het lijf, B voor de vinnen en het patroon.
+     Zonder patroon loopt de staart van B over in de kop van A of omgekeerd. */
+  const VIN={robijn:['#ff2a48','#b00020'],limoen:['#c0ff3a','#5a9a00'],saffier:['#2f7dff','#0a35c8'],amethist:['#b86cff','#5a10b8'],roze:['#ff8ad0','#d83a90'],oranje:['#ffa030','#d05a00']};
+  const duo=(i,naam,A,B,opB)=>V(i,naam,opB?(u,v,x,y)=>M[opB(u,v,x,y)?B:A]:(u,v)=>{const t=glad(.25,.75,u*.7+(v+1)*.15);return M[A].map((c,k)=>mix(c,M[B][k],t));},...VIN[B],{tk:VIN[B][0],tk2:VIN[B][1]});
   return[
-   V(0,'Koper',(u,v)=>{const w=[.3,.58,.93].map((c,i)=>Math.abs(u-c-(i===1?-.05*(1-v*v):0))-(i===2?.035:.06)),m=Math.min(...w);return m<0?M.parel:m<.026?M.onyx:M.koper;},'#ff8a30','#c03c00'),
-   V(1,'Saffier',(u,v)=>{const p=Math.hypot((u-.62)/.34,(v+.25)/.62);if(u>.86)return M.goud;return p<1&&p>.42||(u>.3&&v<-.72)?K('#00001c','#04105c','#0c2cb0','#6c9cff','#ffffff'):M.saffier;},'#2f7dff','#06209a',{tk:'#ffe04a',tk2:'#e09a00'}),
-   V(2,'Goud',M.goud,'#ffe04a','#e08a00'),V(3,'Robijn',M.robijn,'#ff2a48','#b00020'),
-   V(4,'Smaragd',M.smaragd,'#2affa0','#008a58',{tk:'#2affa0',tk2:'#008a58'}),V(5,'Amethist',M.amethist,'#b86cff','#5a10b8',{tk:'#c890ff',tk2:'#6a1cc8'}),
-   V(6,'Brons',(u,v,x,y)=>v<.25&&Math.hypot(((x+40)%9)-4.5,((y+40+(Math.floor((x+40)/9)&1?4.5:0))%9)-4.5)<2.3?M.goud:M.brons,'#d8a060','#7a4c26'),
-   V(7,'Roze diamant',M.roze,'#ff9cd6','#e0409a'),
+   duo(0,'Koraal','turk','roze',(u,v)=>Math.min(...[.3,.58,.93].map((c,i)=>Math.abs(u-c-(i===1?-.05*(1-v*v):0))-(i===2?.035:.06)))<0),
+   duo(1,'Paradijs','goud','amethist',(u,v)=>{const p=Math.hypot((u-.62)/.34,(v+.25)/.62);return p<1&&p>.42||(u>.3&&v<-.72);}),
+   duo(2,'Papegaai','saffier','limoen'),duo(3,'Mandarijn','turk','oranje'),duo(4,'IJsparel','parel','saffier'),duo(5,'Lotus','smaragd','roze'),
+   duo(6,'Aardbeistip','turk','robijn',(u,v,x,y)=>Math.hypot(((x+40)%9)-4.5,((y+40+(Math.floor((x+40)/9)&1?4.5:0))%9)-4.5)<2.3),
+   duo(7,'Vuurbes','amethist','robijn'),
    V(8,'Onyx',(u,v,x,y,ny)=>{const q=regen(.5+u*.5+v*.25);return M.onyx.map((c,i)=>i===3?q[2]:i===2?mix(c,q[1],.42):c);},'#4a4660','#0c0a14',{iris:'#ffd23a'}),
-   V(9,'Zilver',(u,v)=>{const s=Math.min(Math.abs(u-.17),Math.abs(u-.47),Math.abs(u-.8));return s<.065?M.onyx:M.zilver;},'#f4f8ff','#8794ac'),
+   duo(9,'Druif','amethist','limoen',u=>Math.min(Math.abs(u-.17),Math.abs(u-.47),Math.abs(u-.8))<.085),
    V(10,'Regenboog',(u,v)=>regen(.98+u*.95),'#ff5a7a','#8a4bff',{h:16,tk:'#c04bff',tk2:'#ff4ac0'}),
    V(11,'Opaal',(u,v,x,y)=>{const q=hsv((((x*.011+y*.02+.55+.12*Math.sin(x*.12+y*.1))%1)+1)%1,.34,1);return[keer(q,.62),keer(q,.88),mix(q,WIT,.3),mix(q,WIT,.7),WIT];},'#ffffff','#b8d8ff',{tk:'#fff0fa',tk2:'#c8b8ff'})];
 })();
@@ -1483,7 +1486,7 @@ const SHINYDIER=(()=>{
 const RAMP={Goud:['#4a2400','#b06a08','#ffc02a','#fff0a0','#ffffff'],Saffier:['#040a3a','#1038b8','#2f86ff','#a8e0ff','#ffffff'],Robijn:['#3a0010','#a80828','#ff3050','#ffb0b8','#ffffff'],Smaragd:['#002a18','#067a48','#1fdc84','#b4ffd8','#ffffff'],
   Zilver:['#1c2230','#6c788c','#c4cedc','#f4f8ff','#ffffff'],Roze:['#5a0838','#d83a90','#ff8ac8','#ffdcf0','#ffffff'],Amethist:['#1c0440','#6a1cc8','#b060ff','#ecc8ff','#ffffff'],Koper:['#3c1000','#b0400c','#ff8238','#ffd0a0','#ffffff'],Turkoois:['#002c38','#0888a0','#28dce0','#c0fff8','#ffffff']};
 const KLEUREN={
-  vissen:['Koper','Saffier','Goud','Robijn','Smaragd','Amethist','Vuur','Roze','Onyx','Zilver','Regenboog','Opaal'],
+  vissen:['Koper','Saffier','Goud','Robijn','Smaragd','Amethist','Vuur','Roze','Onyx','Zilver','Regenboog','Opaal'],   // enkel klassiek; de mooie staan in SHINY
   katten:['Koper','Onyx','Opaal','Smaragd','Regenboog','Saffier','Roze','Turkoois','Goud','Robijn','Amethist','Zilver'],
   honden:['Goud','Opaal','Smaragd','Saffier','Onyx','Robijn','Koper','Roze','Zilver','Amethist','Turkoois','Regenboog'],
   konijnen:['Smaragd','Onyx','Opaal','Saffier','Koper','Zilver','Turkoois','Roze','Goud','Robijn','Amethist','Regenboog'],
@@ -1494,6 +1497,7 @@ const verloop=(...K)=>{K=K.map(hx);return h=>{const u=(h<.5?h*2:2-h*2)*(K.length
 const WISSEL={ // kleuren die over het dier verlopen
   Avondrood:verloop('#ffb01e','#ff4a5a','#8a2ad0'),Oceaan:verloop('#0a3ad0','#12b4e8','#1ee0a0'),Poollicht:verloop('#2af08a','#1a90d8','#9a3af0'),Vuur:verloop('#ffe02a','#ff7a10','#d8101c'),
   Suikerspin:verloop('#ff8ad0','#c8a0ff','#7ad8ff'),Limoen:verloop('#f0ff3a','#8ae01a','#1aa83a'),Kosmos:verloop('#3a1aa0','#d02ab0','#2a3af0'),Perzik:verloop('#ffd88a','#ff9a8a','#ff6aa8'),
+  Zeemeermin:verloop('#9a3aff','#a44bff','#c050f0','#ff9a1a','#ffc01a'),   // paarse kop, gouden vinnen en staart (idee van Jedi: een andere vin)
   Regenboog:h=>{const q=hsv(h,.85,1);return[keer(q,.3),keer(q,.78),q,mix(q,WIT,.6),WIT];},
   Opaal:h=>{const q=hsv(h,.36,1);return[keer(q,.55),keer(q,.86),mix(q,WIT,.25),mix(q,WIT,.7),WIT];},
   Onyx:h=>{const q=hsv(h,.8,1);return[[4,4,10],[24,22,34],mix([52,48,66],q,.4),mix(q,WIT,.25),WIT];}};
@@ -1510,8 +1514,10 @@ const metOgen=(S,teken,naam)=>{const ogen=[];oogPost=ogen;let b;try{b=teken();}f
   const c=glans(b,naam);return vlak(S,g=>{g.drawImage(c,-50,-50,100,100);for(const[m,a]of ogen){g.save();g.setTransform(m);if(typeof a==='function')a(g);else{if(!a[6]){g.fillStyle='rgba(255,255,255,.75)';ei(g,a[0],a[1],a[2]*1.45);g.fill();}oog(g,...a);}g.restore();}});};
 /* de dieren van de extra pakketten in glitter: elk van de twintig in een pakket krijgt een eigen kleur */
 const EIGEN=['Regenboog','Goud','Oceaan','Roze','Smaragd','Vuur','Amethist','Zilver','Suikerspin','Robijn','Turkoois','Avondrood','Onyx','Limoen','Saffier','Opaal','Koper','Poollicht','Perzik','Kosmos'];
-const eigen=(dier,naam)=>{const a=EXTRA.namen[dier].indexOf(naam);return(a<0?EXTRA.namen2[dier].indexOf(naam)+7:a)%20;};
-const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metOgen(S,f,EIGEN[eigen(dier,naam)]));p.shiny=1;return p;};
+// vissen die in hun beurtkleur te veel op een andere leken, kregen een vaste kleur
+const VAST={Kemphaan:'Regenboog',Zeemeerminvis:'Zeemeermin',Keizersvis:'Robijn',Maanvis:'Limoen',Pandavis:'Saffier',Picassovis:'Smaragd',Ruitjesvis:'Poollicht',Piranha:'Goud'};
+const eigen=(dier,naam)=>{const a=EXTRA.namen[dier].indexOf(naam);return dier==='vissen'&&VAST[naam]||EIGEN[(a<0?EXTRA.namen2[dier].indexOf(naam)+7:a)%20];};
+const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metOgen(S,f,eigen(dier,naam)));p.shiny=1;return p;};
 const maak=(S,dier,i)=>{
   const naam=KLEUREN[dier][i];
   if(harige[dier]){const[lijst,een]=harige[dier],o=lijst[i],b=glans(vlak(S,g=>harig(g,S,{...o,zonder:1},een,i,null)),naam),v=st=>vlak(S,g=>{g.drawImage(b,-50,-50,100,100);doek(g,naam==='Goud'||naam==='Koper'?'#c81e4a':naam==='Zilver'||naam==='Opaal'?'#3a6fe0':'#ffc93a',een==='konijn'?27:26);snuit(g,o,een,st);});
@@ -1520,7 +1526,7 @@ const maak=(S,dier,i)=>{
   // vogels: eerst zonder ogen omkleuren, daarna de ogen in hun gewone kleur
   const v=st=>metOgen(S,()=>vlak(S,g=>vogel(g,S,VOGELS[i],i,st,null)),naam);
   return uit({rust:[v('zit')],sprong:slagV(v),shiny:1},'dicht',()=>v('dicht'));};
-const plat=(im,dier,w)=>glans(im,typeof w==='number'?KLEUREN[dier][w]:EIGEN[eigen(dier,w)]);   // klassiek
+const plat=(im,dier,w)=>glans(im,typeof w==='number'?KLEUREN[dier][w]:eigen(dier,w));   // klassiek
 return{maak,extra,plat};
 })();
 /* tweede kleurslag van vogels en vlinders: zelfde hoofdkleur, ander patroon */
@@ -2034,10 +2040,10 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={konijnen:'0207020a010d020e050h0a0h0e0h0h0v0e130t14001802190v19001b021b071b021d031d011e021g031g051g001h181h021i031i0b1i1d1i1g1i081j1f1j091l011m061m1d1m1m1n021o071o0a1o1d1o001p181p1n1q1g1r041v021x071x1o1x1p210v281928092a272b022c0a2c0h2c0v2c1d2c1o2c1r2c1s2c1x2c0w2d0l2e0x2e1u2e0y2f0z2g112i122j0e2k132k0g2l0t2l142l152m162n172o0o2p0q2r0c2t0s2t0t2u2l2u0103020600090j0r0i0y0i2f',honden:'0108070k0d0k0c0p0l0u0k0v0d0w0h0x0d130w1301190319071908190k19021e031g191g071j0k1j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s071v071w0k1w0v1w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a032c072c0k2c0v2c0w2c192c1m2c1o2c1w2c202c212c272c0w2d0h2e0x2e0y2f0z2g102h0d2k0w2k132k0i2l142l152m162n0n2p0c2q0p2q0q2r0r2s282s0e2t292t0t2u0u2v010704090j0r0m2f0j2s',katten:'0106020b020e020n0b0n0e0n0k0p020v0b0v0n0v0e0w0l0x0j0y0d100e130w130u170219071a0a1a021b051b0b1b0n1b0v1b081c021d191d001e021f051f0b1f0n1f0v1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o0v1o1f1o011q051q061q1n1q021r051r0b1r0n1r0v1r1b1r1f1r1n1r021w0v1w1f1z1n1z1r1z1f201o201q2002221w221t230a2602270n270v271f271r271w270n2a0v2a1b2a1r2a272a022c052c0b2c0n2c0v2c1b2c1f2c1r2c1w2c202c272c2a2c0w2d1b2d0l2e0x2e1u2e0y2f0d2h102h112i0e2k0w2k132k0c2l142l212l152m162n172o0o2p0q2r0r2s0f2t0s2t0u2v020302040408070a0v0w0w2c0z2g0y2r2f2r0t2u2l2u',vogels:'0708020e070j080j0m130c140a1n0a1r20210a220723062407270v2c1h2c0w2d0x2e0w2k132k162n172o0h2s0a0m0k0v0m0v0f0x0l0y0m2c132c132d0f2e112i0m2k2d2k152m0o2p0l2r0q2r0r2s0g2t0t2u0n2v0u2v',vissen:'000c020e050h060i070j090l0p191d1e081h0l1i141o061v001w061w0i1w09200429072a0l2c1i2c0f2e0a2f2c2k2d2k2a2n002q022q1w2q0j2s042t292t0d0h0c0i0e0i080k0j0n0l0n0w2d2c2d0y2f0w2k152m0q2r0y2r2c2r2f2r0r2s0i2u2n2u0u2v',vlinders:'0003030a080k040m0b0n0k0r0h0s0i0u040v0n0y0g130v130m190b1b0v1d1c1n041o0v1o0v1p0v1r0h1t0s1t1g1u091v191v0b1w0n1w0y1w1n1x1h1y1c201c211n2120211923222412291p2924291c2b1n2b1x2b212b042c0v2c1o2c1p2c0w2d222d0f2e0b2f0n2f0y2f1w2f0z2g102h112i0d2j122j242j0g2k132k0c2l142l212l152m162n172o0l2p0p2q1n2q212q0q2r0r2s0h2t0s2t1t2t0c2u0i2v050h0g0m0m0n0l0o0n0q0g0v0m0v0m0w0b0y0q0y0l100c141215191a1m1w1p1w1r290g2c0m2c132c122d132d0q2f0s2i0v2k2c2k2d2k0t2l0o2p0e2q2l2q0n2r0y2r0k2s0t2u2l2u',/*lijkt*/};
+const LIJKT={vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',konijnen:'0207020a010d020e050h0a0h0e0h0h0v0e130t14001802190v19001b021b071b021d031d011e021g031g051g001h181h021i031i0b1i1d1i1g1i081j1f1j091l011m061m1d1m1m1n021o071o0a1o1d1o001p181p1n1q1g1r041v021x071x1o1x1p210v281928092a272b022c0a2c0h2c0v2c1d2c1o2c1r2c1s2c1x2c0w2d0l2e0x2e1u2e0y2f0z2g112i122j0e2k132k0g2l0t2l142l152m162n172o0o2p0q2r0c2t0s2t0t2u2l2u0103020600090j0r0i0y0i2f',honden:'0108070k0d0k0c0p0l0u0k0v0d0w0h0x0d130w1301190319071908190k19021e031g191g071j0k1j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s071v071w0k1w0v1w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a032c072c0k2c0v2c0w2c192c1m2c1o2c1w2c202c212c272c0w2d0h2e0x2e0y2f0z2g102h0d2k0w2k132k0i2l142l152m162n0n2p0c2q0p2q0q2r0r2s282s0e2t292t0t2u0u2v010704090j0r0m2f0j2s',katten:'0106020b020e020n0b0n0e0n0k0p020v0b0v0n0v0e0w0l0x0j0y0d100e130w130u170219071a0a1a021b051b0b1b0n1b0v1b081c021d191d001e021f051f0b1f0n1f0v1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o0v1o1f1o011q051q061q1n1q021r051r0b1r0n1r0v1r1b1r1f1r1n1r021w0v1w1f1z1n1z1r1z1f201o201q2002221w221t230a2602270n270v271f271r271w270n2a0v2a1b2a1r2a272a022c052c0b2c0n2c0v2c1b2c1f2c1r2c1w2c202c272c2a2c0w2d1b2d0l2e0x2e1u2e0y2f0d2h102h112i0e2k0w2k132k0c2l142l212l152m162n172o0o2p0q2r0r2s0f2t0s2t0u2v020302040408070a0v0w0w2c0z2g0y2r2f2r0t2u2l2u',vogels:'0708020e070j080j0m130c140a1n0a1r20210a220723062407270v2c1h2c0w2d0x2e0w2k132k162n172o0h2s0a0m0k0v0m0v0f0x0l0y0m2c132c132d0f2e112i0m2k2d2k152m0o2p0l2r0q2r0r2s0g2t0t2u0n2v0u2v',vlinders:'0003030a080k040m0b0n0k0r0h0s0i0u040v0n0y0g130v130m190b1b0v1d1c1n041o0v1o0v1p0v1r0h1t0s1t1g1u091v191v0b1w0n1w0y1w1n1x1h1y1c201c211n2120211923222412291p2924291c2b1n2b1x2b212b042c0v2c1o2c1p2c0w2d222d0f2e0b2f0n2f0y2f1w2f0z2g102h112i0d2j122j242j0g2k132k0c2l142l212l152m162n172o0l2p0p2q1n2q212q0q2r0r2s0h2t0s2t1t2t0c2u0i2v050h0g0m0m0n0l0o0n0q0g0v0m0v0m0w0b0y0q0y0l100c141215191a1m1w1p1w1r290g2c0m2c132c122d132d0q2f0s2i0v2k2c2k2d2k0t2l0o2p0e2q2l2q0n2r0y2r0k2s0t2u2l2u',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 /* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
-const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b7~yZeemeerminvis,b5~yZuurstokvis,b3~yKemphaan',
+const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis',
   katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
   konijnen:'yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
 const lijktOp={};
