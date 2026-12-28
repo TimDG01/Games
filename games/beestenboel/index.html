@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.24"></script>
+<script src="../../version.js?v=17.25"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1052,6 +1052,9 @@ const TEKEN={ // tekening op een vleugel; b = voorvleugel, c = kleur
   blaadjes(d,b,c){for(let k=0;k<9;k++){const a=b?-1.75+k*.22:-.25+k*.24,L=b?50:42;pad(d,`M${Math.cos(a)*14} ${Math.sin(a)*14}Q${Math.cos(a-.13)*L*.75} ${Math.sin(a-.13)*L*.75} ${Math.cos(a)*L} ${Math.sin(a)*L}Q${Math.cos(a+.13)*L*.75} ${Math.sin(a+.13)*L*.75} ${Math.cos(a)*14} ${Math.sin(a)*14}Z`,k&1?'#ffb010':c);}},
   golf(d,b,c){for(let i=0;i<3;i++)lijn(d,b?`M${14+i*11} 4Q${10+i*12} -14 ${22+i*9} -24T${26+i*8} -48`:`M4 ${10+i*10}Q14 ${6+i*10} 22 ${12+i*8}T44 ${6+i*8}`,c,2.4);},
 };
+const lijfje=(g,S,l,licht,mot)=>{ // lijf en ogen; l en licht zijn de kleuren van de ringen
+  deel(g,S,d=>{slang(d,[[0,-6,mot?6:4.4],[0,6,mot?6:3.6],[0,20,3],[0,30,1.6]],t=>Math.floor(t*9)%2?l:licht);d.fillStyle=l;ei(d,0,-13,5);d.fill();},{r:4,glans:.5});for(const s of[-1,1]){g.fillStyle='#fff';ei(g,s*2.3,-14,1.7);g.fill();g.fillStyle='#120c10';ei(g,s*2.3,-13.7,1);g.fill();}
+};
 const bont=(g,S,o,open)=>{
   const half=mk(S/2+2,S),d=half.getContext('2d');d.schaal=S/100;d.scale(S/100,S/100);d.translate(0,50);d.lineJoin='round';
   for(const b of[0,1]){const p=VORM[o.vorm||'rond'][b?0:1],P=new Path2D(p),K=b?o.boven:o.onder||o.boven,q=b?d.createLinearGradient(2,0,44,-38):d.createLinearGradient(2,0,34,30);K.forEach((k,i)=>q.addColorStop(K.length>1?i/(K.length-1):0,k));
@@ -1064,7 +1067,7 @@ const bont=(g,S,o,open)=>{
     if(o.stip){d.save();d.clip(P);d.fillStyle=o.stip;for(const[x,y]of b?[[34,-40],[42,-36],[44,-28],[42,-19],[38,-11]]:[[36,10],[36,18],[32,26],[24,32]]){ei(d,x*.985,y,1.4);d.fill();}d.restore();}}
   const w=(S/2+2)/S*100;for(const s of[-1,1]){g.save();g.scale(s*open,1);g.transform(1,(1-open)*-.18,0,1,0,0);g.drawImage(half,0,-50,w,100);g.restore();}
   const l=o.lijf||'#3a2a2c';for(const s of[-1,1]){lijn(g,`M${s} -14Q${s*4} -26 ${s*11} -34`,l,1.3);if(o.mot)for(let i=1;i<5;i++)lijn(g,`M${s*(2+i*2)} ${-17-i*3.6}l${s*4} 0`,l,1);else{g.fillStyle=l;ei(g,s*11,-34,1.9);g.fill();}}
-  deel(g,S,d=>{slang(d,[[0,-6,o.mot?6:4.4],[0,6,o.mot?6:3.6],[0,20,3],[0,30,1.6]],t=>Math.floor(t*9)%2?l:css(mix(hx(l),WIT,.25)));d.fillStyle=l;ei(d,0,-13,5);d.fill();},{r:4,glans:.5});for(const s of[-1,1]){g.fillStyle='#fff';ei(g,s*2.3,-14,1.7);g.fill();g.fillStyle='#120c10';ei(g,s*2.3,-13.7,1);g.fill();}
+  lijfje(g,S,l,css(mix(hx(l),WIT,.25)),o.mot);
 };
 const BONT={
   Maanvlinder:{vorm:'maan',boven:['#e6ffd0','#b4f0a8','#8ae0a0'],rand:'#b0508a',dik:3,t:[['ogen','#ffe27a']],lijf:'#f4ecd8',mot:1},
@@ -1091,7 +1094,7 @@ const BONT={
 const DROOM={
   Bloemenvlinder:{vorm:'waaier',boven:['#fff8d8','#ffe88a'],rand:'#4aa84a',dik:4,t:[['bloemen','']],lijf:'#3a7a3a'},
   Klavervlinder:{vorm:'hart',boven:['#1f8a4a','#3cc86a'],rand:'#0c4a28',dik:4,t:[['klaver','#c8ffb0']],stip:'#eaffd0',lijf:'#0c4a28'},
-  Maannachtvlinder:{vorm:'vleermuis',boven:['#2a1a4a','#4a2a7a'],rand:'#120a28',dik:4,t:[['manen','#ffe9a0']],lijf:'#8a7ab0',mot:1},
+  Maannachtvlinder:{vorm:'vleermuis',boven:['#2a1a4a','#4a2a7a'],rand:'#120a28',dik:4,t:[['manen','#ffe9a0']],gewoon:[['schuin','#8f6cd0']],lijf:'#8a7ab0',mot:1},
   Bliksemvlinder:{vorm:'vleermuis',boven:['#3a4050','#5a6478'],rand:'#181c26',dik:4,t:[['bliksem','#ffe11e']],lijf:'#181c26'},
   Zeemeerminvlinder:{vorm:'kartel',boven:['#0a7a9a','#1ac8c0','#a0ffd8'],rand:'#08505e',dik:4,t:[['schubben','rgba(240,255,250,.75)']],lijf:'#08505e'},
   Vuurvlinder:{vorm:'waaier',boven:['#fff04a','#ff9a1a','#e8201c'],rand:'#7a0c10',dik:4,t:[['vlammen','#ffe04a']],lijf:'#5a0c10'},
@@ -1484,9 +1487,10 @@ const VAN_VOREN=['Octopus','Kwal','Krab','Kreeft','Zeester','Mantarog','Pijlinkt
 const dieren={vissen:Z,katten:K,honden:Hd,konijnen:Kn,vogels:Vg,vlinders:Vl};
 const wie=(soort,naam)=>dieren[soort][naam]||EXTRA2[soort][naam];
 const beeld=(S,soort,naam,dicht)=>{toe=!!dicht;try{return vlak(S,g=>wie(soort,naam)(g,S));}finally{toe=false;}};
-const maak=(S,soort,naam,om=f=>f())=>{   // om = kleurt een plaatje om, voor de glitterpakketten
-  const w=wie(soort,naam);
-  if(w.bont){const f=slagen(o=>om(()=>vlak(S,g=>bont(g,S,w.bont,o))));return{rust:f,sprong:f};}
+const metGewoon=o=>o.gewoon?{...o,t:[...o.gewoon,...o.t]}:o;   // tekening die enkel de gewone vlinder krijgt, niet zijn glitterversie
+const maak=(S,soort,naam,kleurOm)=>{   // kleurOm = kleurt een plaatje om, voor de glitterpakketten
+  const w=wie(soort,naam),om=kleurOm||(f=>f());
+  if(w.bont){const v=kleurOm?w.bont:metGewoon(w.bont),f=slagen(o=>om(()=>vlak(S,g=>bont(g,S,v,o))));return{rust:f,sprong:f};}
   if(w.vis){const b=om(()=>vlak(S,g=>vis(g,S,w.vis,null))),f=lui(8,k=>zwem(b,k/8));return{rust:f,sprong:f};}
   if(w.vogel){const v=st=>om(()=>vlak(S,g=>vogel(g,S,w.vogel,naam.length,st,null)));return uit({rust:[v('zit')],sprong:slagV(v)},'dicht',()=>v('dicht'));}
   const b=om(()=>beeld(S,soort,naam)),p=uit({rust:[b],sprong:[b],recht:VAN_VOREN.includes(naam)},'dicht',()=>om(()=>beeld(S,soort,naam,true)));
@@ -1495,11 +1499,11 @@ const maak=(S,soort,naam,om=f=>f())=>{   // om = kleurt een plaatje om, voor de 
   if(soort==='vogels')p.sprong=lui(4,i=>golf(b,i/4,naam));
   return p;};
 /* klassieke modus: dezelfde vormen effen ingekleurd, met een donkere rand eromheen */
-const maakPlat=(S,soort,naam)=>{plat=true;let b;try{b=vlak(S*.94,g=>{const w=wie(soort,naam);if(w.bont)bont(g,S,w.bont,1);else if(w.vis)vis(g,S,w.vis,null);else if(w.vogel)vogel(g,S,w.vogel,naam.length,'zit',null);else w(g,S);});}finally{plat=false;}
+const maakPlat=(S,soort,naam,glitter)=>{plat=true;let b;try{b=vlak(S*.94,g=>{const w=wie(soort,naam);if(w.bont)bont(g,S,glitter?w.bont:metGewoon(w.bont),1);else if(w.vis)vis(g,S,w.vis,null);else if(w.vogel)vogel(g,S,w.vogel,naam.length,'zit',null);else w(g,S);});}finally{plat=false;}
   const z=mk(b.width),d=z.getContext('2d');d.drawImage(b,0,0);d.globalCompositeOperation='source-in';d.fillStyle='#10182e';d.fillRect(0,0,z.width,z.width);
   const c=mk(S),g=c.getContext('2d'),m=S*.03,w=S*.017;for(let i=0;i<12;i++)g.drawImage(z,m+Math.cos(i*TAU/12)*w,m+Math.sin(i*TAU/12)*w);g.drawImage(b,m,m);return{rust:[c],recht:VAN_VOREN.includes(naam)};};
 const lijst=D=>Object.keys(D).reduce((o,k)=>(o[k]=Object.keys(D[k]),o),{});
-return{maak,maakPlat,namen:lijst(dieren),namen2:lijst(EXTRA2)};
+return{maak,maakPlat,lijfje,namen:lijst(dieren),namen2:lijst(EXTRA2)};
 })();
 /* ----- shiny katten, honden, konijnen, vogels en vlinders -----
    Het gewone plaatje, omgekleurd naar edelmetaal of edelsteen: donker wordt diep, licht wordt een glansplek, met een schuine weerschijn erover.
@@ -1545,7 +1549,10 @@ const VAST={vissen:{Kemphaan:'Regenboog',Zeemeerminvis:'Zeemeermin',Keizersvis:'
   vogels:{Kiwi:'TurkRoze',Kroonkraanvogel:'RozeGroen',Dodo:'OranjeTurk',Blauwvoetgent:'RoodPaars',Ara:'WitBlauw',Sneeuwuil:'GoudPaars',Eend:'GoudPaars',Ooievaar:'ZwartGoud'},
   vlinders:{Maanvlinder:'GoudPaars',Zebravlinder:'Turkoois',Glasvlinder:'Robijn',Tropenvuur:'RoodGoud',Regenboogvlinder:'RozeGroen',Sterrennacht:'Onyx',Avondrood:'RoodPaars',Limoenvlinder:'TurkRoze',Koraalvlinder:'Amethist',Honingvlinder:'LimoenPaars',IJsvlinder:'RoodGoud',Confettivlinder:'ZwartGoud',Bloemenvlinder:'OranjeTurk',Bliksemvlinder:'Kosmos',Goudsprenkelvlinder:'BlauwLimoen',Wolkenvlinder:'GoudPaars'}};
 const eigen=(dier,naam)=>{const a=EXTRA.namen[dier].indexOf(naam);return VAST[dier]&&VAST[dier][naam]||EIGEN[(a<0?EXTRA.namen2[dier].indexOf(naam)+7:a)%20];};
-const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metOgen(S,f,eigen(dier,naam)));p.shiny=1;return p;};
+/* glittervlinders met een lijfje in een eigen kleur, over het omgekleurde plaatje heen: [ring, lichte ring] */
+const LIJF={Avondrood:['#e6e0f0','#ffffff']};
+const metLijf=(c,dier,naam,maat=1)=>dier==='vlinders'&&LIJF[naam]?vlak(c.width,g=>{g.drawImage(c,-50,-50,100,100);g.scale(maat,maat);EXTRA.lijfje(g,c.width*maat,...LIJF[naam]);}):c;
+const extra=(S,dier,naam)=>{const p=EXTRA.maak(S,dier,naam,f=>metLijf(metOgen(S,f,eigen(dier,naam)),dier,naam));p.shiny=1;return p;};
 const maak=(S,dier,i)=>{
   const naam=KLEUREN[dier][i];
   if(harige[dier]){const[lijst,een]=harige[dier],o=lijst[i],b=glans(vlak(S,g=>harig(g,S,{...o,zonder:1},een,i,null)),naam),v=st=>vlak(S,g=>{g.drawImage(b,-50,-50,100,100);doek(g,naam==='Goud'||naam==='Koper'?'#c81e4a':naam==='Zilver'||naam==='Opaal'?'#3a6fe0':'#ffc93a',een==='konijn'?27:26);snuit(g,o,een,st);});
@@ -1554,7 +1561,7 @@ const maak=(S,dier,i)=>{
   // vogels: eerst zonder ogen omkleuren, daarna de ogen in hun gewone kleur
   const v=st=>metOgen(S,()=>vlak(S,g=>vogel(g,S,VOGELS[i],i,st,null)),naam);
   return uit({rust:[v('zit')],sprong:slagV(v),shiny:1},'dicht',()=>v('dicht'));};
-const plat=(im,dier,w)=>glans(im,typeof w==='number'?KLEUREN[dier][w]:eigen(dier,w));   // klassiek
+const plat=(im,dier,w)=>metLijf(glans(im,typeof w==='number'?KLEUREN[dier][w]:eigen(dier,w)),dier,w,.94);   // klassiek
 return{maak,extra,plat};
 })();
 /* tweede kleurslag van vogels en vlinders: zelfde hoofdkleur, ander patroon */
@@ -2068,7 +2075,7 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g001h181h021i031i1g1i081j1f1j061m121m021o0a1o1d1o001p181p1n1q1g1r1m1r1928272b0d2l0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vlinders:'0003030a050k0k0s0n0y0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0l110o130c141517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
+const LIJKT={vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0n0y0l110o130c141517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g001h181h021i031i1g1i081j1f1j061m121m021o0a1o1d1o001p181p1n1q1g1r1m1r1928272b0d2l0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 /* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
 const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis',
@@ -3272,7 +3279,7 @@ if(licht){
   // shiny is hier het gewone dier met een gouden sterretje erbij
   for(const k in DIEREN)DIEREN[k].extra=(S,naam)=>EXTRA.maakPlat(S,k,naam);
   const metSter=(S,k,p,ex)=>({rust:[vlak(S,g=>{g.drawImage(p.rust[0],-50,-50,100,100);g.lineJoin='round';g.beginPath();sterpad(g,...(k==='vissen'?ex?[31,30,16]:[-22,-24,20]:k==='vlinders'?[0,33,16]:[29,30,18]),5,.48);g.closePath();g.strokeStyle='rgba(8,20,48,.85)';g.lineWidth=5;g.stroke();g.fillStyle='#ffd21c';g.fill();g.strokeStyle='#fff6c0';g.lineWidth=1.6;g.stroke();})],recht:p.recht});
-  for(const k in DIEREN){DIEREN[k].shiny=(S,i)=>metSter(S,k,{rust:[SHINYDIER.plat(DIEREN[k].teken(S,i).rust[0],k,i)]});DIEREN[k].extraShiny=(S,naam)=>{const p=DIEREN[k].extra(S,naam);return metSter(S,k,{rust:[SHINYDIER.plat(p.rust[0],k,naam)],recht:p.recht},true);};}
+  for(const k in DIEREN){DIEREN[k].shiny=(S,i)=>metSter(S,k,{rust:[SHINYDIER.plat(DIEREN[k].teken(S,i).rust[0],k,i)]});DIEREN[k].extraShiny=(S,naam)=>{const p=EXTRA.maakPlat(S,k,naam,true);return metSter(S,k,{rust:[SHINYDIER.plat(p.rust[0],k,naam)],recht:p.recht},true);};}
   document.addEventListener('visibilitychange',()=>wek());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>wek());
 }
 
