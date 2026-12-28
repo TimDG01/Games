@@ -45,6 +45,16 @@ De winstkans verandert er niet door (gemeten in 17.8).
 Vraagteken vanaf 17, slot en sleutel 30, tape 75, glitterbel 151, netje 250, kooitje 403, dichte bal 602.
 Bij iets nieuws hoort een uitleg met een knop. Hoogstens 1 op de 3 bellen is dicht en hoogstens 5% van de dieren zit achter een vraagteken.
 
+## Nieuwe dieren en pakketten
+
+Dieren met hetzelfde patroon in een andere kleur zijn moeilijk uit elkaar te houden, tenzij de kleur echt sterk verschilt (de eigenaar, 28-12-2026). Let daarop bij elk nieuw pakket:
+
+- Geef elk nieuw dier een eigen patroon, of iets dat je in één oogopslag ziet: een streep, een sjaal, andere oren.
+- Kan dat niet, geef het dan een kleur die sterk verschilt van elk dier met hetzelfde patroon.
+- Dit geldt ook voor de glitterdieren onderling.
+- Zet de nieuwe dieren klein naast de bestaande met hetzelfde patroon en kijk of je ze meteen herkent.
+- Draai `node tools/beestenboel-lijkt.js <soort>`: dat houdt dieren die te veel op elkaar lijken uit hetzelfde level. Het vervangt de punten hierboven niet.
+
 ## Hulpjes in evenwicht
 
 De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen overvloed, maar ook geen tekort.
