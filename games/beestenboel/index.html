@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.19"></script>
+<script src="../../version.js?v=17.20"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1429,24 +1429,37 @@ const konijn=o=>harigDier(Object.assign({b:o.a,w:'#ffffff',d:'#2f6fe0'},o),'koni
 const oorharen=(g,R,n,L,kl,len=6)=>{for(const[x,y,rx,ry,r,naar]of L)haar(g,R,{x,y,rx,ry,r},typeof kl==='function'?kl:()=>hx(kl),()=>naar,n(rx*ry*3+60),len,1.500);};
 const ooglijn=(g,kl,r=1.250)=>{for(const s of[-1,1]){g.fillStyle=kl;ei(g,s*14.500,1,5.400*r+1.500,6.200*r+1.500);g.fill();}};
 const voorOren=(g,S,l,r)=>{const R=rng(3),n=dicht(S);for(const s of[-1,1]){const kl=hx(s>0&&r||l);haar(g,R,{x:s*28,y:9,rx:8.500,ry:25,r:-s*.2},()=>kl,()=>1.570,n(560),5,1.400);}};   // hangende oren voor de kop
+/* konijnen met een eigen soort oren, zodat je ze ook aan de vorm uit elkaar houdt (wens van Jedi) */
+const ellips=(p,q)=>(g,R,n,punt,oortje)=>oortje(Object.assign({n:420,len:4},p),Object.assign({f:.56,dy:2},q));
+const OREN={
+  kort:ellips({x:17,y:-24,rx:8.5,ry:14,r:.42,len:3.5}),   // kort en rond
+  vlucht:ellips({x:26,y:-21,rx:7.5,ry:17,r:1.02}),        // wijd open
+  reus:ellips({x:14,y:-29,rx:11,ry:18,r:.24,n:640}),      // dik en groot
+  ei:ellips({x:17,y:-29,rx:9.5,ry:16,r:.5}),              // schuin en eirond
+  knik:(kl,b)=>g=>{oorvorm(g,S_(g),'M4 -14C1 -28 4 -44 14 -46C24 -48 33 -40 35 -27C30 -29 24 -31 20 -29C19 -23 18 -17 17 -12Z',kl);oorvorm(g,S_(g),'M8 -18C7 -28 9 -38 15 -39C17 -36 16 -26 14 -17Z',b);},   // de tip hangt om
+  wortel:(kl,b)=>g=>{oorvorm(g,S_(g),'M3 -14C2 -24 9 -40 19 -49C22 -38 23 -22 18 -11Z',kl);for(const s of[-1,1])for(const[x,y,l]of[[8,-22,6],[12,-29,6],[13,-36,4]])lijn(g,`M${s*x} ${y}L${s*(x+l)} ${y+1.500}`,b,1.800);},   // spits als een wortel
+  vlam:(kl,b)=>g=>{oorvorm(g,S_(g),'M3 -14C0 -26 8 -32 6 -47C13 -43 15 -38 15 -34C19 -39 23 -44 31 -48C27 -39 30 -32 26 -24C23 -16 20 -12 17 -10Z',kl);oorvorm(g,S_(g),'M8 -17C7 -25 12 -28 12 -36C15 -32 15 -29 16 -27C19 -31 21 -33 25 -37C23 -31 23 -26 21 -21C19 -17 17 -15 15 -14Z',b);},
+  blok:(kl,b)=>g=>{oorvorm(g,S_(g),'M4 -13L5 -47L23 -45L21 -11Z',kl);oorvorm(g,S_(g),'M9 -28L9.500 -43L19 -42L18 -27Z',b);},
+  haak:(kl,b)=>g=>{for(const s of[-1,1])deel(g,S_(g),d=>{for(const[k,w,st]of[[kl,11,0],[b,11,5.500]]){d.save();d.scale(s,1);d.strokeStyle=k;d.lineWidth=w;d.lineCap=st?'butt':'round';if(st)d.setLineDash([st,8]);d.beginPath();d.moveTo(10,-12);d.lineTo(10,-34);d.bezierCurveTo(10,-48,31,-48,31,-34);d.lineTo(31,-29);d.stroke();d.restore();}},{r:6,glans:.4});},   // omgebogen als een zuurstok
+};
 Object.assign(Kn,{
 Angorakonijn:konijn({a:'#ffffff',b:'#e8e4ee',w:'#ffffff',ok:'#f4f0f6',oog:'#4a8ad8',zonder:1,achter(g,R,n,punt,oortje){krans('#ffffff','#dcd8e8',37,34,10,13,1700)(g,R,n);oortje({x:12,y:-30,rx:7,ry:15,r:.25,n:400,len:5},{f:.5,dy:3});oorharen(g,R,n,[[-17,-40,6,5,0,-2],[17,-40,6,5,0,-1.140]],'#ffffff',9);},kl:effen('#ffffff','#ece8f2')}),
 Leeuwenkop:konijn({a:'#d88a3c',w:'#ffe8c4',ok:'#c0762c',d:'#e8262e',achter(g,R,n,punt,oortje){oortje({x:12,y:-30,rx:7,ry:17,r:.2,n:420,len:4},{f:.55,dy:3});krans('#8a4414','#c8742a',34,29,2,13,1700)(g,R,n);},kl:effen('#f0b468','#d48c40','#fff2d8')}),
 Rexkonijn:(g,S)=>{const o={a:'#dcaea0',b:'#c08c80',w:'#fbe6dc',zonder:1};harig(g,S,o,'konijn',3,null);const R=rng(3);krul(g,R,[[0,3,28,24],[0,36,27,14],[-20,13,12,14],[20,13,12,14],[-13,-30,6,16],[13,-30,6,16]],'#e4b8aa',dicht(S)(500),(x,y)=>Math.hypot(Math.abs(x)-14.500,y-1)<8.500||Math.hypot(x/9,(y-14)/8)<1);sf(g,o,'konijn');bel(g,S,27,'#1fb8a6');},
 Harlekijn:konijn({a:'#f0a040',w:'#f0a040',d:'#3aa84a',achter(g){const p='M4 -14C2 -30 6 -50 14 -50C23 -50 24 -30 18 -12Z';oorvorm(g,S_(g),p,'#2a2630',[3,-6,.72,'#7a5058'],[1]);oorvorm(g,S_(g),p,'#f2a648',[3,-6,.72,'#f4b0a8'],[-1]);},kl:(x,y)=>(x>0)!==(y>24)?(y>12&&y<18&&x>12?[242,166,72]:[42,38,46]):(y>-8&&y<-2&&x<-10?[42,38,46]:[244,168,76])}),
-Papillon:konijn({a:'#ffffff',w:'#ffffff',ok:'#26242c',d:'#ff7ab8',kl:(x,y)=>{const X=Math.abs(x);return Math.hypot((X-5.500)/7,(y-11)/5.500)<1||Math.hypot((X-14.500)/8.500,(y-1)/9)<1||Math.hypot((X-23)/3.500,(y-14)/3.500)<1||Math.hypot((X-17)/5,(y-33)/4)<1?[36,34,42]:[255,253,250];}}),
+Papillon:konijn({achter:OREN.vlucht,a:'#ffffff',w:'#ffffff',ok:'#26242c',d:'#ff7ab8',kl:(x,y)=>{const X=Math.abs(x);return Math.hypot((X-5.500)/7,(y-11)/5.500)<1||Math.hypot((X-14.500)/8.500,(y-1)/9)<1||Math.hypot((X-23)/3.500,(y-14)/3.500)<1||Math.hypot((X-17)/5,(y-33)/4)<1?[36,34,42]:[255,253,250];}}),
 Tankonijn:konijn({a:'#26242e',w:'#f08a34',ok:'#26242e',d:'#ffd21e',kl:(x,y)=>{const X=Math.abs(x);return Math.hypot((X-14.500)/9,(y-1)/9.500)<1||Math.hypot(x/9,(y-14)/8)<1||y>25&&X<14||y>38?[240,140,54]:[40,38,48];},boven(g){for(const s of[-1,1])lijn(g,`M${s*7} -16Q${s*8} -30 ${s*12} -40`,'rgba(240,140,54,.55)',2);}}),
 'Engelse hangoor':konijn({a:'#e8b27c',w:'#fff0dc',ok:'#d89c62',d:'#4cc437',achter(){},kl:effen('#eebc88','#d49a60','#fff4e4'),boven(g){const R=rng(3),n=dicht(S_(g));for(const s of[-1,1]){haar(g,R,{x:s*33,y:15,rx:12,ry:31,r:-s*.28},()=>[214,154,98],()=>1.570,n(900),5,1.500);g.fillStyle='rgba(240,170,160,.75)';ei(g,s*34,18,6,22,-s*.28);g.fill();}}}),
 Scheefoor:konijn({a:'#9aa6b8',w:'#ffffff',d:'#ff8a1e',achter(g,R,n){haar(g,R,{x:-12,y:-32,rx:7.200,ry:19,r:-.16},()=>[128,140,160],()=>-1.700,n(420),4,1.300);g.fillStyle='#eeb0b0';ei(g,-12,-29,4,11.500,-.16);g.fill();},kl:(x,y)=>Math.abs(x)<3+glad(-10,8,y)*9||y>26?Wit:mix([164,176,196],[132,144,166],ruis(x*.1,y*.1,3)),boven(g){const R=rng(4),n=dicht(S_(g));haar(g,R,{x:23,y:-14,rx:15,ry:7.500,r:.75},()=>[128,140,160],()=>.750,n(420),5,1.400);}}),
 Dwergkonijn:konijn({a:'#8a6a50',w:'#e8d4bc',ok:'#6a3626',d:'#20c0f0',achter(g,R,n,punt,oortje){oortje({x:12,y:-26,rx:7,ry:14.500,r:.22,n:340,len:4},{f:.55,dy:2});},kl:(x,y)=>Math.hypot(Math.abs(x)-14.500,y-1)<10.500?[240,224,204]:met(mix([134,72,50],[88,44,32],ruis(x*.3,y*.3,4)),[240,224,204],x,y)}),
-Zwartoor:konijn({a:'#fff0d4',w:'#ffffff',ok:'#26242c',d:'#e8262e',kl:(x,y)=>y>38?[40,38,46]:met([255,240,212],Wit,x,y)}),
+Zwartoor:konijn({achter:OREN.reus,a:'#fff0d4',w:'#ffffff',ok:'#26242c',d:'#e8262e',kl:(x,y)=>y>38?[40,38,46]:met([255,240,212],Wit,x,y)}),
 Teddykonijn:konijn({a:'#d8a878',w:'#f4dcc0',ok:'#c8925e',zonder:1,achter(g,R,n){krans('#c08a58','#e0b080',33,28,8,12,1300)(g,R,n);},kl:effen('#e0b284','#c8925e','#f8e4cc'),boven(g,S){const R=rng(3),n=dicht(S);lokken(g,R,n,27,8,8,20,(x,y)=>mix([200,146,92],[230,186,136],glad(-8,28,y)),420,.2);g.lineCap='round';for(let i=0;i<n(260);i++){const u=R()*2-1;g.strokeStyle=css(keer([236,194,146],.72+R()*.32));g.lineWidth=1.500;g.beginPath();g.moveTo(u*8,-18+R()*3);g.quadraticCurveTo(u*17,-20,u*22,-6+R()*4-(1-Math.abs(u))*4);g.stroke();}bel(g,S,28,'#8e3fe0');}}),
 'Rhönkonijn':konijn({a:'#fff2dc',w:'#ffffff',ok:'#b4501e',d:'#3a8af0',achter(){},boven:(g,S)=>voorOren(g,S,'#b4501e'),kl:(x,y)=>sn(x,y)<.4&&VLEK(x*.42,y*.13+3,6,.55,.62)?[190,88,38]:[255,244,226]}),
-Japanner:konijn({a:'#f09a3a',w:'#f8c078',ok:'#2a262e',d:'#19b8a6',kl:(x,y)=>Math.sin(y*.55+Math.sin(x*.12)*1.200+(x>0?2.200:0))>.15?[44,38,44]:[242,158,62]}),
-Zilverkonijn:konijn({a:'#3a3e4c',w:'#6a7080',ok:'#2c303c',d:'#ffffff',oog:'#5a3a20',kl:(x,y)=>ruis(x*.75,y*.75,6)>.6?[206,214,228]:[56,60,74]}),
-'Blauwe wener':konijn({a:'#54699c',w:'#7288bc',ok:'#46588a',oog:'#7ad0ff',d:'#ffb01e',kl:effen('#5c72a8','#425588','#7e94c6')}),
-Hotot:konijn({a:'#ffffff',w:'#ffffff',ok:'#ffffff',d:'#8e3fe0',kl:(x,y)=>Math.hypot((Math.abs(x)-14.500)/9.500,(y-1)/9.500)<1?[24,22,28]:[255,254,251]}),
-Stippelkonijn:konijn({a:'#ffd878',w:'#fff4d0',ok:'#5a3220',d:'#1e2a5a',kl:(x,y)=>{const m=Math.round(y/9),q=x/9+(m&1?.5:0);return sn(x,y)<.3&&Math.hypot((q-Math.round(q))*9,y-m*9)<2.900?[74,40,26]:met([255,214,112],[255,246,216],x,y);}}),
+Japanner:konijn({achter:OREN.ei,a:'#f09a3a',w:'#f8c078',ok:'#2a262e',d:'#19b8a6',kl:(x,y)=>Math.sin(y*.55+Math.sin(x*.12)*1.200+(x>0?2.200:0))>.15?[44,38,44]:[242,158,62]}),
+Zilverkonijn:konijn({achter:OREN.ei,a:'#3a3e4c',w:'#6a7080',ok:'#2c303c',d:'#ffffff',oog:'#5a3a20',kl:(x,y)=>ruis(x*.75,y*.75,6)>.6?[206,214,228]:[56,60,74]}),
+'Blauwe wener':konijn({achter:OREN.vlucht,a:'#54699c',w:'#7288bc',ok:'#46588a',oog:'#7ad0ff',d:'#ffb01e',kl:effen('#5c72a8','#425588','#7e94c6')}),
+Hotot:konijn({achter:OREN.kort,a:'#ffffff',w:'#ffffff',ok:'#ffffff',d:'#8e3fe0',kl:(x,y)=>Math.hypot((Math.abs(x)-14.500)/9.500,(y-1)/9.500)<1?[24,22,28]:[255,254,251]}),
+Stippelkonijn:konijn({achter:OREN.knik('#6a3c26','#d89a90'),a:'#ffd878',w:'#fff4d0',ok:'#5a3220',d:'#1e2a5a',kl:(x,y)=>{const m=Math.round(y/9),q=x/9+(m&1?.5:0);return sn(x,y)<.3&&Math.hypot((q-Math.round(q))*9,y-m*9)<2.900?[74,40,26]:met([255,214,112],[255,246,216],x,y);}}),
 Kuifkonijn:konijn({a:'#c8508a',b:'#a83a70',w:'#f8c8dc',ok:'#a83a70',a_:1,d:'#ffd21e',kl:effen('#6e5a86','#54426c','#d8c8e4'),boven(g,S){const R=rng(6),n=dicht(S);g.lineCap='round';for(let i=0;i<n(300);i++){const u=R()*2-1,l=17+R()*8;g.strokeStyle=css(keer([250,240,255],.7+R()*.34));g.lineWidth=1.600;g.beginPath();g.moveTo(u*6,-16);g.quadraticCurveTo(u*8,-26-l*.4,u*15+2,-19-l+Math.abs(u)*7);g.stroke();}}}),
 'Vlaamse reus':konijn({a:'#b4c2d4',b:'#8698ae',w:'#ffffff',ok:'#98aac0',d:'#2f8f5a',zonder:1,achter(g,R,n,punt,oortje){oortje({x:19,y:-29,rx:9,ry:21,r:.5,n:560,len:4},{f:.6,dy:3});},kl:(x,y)=>met(ruis(x*.5,y*.5,4)>.55?[140,156,178]:[190,204,222],[250,252,255],x,y),boven(g){const R=rng(3),n=dicht(S_(g));haar(g,R,{x:0,y:31,rx:21,ry:8.500},(x,y)=>mix([252,253,255],[204,214,228],glad(28,38,y)),()=>1.570,n(520),6,1.500);}}),
 });
@@ -1454,6 +1467,7 @@ EXTRA2.konijnen={};
 [['Paasei'],['Sterrennacht',0,-21],['Aardbei'],['Wortel'],['Zeemeermin',0,-20],['Verfspat'],['Kiwi'],['Watermeloen'],['Bloemen'],['Bijen'],['Harten',1,-20],['Druif',0,-27],['Citroen'],['Regenboog'],['Schaakbord'],['Suikerspin',1],['Eenhoorn',1],['Zuurstok'],['Lava'],['Wolken',1,-24]].forEach(([k,hang,t])=>{
   const o=THEMA[k](t||-19),op=o.boven;o.zonder=1;
   if(hang){o.achter=()=>{};o.boven=(g,S)=>{voorOren(g,S,o.ok,k==='Suikerspin'&&'#8ccaff');if(op)op(g,S);};}   // hangende oren voor de kop, zodat je ziet dat het een konijn is
+  const q={Paasei:OREN.ei,Wortel:OREN.wortel('#f58a1e','#c85a08'),Verfspat:OREN.vlucht,Kiwi:OREN.kort,Watermeloen:OREN.reus,Schaakbord:OREN.blok('#8a3ae0','#ffd84a'),Zuurstok:OREN.haak('#ffffff','#ee1c34'),Lava:OREN.vlam('#2a1c1c','#ff7a1c'),Citroen:OREN.knik('#ffe02a','#fff6a8')}[k];if(q)o.achter=q;
   EXTRA2.konijnen[k+'konijn']=konijn(o);});
 /* [einde pakketdieren] */
 /* zwemmen: het lijf golft zacht (octopus, kwal, zeepaardje), de rest wiegt */
@@ -1495,7 +1509,7 @@ const KLEUREN={
   vissen:['Koper','Saffier','Goud','Robijn','Smaragd','Amethist','Vuur','Roze','Onyx','Zilver','Regenboog','Opaal'],   // enkel klassiek; de mooie staan in SHINY
   katten:['Poollicht','Onyx','RoodPaars','Smaragd','Regenboog','Saffier','Kosmos','Opaal','Goud','Robijn','Amethist','BlauwLimoen'],
   honden:['Goud','Opaal','BlauwLimoen','Saffier','Onyx','Smaragd','Regenboog','Roze','RoodPaars','TurkRoze','Turkoois','Saffier'],
-  konijnen:['Poollicht','Kosmos','BlauwLimoen','Saffier','RozeGroen','RoodPaars','Turkoois','Roze','Goud','Robijn','Amethist','Regenboog'],
+  konijnen:['Poollicht','RoodGoud','BlauwLimoen','Saffier','RozeGroen','RoodPaars','Turkoois','Roze','Goud','Robijn','Amethist','Regenboog'],
   vogels:['RoodPaars','Saffier','RoodGoud','Robijn','Smaragd','Opaal','Regenboog','BlauwLimoen','Kosmos','Limoen','LimoenPaars','Amethist'],
   vlinders:['Koper','Saffier','Goud','ZwartGoud','BlauwLimoen','WitBlauw','Amethist','Onyx','Smaragd','Limoen','Oceaan','RoodPaars']};
 const hsv=(h,s,v)=>{const f=n=>{const k=(n+h*6)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)));};return[f(5),f(3),f(1)];};
@@ -2052,12 +2066,12 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vlinders:'0003030a050k0k0s0n0y0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0l110o130c141517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',konijnen:'0207020a00180219001b021b071b021d031d011e021g031g051g001h181h021i031i0b1i1d1i1g1i081j1f1j091l011m061m1d1m1m1n021o071o0a1o1d1o001p181p1n1q1g1r041v021x071x1o1x1p211928092a272b0t2u0103020600090j0r0y110i2f',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
+const LIJKT={konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g001h181h021i031i1g1i081j1f1j061m121m021o0a1o1d1o001p181p1n1q1g1r1m1r1928272b0d2l0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vlinders:'0003030a050k0k0s0n0y0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i0d2j242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0d0h0k0l0m0p0f0u0q0x0l110o130c141517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j2d2k0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0g2s0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'0p191d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 /* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
 const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis',
   katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
-  konijnen:'yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
+  konijnen:'b4~g1,b4~xWortelkonijn,g10~yTankonijn,yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
 const lijktOp={};
 function lijken(d,a,b){
   let L=lijktOp[d];if(!L){const ids=idLijst(d),t=LIJKT[d]||'';L=lijktOp[d]=new Set();for(let i=0;i<t.length;i+=4){const x=ids[parseInt(t.slice(i,i+2),36)],y=ids[parseInt(t.slice(i+2,i+4),36)];L.add(x+'|'+y).add(y+'|'+x);}
