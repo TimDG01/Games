@@ -120,9 +120,9 @@ html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-famil
 #dagen small{flex:0 0 100%;font:600 13px/1.2 var(--body);color:#c3cdea;margin-bottom:5px}
 #dagen span{flex:1 1 13%;min-width:0;display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:7px;font:600 12px/1.25 var(--body);color:#93a0c8;white-space:nowrap}
 #dagen svg{display:block;margin-bottom:3px;overflow:visible}#dagen .munt,#dagen .parel{width:10px;height:10px;margin:0 0 0 2px;vertical-align:-1px}
-#dagen .ster{fill:#3a4674;stroke:#5a6799;stroke-width:1.6;stroke-linejoin:round}#dagen .dgin .ster{fill:#ffcf3a;stroke:#a8660c}#dagen .dgin{color:#ffe29a}
-#dagen .dgnu{background:rgba(255,179,71,.2);box-shadow:inset 0 0 0 2px var(--accent);color:#fff}#dagen .dgnu .ster{stroke:#ffcf3a}#dagen .dgin.dgnu .ster{stroke:#a8660c}
-#dagen .dgpas svg{animation:dagster .6s cubic-bezier(.2,1.6,.4,1)}@keyframes dagster{0%{transform:scale(.2) rotate(-70deg)}60%{transform:scale(1.5) rotate(10deg)}}
+#dagen svg{opacity:.7}#dagen .dgin svg,#dagen .dgnu svg{opacity:1}#dagen .dgin{color:#ffe29a}
+#dagen .dgnu{background:rgba(255,179,71,.2);box-shadow:inset 0 0 0 2px var(--accent);color:#fff}
+#dagen .dgpas svg{animation:dagdoos .6s cubic-bezier(.2,1.6,.4,1)}@keyframes dagdoos{0%{transform:scale(.4)}60%{transform:scale(1.4)}}
 @media (prefers-reduced-motion:reduce){#dagen .dgpas svg{animation:none}}.licht #dagen .dgpas svg{animation:none}
 .panel > button.link{font-family:var(--body);font-size:14px;color:var(--muted);background:none;box-shadow:none;padding:4px;text-decoration:underline}
 button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.35"></script>
+<script src="../../version.js?v=17.36"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2812,24 +2812,24 @@ function lichtKist(g,[k,d,rand='#ffc95a'],o){ // vlak getekend: voor de klassiek
   vak(k,14,56,72,36,3);vak(rand,12,53,76,7,3);vak(rand,12,87,76,7,3);for(const x of[14,78])vak(rand,x,60,8,27);
   if(o<=.5){vak(rand,43,51,14,16,3);g.fillStyle='#3a1c02';ei(g,50,58,2.500);g.fill();}
 }
-const NAKIST=()=>mijlpaal?'Verder':bonusNu?`Nog een level: +${BONUS}`:B.bonus?'Terug naar level '+B.level:beloond<B.level-1?'Verder met level '+B.level:'Volgend level';let beloond=0,mijlpaal=false,potNieuw=null;   // mijlpaal: de gouden kist voor wie al voorbij level 100 was, op het startscherm
+const NAKIST=()=>mijlpaal?'Verder':bonusNu?`Nog een level: +${BONUS}`:B.bonus?'Terug naar level '+B.level:beloond<B.level-1?'Verder met level '+B.level:'Volgend level';let beloond=0,mijlpaal=false,potNieuw=null;   // mijlpaal: de gouden kist voor wie al voorbij level 100 was, op het startscherm, of 'dag' voor het dagcadeau
 function toonKist(){
   const k=kistDicht,e=$('kist');e.hidden=!k;e.parentNode.classList.toggle('metkist',!!k);$('over').querySelector('.rij').hidden=!!k;if(!k)return;
-  e.className='dicht';e.disabled=false;e.dataset.soort=k.soort;if(k.dag)e.dataset.dag=1;else delete e.dataset.dag;$('buit').innerHTML='';haalKist(k.soort);tekenKist(0);$('next').textContent='Open het kistje';
+  e.className='dicht';e.disabled=false;e.dataset.soort=k.soort;if(k.dag&&k.geeft.net)e.dataset.dag=1;else delete e.dataset.dag;$('buit').innerHTML='';haalKist(k.soort);tekenKist(0);$('next').textContent='Open het kistje';
 }
 function openKist(){
   const k=kistDicht,e=$('kist'),t=nu();if(!k||e.hidden)return;kistDicht=null;e.disabled=true;e.className='';
   if(k.later){delete k.later;geefKist(k);B.mijl=1;bewaar();}
   const hulp=Object.keys(HULP).filter(w=>k.geeft[w]),n=hulp.reduce((a,w)=>a+k.geeft[w],0),geld=w=>k.geeft[w]?`${k.geeft[w]} ${w}`:'',icoon=w=>`<svg viewBox="0 0 32 32">${HULP[w].svg}</svg>`,munt=w=>`<i class="${w==='munten'?'munt':'parel'}"></i>`;
-  const waarin={kist:'In het kistje',verrassing:'In het verrassingskistje',goud:'In de gouden kist',diamant:'In de diamanten kist'}[k.soort];let tekst,h='';
+  const waarin=k.dag?'In het doosje':{kist:'In het kistje',verrassing:'In het verrassingskistje',goud:'In de gouden kist',diamant:'In de diamanten kist'}[k.soort];let tekst,h='';
   if(k.pot){tekst=`${waarin} zat een unieke pot: de ${POTTEN[k.pot].naam}!`;h=`<canvas id="buitpot" width="360" height="300"></canvas><span class="klein">${hulp.map(w=>icoon(w)+`<b>${k.geeft[w]}</b>`).join('')}${munt('parels')}<b>${k.geeft.parels}</b></span>`;}
-  else if(k.dag){const w=k.dag;tekst=`In het doosje zaten ${geld(w)} en ${n} hulpjes: ${hulp.map(w=>HULP[w].naam).join(' en ')}!`;h=`<span>${hulp.map(icoon).join('')}</span><span class="klein">${munt(w)}<b>+${k.geeft[w]}</b></span>`;}
+  else if(k.dag&&n){const w=k.dag;tekst=`${waarin} zaten ${geld(w)} en ${n} hulpjes: ${hulp.map(w=>HULP[w].naam).join(' en ')}!`;h=`<span>${hulp.map(icoon).join('')}</span><span class="klein">${munt(w)}<b>+${k.geeft[w]}</b></span>`;}
   else if(k.soort==='goud'){tekst=`${waarin} zaten ${n} hulpjes en ${geld('parels')}!`;h=`<span>${hulp.map(w=>icoon(w).repeat(k.geeft[w])).join('')}</span><span class="klein">${munt('parels')}<b>+${k.geeft.parels}</b></span>`;}
   else if(n){tekst=`${waarin} zat een hulpje: ${HULP[hulp[0]].naam}!`;h=icoon(hulp[0]);}
   else{const w=Object.keys(k.geeft)[0];tekst=`${waarin} zaten ${geld(w)}!`;h=`${munt(w)}<b>+${k.geeft[w]}</b>`;}
   $('buit').innerHTML=h;if(k.pot)potBuit($('buitpot'),k.pot);
   toon(180,320,.16,'triangle',.16);
-  const klaar=()=>{e.className='open';$('overtekst').textContent=($('overtekst').hidden?'':$('overtekst').textContent+' ')+tekst;$('overtekst').hidden=false;$('next').textContent=NAKIST();$('over').querySelector('.rij').hidden=mijlpaal;toonHulp();
+  const klaar=()=>{e.className='open';$('overtekst').textContent=($('overtekst').hidden||k.dag?'':$('overtekst').textContent+' ')+tekst;$('overtekst').hidden=false;$('next').textContent=NAKIST();$('next').style.visibility='';$('over').querySelector('.rij').hidden=!!mijlpaal;toonHulp();
     if(k.pot){potNieuw=k.pot;$('terug').textContent='Zet op de plank';$('terug').hidden=false;$('over').querySelector('.rij').hidden=true;}
     (k.soort==='goud'||k.pot?[523,659,784,1047,784,1047,1319,1568]:[659,784,988,1319]).forEach((f,i)=>toon(f,f,.28,'triangle',.12,i*.08));if(k.soort==='goud'||k.pot)knal();};
   if(stilte()){tekenKist(15);klaar();return;}
@@ -3564,34 +3564,35 @@ $('lastigstart').addEventListener('click',()=>{$('lastig').hidden=true;});
 $('bord').addEventListener('pointerdown',e=>tik(e.clientX,e.clientY));
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['koop','winkel','kaart','vast'])if(!$(id).hidden){$(id).hidden=true;return;}});
 $('restart').addEventListener('click',()=>{if($('start').hidden&&$('winkel').hidden)opnieuw();$('restart').blur();});
-$('next').addEventListener('click',()=>{if(kistDicht){openKist();return;}if(mijlpaal){mijlpaal=false;$('over').hidden=true;$('start').style.visibility='';return;}$('over').hidden=true;begin(bonusNu&&B.bonus?bonusLevel():B.level);});$('terug').addEventListener('click',()=>{$('over').hidden=true;if(potNieuw){B.pot[B.dier]=potNieuw;ROEP[B.dier]();}begin(B.level);});
+$('next').addEventListener('click',()=>{if(kistDicht){openKist();return;}if(mijlpaal){const dag=mijlpaal==='dag';mijlpaal=false;$('over').hidden=true;$('start').style.visibility='';if(dag)toonDagen(true);return;}$('over').hidden=true;begin(bonusNu&&B.bonus?bonusLevel():B.level);});$('terug').addEventListener('click',()=>{$('over').hidden=true;if(potNieuw){B.pot[B.dier]=potNieuw;ROEP[B.dier]();}begin(B.level);});
 $('go').addEventListener('click',()=>{$('start').hidden=true;$('gift').hidden=true;document.querySelector('.intro').hidden=false;if(B.stand&&B.stand.T)begin(B.stand.n,B.stand);else begin(B.level);});
 const vandaag=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-/* dagcadeau: de ene dag munten, de andere parels, en elke dag op rij wat meer. Een parel is ongeveer drie munten waard, zoals in de levels.
-   Op het startscherm staan de zeven dagen naast elkaar: een ster per dag, telkens wat groter, en op dag 7 een doosje */
+/* dagcadeau: munten of parels, en elke dag op rij wat meer. Een parel is ongeveer drie munten waard, zoals in de levels.
+   Op het startscherm staan de zeven dagen naast elkaar: een doosje per dag, telkens wat groter. Wat erin zit, is een verrassing:
+   verklap nergens wat er nog komt. Alleen bij doosjes die al open zijn, staat wat je kreeg */
 const DAGGELD={munten:[40,50,60,70,80,90,100],parels:[15,15,20,20,25,25,30]};
 const dagNa=(q=0)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+q);return d;},dagNaam=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-const dagSoort=(q=0)=>{const d=dagNa(q);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%2?'munten':'parels';};
+/* per twee dagen een keer munten en een keer parels, maar in welke volgorde ligt aan de datum en is niet te raden. Tot en met DAGOM was het gewoon om de andere dag */
+const DAGOM=Date.UTC(2026,11,28)/864e5;
+const dagSoort=(q=0)=>{const d=dagNa(q),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return(n+(n>DAGOM&&rng((n>>1)+7000)()<.5?1:0))%2?'munten':'parels';};
 const dagGehad=()=>B.dag===vandaag(),dagNu=()=>dagGehad()?B.reeks:B.dag===dagNaam(dagNa(-1))?B.reeks%7+1:1;   // de hoeveelste dag op rij het vandaag is
-const DAGSTER='M16 2.500L20.200 11.600 30 12.800 22.800 19.600 24.700 29.400 16 24.500 7.300 29.400 9.200 19.600 2 12.800 11.800 11.600Z';
 const DAGDOOS='<g stroke="#2a1146" stroke-width="1.600" stroke-linejoin="round"><path d="M3 15V11Q3 5 9 5H23Q29 5 29 11V15Z" fill="#9a5cf0"/><path d="M3 15H29V28H3Z" fill="#7a3fd0"/><path d="M6.500 5.700V28M25.500 5.700V28" stroke="#ffc93a" stroke-width="3" fill="none"/><path d="M3 15H29" stroke="#ffc93a" stroke-width="3"/><path d="M12.500 12H19.500V20H12.500Z" fill="#ffd95a"/></g><circle cx="16" cy="16" r="1.500" fill="#2a1146"/>';
+const DAGOPEN='<g stroke="#2a1146" stroke-width="1.600" stroke-linejoin="round"><path d="M4 14L5.500 2.500H26.500L28 14Z" fill="#5f2fae"/><path d="M5.500 2.500H26.500L26.900 5.500H5.100Z" fill="#ffc93a"/><path d="M5 17Q6 11.500 10.500 12.500 12.500 8.500 16 10.500 20 8 22 12.500 26 11.500 27 17Z" fill="#ffd95a"/><path d="M3 16H29V29H3Z" fill="#7a3fd0"/><path d="M6.500 17V29M25.500 17V29" stroke="#ffc93a" stroke-width="3" fill="none"/><path d="M3 16.500H29" stroke="#ffc93a" stroke-width="3"/></g>';
 function toonDagen(pas){
-  const nu_=dagNu(),al=dagGehad(),wat=i=>{const w=dagSoort(i-nu_);return[DAGGELD[w][i-1],w];},m=al&&nu_<7?wat(nu_+1):[DAGGELD[dagSoort(1)][0],dagSoort(1)];
-  let h=`<small>${al?`Dag ${nu_} van 7. Morgen: ${nu_===6?'het doosje!':m.join(' ')}`:`Dagcadeau: dag ${nu_} van 7`}</small>`;
-  for(let i=1;i<=7;i++){const[n,w]=wat(i),vol=i<nu_||al&&i===nu_,g=i===7?30:13+i*2;
-    h+=`<span class="${vol?'dgin':''}${i===nu_?' dgnu':''}${pas&&i===nu_?' dgpas':''}"><svg width="${g}" height="${g}" viewBox="0 0 32 32">${i===7?DAGDOOS:`<path class="ster" d="${DAGSTER}"/>`}</svg><b>${n}<i class="${w==='munten'?'munt':'parel'}"></i></b></span>`;}
-  const e=$('dagen');e.innerHTML=h;e.setAttribute('aria-label',`Dagcadeau, dag ${nu_} van 7. Elke dag op rij krijg je meer, op dag 7 een doosje.`);
+  const nu_=dagNu(),al=dagGehad();
+  let h=`<small>${al?`Dag ${nu_} van 7. Morgen: ${nu_===6?'het grote doosje!':'een nieuw doosje!'}`:`Dagcadeau: dag ${nu_} van 7`}</small>`;
+  for(let i=1;i<=7;i++){const vol=i<nu_||al&&i===nu_,w=vol&&dagSoort(i-nu_),g=i===7?33:18+i*1.5;
+    h+=`<span class="${vol?'dgin':''}${i===nu_?' dgnu':''}${pas&&i===nu_?' dgpas':''}"><svg width="${g}" height="${g}" viewBox="0 0 32 32">${vol?DAGOPEN:DAGDOOS}</svg><b>${vol?`${DAGGELD[w][i-1]}<i class="${w==='munten'?'munt':'parel'}"></i>`:'?'}</b></span>`;}
+  const e=$('dagen');e.innerHTML=h;e.setAttribute('aria-label',`Dagcadeau, dag ${nu_} van 7. Elke dag een doosje met een verrassing, op dag 7 een groot doosje.`);
 }
-function dagKist(w,m){ // dag 7: een doosje om te openen. Het cadeau staat al op je rekening, ook als je weggaat zonder het te openen
-  mijlpaal=true;kistDicht={soort:'verrassing',dag:w,geeft:{[w]:m,net:1,hussel:1}};geefKist(kistDicht);$('start').style.visibility='hidden';
-  $('overkop').textContent='Zeven dagen op rij!';$('over').querySelector('.big').hidden=true;$('overtekst').textContent='';$('overtekst').hidden=true;$('terug').hidden=true;
-  toonKist();$('next').textContent='Open het doosje';$('over').hidden=false;$('next').focus({preventScroll:true});
+function dagKist(n,w){ // het doosje gaat vanzelf open, of meteen als je erop tikt. Het cadeau staat al op je rekening, ook als je weggaat voor het open is
+  mijlpaal='dag';kistDicht={soort:'verrassing',dag:w,geeft:{[w]:DAGGELD[w][n-1]}};if(n===7)kistDicht.geeft.net=kistDicht.geeft.hussel=1;geefKist(kistDicht);$('start').style.visibility='hidden';
+  $('overkop').textContent=n===7?'Zeven dagen op rij!':'Dagcadeau!';$('over').querySelector('.big').hidden=true;$('overtekst').textContent=n===7?'':`Dag ${n} van 7.`;$('overtekst').hidden=n===7;$('terug').hidden=true;
+  toonKist();$('next').style.visibility='hidden';$('over').hidden=false;setTimeout(openKist,900);
 }
 $('dag').addEventListener('click',()=>{
-  if(dagGehad())return;const n=dagNu(),w=dagSoort(),m=DAGGELD[w][n-1];B.reeks=n;B.dag=vandaag();
-  $('dag').disabled=true;$('dag').textContent=`${m} ${w} gekregen!`;
-  if(n===7){$('dag').hidden=true;dagKist(w,m);}else{B[w]+=m;kassa();}
-  toonDagen(true);toonHulp();bewaar();
+  if(dagGehad())return;const n=dagNu(),w=dagSoort();B.reeks=n;B.dag=vandaag();$('dag').hidden=true;
+  dagKist(n,w);toonDagen();toonHulp();bewaar();
 });
 addEventListener('resize',()=>meet());
 addEventListener('pagehide',()=>bewaar());
@@ -3602,7 +3603,7 @@ function tekenPrent(){
   z(9,120,140,190);z(6,720,140,190,d==='vissen'||d==='vogels'?-1:1);z(5,270,190,220);z(4,575,190,220,d==='vissen'||d==='vogels'?-1:1);z(0,420,240,290);g.restore();
 }
 $('go').textContent=B.stand?'Verder met level '+B.stand.n:B.level>1?'Speel level '+B.level:'Spelen';
-$('dag').hidden=dagGehad();toonDagen();
+$('dag').hidden=dagGehad();toonDagen();if(!dagGehad())haalKist('verrassing');   // het doosje moet er staan zodra je het opent
 if(parelGift){$('gift').innerHTML=`<b>Nieuw: parels!</b> Daarmee koop je voortaan dieren, potten en plekken. Je krijgt er <i class="parel" style="margin:0 .15em 0 .1em"></i><b>${parelGift}</b> cadeau, en je munten hou je.`;$('gift').hidden=false;document.querySelector('.intro').hidden=true;}
 if(B.mijl===0)mijlpaalKist();
 $('level').textContent=B.stand?B.stand.n:B.level;toonGraad(B.stand?B.stand.n:B.level);toonHulp();meet();tekenPrent();if(!licht)pot3d();requestAnimationFrame(lus);
@@ -3636,7 +3637,7 @@ SITE_HELP([
   ['kist','Kistjes','Na elk tiende level krijg je een houten kistje met een hulpje. Af en toe staat er ook na een gewoon level een paars verrassingskistje, met munten, parels of soms een hulpje. Tik erop om het te openen. Je krijgt ze alleen bij levels die je nog niet gespeeld had.'],
   ['goud','Gouden kist',`Na elk honderdste level: ${GOUD.hulp} hulpjes en ${GOUD.parels} parels. Je krijgt vooral de hulpjes waar je er het minst van hebt.`],
   ['diamant','Diamanten kist',`Na level 1000, 2000, 3000, 4000 en 5000: ${DIAMANT.hulp} van elk hulpje, ${DIAMANT.parels} parels en een unieke pot, telkens een andere. Die potten kun je niet kopen. Ze passen bij al je dieren, en je vindt ze in de winkel bij Potten.`],
-  ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level. Op het startscherm ligt ook elke dag een cadeau: de ene dag munten, de andere dag parels. Kom je elke dag, dan wordt het telkens meer: dat zie je aan de sterren. Op de zevende dag is het een doosje, met ook 2 hulpjes. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
+  ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level. Op het startscherm ligt ook elke dag een doosje klaar, met munten of parels: wat erin zit, zie je pas als het opengaat. Kom je elke dag, dan krijg je telkens meer. Op de zevende dag is het een groot doosje, met nog iets extra. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
   ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
   ['winkel','Winkel','Hier koop je alles. Hulpjes betaal je met munten. Dieren, potten en plekken betaal je met parels; ze maken het spel niet moeilijker of makkelijker.'],
   ['pakket','Pakketten',`Elk dier heeft pakketten: ga in de winkel naar Dieren en tik onder een dier op Pakketten. De gewone dieren zijn ook een pakket. Elk pakket zet je apart aan of uit, en wat aan staat, zie je door elkaar in de levels. Er staat altijd minstens één pakket aan.${licht?' Glitterdieren herken je aan het gouden sterretje.':''} Je sorteert ze net als de andere.`],
