@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.13"></script>
+<script src="../../version.js?v=17.14"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2048,30 +2048,53 @@ function lijken(d,a,b){
 }
 /* de soorten waarmee het level begon; ze reizen mee met de stand, zodat een level waar je mee bezig bent er hetzelfde uit blijft zien als er iets aan de levels verandert */
 const soortenIn={};
+const standVan=n=>S.T?S.n===n?S.T:null:B.stand&&B.stand.n===n?B.stand.T:null;
 function soortenVan(n){
-  const T=S.T?S.n===n?S.T:null:B.stand&&B.stand.n===n?B.stand.T:null;if(T&&T.er)return T.er;
+  const T=standVan(n);if(T&&T.er)return T.er;
   let er=soortenIn[n];if(!er){er=soortenIn[n]=new Set();for(const b of verdeel(n,n<=LEVELS?parseInt(LEVELKEUS[n-1],36):0).bellen)for(const s of b.d)if(isDier(s))er.add(s);}
   let u=[...er];
   if(T){const nu_=new Set([...[...T.bel,...T.wacht].reduce((a,b)=>a.concat(b.d,b.v),[]),...T.rij,...T.stapel,...T.orders,...T.kom.filter(k=>k).map(k=>k.s)].filter(isDier));if([...nu_].some(s=>!er.has(s)))u=[...nu_];}
   u.sort((a,b)=>a-b);if(T)T.er=u;return u;
 }
-/* Welk dier staat er voor soort s in level n? De pakketten die aan staan, leveren er elk ongeveer evenveel. Altijd dezelfde keuze voor hetzelfde level,
-   en nooit twee dieren die op elkaar lijken. Aan de levels zelf verandert er niets, dus het blijft even moeilijk. */
-let uitPakket={k:''};
-function bijzonder(s,n){
-  if(!isDier(s))return'';
-  const d=B.dier,P=pakkettenAan(d);if(P.length===1&&P[0]===d+'-basis')return'b'+s;
-  const er=soortenVan(n),sleutel=[n,d,P,er].join();
-  if(uitPakket.k!==sleutel){
-    const wie={},al=[],r=rng(n*977+5),mag=id=>!al.some(a=>lijken(d,a,id)),zet=(x,id)=>{wie[x]=id;al.push(id);},rij=husselRij(P.slice(),r),plek=husselRij(er.slice(),r),beurt={};
-    plek.forEach((x,i)=>{const k=rij[i%rij.length];(beurt[k]=beurt[k]||[]).push(x);});
-    const b=d+'-basis';if(beurt[b])for(const x of beurt[b])zet(x,'b'+x);   // een gewoon dier blijft de soort die het altijd was
-    const over=[],pool={};for(const k of rij)pool[k]=husselRij(PAKKET[k].wie.slice(),r);
-    const neemUit=k=>pool[k].find(mag);
-    for(const k of rij)if(k!==b&&beurt[k])for(const x of beurt[k]){const id=neemUit(k);if(id)zet(x,id);else over.push(x);}
-    for(const x of over){let id=null;for(const k of rij)id=id||neemUit(k);zet(x,id||(mag('b'+x)?'b'+x:pool[rij[0]].concat('b'+x).find(q=>!al.includes(q))));}
-    uitPakket={k:sleutel,wie};}
-  return uitPakket.wie[s]||'b'+s;
+/* Welk dier staat er voor soort s in level n? De dieren van de pakketten die aan staan, komen om de beurt: wie het langst niet te zien was, gaat voor
+   (wens van Jedi). B.beurt onthoudt per diersoort wanneer elk dier laatst kwam. Nooit twee dieren die op elkaar lijken.
+   De keuze reist mee met de stand (T.wie), zodat een level waar je mee bezig bent gelijk blijft; opnieuw beginnen geeft andere dieren.
+   B.plan is de keuze voor een level dat al klaargezet wordt. Aan de levels zelf verandert er niets, dus het blijft even moeilijk. */
+if(!B.beurt||typeof B.beurt!=='object')B.beurt={};
+if(B.stand&&B.stand.T&&!B.stand.T.wie)B.stand.T.oud=1;   // bewaard voor de dieren om de beurt kwamen: dat level houdt de dieren van toen
+function dierenVan(n){
+  const d=B.dier,T=standVan(n),P=pakkettenAan(d),k=[d,P,soortenVan(n),T&&T.oud||0].join();
+  if(T&&T.wie&&T.wie.k===k)return T.wie;
+  let w=B.plan&&B.plan.n===n&&B.plan.k===k?B.plan:null;
+  if(!w){const m=P.length===1&&P[0]===d+'-basis'?null:T&&T.oud?vroeger(n,d,P):omDeBeurt(d,P,soortenVan(n));w={n,k,d,w:m,v:m?Object.values(m).join():''};}
+  if(T){T.wie=w;if(B.plan===w)B.plan=null;}else B.plan=w;
+  return w;
+}
+const dierSleutel=n=>{const T=standVan(n);return(T&&T.wie&&T.wie.d===B.dier?T.wie:dierenVan(n)).v;};   // wordt bij elk beeld gevraagd, dus kort
+const bijzonder=(s,n)=>{if(!isDier(s))return'';const w=dierenVan(n).w;return w&&w[s]||'b'+s;};
+function omDeBeurt(d,P,er){
+  const L=B.beurt[d]||(B.beurt[d]={}),nu=L.nu=(L.nu||0)+1,alle=P.reduce((u,k)=>u.concat(PAKKET[k].wie),[]);let best=null;
+  // past het niet (weinig dieren, veel die op elkaar lijken), dan nog eens met een lossere volgorde
+  for(let keer=0;keer<40&&(!best||best.mis);keer++){
+    const wie={},al=[],vrij=er.slice(),mag=id=>!al.some(a=>lijken(d,a,id)),zet=(i,id)=>{wie[vrij.splice(i,1)[0]]=id;al.push(id);};
+    const wacht=alle.map(id=>[id,(L[id]||0)+Math.random()*(.9+keer)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    for(const id of wacht){if(!vrij.length)break;const i=id[0]==='b'?vrij.indexOf(+id.slice(1)):Math.floor(Math.random()*vrij.length);if(i>=0&&mag(id))zet(i,id);}   // een gewoon dier blijft de soort die het altijd was
+    let mis=0;while(vrij.length){const b='b'+vrij[0],past=mag(b);if(!past)mis++;zet(0,past?b:wacht.find(q=>q[0]!=='b'&&!al.includes(q))||b);}
+    if(!best||mis<best.mis)best={wie,al,mis};
+  }
+  for(const id of best.al)L[id]=nu;
+  return best.wie;
+}
+/* de keuze van voor 17.14: enkel nog voor een level dat toen bewaard werd */
+function vroeger(n,d,P){
+  const er=soortenVan(n),wie={},al=[],r=rng(n*977+5),mag=id=>!al.some(a=>lijken(d,a,id)),zet=(x,id)=>{wie[x]=id;al.push(id);},rij=husselRij(P.slice(),r),plek=husselRij(er.slice(),r),beurt={};
+  plek.forEach((x,i)=>{const k=rij[i%rij.length];(beurt[k]=beurt[k]||[]).push(x);});
+  const b=d+'-basis';if(beurt[b])for(const x of beurt[b])zet(x,'b'+x);
+  const over=[],pool={};for(const k of rij)pool[k]=husselRij(PAKKET[k].wie.slice(),r);
+  const neemUit=k=>pool[k].find(mag);
+  for(const k of rij)if(k!==b&&beurt[k])for(const x of beurt[k]){const id=neemUit(k);if(id)zet(x,id);else over.push(x);}
+  for(const x of over){let id=null;for(const k of rij)id=id||neemUit(k);zet(x,id||(mag('b'+x)?'b'+x:pool[rij[0]].concat('b'+x).find(q=>!al.includes(q))));}
+  return wie;
 }
 const UNIEK={diamant:1000,kroon:2000,maan:3000,ufo:4000,beker:5000};   // potten die je enkel met dit level verdient, voor alle dieren
 for(const k in UNIEK)if(B.level>UNIEK[k]&&!B.gekocht.includes('uniek:'+k))B.gekocht.push('uniek:'+k);   // wie er al voorbij was, krijgt de pot ook
@@ -2194,7 +2217,7 @@ function tekenPlek(){
   const R=rng(3);zweef=[...Array(16)].map(()=>({x:R(),y:R(),r:.5+R(),f:R()*7}));zweef.soort=PLEKKEN[k].zweef;
 }
 const levelDier=(px,s,n)=>{const w=bijzonder(s,n);return w[0]==='b'?DIEREN[B.dier].teken(px,+w.slice(1),kostuum(B.dier,s,n)):pakDier(B.dier,px,w);};
-const plaatMaat=f=>Math.max(40,Math.min(230,Math.round(Math.max(f,Z.bw*.5)*1.14*dpr))),plaatSleutel=(f,n)=>B.dier+plaatMaat(f)+'-'+n+'-'+soortenVan(n);   // ook de soorten: na een wijziging aan de levels kan een bewaard level andere soorten hebben dan hetzelfde level opnieuw
+const plaatMaat=f=>Math.max(40,Math.min(230,Math.round(Math.max(f,Z.bw*.5)*1.14*dpr))),plaatSleutel=(f,n)=>B.dier+plaatMaat(f)+'-'+n+'-'+soortenVan(n)+'-'+dierSleutel(n);   // ook de soorten en de gekozen dieren: na een wijziging aan de levels kan een bewaard level andere soorten hebben dan hetzelfde level opnieuw
 /* Vooruit werken, alleen in de mooie lay-out: de dieren van het volgende level worden één voor één getekend terwijl alles stil ligt of er een venster openstaat.
    Zo hapert het begin van een level niet. Wat niet op tijd klaar is, tekent plaatje() zelf. */
 const proefvel=mk(1);   // even gebruiken: anders stelt de browser het echte tekenen uit tot het eerste beeld
