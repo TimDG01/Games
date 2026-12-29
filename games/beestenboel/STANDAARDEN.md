@@ -55,6 +55,9 @@ Dieren met hetzelfde patroon in een andere kleur zijn moeilijk uit elkaar te hou
 - Zet de nieuwe dieren klein naast de bestaande met hetzelfde patroon en kijk of je ze meteen herkent.
 - Draai `node tools/beestenboel-lijkt.js <soort>`: dat houdt dieren die te veel op elkaar lijken uit hetzelfde level. Het vervangt de punten hierboven niet.
 
+Fluodieren (de eigenaar, 29-12-2026): grote patronen in meerdere fluokleuren zijn te overheersend. Geef een fluodier één volle fluokleur
+met een klein accent, en zorg dat geen enkel dier hetzelfde is als een ander, ook niet als een dier uit een ander pakket.
+
 ## Hulpjes in evenwicht
 
 De moeilijkheid en de hulpjes die je krijgt, moeten bij elkaar passen: geen overvloed, maar ook geen tekort.
