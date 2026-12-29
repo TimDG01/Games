@@ -1,7 +1,7 @@
 // Gebruik: node tools/beestenboel-verzachten.js <van> <tot> <uitvoer.json> [gewoon,vlam1,vlam3,rust]   (Playwright nodig)
 // Speelt levels in het echte spel (390x780) met een nagebootste speler, en zoekt voor uitschieters een andere verdeling (LEVELKEUS).
 // Zonder hulpje: gewoon 65-85% vanaf level 101 (ervoor minstens 50%), 1 vlam 30-55%, 3 vlammen 10-25% en met een keer Vegen minstens 50%.
-// Een rustlevel (net na 3 vlammen of na elk 100e level) hoort zo'n 95% te lukken. Alle afspraken: games/beestenboel/STANDAARDEN.md
+// Een rustlevel (net na 3 vlammen of na elk 100e level) hoort zo'n 95% te lukken; vanaf 65% blijft het zoals het is. Alle afspraken: games/beestenboel/STANDAARDEN.md
 // Schrijft enkel het uitvoerbestand (`nieuw`); tools/beestenboel-keus.js zet dat in de game. Stopt het, dan gaat het de volgende keer verder.
 const{speel,openen,KEUS}=require('./beestenboel-tester.js'),fs=require('fs');const[,,VAN,TOT,UIT,SOORTEN='gewoon,vlam1,vlam3,rust']=process.argv;
 (async()=>{const paginas=await openen();
@@ -16,7 +16,7 @@ const{speel,openen,KEUS}=require('./beestenboel-tester.js'),fs=require('fs');con
   if(s==='gewoon'){if(n<=100)return meet(p,n,P,0,S1,streng?ruim(.7,.95):ruim(.5,1));
    // druk: deel van de tikken waarna de rij bijna vol is. Dat bepaalt mee hoe zwaar een level voelt
    return meet(p,n,P,0,[16,32,70],(x,k,d)=>d<(streng?.12:.1)||d>(streng?.25:k<70?.3:.27)||x<(k<20?.45:k<40?.54:streng?.69:.63)?0:k<70?undefined:x<=(streng?.82:.87)?1:0);}
-  if(s==='rust')return meet(p,n,P,0,[16,28,60],(x,k)=>x<.8?0:k>=60?(x>=(streng?.93:.9)?1:0):undefined);
+  if(s==='rust')return meet(p,n,P,0,[16,28,60],(x,k)=>x<(streng?.8:.5)?0:k>=60?(x>=(streng?.93:.65)?1:0):undefined);
   if(s==='vlam1')return meet(p,n,P,0,S1,streng?ruim(.34,.51):ruim(.3,n<100?1:.55));
   const b=await meet(p,n,P,0,S1,streng?ruim(.12,.23):ruim(.1,.26));if(!b[0])return b;
   const a=await meet(p,n,P,1,S1,streng?ruim(.55,1):ruim(.49,1));return[a[0],b[1],b[2],b[3],a[1],a[2]];};

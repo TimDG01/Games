@@ -10,12 +10,13 @@ Zo vaak wint de vaste tester op 100 keer. Hoe die speelt, staat verderop. Deze g
 | Soort level | Zonder hulpje | Met 1 hulpje |
 |---|---|---|
 | Gewoon, ook met vraagtekens | 65 tot 85 | bijna altijd |
-| Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95, minstens 90 | bijna altijd |
+| Rustlevel: net na 3 vlammen (121, 151, 181...) en na elk 100e level (101, 201, 301...) | ongeveer 95, vanaf 65 goed genoeg | bijna altijd |
 | 1 vlam: elk 10e level | 30 tot 55 | meestal |
 | 3 vlammen: elk 30e level vanaf 120 | 10 tot 25 | minstens 50 |
 
 - Een vlam betekent overal hetzelfde: op level 200 even zwaar als op level 4000.
 - Een rustlevel is een beloning na een zwaar stuk: kort en vlot. Na 1 vlam komt er geen rustlevel, anders worden het er te veel.
+- Mik bij een rustlevel op 95. Valt het minstens binnen de grenzen van een gewoon level (65 of meer), dan is het goed en blijft het zoals het is (besluit van de eigenaar op 29 december 2026).
 - Gewone levels: na 10 tot 27 op de 100 tikken is de rij bijna vol (hoogstens 1 plek vrij). Eronder gaat het vanzelf, erboven voelt het te zwaar.
 - Een gewoon level dat zwaarder is dan een level met een vlam, is fout: daar waarschuwt niets voor.
 - Een paar punten naast de grens is geen fout: de ene meting valt iets hoger uit dan de andere.
