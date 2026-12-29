@@ -158,6 +158,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
 .waar button.schuif{position:relative;width:88px;height:40px;padding:0 0 0 38px;border-radius:20px;color:#fff;text-align:left;background:#46527a;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
 .waar button.schuif:after{content:"";position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .licht .waar button.schuif{box-shadow:none}
+/* alle dieren van een pakket op een scherm, zodat er een schermafdruk van te nemen is */
+#bekijk{padding-bottom:12px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#bekijk > *{max-width:900px}
+#bekijk h2{font-size:17px;line-height:1.15;min-width:0}#bekijk h2 small{display:block;margin-top:3px;font:400 13px/1.2 var(--body);color:#c3cdea}
+#bekijk .kopje > button:not([data-sluit]){flex:none;width:46px;height:42px;border:0;border-radius:8px;font-size:20px;color:var(--bg-deep);background:var(--accent);cursor:pointer}
+#bekijkvel{position:relative;flex:1;min-height:0;margin-top:10px;border-radius:12px;overflow:hidden;background:#17406a}
+#bekijkvel > canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#bekijkvel div{position:absolute;text-align:center}#bekijkvel div canvas{display:block;margin:0 auto}
+#bekijkvel span{display:inline-block;max-width:100%;box-sizing:border-box;padding:1px 3px;border-radius:6px;font:600 10.5px/11px var(--body);color:#fff;background:rgba(10,18,44,.72)}
+.waar.pakket canvas{cursor:pointer}
 .waar button.meer,.licht .waar button.meer{color:#e9dcff;background:#4b3a8c;box-shadow:0 3px 0 #281c55;padding:9px 4px}
 .terugrij{display:flex;align-items:center;gap:10px;margin:0}.terugrij h3{margin:0 0 0 2px;font:400 17px/1.2 var(--display)}.terugrij button{flex:none;width:48px;height:42px;border:0;border-radius:8px;font-size:20px;color:var(--bg-deep);background:var(--accent);cursor:pointer}
 .leegblad{font:400 14px/1.4 var(--body);color:#c3cdea;text-align:center;margin:2px 8px}
@@ -268,6 +277,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="kopje"><button class="restart" data-sluit aria-label="Sluit de winkel">&#10005;</button><h2>Winkel</h2><div class="pil" id="hebparel"><i class="parel"></i><span class="prl">0</span></div><div class="pil" id="hebmunt"><i class="munt"></i><span class="cent">0</span></div></div>
   <div class="tabs" id="tabs"><button data-tab="dieren">Dieren</button><button data-tab="potten">Potten</button><button data-tab="plekken">Plekken</button><button data-tab="hulp">Hulpjes</button></div>
   <div class="rol" id="waren"></div>
+</div>
+<div class="vol" id="bekijk" tabindex="-1" role="dialog" aria-label="Dieren in dit pakket" hidden>
+  <div class="kopje"><button class="restart" data-sluit aria-label="Terug naar de pakketten">&#10005;</button><h2 id="bekijkkop"></h2><button data-blader="-1" aria-label="Vorig pakket">&larr;</button><button data-blader="1" aria-label="Volgend pakket">&rarr;</button></div>
+  <div id="bekijkvel"></div>
 </div>
 <div class="vol" id="kaart" tabindex="-1" role="dialog" aria-label="Levels" hidden>
   <div class="kopje"><button class="restart" data-sluit aria-label="Sluit de levels">&#10005;</button><h2>Levels</h2></div>
@@ -3025,10 +3038,29 @@ function pakketBlad(dier){
   const D=DIEREN[dier],mijn=heeft('dier:'+dier,D.prijs),lijst=Object.entries(PAKKET).filter(([,p])=>p.dier===dier),laatste=pakkettenAan(dier).length===1;
   let h=`<div class="groep terugrij"><button data-pakketten="" aria-label="Terug naar alle dieren">&larr;</button><h3>Pakketten voor ${D.naam.toLowerCase()}</h3></div>`;
   for(const[k,p]of lijst){const heb=pakketVanMij(k),aan=heb&&pakketAan(k);
-    h+=`<div class="waar pakket"><canvas width="700" height="224" data-pakket="${k}"></canvas><b>${p.naam}</b><div class="regel"><p>${mijn?p.tekst+` ${p.wie.length} dieren.`:`Koop eerst de ${D.naam.toLowerCase()} zelf.`}</p>${heb?`<button class="schuif" role="switch" aria-checked="${aan}" aria-label="${p.naam}" data-schuif="${k}" ${aan&&laatste?'disabled':''}>${aan?'Aan':'Uit'}</button>`:`<button ${mijn&&B.parels>=p.prijs?`data-koop="extra:${k}"`:'disabled'}><i class="parel"></i>${p.prijs}</button>`}</div></div>`;}
+    h+=`<div class="waar pakket"><canvas width="700" height="224" data-pakket="${k}"></canvas><b>${p.naam}</b><div class="regel"><p>${mijn?p.tekst+` ${p.wie.length} dieren.`:`Koop eerst de ${D.naam.toLowerCase()} zelf.`}</p>${heb?`<button class="schuif" role="switch" aria-checked="${aan}" aria-label="${p.naam}" data-schuif="${k}" ${aan&&laatste?'disabled':''}>${aan?'Aan':'Uit'}</button>`:`<button ${mijn&&B.parels>=p.prijs?`data-koop="extra:${k}"`:'disabled'}><i class="parel"></i>${p.prijs}</button>`}</div><button class="meer" data-bekijk="${k}" aria-label="Bekijk alle dieren van ${p.naam}">Bekijk alle ${p.wie.length} dieren</button></div>`;}
   if(mijn)h+=`<p class="groep leegblad">De pakketten die aan staan, zie je door elkaar in de levels. Er moet er altijd minstens één aan staan. Het blijft even moeilijk.</p>`;
   return h;
 }
+/* alle dieren van een pakket, ook als je het nog niet hebt. Ze komen uit de tekenaars van het spel zelf en passen altijd samen op het scherm */
+let bekijkt=null,bekijkBeurt=0;
+const pakNaam=(d,id)=>id[0]==='b'?DIEREN[d].namen[+id.slice(1)]:id[0]==='g'?d==='vissen'&&!licht?SHINY[+id.slice(1)][0]:DIEREN[d].namen[+id.slice(1)]:id.slice(1);
+function toonBekijk(k){
+  const P=PAKKET[k],D=DIEREN[P.dier],n=P.wie.length,vel=$('bekijkvel'),beurt=++bekijkBeurt;bekijkt=k;$('bekijk').hidden=false;
+  $('bekijkkop').innerHTML=`${P.naam}<small>${D.naam}, ${n} dieren</small>`;
+  const w=vel.clientWidth,h=vel.clientHeight,rand=6,tekst=25,schaal=Math.min(licht?2:3,devicePixelRatio||1);let kol=1,m=0;
+  for(let c=1;c<=n;c++){const q=Math.min((w-rand*2)/c,(h-rand*2)/Math.ceil(n/c)-tekst);if(q>m){m=q;kol=c;}}
+  m=Math.max(20,Math.floor(m));const rijen=Math.ceil(n/kol),b=(w-rand*2)/kol,r=(h-rand*2)/rijen;
+  const grond=mk(w*schaal,h*schaal),g=grond.getContext('2d');g.scale(schaal,schaal);PLEKKEN[D.plek].teken(g,w,h,rng(11));g.fillStyle='rgba(10,24,56,.3)';g.fillRect(0,0,w,h);
+  vel.innerHTML='';vel.appendChild(grond);
+  const vak=P.wie.map((id,i)=>{const e=document.createElement('div'),c=mk(m*schaal),s=document.createElement('span'),rij=Math.floor(i/kol),over=rij===rijen-1?(kol*rijen-n)*b/2:0;
+    c.style.width=c.style.height=m+'px';e.style.cssText=`left:${rand+over+i%kol*b}px;top:${rand+rij*r+(r-m-tekst)/2}px;width:${b}px`;
+    s.textContent=pakNaam(P.dier,id).replace(/^([^ ]{3,}?)(vlinder|konijn|vogel|hondje|hond|kat|vis|terriër|duiker|spreeuw|mees|borst|eend|arend|gent|uil|schildpad|paardje|stip|lab|page|mantel|kroon|nacht|rood|vuur|oog|kop|oor)$/,'$1\u00ad$2');e.appendChild(c);e.appendChild(s);vel.appendChild(e);return c;});
+  vel.querySelectorAll('span').forEach(s=>{for(let f=10;f>=6.5&&s.scrollWidth>s.clientWidth;f-=.5)s.style.fontSize=f+'px';});   // een lange naam wat kleiner
+  let i=0;(function volg(){if(beurt!==bekijkBeurt||$('bekijk').hidden||i===n)return;const c=vak[i];c.getContext('2d').drawImage(pakDier(P.dier,c.width,P.wie[i]).rust[0],0,0,c.width,c.width);i++;setTimeout(volg,0);})();
+}
+document.querySelectorAll('[data-blader]').forEach(b=>b.addEventListener('click',()=>{const L=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===PAKKET[bekijkt].dier);toonBekijk(L[(L.indexOf(bekijkt)+ +b.dataset.blader+L.length)%L.length]);}));
+addEventListener('resize',()=>{if(!$('bekijk').hidden)toonBekijk(bekijkt);});
 function toonWinkel(){
   toonMunten();document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   const knop=(id,prijs,actief)=>actief?'<button disabled>In gebruik</button>':heeft(id,prijs)?`<button class="heb" data-neem="${id}">Kies</button>`:`<button ${B.parels>=prijs?`data-koop="${id}"`:'disabled'}><i class="parel"></i>${prijs}</button>`;
@@ -3056,7 +3088,8 @@ function neem(id){
   if(s==='dier')B.dier=k;else B.plek=k;
   tekenPlek();tekenPrent();bewaar();toonWinkel();if(s==='dier')ROEP[k]();else toon(600,900,.12,'triangle',.1);
 }
-$('waren').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+$('waren').addEventListener('click',e=>{const b=e.target.closest('button')||e.target.closest('[data-pakket]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.bekijk||d.pakket){toonBekijk(d.bekijk||d.pakket);$('bekijk').focus({preventScroll:true});return;}
   if(d.neem)neem(d.neem);
   if(d.koop){const[s,k]=d.koop.split(':'),p=s==='pot'?POTKEUS[k.split('-')[0]][k.split('-')[1]]:({dier:DIEREN,plek:PLEKKEN,extra:PAKKET})[s][k].prijs;if(B.parels<p||heeft(d.koop,p))return;B.parels-=p;B.gekocht.push(d.koop);kassa();neem(d.koop);}
   if('pakketten'in d){const was=pakketVan;pakketVan=d.pakketten||null;toonWinkel();$('waren').scrollTop=0;const k=$('waren').querySelector(pakketVan?'.terugrij button':`[data-pakketten="${was}"]`);if(k){if(!pakketVan)k.scrollIntoView({block:'center'});if(!e.detail)k.focus({preventScroll:true});}}
@@ -3563,7 +3596,7 @@ if(licht){
 /* ---------- bediening ---------- */
 $('lastigstart').addEventListener('click',()=>{$('lastig').hidden=true;});
 $('bord').addEventListener('pointerdown',e=>tik(e.clientX,e.clientY));
-addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['koop','winkel','kaart','vast'])if(!$(id).hidden){$(id).hidden=true;return;}});
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['koop','bekijk','winkel','kaart','vast'])if(!$(id).hidden){$(id).hidden=true;return;}});
 $('restart').addEventListener('click',()=>{if($('start').hidden&&$('winkel').hidden)opnieuw();$('restart').blur();});
 $('next').addEventListener('click',()=>{if(kistDicht){openKist();return;}if(mijlpaal){const dag=mijlpaal==='dag';mijlpaal=false;$('over').hidden=true;$('start').style.visibility='';if(dag)toonDagen(true);return;}$('over').hidden=true;begin(bonusNu&&B.bonus?bonusLevel():B.level);});$('terug').addEventListener('click',()=>{$('over').hidden=true;if(potNieuw){B.pot[B.dier]=potNieuw;ROEP[B.dier]();}begin(B.level);});
 $('go').addEventListener('click',()=>{$('start').hidden=true;$('gift').hidden=true;document.querySelector('.intro').hidden=false;if(B.stand&&B.stand.T)begin(B.stand.n,B.stand);else begin(B.level);});
@@ -3641,6 +3674,6 @@ SITE_HELP([
   ['munten','Munten: om te spelen',`Met munten koop je hulpjes, een extra kom of plek, en speel je verder als je vastzit. Je krijgt ze voor elk nieuw level. Op het startscherm ligt ook elke dag een doosje klaar, met munten of parels: wat erin zit, zie je pas als het opengaat. Kom je elke dag, dan krijg je telkens meer. Op de zevende dag is het een groot doosje, met nog iets extra. Een level dat je al gespeeld hebt, geeft 1 munt. Zit je vast zonder hulpjes en zonder genoeg munten? Dan geven oudere levels tijdelijk ${BONUS} munten.`],
   ['parels','Parels: voor het mooi',`Met parels koop je andere dieren, potten en plekken. Elk nieuw level geeft er ${PARELS[0]}, een lastig level ${PARELS[1]} en een heel lastig level ${PARELS[2]}. Vind je alle figuurtjes, dan krijg je er nog extra. Een level dat je al gespeeld hebt, geeft 1 parel vanaf level ${BONUSVAN}. Parels en munten kun je niet ruilen.`],
   ['winkel','Winkel','Hier koop je alles. Hulpjes betaal je met munten. Dieren, potten en plekken betaal je met parels; ze maken het spel niet moeilijker of makkelijker.'],
-  ['pakket','Pakketten',`Elk dier heeft pakketten: ga in de winkel naar Dieren en tik onder een dier op Pakketten. De gewone dieren zijn ook een pakket. Elk pakket zet je apart aan of uit, en wat aan staat, zie je door elkaar in de levels. Er staat altijd minstens één pakket aan.${licht?' Glitterdieren herken je aan het gouden sterretje.':''} Je sorteert ze net als de andere.`],
+  ['pakket','Pakketten',`Elk dier heeft pakketten: ga in de winkel naar Dieren en tik onder een dier op Pakketten. De gewone dieren zijn ook een pakket. Elk pakket zet je apart aan of uit, en wat aan staat, zie je door elkaar in de levels. Er staat altijd minstens één pakket aan. Tik op Bekijk om alle dieren van een pakket te zien, ook als je het nog niet hebt.${licht?' Glitterdieren herken je aan het gouden sterretje.':''} Je sorteert ze net als de andere.`],
 ].map(r=>licht&&r[1]&&r[0]?['klassiek/'+r[0],...r.slice(1)]:r));   // de klassieke modus heeft eigen plaatjes
 </script></body></html>
