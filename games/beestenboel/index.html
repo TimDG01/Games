@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.45"></script>
+<script src="../../version.js?v=17.46"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1508,147 +1508,133 @@ const EXTRA3={katten:{},honden:{},konijnen:{},vissen:{},vogels:{},vlinders:{}};
 const N_={roze:'#ff1e96',geel:'#fff000',limoen:'#a8ff00',groen:'#00e650',cyaan:'#00e8ff',blauw:'#1440ff',paars:'#8a14ff',oranje:'#ff6a00',rood:'#ff0a28',zwart:'#16121e',wit:'#ffffff',mint:'#35ffbe',lila:'#d583ff',hemel:'#3fa2ff',snoep:'#ff8fd6',mango:'#ffb21a'},H_=k=>hx(N_[k]);
 const twee=(a,b,f)=>{a=H_(a);b=H_(b);return(x,y)=>f(x,y)?b:a;};
 const zig=(v,p)=>Math.abs((((v%p)+p)%p)-p/2);          // driehoeksgolf
-const spir=(x,y,s,n=1)=>Math.sin(Math.atan2(y,x)*n+Math.hypot(x,y)*s);
 /* spullen: t = bovenkant van de kop */
 const hanenkam=(k1,k2,t)=>(g,S)=>{const R=rng(5),n=dicht(S);for(let j=0;j<7;j++){const u=(j-3)/3,h=21-Math.abs(u)*6;deel(g,S,d=>{d.save();d.translate(u*7,t+8);d.rotate(u*.62);pad(d,`M-4.5 0Q-4 ${-h*.6} 0 ${-h}Q4 ${-h*.6} 4.5 0Z`,j&1?N_[k2]:N_[k1]);d.restore();},{r:4,glans:.3,schaduw:.2});}};
 const koptelefoon=(k1,k2,t,b,y)=>(g,S)=>{deel(g,S,d=>lijn(d,`M${-b} ${y}C${-b} ${t-9} ${b} ${t-9} ${b} ${y}`,N_[k1],5.5),{r:4});for(const s of[-1,1]){deel(g,S,d=>{d.fillStyle=N_[k1];ei(d,s*b,y+2,6.5,11);d.fill();},{r:7});deel(g,S,d=>{d.fillStyle=N_[k2];ei(d,s*(b+1.5),y+2,3.6,7);d.fill();},{r:4,schaduw:0});}};
 const zweetband=(k1,k2,t,b=25)=>(g,S)=>deel(g,S,d=>{const p=`M${-b} ${t+15}Q0 ${t+4} ${b} ${t+15}L${b} ${t+23}Q0 ${t+12} ${-b} ${t+23}Z`;pad(d,p,N_[k1]);inPad(d,p,()=>lijn(d,`M-27 ${t+19.5}Q0 ${t+7.5} 27 ${t+19.5}`,N_[k2],2.6));},{r:4,ruw:1.5,glans:.15});
 const css2_=h=>{const c=keer(hx(h),.84);return'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');},mix_=h=>'#'+mix(hx(h),WIT,.5).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const fel=o=>Object.assign({w:'#ffffff',zonder:1},o);
-Object.assign(EXTRA3.katten,{
-Punkkat:kat(fel({a:'#1c1626',ok:N_.limoen,oog:N_.limoen,kl:(x,y)=>y>38||Math.hypot(x/11,(y-11)/8)<1?H_('limoen'):[34,26,46],boven:hanenkam('roze','roze',-28)})),
-Schietschijfkat:kat(fel({a:N_.geel,ok:N_.roze,oog:N_.blauw,kl:twee('geel','roze',(x,y)=>Math.sin(Math.hypot(x,(y-6)*1.05)*.52+.4)<-.05)})),
-Zigzagkat:kat(fel({a:N_.limoen,ok:N_.paars,oog:N_.oranje,kl:twee('limoen','paars',(x,y)=>(((y+zig(x+10,20)*1.1)%19)+19)%19<8)})),
-Zonnekat:kat(fel({a:N_.oranje,ok:N_.blauw,oog:N_.geel,kl:twee('oranje','blauw',(x,y)=>Math.hypot(x,y-6)>13&&Math.sin(Math.atan2(y-6,x)*7+1.57)>.1)})),
-Discokat:kat(fel({a:N_.cyaan,ok:N_.cyaan,oog:N_.roze,kl:effen('#00f0ff','#00c8f0'),boven:koptelefoon('roze','geel',-28,29,2)})),
-});
-Object.assign(EXTRA3.honden,{
-Heldenhond:hond(fel({a:N_.groen,oog:N_.oranje,kl:twee('groen','roze',(x,y)=>y>-13+Math.abs(x)*-.12&&y<4+Math.abs(x)*.05||y>27),boven(g,S){flap(g,S,N_.groen);}})),
-Blokkenhond:hond(fel({a:N_.geel,o:'hang',ok:N_.zwart,oog:N_.zwart,kl:(x,y)=>H_(y<-4?(x<0?'rood':'geel'):y<26?(x<0?'cyaan':'paars'):(x<0?'geel':'rood'))})),
-Spiraalhond:hond(fel({a:N_.geel,ok:N_.blauw,oog:N_.rood,o:'lang',kl:twee('geel','blauw',(x,y)=>spir(x,y-2,.42)>.12)})),
-Sporthond:hond(fel({a:N_.roze,o:'hang',ok:N_.roze,oog:N_.blauw,kl:effen('#ff2ea0','#ff0a80'),boven:zweetband('limoen','blauw',-30)})),
-Golfhond:hond(fel({a:N_.oranje,ok:N_.cyaan,oog:N_.paars,achter(g,R,n,punt){punt(18,-22,23,-47,12);},kl:twee('oranje','cyaan',(x,y)=>Math.sin((y+Math.sin(x*.26)*5)*.42)>.05)})),
-});
-Object.assign(EXTRA3.konijnen,{
-Kruiskonijn:konijn(fel({a:N_.rood,ok:N_.rood,oog:N_.zwart,kl:twee('rood','geel',(x,y)=>y<27&&Math.min(Math.abs(x-(y-3)*1.05),Math.abs(x+(y-3)*1.05))<6||y>38)})),
-Ballenkonijn:konijn(fel({achter:OREN.reus,a:N_.limoen,ok:N_.roze,oog:N_.paars,kl:twee('limoen','roze',(x,y)=>[[0,-13,8],[-23,9,9],[23,9,9],[0,36,9]].some(([a,b,r])=>Math.hypot(x-a,y-b)<r))})),
-Halfkonijn:konijn(fel({a:N_.blauw,oog:N_.zwart,achter(g){const p='M4 -14C1 -34 4 -50 12 -50C21 -50 23 -34 19 -14Z';oorvorm(g,S_(g),p,N_.oranje,[3,-5,.68,N_.geel],[1]);oorvorm(g,S_(g),p,N_.blauw,[3,-5,.68,N_.cyaan],[-1]);},kl:twee('blauw','oranje',(x,y)=>x+y*.75-4>0)})),
-Neonkonijn:konijn(fel({achter:OREN.ei,a:'#16121e',w:'#16121e',ok:N_.cyaan,oog:N_.cyaan,kl:twee('zwart','cyaan',(x,y)=>{const X=Math.abs(x);return y<24?Math.abs(Math.hypot(x,(y-4)*1.1)-21)<3.2:Math.abs(y-31)<2.2||Math.abs(y-40)<2.2;})})),
-Sportkonijn:konijn(fel({hang:1,a:N_.paars,ok:N_.geel,oog:N_.zwart,kl:effen('#9a24ff','#7a0af0'),achter:undefined,boven:zweetband('geel','roze',-29,22)})),
-});
 const vs=(vin,vin2,tk,tk2,o)=>({vis:Object.assign({glad:1,vin:N_[vin],vin2:N_[vin2],tk:N_[tk],tk2:N_[tk2]},o)});
-Object.assign(EXTRA3.vissen,{
-Pijlenvis:vs('roze','roze','roze','roze',{h:21,p:.74,b:.7,staart:17,rug:13,iris:N_.geel,kl:(u,v)=>{const z=(((u+Math.abs(v)*.2)*4.6)%1+1)%1;return u>.2&&z<.48?H_('limoen'):H_('zwart');}}),
-Schijfvis:vs('cyaan','blauw','cyaan','blauw',{h:28,p:.8,b:.62,st:5,staart:13,rug:9,iris:N_.blauw,kl:(u,v,x,y)=>Math.sin(Math.hypot(x+3,y)*.62)>0?H_('rood'):H_('geel')}),
-Bliksemvis:vs('geel','oranje','geel','oranje',{h:20,p:.72,b:.7,staart:18,rug:16,punt:1.1,iris:N_.limoen,kl:(u,v,x,y)=>Math.abs(y-(zig(x+3,18)*1.5-6))<3.6&&u>.22?H_('geel'):H_('paars')}),
-Blokkenvis:vs('zwart','zwart','limoen','groen',{h:22,p:.74,b:.68,staart:16,rug:10,iris:N_.blauw,kl:(u,v)=>u<.3?H_('roze'):u<.56?(v<0?H_('geel'):H_('blauw')):u<.82?(v<0?H_('rood'):H_('cyaan')):H_('limoen')}),
-Stralenvis:vs('oranje','geel','oranje','geel',{h:17,p:.7,sluier:1,rug:24,buik:20,punt:1,waaier:2,iris:N_.roze,kl:(u,v,x,y)=>Math.sin(Math.atan2(y,x-26)*13+1.6)>.1&&u>.22?H_('oranje'):H_('groen')}),
-});
-const Z_=N_;
 const lijfV=(k,kk,vl,st,bek,o)=>pl(Object.assign({poot:[o.pk||'#ff9a1c',32,43,[-4,6],1],st:[[-12,22,-36,38,6,st[0]],[-10,24,-30,45,6,st[1]],[-7,26,-22,49,6,st[0]]],lijf:[-1,10,21,25,.4],k,vl:[-6,8,1.15,.65,vl],kop:[9,-19,18,16.5],kk,kl:4,bek:[['M23 -26Q36 -26 43 -17Q33 -11 22 -13Z',bek,4]],oog:[15,-22,4.4,o.iris||'#1a1010','#ffffff']},o));
-Object.assign(EXTRA3.vogels,{
-Punkvogel:lijfV('#1c1626','#1c1626',[Z_.limoen,'#1c1626',Z_.limoen],[Z_.roze,Z_.limoen],Z_.geel,{pk:Z_.geel,na(g,S){for(let j=0;j<6;j++)veer(g,14-j*4,-31+j*1.6,17-j*8,-49+j*3.4,4,Z_.roze);}}),
-Zebravogel:lijfV((x,y)=>Math.sin((x*.9+y*.45)*.62)>0?H_('geel'):H_('blauw'),(x,y)=>Math.sin((x-4)*.62)>0?H_('geel'):H_('blauw'),[Z_.roze,Z_.roze,Z_.geel],[Z_.blauw,Z_.geel],Z_.roze,{pk:Z_.roze}),
-Helmvogel:lijfV(N_.oranje,(x,y)=>y>-15?H_('oranje'):H_('cyaan'),[Z_.cyaan,Z_.wit,Z_.cyaan],[Z_.cyaan,Z_.wit],Z_.rood,{pk:Z_.rood,na(g,S){deel(g,S,d=>pad(d,'M-6 -28C-2 -50 22 -52 25 -30C16 -36 4 -35 -6 -28Z',N_.cyaan),{r:7});lijn(g,'M-4 -28Q9 -37 24 -30',N_.wit,2.6);}}),
-Bolletjesvogel:lijfV(N_.roze,N_.limoen,[Z_.limoen,Z_.blauw,Z_.limoen],[Z_.blauw,Z_.limoen],Z_.oranje,{pk:Z_.blauw,na(g,S){for(const a of[-.7,0,.7]){const X=6+Math.sin(a)*15,Y=-32-Math.cos(a)*13;lijn(g,`M6 -33L${X} ${Y}`,N_.zwart,1.6);deel(g,S,d=>{d.fillStyle=N_.roze;ei(d,X,Y,4.4);d.fill();},{r:4});}}}),
-Waaiervogel:lijfV(N_.groen,(x,y)=>Math.hypot(x-15,y+22)<10?H_('geel'):H_('paars'),[Z_.paars,Z_.geel,Z_.paars],[Z_.paars,Z_.geel],Z_.oranje,{voor(g){waaier(g,9,40,-8,16,-3.5,-1.7,6.5,j=>[Z_.paars,Z_.geel,Z_.oranje][j%3]);}}),
-});
-
-/* ----- de andere vijftien per soort ----- */
+/* fluodieren: een volle fluokleur met een klein accent, of een ding zoals een bril of hoed (keuze van de eigenaar, 29-12-2026) */
 const strik_=(k1,k2,t)=>(g,S)=>{deel(g,S,d=>{for(const s of[-1,1])pad(d,`M0 ${t+5}C${s*6} ${t-8} ${s*17} ${t-9} ${s*18} ${t+4}C${s*18} ${t+15} ${s*7} ${t+14} 0 ${t+5}Z`,N_[k1]);},{r:7});deel(g,S,d=>{d.fillStyle=N_[k2];ei(d,0,t+4.5,4.6);d.fill();},{r:5});};
 const feesthoed=(k1,k2,t)=>(g,S)=>{const p=`M-12 ${t+9}L0 ${t-20}L12 ${t+9}Q0 ${t+14} -12 ${t+9}Z`;deel(g,S,d=>{pad(d,p,N_[k1]);inPad(d,p,()=>{for(const y of[-9,1,11])lijn(d,`M-14 ${t+y+3}L14 ${t+y-4}`,N_[k2],3.6);});},{r:7});deel(g,S,d=>{d.fillStyle=N_[k2];ei(d,0,t-18,4.4);d.fill();},{r:5});};
 const montuur=(k,x,y,r)=>g=>{for(const s of[-1,1]){g.strokeStyle=N_.zwart;g.lineWidth=4.6;ei(g,s*x,y,r);g.stroke();g.strokeStyle=N_[k];g.lineWidth=3.4;ei(g,s*x,y,r);g.stroke();}lijn(g,`M${-(x-r)} ${y-1}Q0 ${y-4} ${x-r} ${y-1}`,N_[k],3);for(const s of[-1,1])lijn(g,`M${s*(x+r)} ${y-1}L${s*(x+r+5)} ${y-3}`,N_[k],3);};
 const sterR=(x,y,r)=>{const a=((Math.atan2(x,-y)/TAU*5)%1+1)%1,u=Math.abs(a-.5)*2;return Math.hypot(x,y)<r*(.5+.5*Math.pow(u,1.3));};   // punt naar boven
 const hartR=(x,y,r)=>{x/=r;y=-y/r+.15;const q=x*x+y*y-.6;return q*q*q-x*x*y*y*y<0;};
-/* grote patronen voor kat, hond en konijn: kleuren a en b (en c) */
+/* klein accent voor kat, hond en konijn: a = kleur van het dier, b = het accent */
+const plek_=(x,y,r)=>(X,Y)=>Math.hypot(X-x,Y-y)<r,ac=f=>(a,b)=>twee(a,b,f);
 const FP={
   effen:a=>effen(N_[a],css2_(N_[a])),
-  schijf:(a,b)=>twee(a,b,(x,y)=>Math.sin(Math.hypot(x,(y-6)*1.05)*.52+.4)<-.05),
-  zigzag:(a,b)=>twee(a,b,(x,y)=>(((y+zig(x+10,20)*1.1)%19)+19)%19<8),
-  zon:(a,b)=>twee(a,b,(x,y)=>Math.hypot(x,y-6)>13&&Math.sin(Math.atan2(y-6,x)*7+1.57)>.1),
-  spiraal:(a,b)=>twee(a,b,(x,y)=>spir(x,y-2,.42)>.12),
-  golf:(a,b)=>twee(a,b,(x,y)=>Math.sin((y+Math.sin(x*.26)*5)*.42)>.05),
-  kruis:(a,b)=>twee(a,b,(x,y)=>y<27&&Math.min(Math.abs(x-(y-3)*1.05),Math.abs(x+(y-3)*1.05))<6||y>38),
-  ster:(a,b)=>twee(a,b,(x,y)=>sterR(x,y-1,33)||y>36),
-  ruit:(a,b)=>twee(a,b,(x,y)=>Math.abs(x)*1.05+Math.abs(y-3)<23||y>34),
-  hart:(a,b)=>twee(a,b,(x,y)=>hartR(x,y-1,22)||y>38),
-  piraat:(a,b)=>twee(a,b,(x,y)=>Math.hypot(x-13,y+2)<13||Math.hypot(x+9,y-36)<10),
-  druip:(a,b)=>twee(a,b,(x,y)=>y<-9+7*Math.sin(x*.42+1)+Math.abs(x)*.15||y>40),
-  blokken:(a,b,c,d)=>(x,y)=>H_(y<-4?(x<0?a:b):y<26?(x<0?c:d):(x<0?b:a)),
-  stoplicht:(a,b,c)=>(x,y)=>H_(y<-8?a:y<12?b:y<30?c:a),
-  neon:(a,b)=>twee(a,b,(x,y)=>y<24?Math.abs(Math.hypot(x,(y-4)*1.1)-21)<3.2:Math.abs(y-31)<2.2||Math.abs(y-40)<2.2),
+  schijf:ac((x,y)=>{const d=Math.hypot(x,y-37);return d<11&&!(d>4&&d<7.5);}),
+  zigzag:ac((x,y)=>Math.abs(y+15+zig(x+5,15)*.9-3.4)<3.1),
+  zon:ac((x,y)=>y<-11&&Math.min(Math.abs(x),Math.abs(Math.abs(x)-9+(y+11)*.12))<2.4),
+  spiraal:ac((x,y)=>{const d=Math.hypot(x+12.5,y+2);return d>9&&d<14;}),
+  golf:ac((x,y)=>Math.abs(y-35-Math.sin(x*.34)*3)<3.4),
+  kruis:ac((x,y)=>Math.abs(x)<9&&Math.min(Math.abs(x-(y+17)),Math.abs(x+(y+17)))<3.6),
+  ster:ac((x,y)=>sterR(x,y+15,13)),
+  ruit:ac((x,y)=>Math.abs(x)*1.25+Math.abs(y+14)<12),
+  hart:ac((x,y)=>hartR(x,y-36,10)),
+  piraat:ac(plek_(13,-2,12)),
+  druip:ac((x,y)=>y<-17+4*Math.sin(x*.5+1)),
+  blokken:ac((x,y)=>y>38&&Math.abs(x)>4),
+  stoplicht:(a,b,c,d)=>(x,y)=>H_(plek_(-12,37,5)(x,y)?b:plek_(0,37,5)(x,y)?c:plek_(12,37,5)(x,y)?d:a),
+  neon:ac((x,y)=>Math.abs(y-29+x*x*.006)<3.6),
+  masker:ac((x,y)=>Math.abs(y+3)<7.5),
+  bollen:ac((x,y)=>[[-11,-15],[11,-15],[0,37]].some(([p,q])=>Math.hypot(x-p,y-q)<6)),
 };
-/* per dier: patroon, kleuren, oren, ogen, spul */
-const zetFel=(soort,maak_,t,L)=>{for(const[n,p,K,ok,oog_,boven,extra]of L)EXTRA3[soort][n]=maak_(fel(Object.assign({a:N_[K[0]],w:p==='effen'?mix_(N_[K[0]]):'#ffffff',ok:N_[ok],oog:N_[oog_],kl:FP[p](...K)},boven?{boven}:{},extra||{})));};
-zetFel('katten',kat,-28,[
-['Blokkenkat','blokken',['rood','geel','cyaan','paars'],'zwart','limoen'],
-['Spiraalkat','spiraal',['cyaan','rood'],'rood','geel'],
-['Golfkat','golf',['paars','cyaan'],'cyaan','roze'],
+/* per dier: accent, kleuren, oren, ogen, spul */
+const zetFel=(soort,maak_,L)=>{for(const[n,p,K,ok,oog_,boven,extra]of L)EXTRA3[soort][n]=maak_(fel(Object.assign({a:N_[K[0]],w:mix_(N_[K[0]]),ok:N_[ok],oog:N_[oog_],kl:FP[p](...K)},boven?{boven}:{},extra||{})));};
+zetFel('katten',kat,[
+['Punkkat','effen',['zwart'],'limoen','limoen',hanenkam('roze','roze',-28)],
+['Schietschijfkat','schijf',['rood','geel'],'rood','blauw'],
+['Zigzagkat','zigzag',['limoen','paars'],'limoen','oranje'],
+['Zonnekat','zon',['mango','blauw'],'mango','limoen'],
+['Discokat','effen',['cyaan'],'cyaan','roze',koptelefoon('roze','geel',-28,29,2)],
+['Blokkenkat','blokken',['hemel','rood'],'rood','geel'],
+['Spiraalkat','spiraal',['cyaan','rood'],'cyaan','geel'],
+['Golfkat','golf',['lila','blauw'],'lila','blauw'],
 ['Kruiskat','kruis',['groen','roze'],'groen','geel'],
-['Sterkat','ster',['blauw','geel'],'blauw','groen'],
-['Ruitkat','ruit',['roze','cyaan'],'roze','geel'],
+['Sterkat','ster',['blauw','geel'],'blauw','limoen'],
+['Ruitkat','ruit',['snoep','paars'],'snoep','cyaan'],
 ['Piratenkat','piraat',['oranje','paars'],'oranje','limoen'],
-['Druipkat','druip',['roze','limoen'],'limoen','cyaan'],
+['Druipkat','druip',['mint','roze'],'roze','roze'],
 ['Brillenkat','effen',['geel'],'geel','roze',montuur('blauw',12.5,-3,9.6)],
 ['Sportkat','effen',['rood'],'rood','limoen',zweetband('geel','blauw',-31)],
 ['Feestkat','effen',['groen'],'groen','roze',feesthoed('paars','geel',-29)],
-['Stoplichtkat','stoplicht',['rood','geel','groen'],'rood','blauw'],
-['Hartkat','hart',['zwart','rood'],'zwart','geel'],
-['Neonkat','neon',['zwart','oranje'],'oranje','oranje'],
+['Stoplichtkat','stoplicht',['wit','rood','geel','groen'],'rood','blauw'],
+['Hartkat','hart',['roze','wit'],'roze','geel'],
+['Neonkat','neon',['zwart','oranje'],'zwart','oranje'],
 ['Strikkat','effen',['paars'],'paars','geel',strik_('limoen','oranje',-29)],
 ]);
 const flapjes=k=>({boven(g,S){flap(g,S,N_[k]);}}),spits_=k=>({achter(g,R,n,punt){punt(18,-22,23,-47,12);}}),metFlap=(k,f)=>(g,S)=>{flap(g,S,N_[k]);f(g,S);};
-zetFel('honden',hond,-30,[
-['Punkhond','effen',['zwart'],'oranje','cyaan',hanenkam('cyaan','cyaan',-31),{o:'hang',w:N_.oranje}],
+zetFel('honden',hond,[
+['Heldenhond','masker',['groen','roze'],'groen','geel',null,flapjes('groen')],
+['Blokkenhond','blokken',['wit','blauw'],'blauw','blauw',null,{o:'hang'}],
+['Spiraalhond','spiraal',['geel','blauw'],'geel','rood',null,{o:'lang'}],
+['Sporthond','effen',['roze'],'roze','blauw',zweetband('limoen','blauw',-30),{o:'hang'}],
+['Golfhond','golf',['cyaan','oranje'],'cyaan','paars',null,spits_()],
+['Punkhond','effen',['zwart'],'zwart','cyaan',hanenkam('cyaan','cyaan',-31),{o:'hang'}],
 ['Schietschijfhond','schijf',['rood','cyaan'],'rood','geel',null,{o:'hang'}],
-['Zigzaghond','zigzag',['roze','limoen'],'roze','blauw',null,spits_()],
-['Zonnehond','zon',['paars','geel'],'paars','groen',null,{o:'lang'}],
+['Zigzaghond','zigzag',['snoep','paars'],'snoep','blauw',null,spits_()],
+['Zonnehond','zon',['lila','geel'],'lila','groen',null,{o:'lang'}],
 ['Discohond','effen',['limoen'],'limoen','paars',metFlap('limoen',koptelefoon('paars','oranje',-31,27,1))],
-['Kruishond','kruis',['blauw','oranje'],'oranje','limoen',null,{o:'hang'}],
-['Sterhond','ster',['rood','geel'],'rood','blauw',null,flapjes('rood')],
-['Ruithond','ruit',['zwart','groen'],'groen','roze',null,{o:'lang'}],
-['Piratenhond','piraat',['cyaan','zwart'],'zwart','roze',null,{o:'hang'}],
-['Druiphond','druip',['roze','blauw'],'blauw','geel',null,flapjes('blauw')],
+['Kruishond','kruis',['hemel','oranje'],'hemel','limoen',null,{o:'hang'}],
+['Sterhond','ster',['mango','rood'],'mango','blauw',null,flapjes('mango')],
+['Ruithond','ruit',['zwart','groen'],'zwart','groen',null,{o:'lang'}],
+['Piratenhond','piraat',['mint','zwart'],'mint','roze',null,{o:'hang'}],
+['Druiphond','druip',['roze','geel'],'geel','geel',null,flapjes('geel')],
 ['Brillenhond','effen',['oranje'],'oranje','geel',montuur('blauw',11,-5,8.4),{o:'hang'}],
 ['Feesthond','effen',['blauw'],'blauw','geel',feesthoed('roze','geel',-29),{o:'lang'}],
-['Harthond','hart',['limoen','rood'],'limoen','geel',null,spits_()],
-['Neonhond','neon',['zwart','roze'],'roze','roze',null,spits_()],
+['Harthond','hart',['limoen','rood'],'limoen','rood',null,spits_()],
+['Neonhond','neon',['paars','limoen'],'paars','limoen',null,spits_()],
 ['Strikhond','effen',['paars'],'paars','limoen',strik_('geel','rood',-29),{o:'hang'}],
 ]);
-zetFel('konijnen',konijn,-19,[
-['Punkkonijn','effen',['zwart'],'limoen','limoen',hanenkam('oranje','oranje',-21),{achter:OREN.vlucht,w:N_.limoen}],
+zetFel('konijnen',konijn,[
+['Kruiskonijn','kruis',['snoep','blauw'],'snoep','blauw'],
+['Ballenkonijn','bollen',['limoen','roze'],'limoen','paars',null,{achter:OREN.reus}],
+['Halfkonijn','effen',['blauw'],'blauw','geel',null,{achter(g){const p='M4 -14C1 -34 4 -50 12 -50C21 -50 23 -34 19 -14Z';oorvorm(g,S_(g),p,N_.oranje,[3,-5,.68,N_.geel],[1]);oorvorm(g,S_(g),p,N_.blauw,[3,-5,.68,N_.hemel],[-1]);}}],
+['Neonkonijn','neon',['cyaan','zwart'],'cyaan','zwart',null,{achter:OREN.ei}],
+['Sportkonijn','effen',['paars'],'paars','geel',zweetband('geel','roze',-29,22),{hang:1}],
+['Punkkonijn','effen',['zwart'],'zwart','limoen',hanenkam('oranje','oranje',-21),{achter:OREN.vlucht}],
 ['Schietschijfkonijn','schijf',['groen','paars'],'groen','geel',null,{achter:OREN.kort}],
 ['Zigzagkonijn','zigzag',['roze','geel'],'roze','blauw',null,{achter:OREN.knik(N_.roze,N_.geel)}],
-['Zonnekonijn','zon',['cyaan','rood'],'rood','geel'],
+['Zonnekonijn','zon',['wit','rood'],'rood','rood'],
 ['Discokonijn','effen',['geel'],'geel','blauw',koptelefoon('blauw','rood',-20,26,6),{achter:OREN.reus}],
-['Spiraalkonijn','spiraal',['oranje','paars'],'paars','limoen',null,{hang:1}],
-['Golfkonijn','golf',['blauw','limoen'],'limoen','roze',null,{achter:OREN.ei}],
-['Sterkonijn','ster',['roze','cyaan'],'roze','paars',null,{achter:OREN.vlucht}],
+['Spiraalkonijn','spiraal',['lila','paars'],'lila','limoen',null,{hang:1}],
+['Golfkonijn','golf',['hemel','limoen'],'hemel','roze',null,{achter:OREN.ei}],
+['Sterkonijn','ster',['mango','blauw'],'mango','paars',null,{achter:OREN.vlucht}],
 ['Ruitkonijn','ruit',['geel','blauw'],'geel','oranje',null,{achter:OREN.blok(N_.geel,N_.blauw)}],
-['Piratenkonijn','piraat',['cyaan','oranje'],'oranje','zwart',null,{hang:1}],
-['Druipkonijn','druip',['blauw','roze'],'roze','geel',null,{achter:OREN.kort}],
+['Piratenkonijn','piraat',['mint','oranje'],'mint','zwart',null,{hang:1}],
+['Druipkonijn','druip',['paars','roze'],'roze','geel',null,{achter:OREN.kort}],
 ['Brillenkonijn','effen',['rood'],'rood','geel',montuur('limoen',14.5,1,8.6),{achter:OREN.reus}],
 ['Feestkonijn','effen',['oranje'],'oranje','cyaan',feesthoed('cyaan','paars',-20),{hang:1}],
-['Hartkonijn','hart',['paars','limoen'],'paars','rood',null,{achter:OREN.ei}],
+['Hartkonijn','hart',['rood','wit'],'rood','cyaan',null,{achter:OREN.ei}],
 ['Strikkonijn','effen',['groen'],'groen','roze',strik_('roze','geel',-19),{achter:OREN.vlucht}],
 ]);
-const grijp=(p,k,k2)=>g=>{pad(g,p,N_[k]);lijn(g,p,N_[k2||'zwart'],1.4);};
+/* vis: kleur k, accent a op de plekken f */
+const vis_=(k,a,f,o)=>vs(k,k,o.staart_||k,o.staart_||k,Object.assign({iris:N_[a],kl:(u,v,x,y)=>f&&f(u,v,x,y)?H_(a):H_(k)},o));
 Object.assign(EXTRA3.vissen,{
-Golvenvis:vs('rood','oranje','rood','oranje',{h:23,p:.72,b:.65,staart:15,rug:10,iris:N_.rood,kl:(u,v,x,y)=>Math.sin((y+Math.sin(x*.3)*4)*.62)>0?H_('blauw'):H_('limoen')}),
-Dambordvis:vs('roze','rood','roze','rood',{h:23,p:.76,b:.7,staart:14,rug:12,iris:N_.rood,kl:(u,v,x,y)=>u<.24?H_('geel'):(Math.floor((x+60)/8.5)+Math.floor((y+60.2)/8.5))&1?H_('zwart'):H_('geel')}),
-Supersterrenvis:vs('geel','oranje','geel','oranje',{h:24,p:.72,b:.62,staart:12,rug:7,iris:N_.geel,kl:(u,v,x,y)=>sterR(x+3,y,18)?H_('geel'):H_('roze')}),
-Superhartvis:vs('limoen','groen','limoen','groen',{h:22,p:.76,b:.72,sluier:1,rug:11,waaier:1.9,iris:N_.rood,kl:(u,v,x,y)=>hartR(x+4,y,12.5)?H_('rood'):H_('cyaan')}),
-Bandenvis:vs('paars','blauw','paars','blauw',{h:15,p:.68,staart:19,rug:9,iris:N_.paars,kl:u=>Math.floor(u*5.2)%2?H_('oranje'):H_('geel')}),
-Halfvis:vs('geel','geel','geel','geel',{h:20,p:.7,staart:14,rug:15,buik:6,iris:N_.geel,kl:(u,v)=>v<.02?H_('rood'):H_('cyaan')}),
-Spiraalvis:vs('oranje','rood','oranje','rood',{h:27,p:.8,b:.62,st:5,staart:11,rug:6,iris:N_.oranje,kl:(u,v,x,y)=>spir(x+4,y,.5)>0?H_('paars'):H_('limoen')}),
-Punkvis:Object.assign(vs('groen','groen','groen','groen',{h:19,p:.68,b:.65,staart:16,rug:4,iris:N_.groen,kl:u=>u<.27?H_('groen'):H_('zwart'),na(g,half){for(let i=0;i<8;i++){const u=.16+i*.085,x=40-67*u,y=-half(u)+2,l=13+Math.sin(i*.45)*6;pad(g,`M${x+4} ${y}L${x-5} ${y-l}L${x-4.5} ${y+1}Z`,i&1?N_.geel:N_.roze);lijn(g,`M${x+4} ${y}L${x-5} ${y-l}L${x-4.5} ${y+1}`,'rgba(30,0,40,.7)',.9);}}})),
-Kruisvis:vs('blauw','blauw','blauw','blauw',{h:24,p:.74,b:.66,staart:16,rug:8,iris:N_.blauw,kl:(u,v,x,y)=>Math.min(Math.abs(x+4-y),Math.abs(x+4+y))<4.6?H_('blauw'):H_('oranje')}),
-Oogvis:vs('rood','roze','rood','roze',{h:26,p:.76,b:.62,staart:10,rug:12,iris:N_.rood,kl:(u,v,x,y)=>{const d=Math.hypot(x+10,y);return d<4.5?H_('zwart'):d<9.5?H_('rood'):d<13.5?H_('wit'):H_('groen');}}),
-Druipvis:vs('roze','roze','roze','roze',{h:22,p:.7,staart:18,rug:11,iris:N_.blauw,kl:(u,v,x,y)=>y<-4+5.5*Math.sin(x*.55)?H_('roze'):H_('geel')}),
-Ruitvis:vs('limoen','geel','limoen','geel',{h:25,p:.78,b:.7,staart:15,rug:20,buik:18,punt:1,iris:N_.limoen,kl:(u,v,x,y)=>{const d=Math.abs(x+3)*.9+Math.abs(y);return d<7?H_('limoen'):d<15?H_('blauw'):H_('rood');}}),
-Netvis:vs('groen','limoen','groen','limoen',{h:21,p:.66,b:.62,staart:13,rug:9,iris:N_.limoen,kl:(u,v,x,y)=>{const a=((x+y)%12+12)%12,b=((x-y)%12+12)%12;return u>.22&&(a<3||b<3)?H_('groen'):H_('zwart');}}),
-Bollenvis:vs('oranje','geel','oranje','geel',{h:22,p:.72,b:.68,staart:17,rug:13,iris:N_.oranje,kl:(u,v,x,y)=>[[11,8,6],[4,-8,7],[-9,5,7.5],[-17,-7,5]].some(([a,b,r])=>Math.hypot(x-a,y-b)<r)?H_('wit'):H_('blauw')}),
-Brillenvis:vs('cyaan','blauw','cyaan','blauw',{h:18,p:.76,staart:15,rug:12,sluier:1,waaier:1.8,iris:N_.blauw,kl:(u,v)=>mix(H_('oranje'),H_('geel'),glad(.2,1,v)),bril:N_.roze}),
+Pijlenvis:vis_('zwart','limoen',(u,v)=>{const z=u+Math.abs(v)*.16;return z>.42&&z<.5||z>.6&&z<.68;},{h:21,p:.74,b:.7,staart:17,rug:13,staart_:'limoen'}),
+Schijfvis:vis_('mango','rood',(u,v,x,y)=>{const d=Math.hypot(x+3,y);return d<3.4||d>6.5&&d<10;},{h:28,p:.8,b:.62,st:5,staart:13,rug:9}),
+Bliksemvis:vis_('paars','geel',(u,v,x,y)=>Math.abs(x+3)<14&&Math.abs(y-(zig(x+3,14)*1.5-5))<2.6,{h:20,p:.72,b:.7,staart:18,rug:16,punt:1.1}),
+Blokkenvis:vis_('blauw','geel',(u,v,x,y)=>x>-10&&x<-2&&y>-8&&y<0||x>=-2&&x<6&&y>=0&&y<8,{h:22,p:.74,b:.68,staart:16,rug:10}),
+Stralenvis:vis_('oranje','cyaan',(u,v)=>u>.55&&Math.min(Math.abs(v),Math.abs(Math.abs(v)-.62))<.13,{h:17,p:.7,sluier:1,rug:24,buik:20,punt:1,waaier:2}),
+Golvenvis:vis_('limoen','blauw',(u,v,x,y)=>u>.25&&Math.abs(y+Math.sin(x*.34)*4)<2.4,{h:23,p:.72,b:.65,staart:15,rug:10}),
+Dambordvis:vis_('geel','zwart',(u,v,x,y)=>u>.6&&(Math.floor((x+60)/5.5)+Math.floor((y+60.5)/5.5))&1,{h:23,p:.76,b:.7,staart:14,rug:12}),
+Supersterrenvis:vis_('roze','geel',(u,v,x,y)=>sterR(x+3,y,12.5),{h:24,p:.72,b:.62,staart:12,rug:7}),
+Superhartvis:vis_('cyaan','rood',(u,v,x,y)=>hartR(x+4,y,9),{h:22,p:.76,b:.72,sluier:1,rug:11,waaier:1.9}),
+Bandenvis:vis_('wit','roze',u=>u>.46&&u<.58,{h:15,p:.68,staart:19,rug:9}),
+Halfvis:vis_('hemel','oranje',(u,v)=>v<-.5&&u>.2,{h:20,p:.7,staart:14,rug:15,buik:6}),
+Spiraalvis:vis_('mint','roze',(u,v,x,y)=>{const d=Math.hypot(x+4,y);return d<12&&Math.sin(Math.atan2(y,x+4)+d*.85)>.25;},{h:27,p:.8,b:.62,st:5,staart:11,rug:6}),
+Punkvis:vis_('groen','roze',null,{h:19,p:.68,b:.65,staart:16,rug:4,na(g,half){for(let i=0;i<8;i++){const u=.16+i*.085,x=40-67*u,y=-half(u)+2,l=13+Math.sin(i*.45)*6;pad(g,`M${x+4} ${y}L${x-5} ${y-l}L${x-4.5} ${y+1}Z`,N_.roze);lijn(g,`M${x+4} ${y}L${x-5} ${y-l}L${x-4.5} ${y+1}`,'rgba(30,0,40,.7)',.9);}}}),
+Kruisvis:vis_('snoep','paars',(u,v,x,y)=>Math.abs(y)<9&&Math.min(Math.abs(x+4-y),Math.abs(x+4+y))<3.2,{h:24,p:.74,b:.66,staart:16,rug:8}),
+Oogvis:vs('groen','groen','groen','groen',{h:26,p:.76,b:.62,staart:10,rug:12,iris:N_.oranje,kl:(u,v,x,y)=>{const d=Math.hypot(x+11,y);return H_(d<3?'zwart':d<6.4?'oranje':d<9?'wit':'groen');}}),
+Druipvis:vis_('lila','limoen',(u,v,x,y)=>u>.2&&v<-.42+.24*Math.sin(x*.7),{h:22,p:.7,staart:18,rug:11}),
+Ruitvis:vis_('rood','cyaan',(u,v,x,y)=>Math.abs(x+3)*.9+Math.abs(y)<9,{h:25,p:.78,b:.7,staart:15,rug:20,buik:18,punt:1}),
+Netvis:vis_('zwart','roze',(u,v,x,y)=>{const a=((x+y)%9+9)%9,b=((x-y)%9+9)%9;return u>.6&&(a<2.6||b<2.6);},{h:21,p:.66,b:.62,staart:13,rug:9}),
+Bollenvis:vis_('blauw','wit',(u,v,x,y)=>[[4,-6,4.4],[-7,4,5],[-17,-3,3.6]].some(([a,b,r])=>Math.hypot(x-a,y-b)<r),{h:22,p:.72,b:.68,staart:17,rug:13}),
+Brillenvis:vis_('oranje','blauw',null,{h:18,p:.76,staart:15,rug:12,sluier:1,waaier:1.8,bril:N_.blauw}),
 });
 const spullenV={
   bollen:(k,p)=>(g,S)=>{for(const a of[-.7,0,.7]){const X=6+Math.sin(a)*15,Y=-32-Math.cos(a)*13;lijn(g,`M6 -33L${X} ${Y}`,N_[p||'zwart'],1.6);deel(g,S,d=>{d.fillStyle=N_[k];ei(d,X,Y,4.4);d.fill();},{r:4});}},
@@ -1664,22 +1650,30 @@ const fv=(k,kk,vl,st,bek,pk,na,o)=>lijfV(typeof k==='string'?N_[k]:k,typeof kk==
 /* met een lange nek en lange poten */
 const lv=(k,nk,kk,vl,st,bek,pk,na)=>pl({poot:[N_[pk],26,47,[-6,4]],st:[[-22,13,-41,19,5.5,N_[st[0]]],[-22,17,-38,29,5.5,N_[st[1]]]],nek:[[3,12,10],[12,0,7],[9,-12,6.5],[12,-24,7]],nk:typeof nk==='string'?N_[nk]:nk,lijf:[-6,13,23,17,-.1],k:N_[k],vl:[-7,12,1.1,.12,[vl[0],vl[1],vl[0]].map(q=>N_[q])],kop:[14,-29,13,12],kk:N_[kk],bek:[['M22 -35Q38 -34 47 -25Q34 -21 21 -23Z',N_[bek],4]],oog:[17,-31,4.2,'#1a1010','#ffffff'],na});
 const uiltje=(rug,v,kop,borst,buik,bk,oog_)=>({vogel:{n:'Uil',rug:N_[rug],v:N_[v],kop:N_[kop],borst:N_[borst],buik:N_[buik],bk:N_[bk],uil:1,oog:N_[oog_]}});
+/* een kleur voor het hele dier, het accent in een veer van de vleugel en staart, de snavel en de poten */
+const fvogel=(k,a,na,o)=>fv(k,o&&o.kk||k,[k,a],[k,a],a,a,na,o),freiger=(k,a,ring,na)=>lv(k,t=>ring(t)?N_[a]:N_[k],k,[k,a],[k,a],a,a,na);
+const bij=(k,a,f)=>twee(k,a,f);
 Object.assign(EXTRA3.vogels,{
-Feestvogel:fv('blauw','geel',['roze','geel'],['roze','geel'],'roze','roze',spullenV.hoed('roze','cyaan')),
-Strikvogel:fv('cyaan','cyaan',['rood','geel'],['rood','geel'],'geel','geel',spullenV.strik('rood','geel')),
-Brillenvogel:fv('geel','geel',['oranje','rood'],['oranje','rood'],'oranje','rood',spullenV.bril('blauw')),
-Discovogel:fv('roze','roze',['cyaan','blauw'],['cyaan','blauw'],'geel','geel',spullenV.oor('blauw','limoen')),
-Sportvogel:fv('limoen','limoen',['paars','roze'],['paars','roze'],'rood','paars',spullenV.band('paars','wit')),
-Koningsvogel:fv('paars','rood',['geel','rood'],['geel','paars'],'geel','geel',spullenV.kroon('geel')),
-Halfvogel:fv((x,y)=>x*.9+y*.45>2?H_('oranje'):H_('blauw'),(x,y)=>x>9?H_('oranje'):H_('blauw'),['blauw','cyaan'],['oranje','blauw'],'limoen','limoen'),
-Bandenvogel:fv((x,y)=>Math.sin(y*.45)>0?H_('zwart'):H_('oranje'),(x,y)=>Math.sin(y*.45)>0?H_('zwart'):H_('oranje'),['oranje','oranje'],['zwart','oranje'],'cyaan','cyaan'),
-Piratenvogel:fv('rood',(x,y)=>Math.hypot(x-14,y+21)<11?H_('zwart'):H_('rood'),['zwart','wit'],['zwart','wit'],'wit','wit',spullenV.kam('wit')),
-Neonflamingo:lv('limoen','limoen','roze',['roze','limoen'],['roze','roze'],'paars','roze'),
-Blokkenreiger:lv('rood',t=>t<.3?N_.rood:t<.55?N_.geel:t<.8?N_.cyaan:N_.paars,'paars',['geel','cyaan'],['cyaan','geel'],'geel','blauw'),
-Ringenreiger:lv('zwart',t=>Math.sin(t*26)>0?N_.geel:N_.zwart,'geel',['geel','zwart'],['geel','zwart'],'rood','rood',(g,S)=>{for(let j=0;j<4;j++)veer(g,12-j*2,-39+j,12-j*7,-49+j*2,3,N_.rood);}),
-Neonuil:uiltje('paars','oranje','paars','limoen','limoen','roze','rood'),
-Superuil:uiltje('rood','blauw','cyaan','geel','geel','rood','roze'),
-Neontoekan:{vogel:{n:'Toekan',rug:N_.groen,v:N_.blauw,kop:N_.groen,borst:N_.geel,buik:N_.groen,bk:N_.roze,toekan:1}},
+Punkvogel:fvogel('zwart','limoen',spullenV.kam('roze')),
+Zebravogel:fvogel('mango','blauw',null,{k:bij('mango','blauw',(x,y)=>y>8&&Math.sin(y*.75)>.45)}),
+Helmvogel:fvogel('oranje','cyaan',(g,S)=>{deel(g,S,d=>pad(d,'M-6 -28C-2 -50 22 -52 25 -30C16 -36 4 -35 -6 -28Z',N_.cyaan),{r:7});lijn(g,'M-4 -28Q9 -37 24 -30',N_.wit,2.6);}),
+Bolletjesvogel:fvogel('roze','limoen',spullenV.bollen('limoen')),
+Waaiervogel:fvogel('groen','paars',null,{voor(g){waaier(g,9,40,-8,16,-3.5,-1.7,6.5,j=>N_[j%3===1?'paars':'groen']);}}),
+Feestvogel:fvogel('blauw','roze',spullenV.hoed('roze','geel')),
+Strikvogel:fvogel('cyaan','rood',spullenV.strik('rood','geel')),
+Brillenvogel:fvogel('geel','blauw',spullenV.bril('blauw')),
+Discovogel:fvogel('snoep','paars',spullenV.oor('paars','limoen')),
+Sportvogel:fvogel('limoen','rood',spullenV.band('rood','wit')),
+Koningsvogel:fvogel('paars','geel',spullenV.kroon('geel')),
+Halfvogel:fvogel('hemel','oranje',null,{kk:bij('hemel','oranje',(x,y)=>y<-28)}),
+Bandenvogel:fvogel('wit','oranje',null,{k:bij('wit','oranje',(x,y)=>y>-4&&y<5)}),
+Piratenvogel:fvogel('rood','zwart',spullenV.kam('zwart'),{kk:bij('rood','zwart',(x,y)=>Math.hypot(x-14,y+21)<10)}),
+Neonflamingo:freiger('roze','limoen',t=>t>.42&&t<.58),
+Blokkenreiger:freiger('oranje','blauw',t=>t>.25&&t<.4||t>.55&&t<.7),
+Ringenreiger:freiger('zwart','geel',t=>Math.sin(t*26)>.4,(g,S)=>{for(let j=0;j<4;j++)veer(g,12-j*2,-39+j,12-j*7,-49+j*2,3,N_.geel);}),
+Neonuil:uiltje('lila','lila','lila','limoen','limoen','limoen','limoen'),
+Superuil:uiltje('blauw','geel','blauw','blauw','blauw','geel','geel'),
+Neontoekan:{vogel:{n:'Toekan',rug:N_.mint,v:N_.mint,kop:N_.mint,borst:N_.roze,buik:N_.mint,bk:N_.roze,toekan:1}},
 });
 /* fluovlinders: een volle fluokleur met een klein accent (keuze van de eigenaar, 29-12-2026: grote patronen in fluo waren te overheersend) */
 Object.assign(TEKEN,{
@@ -2331,7 +2325,7 @@ for(const[k,naam,tekst,naam2,tekst2]of[['vissen','Zeedieren','Dolfijn, octopus, 
   zet('extra',{naam,prijs:af?1000:900,tekst,toon:kies(A,'x'),wie:A.map(n=>'x'+n)});
   const A3=EXTRA.namen3[k];
   if(A2.length)zet('extra2',{naam:naam2,prijs:1000,tekst:tekst2,toon:kies(A2,'x'),wie:A2.map(n=>'x'+n)});
-  zet('fel',{naam:'Fluo'+w,prijs:1000,tekst:k==='vlinders'?'Elke vlinder in één fluokleur, met een klein accent.':'Fluokleuren en grote patronen, die vallen meteen op.',toon:TOONFEL[k].map(n=>'x'+n),wie:A3.map(n=>'x'+n)});
+  zet('fel',{naam:'Fluo'+w,prijs:1000,tekst:'Elk dier in één fluokleur, met een klein accent.',toon:TOONFEL[k].map(n=>'x'+n),wie:A3.map(n=>'x'+n)});
   zet('shiny',{naam:'Glitter: extra kleuren',prijs:af?1600:1500,tekst:'Glitterende '+w+', en de '+naam.toLowerCase()+' in glitter.',toon:[G[0],G[1],G[2]].map(i=>'g'+i).concat(kies(A,'y').slice(1,3)),wie:twaalf('g').concat(A.map(n=>'y'+n))});
   if(A2.length)zet('shiny2',{naam:'Glitter: dubbel extra kleuren',prijs:1000,tekst:'De '+naam2.toLowerCase()+' in glitter.',toon:kies(A2,'y'),wie:A2.map(n=>'y'+n)});
 }
@@ -2341,12 +2335,12 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v1w310r330s3402352w372y3829391n3a043c1d3c1w3e313e0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g091h181h001i021i031i1g1i081j1f1j061m121m021o0a1o1d1o181p1n1q021r191r1g1r1m1r1o1r1r1s19282728272b0d2l0103020600090j0r0y11',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0v2i0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vissen:'1d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
+const LIJKT={konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g091h181h001i021i031i1g1i081j1f1j061m121m021o0a1o1d1o181p1n1q021r191r1g1r1m1r1o1r1r1s19282728272b0d2l0r2w2f2z02341r342834303b3c3e0103020600090j0r0y11',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0v2i0x2l212l0q2r0f2t0y322s362x3a343b023c1g3c1w3c013e020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270a380g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v04310w371u372b37043831380h39010704090j0v0c0w0m2f0x2k2c2m0i2p',vissen:'1d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t2n2x02320b350n350739083d2z3e0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v1w310r330s3402352w372y3829391n3a043c1d3c1w3e313e0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0o2t0t2u2l2u',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2','fel'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
-/* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
-const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder,xFlitsvlinder~xGolfvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis,xZeepaardje~yZeepaardje',
-  katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
-  konijnen:'b4~g1,b4~xWortelkonijn,g10~yTankonijn,yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
+/* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen), en fluodieren met dezelfde kleur */
+const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder,xFlitsvlinder~xGolfvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis,xZeepaardje~yZeepaardje,xPijlenvis~xNetvis,xBlokkenvis~xBollenvis,xStralenvis~xBrillenvis,xPunkvis~xOogvis',
+  katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat,xPunkkat~xNeonkat,xSchietschijfkat~xSportkat,xDiscokat~xSpiraalkat,xKruiskat~xFeestkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail,xSporthond~xDruiphond,xPunkhond~xRuithond,xDiscohond~xHarthond,xNeonhond~xStrikhond',
+  konijnen:'b4~g1,b4~xWortelkonijn,g10~yTankonijn,yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus,xSchietschijfkonijn~xStrikkonijn,xDiscokonijn~xRuitkonijn,xSportkonijn~xDruipkonijn,xBrillenkonijn~xHartkonijn',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans,xPunkvogel~xRingenreiger,xHelmvogel~xBlokkenreiger,xFeestvogel~xSuperuil,xBolletjesvogel~xNeonflamingo'};
 const lijktOp={};
 function lijken(d,a,b){
   let L=lijktOp[d];if(!L){const ids=idLijst(d),t=LIJKT[d]||'';L=lijktOp[d]=new Set();for(let i=0;i<t.length;i+=4){const x=ids[parseInt(t.slice(i,i+2),36)],y=ids[parseInt(t.slice(i+2,i+4),36)];L.add(x+'|'+y).add(y+'|'+x);}
