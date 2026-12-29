@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.44"></script>
+<script src="../../version.js?v=17.45"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -1505,7 +1505,7 @@ EXTRA2.konijnen={};
   EXTRA2.konijnen[k+'konijn']=konijn(o);});
 /* ----- felle dieren: het derde extra pakket (wens van Jedi). Elk dier heeft twee of drie fluokleuren die sterk verschillen en een eigen, groot patroon ----- */
 const EXTRA3={katten:{},honden:{},konijnen:{},vissen:{},vogels:{},vlinders:{}};
-const N_={roze:'#ff1e96',geel:'#fff000',limoen:'#a8ff00',groen:'#00e650',cyaan:'#00e8ff',blauw:'#1440ff',paars:'#8a14ff',oranje:'#ff6a00',rood:'#ff0a28',zwart:'#16121e',wit:'#ffffff'},H_=k=>hx(N_[k]);
+const N_={roze:'#ff1e96',geel:'#fff000',limoen:'#a8ff00',groen:'#00e650',cyaan:'#00e8ff',blauw:'#1440ff',paars:'#8a14ff',oranje:'#ff6a00',rood:'#ff0a28',zwart:'#16121e',wit:'#ffffff',mint:'#35ffbe',lila:'#d583ff',hemel:'#3fa2ff',snoep:'#ff8fd6',mango:'#ffb21a'},H_=k=>hx(N_[k]);
 const twee=(a,b,f)=>{a=H_(a);b=H_(b);return(x,y)=>f(x,y)?b:a;};
 const zig=(v,p)=>Math.abs((((v%p)+p)%p)-p/2);          // driehoeksgolf
 const spir=(x,y,s,n=1)=>Math.sin(Math.atan2(y,x)*n+Math.hypot(x,y)*s);
@@ -1552,21 +1552,6 @@ Zebravogel:lijfV((x,y)=>Math.sin((x*.9+y*.45)*.62)>0?H_('geel'):H_('blauw'),(x,y
 Helmvogel:lijfV(N_.oranje,(x,y)=>y>-15?H_('oranje'):H_('cyaan'),[Z_.cyaan,Z_.wit,Z_.cyaan],[Z_.cyaan,Z_.wit],Z_.rood,{pk:Z_.rood,na(g,S){deel(g,S,d=>pad(d,'M-6 -28C-2 -50 22 -52 25 -30C16 -36 4 -35 -6 -28Z',N_.cyaan),{r:7});lijn(g,'M-4 -28Q9 -37 24 -30',N_.wit,2.6);}}),
 Bolletjesvogel:lijfV(N_.roze,N_.limoen,[Z_.limoen,Z_.blauw,Z_.limoen],[Z_.blauw,Z_.limoen],Z_.oranje,{pk:Z_.blauw,na(g,S){for(const a of[-.7,0,.7]){const X=6+Math.sin(a)*15,Y=-32-Math.cos(a)*13;lijn(g,`M6 -33L${X} ${Y}`,N_.zwart,1.6);deel(g,S,d=>{d.fillStyle=N_.roze;ei(d,X,Y,4.4);d.fill();},{r:4});}}}),
 Waaiervogel:lijfV(N_.groen,(x,y)=>Math.hypot(x-15,y+22)<10?H_('geel'):H_('paars'),[Z_.paars,Z_.geel,Z_.paars],[Z_.paars,Z_.geel],Z_.oranje,{voor(g){waaier(g,9,40,-8,16,-3.5,-1.7,6.5,j=>[Z_.paars,Z_.geel,Z_.oranje][j%3]);}}),
-});
-Object.assign(TEKEN,{
-bigzig(d,b,c){for(const q of b?[-3,-19,-35]:[9,25])lijn(d,b?`M-2 ${q+6}L10 ${q-6}L20 ${q+6}L30 ${q-6}L40 ${q+6}L52 ${q-6}`:`M-2 ${q-5}L9 ${q+6}L19 ${q-5}L29 ${q+6}L39 ${q-5}`,c,6.5);},
-schijf(d,b,c){const[x,y]=b?[27,-22]:[20,16];for(let i=3;i>=0;i--){d.fillStyle=[c,N_.zwart,N_.zwart,c][i];ei(d,x,y,(b?4.2:3.3)*(i+1));d.fill();}},
-blokken(d,b){const K=b?['cyaan','geel','rood']:['paars','limoen'];d.fillStyle=N_[K[0]];d.fillRect(-2,-50,60,100);d.fillStyle=N_[K[1]];d.save();d.rotate(b?-.75:.72);d.fillRect(0,0,60,50);if(b){d.fillStyle=N_.rood;d.fillRect(26,-50,40,100);}d.restore();lijn(d,b?'M0 0L46 -43':'M0 0L36 32',N_.zwart,3);if(b)lijn(d,'M6 -36L36 -4',N_.zwart,3);},
-bolt(d,b,c){pad(d,b?'M46 -46L16 -24L27 -21L4 0L42 -15L31 -19Z':'M4 2L22 10L15 15L36 32L27 13L34 8Z',c);},
-kring(d,b,c){for(const r of[15,31,47])lijn(d,`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}`,c,8);},
-});
-const vb=o=>({bont:Object.assign({rand:N_.zwart,dik:5,lijf:N_.zwart,ader:'rgba(0,0,0,0)'},o)});
-Object.assign(EXTRA3.vlinders,{
-Zigzagvlinder:vb({vorm:'spits',boven:[N_.limoen],onder:[N_.limoen],t:[['bigzig',N_.blauw]]}),
-Schijfvlinder:vb({vorm:'rond',boven:[N_.oranje],onder:[N_.oranje],t:[['schijf',N_.cyaan]]}),
-Blokkenvlinder:vb({vorm:'waaier',boven:[N_.cyaan],t:[['blokken']]}),
-Flitsvlinder:vb({vorm:'vleermuis',boven:[N_.rood],t:[['bolt',N_.geel]],rand:N_.zwart}),
-Kringvlinder:vb({vorm:'hart',boven:[N_.geel],t:[['kring',N_.groen]],rand:N_.groen}),
 });
 
 /* ----- de andere vijftien per soort ----- */
@@ -1696,39 +1681,44 @@ Neonuil:uiltje('paars','oranje','paars','limoen','limoen','roze','rood'),
 Superuil:uiltje('rood','blauw','cyaan','geel','geel','rood','roze'),
 Neontoekan:{vogel:{n:'Toekan',rug:N_.groen,v:N_.blauw,kop:N_.groen,borst:N_.geel,buik:N_.groen,bk:N_.roze,toekan:1}},
 });
+/* fluovlinders: een volle fluokleur met een klein accent (keuze van de eigenaar, 29-12-2026: grote patronen in fluo waren te overheersend) */
 Object.assign(TEKEN,{
-fspiraal(d,b,c){const[x,y]=b?[25,-21]:[19,16],m=b?6:4.4;let q=`M${x} ${y}`;for(let i=1;i<64;i++){const a=i*.25,r=a*m/3.1;q+=`L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}`;}lijn(d,q,c,b?4.4:3.4);},
-fster(d,b,c){d.fillStyle=c;d.beginPath();const[x,y,r]=b?[27,-23,17]:[20,16,13];for(let i=0;i<10;i++){const a=i*TAU/10-1.57,q=i&1?r*.45:r;d.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}d.closePath();d.fill();},
-fhart(d,b,c){d.save();d.translate(...(b?[27,-22]:[19,15]));d.scale(b?1.75:1.3,b?1.75:1.3);pad(d,HART,c);d.restore();},
-fruit(d,b,c){const[x,y,r]=b?[26,-22,18]:[19,16,14];for(const[k,q]of[[c,1],[N_.zwart,.62],[c,.3]])pad(d,`M${x} ${y-r*q}L${x+r*q} ${y}L${x} ${y+r*q}L${x-r*q} ${y}Z`,k);},
-fdam(d,b,c){d.fillStyle=c;for(let i=0;i<6;i++)for(let j=0;j<8;j++)if((i+j)&1)d.fillRect(i*11,(b?-55:-11)+j*11,11,11);},
-fkruis(d,b,c){lijn(d,b?'M0 -48L50 4M4 2L48 -46':'M4 -2L40 34M4 34L38 0',c,8);},
-fdruip(d,b,c){pad(d,b?'M-2 -60L60 -60L60 -20Q50 -8 45 -22Q40 -34 34 -18Q28 -2 23 -20Q18 -32 13 -16Q8 -4 4 -20L-2 -24Z':'M-2 50L50 50L50 14Q42 6 37 16Q32 26 27 14Q22 4 17 16Q12 26 7 16L-2 18Z',c);},
-fstralen(d,b,c){for(let i=0;i<5;i++){const a=(b?-1.62:-.25)+i*(b?.38:.42),w=b?.11:.13;pad(d,`M0 0L${Math.cos(a-w)*70} ${Math.sin(a-w)*70}L${Math.cos(a+w)*70} ${Math.sin(a+w)*70}Z`,c);}},
-fbollen(d,b,c){d.fillStyle=c;for(const[x,y,r]of b?[[34,-31,8.5],[16,-15,7],[36,-10,6]]:[[14,10,6],[28,14,6.5],[17,27,5.5]]){ei(d,x,y,r);d.fill();}},
-fhalf(d,b,c){d.fillStyle=c;if(b)d.fillRect(24,-60,40,80);else d.fillRect(-2,-10,20,70);},
-ftop(d,b,c){d.fillStyle=c;if(!b)d.fillRect(-2,17,60,40);else{d.save();d.rotate(-.75);d.fillRect(34,-50,50,100);d.restore();}},
-fdik(d,b,c){for(let i=0;i<4;i++)lijn(d,b?`M${8+i*13} 6L${8+i*13} -52`:`M${8+i*13} -6L${8+i*13} 50`,c,6.5);},
-fpijl(d,b,c){for(let i=0;i<4;i++){const r=9+i*13;lijn(d,b?`M${r*.1} ${-r}L${r*.92} ${-r*.8}L${r} ${r*.05}`:`M${r*.95} ${-r*.1}L${r*.8} ${r*.72}L${r*.05} ${r*.95}`,c,6);}},
-foog(d,b,c){const[x,y,r]=b?[27,-22,15]:[20,16,11];for(const[k,q]of[[N_.wit,1],[c,.7],[N_.zwart,.36]]){d.fillStyle=k;ei(d,x,y,r*q*1.15,r*q);d.fill();}},
-fgolf(d,b,c){for(let i=0;i<4;i++){const y=b?-46+i*14:-1+i*13;lijn(d,`M-2 ${y}Q6 ${y-9} 14 ${y}T30 ${y}T46 ${y}T62 ${y}`,c,6);}},
+azigzag(d,b,c){if(b)lijn(d,'M17 -9L22 -20L28 -14L32 -27L39 -22',c,3.4);},
+aschijf(d,b,c){const[x,y,r]=b?[31,-26,6]:[22,16,4.6];d.fillStyle=c;ei(d,x,y,r);d.fill();},
+ablokken(d,b,c){if(!b)return;d.save();d.translate(30,-24);d.rotate(-.7);d.fillStyle=c;d.fillRect(-7,-7,6.6,6.6);d.fillRect(.4,.4,6.6,6.6);d.restore();},
+aflits(d,b,c){if(b)pad(d,'M39 -37L22 -21L29 -20L19 -6L37 -21L30 -23Z',c);},
+akring(d,b,c){if(!b)return;d.strokeStyle=c;d.lineWidth=3;ei(d,31,-25,7);d.stroke();},
+aspiraal(d,b,c){if(!b)return;let q='M29 -24';for(let i=1;i<44;i++){const a=i*.25,r=a*.95;q+=`L${29+Math.cos(a)*r} ${-24+Math.sin(a)*r}`;}lijn(d,q,c,2.6);},
+aster(d,b,c){d.fillStyle=c;const[x,y,r]=b?[31,-27,9]:[0,0,0];if(!b)return;d.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-1.57,q=i&1?r*.45:r;d.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}d.closePath();d.fill();},
+ahart(d,b,c){if(!b)return;d.save();d.translate(31,-25);d.scale(.95,.95);pad(d,HART,c);d.restore();},
+aruit(d,b,c){const[x,y,r]=b?[30,-24,9]:[22,15,6.5];pad(d,`M${x} ${y-r}L${x+r*.75} ${y}L${x} ${y+r}L${x-r*.75} ${y}Z`,c);},
+adam(d,b,c){if(!b)return;d.save();d.rotate(-.75);d.fillStyle=c;for(let i=0;i<2;i++)for(let j=0;j<10;j++)if((i+j)&1)d.fillRect(37+i*5.5,-28+j*5.5,5.5,5.5);d.restore();},
+akruis(d,b,c){if(!b)return;lijn(d,'M23 -30L35 -18M35 -30L23 -18',c,4);},
+adruip(d,b,c){if(b)pad(d,'M10 -60L60 -60L60 -18Q47 -10 43 -26Q40 -34 36 -26Q32 -18 28 -32Q22 -40 10 -44Z',c);},
+azon(d,b,c){if(!b)return;for(const a of[-.98,-.72,-.46]){lijn(d,`M${Math.cos(a)*26} ${Math.sin(a)*26}L${Math.cos(a)*42} ${Math.sin(a)*42}`,c,3.4);}},
+abollen(d,b,c){d.fillStyle=c;for(const[x,y,r]of b?[[36,-32,4.6],[27,-22,3.6],[19,-13,2.6]]:[]){ei(d,x,y,r);d.fill();}},
+ahalf(d,b,c){d.fillStyle=c;if(!b)d.fillRect(-2,20,60,40);},
+atoppen(d,b,c){if(b){d.save();d.rotate(-.75);d.fillStyle=c;d.fillRect(43,-50,50,100);d.restore();}else{d.fillStyle=c;d.fillRect(-2,31,60,40);}},
+abalken(d,b,c){if(b)lijn(d,'M25 -38L33 -10M33 -42L41 -14',c,3.6);},
+apijl(d,b,c){if(b)lijn(d,'M24 -31L35 -25L29 -14M32 -36L43 -29L38 -17',c,3.2);},
+aoog(d,b,c){if(b)return;for(const[k,r]of[[N_.wit,8],[c,5.8],[N_.zwart,2.8]]){d.fillStyle=k;ei(d,22,16,r);d.fill();}},
+agolf(d,b,c){lijn(d,b?'M14 -2Q21 -13 29 -9T43 -21':'M8 20Q14 13 21 17T34 10',c,3.4);}
 });
-const vf=(n,vorm,a,o2,t,c,rand,lijf)=>{EXTRA3.vlinders[n]=vb(Object.assign({vorm,boven:[N_[a]],onder:[N_[o2]],t:[[t,N_[c]]]},{rand:N_[rand||'zwart'],lijf:N_[lijf||'zwart']}));};
-vf('Spiraalvlinder','rond','cyaan','cyaan','fspiraal','rood');
-vf('Supersterrenvlinder','lang','paars','paars','fster','geel');
-vf('Superhartvlinder','hart','cyaan','roze','fhart','rood','wit');
-vf('Ruitvlinder','kartel','groen','groen','fruit','roze');
-vf('Dambordvlinder','rond','geel','geel','fdam','zwart','roze','roze');
-vf('Kruisvlinder','waaier','oranje','oranje','fkruis','paars','paars','paars');
-vf('Druipvlinder','blad','limoen','roze','fdruip','blauw');
-vf('Zonnevlinder','spits','rood','rood','fstralen','cyaan','rood','rood');
-vf('Bollenvlinder','maan','blauw','blauw','fbollen','oranje','oranje','oranje');
-vf('Halfvlinder','kartel','geel','blauw','fhalf','rood');
-vf('Toppenvlinder','maan','zwart','zwart','ftop','limoen','limoen','limoen');
-vf('Balkenvlinder','vleermuis','wit','wit','fdik','paars','paars','paars');
-vf('Pijlenvlinder','rond','roze','roze','fpijl','limoen','limoen','limoen');
-vf('Oogvlinder','blad','oranje','geel','foog','groen','groen','groen');
-vf('Golfvlinder','lang','roze','roze','fgolf','blauw','blauw','blauw');
+for(const[n,vorm,a,c,t]of[
+['Zigzagvlinder','spits','limoen','blauw','azigzag'],['Schijfvlinder','rond','oranje','cyaan','aschijf'],
+['Blokkenvlinder','waaier','rood','geel','ablokken'],['Flitsvlinder','vleermuis','paars','geel','aflits'],
+['Kringvlinder','hart','groen','wit','akring'],['Spiraalvlinder','rond','cyaan','roze','aspiraal'],
+['Supersterrenvlinder','lang','blauw','geel','aster'],['Superhartvlinder','hart','snoep','rood','ahart'],
+['Ruitvlinder','kartel','mint','roze','aruit'],['Dambordvlinder','rond','geel','zwart','adam'],
+['Kruisvlinder','waaier','lila','blauw','akruis'],['Druipvlinder','blad','limoen','roze','adruip'],
+['Zonnevlinder','spits','rood','cyaan','azon'],['Bollenvlinder','maan','hemel','oranje','abollen'],
+['Halfvlinder','kartel','mango','blauw','ahalf'],['Toppenvlinder','maan','zwart','limoen','atoppen'],
+['Balkenvlinder','vleermuis','wit','roze','abalken'],['Pijlenvlinder','lang','roze','limoen','apijl'],
+['Oogvlinder','blad','cyaan','oranje','aoog'],['Golfvlinder','lang','paars','limoen','agolf']
+]){
+  const K=N_[a],hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),licht=css(mix(hx(K),WIT,a==='zwart'?.12:.16)),grijs=a==='zwart'||a==='wit';
+  EXTRA3.vlinders[n]={bont:{vorm,boven:[licht,K],onder:[licht,K],t:[[t,N_[c]]],rand:a==='zwart'?'#3a3448':a==='wit'?'#b8b4cc':css(keer(hx(K),.62)),dik:4.5,lijf:grijs?'#3a3448':hex(keer(hx(K),.36)),ader:css(keer(hx(K),.72))}};
+}
 /* [einde pakketdieren] */
 /* zwemmen: het lijf golft zacht (octopus, kwal, zeepaardje), de rest wiegt */
 const golf=(b,f,naam)=>{
@@ -2341,7 +2331,7 @@ for(const[k,naam,tekst,naam2,tekst2]of[['vissen','Zeedieren','Dolfijn, octopus, 
   zet('extra',{naam,prijs:af?1000:900,tekst,toon:kies(A,'x'),wie:A.map(n=>'x'+n)});
   const A3=EXTRA.namen3[k];
   if(A2.length)zet('extra2',{naam:naam2,prijs:1000,tekst:tekst2,toon:kies(A2,'x'),wie:A2.map(n=>'x'+n)});
-  zet('fel',{naam:'Fluo'+w,prijs:1000,tekst:'Fluokleuren en grote patronen, die vallen meteen op.',toon:TOONFEL[k].map(n=>'x'+n),wie:A3.map(n=>'x'+n)});
+  zet('fel',{naam:'Fluo'+w,prijs:1000,tekst:k==='vlinders'?'Elke vlinder in één fluokleur, met een klein accent.':'Fluokleuren en grote patronen, die vallen meteen op.',toon:TOONFEL[k].map(n=>'x'+n),wie:A3.map(n=>'x'+n)});
   zet('shiny',{naam:'Glitter: extra kleuren',prijs:af?1600:1500,tekst:'Glitterende '+w+', en de '+naam.toLowerCase()+' in glitter.',toon:[G[0],G[1],G[2]].map(i=>'g'+i).concat(kies(A,'y').slice(1,3)),wie:twaalf('g').concat(A.map(n=>'y'+n))});
   if(A2.length)zet('shiny2',{naam:'Glitter: dubbel extra kleuren',prijs:1000,tekst:'De '+naam2.toLowerCase()+' in glitter.',toon:kies(A2,'y'),wie:A2.map(n=>'y'+n)});
 }
@@ -2351,10 +2341,10 @@ const pakkettenAan=d=>{const u=Object.keys(PAKKET).filter(k=>PAKKET[k].dier===d&
 const pakketAan=k=>pakkettenAan(PAKKET[k].dier).includes(k);
 const pakDier=(d,S,id)=>{const D=DIEREN[d],w=id.slice(1);return id[0]==='g'?D.shiny(S,+w):id[0]==='x'?D.extra(S,w):id[0]==='y'?D.extraShiny(S,w):D.teken(S,+w,null);};
 /* dieren die te veel op elkaar lijken om samen in een level te zitten: gemeten met tools/beestenboel-lijkt.js, per paar twee tekens van twee cijfers in basis 36 */
-const LIJKT={vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g091h181h001i021i031i1g1i081j1f1j061m121m021o0a1o1d1o181p1n1q021r191r1g1r1m1r1o1r1r1s19282728272b0d2l0103020600090j0r0y11',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0v2i0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vissen:'1d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
+const LIJKT={vlinders:'0003030a050k0k0s0b1b1c1n041o0k1t0s1t1g1u091v191v0b1w1n1x1h1y1c201c211n212021192322241p2924291c2b1n2b1x2b212b222d102h112i242j0c2l142l152l212l162n1n2q212q132t2g2t0c2u0i2v122v1w310r330s3402352w372y3829391n3a043c1d3c1w3e313e0k0l0m0p0f0u0q0x0n0y0l110o130c140e150e171517191a1m1w1p1w1r290v2c0h2d0l2i0s2i0h2j0t2l0h2m132m0q2n0n2o0y2o122o0e2q2l2q0m2r0o2t0t2u2l2u',vogels:'07080a1n0a1r20210a220723062407270g0j0c0k0h2d0f2e112i0m2m152m0o2p0q2r0r2s0g2t0t2u0n2v0u2v',konijnen:'0207020a0y1700180219001b021b071b021d011e021g031g051g091h181h001i021i031i1g1i081j1f1j061m121m021o0a1o1d1o181p1n1q021r191r1g1r1m1r1o1r1r1s19282728272b0d2l0103020600090j0r0y11',honden:'01080119031907190819021e031g191g071j021k1f1k011l031l071l191l1d1l031m081m191m1g1m041n071o1j1o031q1g1q1m1q1a1s0w1u071v071w1j1w1o1w1v1w011z03201m201t2300261a261e261i261s261w2721271u2a102h142l0u2v010704090j0v0c0w0m2f0x2k2c2m0i2p',katten:'0106020b0219071a0a1a021b051b0b1b081c021d191d001e021f051f0b1f1b1f1c1g081h1c1h001i091i1e1i1d1j091l061n021o1f1o011q051q061q1n1q021r051r0b1r1b1r1f1r1n1r021w1f1z1n1z1r1z1f201o201q2002221w221t230a2602271f271r271w271b2a1r2a272a1b2d0y2f0d2h0v2i0x2l212l0q2r0f2t020302040408070a0u0w172c0r2g0z2g152h0y2r172r2f2r0t2u2l2u',vissen:'1d1e081h141o061v001w061w09200429072a2j2k022n1w2n042t292t0d0h0c0i0e0i080k090l0j0n0l0n112d2d2i152m152q2m2q0q2r0y2r2f2t0i2u0u2v',/*lijkt*/};
 const idLijst=d=>['basis','shiny','extra','extra2','shiny2','fel'].reduce((u,s)=>PAKKET[d+'-'+s]?u.concat(PAKKET[d+'-'+s].wie):u,[]);
 /* paren die net door de meting glippen, maar op een klein scherm toch te veel op elkaar lijken (met het oog gekozen) */
-const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis,xZeepaardje~yZeepaardje',
+const LIJKT_OOK={vlinders:'g1~yKoraalvlinder,b8~yPauwenvlinder,b5~xKlavervlinder,xMaanvlinder~xPistachevlinder,yKoningskroon~xLimoenvlinder,yTropenvuur~yZonnebloemvlinder,xFlitsvlinder~xGolfvlinder',vissen:'b5~yZeemeerminvis,b5~yZuurstokvis,b4~g5,g9~yMaanvis,yPicassovis~yPauwvis,b2~yPiranha,yStekelvis~yKemphaan,b3~yKeizersvis,xZeepaardje~yZeepaardje',
   katten:'g6~yBloemenkat,yRexkat~xAardbeikat,g0~xPompoenkat,yKrullenkat~yVuurkat',honden:'g2~xKlaverhond,b2~xCavalier,yCavalier~xBobtail',
   konijnen:'b4~g1,b4~xWortelkonijn,g10~yTankonijn,yScheefoor~yBloemenkonijn,yScheefoor~yBlauwe wener,g5~xVlaamse reus,b2~g5,b2~xVlaamse reus',vogels:'g5~yKolibrie,g7~yZeearend,g7~yCanadese gans'};
 const lijktOp={};
