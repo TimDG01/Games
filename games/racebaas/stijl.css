@@ -153,7 +153,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .stip{position:absolute;top:4px;right:calc(50% - 24px);min-width:17px;height:17px;border-radius:9px;background:#e8402f;color:#fff;font-size:11px;line-height:17px;padding:0 4px}
 .vak{background:#232c49;border-radius:12px;padding:12px;margin-bottom:10px}
 .mooi .vak{background:linear-gradient(#2a3456,#1c2440);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 10px rgba(0,0,0,.35)}
-.baannaam{font:400 23px/1.15 var(--display);margin-bottom:2px}.baannaam.lang{font-size:19px}
+.baannaam{font:400 23px/1.15 var(--display);margin-bottom:2px}.baannaam.langwoord{font-size:19px}
 .held{display:block;width:100%;border-radius:12px;margin-bottom:10px}
 .rij{display:flex;align-items:center}.rij>*+*{margin-left:10px}.rij .g{flex:1;min-width:0}
 .rooster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:9px}
@@ -264,7 +264,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (max-width:345px){.slots .ding{font-size:10.5px;padding:4px}.slots{grid-gap:5px}#ronde,#weer{font-size:12px;padding:0 2px}.top>*{margin-right:4px}.kies button{font-size:12px;padding-left:3px}.kies .band{margin-right:3px}.tempo button{font-size:11px}.acties button{font-size:12px}.pil{font-size:13px}.kaart{padding:6px}.kop b{font-size:18px}#toren div{font-size:10px}#toren div s{margin-right:2px;width:7px;height:7px}#toren div em{min-width:11px}#toren div i{margin-right:2px}}
 @media (max-width:430px){.kies button{font-size:12px;padding-left:3px}.kies .band{width:26px;height:26px;margin-right:3px}}
 @media (max-width:400px){.blad header h2{font-size:18px}}
-@media (max-width:345px){.blad header h2{font-size:15px}.baannaam{font-size:19px}.baannaam.lang{font-size:14px}#buit .ding{font-size:11px!important}.home,.rond,.top .sndbtn{width:37px}.kies button{font-size:10.5px;padding:0 0 0 2px;line-height:1;letter-spacing:-.01em}.kies .band{width:20px;height:20px;margin-right:2px}.kies{grid-gap:4px;top:38px;padding:0 5px 5px}.keuze button{font-size:11px}.keuze .band{width:34px;height:34px}}
+@media (max-width:345px){.blad header h2{font-size:15px}.baannaam{font-size:19px}.baannaam.langwoord{font-size:14px}#buit .ding{font-size:11px!important}.home,.rond,.top .sndbtn{width:37px}.kies button{font-size:10.5px;padding:0 0 0 2px;line-height:1;letter-spacing:-.01em}.kies .band{width:20px;height:20px;margin-right:2px}.kies{grid-gap:4px;top:38px;padding:0 5px 5px}.keuze button{font-size:11px}.keuze .band{width:34px;height:34px}}
 @media (max-height:700px) and (orientation:portrait){.panel{padding:13px 16px 11px;gap:8px}#pic{width:78%;margin:0 auto}.panel h1{font-size:24px}#cam,#cam canvas{width:76px;height:76px}#hoek{width:90px}#hoek>button:not(#cam){height:30px;font-size:11.5px;padding:0 4px}#hoek svg{width:15px;height:15px;margin-right:4px}}
 @media (orientation:landscape) and (max-height:350px){#cam,#cam canvas{width:76px;height:76px}#hoek{width:90px}#hoek>button:not(#cam){height:30px;font-size:11.5px;padding:0 4px}}
 @media (max-height:600px) and (orientation:portrait){.kop{height:32px}.tempo button{height:32px}.acties button{height:38px}}

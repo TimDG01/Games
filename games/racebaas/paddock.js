@@ -33,7 +33,7 @@ const weerStrook=(c,l,kop)=>'<div class="weerstrook">'+l.map((q,i)=>'<div>'+weer
 function tabRace(r){
   const S=B.seizoen,c=CIRCUITS[S.k[S.race]],T0=baanVan(S.k[S.race]),sprint=S.race===S.sprint;
   if(B.koffers.length)r.appendChild(kofferKaart());
-  const v=el('<div class="vak"><div class="rij"><div class="g"><h3 style="margin:0 0 2px">Race '+(S.race+1)+' van 4'+(sprint?' · Sprint':'')+'</h3><div class="baannaam'+(c.naam.split(/[ -]/).some(w=>w.length>9)?' lang':'')+'">'+c.naam+'</div><p style="margin:0 0 8px">'+c.land+'</p>'+
+  const v=el('<div class="vak"><div class="rij"><div class="g"><h3 style="margin:0 0 2px">Race '+(S.race+1)+' van 4'+(sprint?' · Sprint':'')+'</h3><div class="baannaam'+(c.naam.split(/[ -]/).some(w=>w.length>9)?' langwoord':'')+'">'+c.naam+'</div><p style="margin:0 0 8px">'+c.land+'</p>'+
     '<span class="chip">'+rondenVan(c,sprint)+' ronden</span><span class="chip">C'+(c.banden[0]+1)+' C'+(c.banden[1]+1)+' C'+(c.banden[2]+1)+'</span></div><canvas width="260" height="240" style="width:130px;height:120px;flex:none"></canvas></div>'+
     '<p style="margin:4px 0 0">Hier telt extra: <b>'+{snel:'Snelheid',bocht:'Bochten',kracht:'Krachtbron',pit:'Pitstop'}[c.deel]+'</b> van je auto en <b>'+STATS[c.rijder][0]+'</b> van je rijders.'+(sprint?' Een sprint is kort: geen verplichte pitstop en minder punten. De kwalificatie wordt berekend.':'')+'</p>'+weerStrook(c,bericht(raceNu()))+'</div>');
   plattegrond(v.querySelector('canvas'),T0);r.appendChild(v);
