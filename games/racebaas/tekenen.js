@@ -243,3 +243,4 @@ function weerTeken(q,nacht){
 const weerNaam=(q,nacht)=>({zon:nacht?'Helder':'Zon',wolk:'Wolken',druppel:'Misschien',regen:'Regen',stort:'Stortregen'}[q]);
 let weerNu='';
 function zetWeer(tekst,q){const s=q+tekst,e=document.getElementById('weer');if(weerNu===s)return;weerNu=s;e.innerHTML=weerTeken(q,R&&R.T.c.sfeer.indexOf('nacht')>=0)+'<span>'+tekst+'</span>';}   // het vak bovenaan tijdens het rijden
+const bandRing=b=>'<s class="ring" style="border-color:'+SOORT[b].kleur+'" title="'+SOORT[b].naam+'"></s>';   // een klein bandje in de kleur van de soort

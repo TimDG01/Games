@@ -950,7 +950,7 @@ function naamplaatjes(L,cam,DI,dt){   // elk plaatje houdt zijn plek zolang het 
   const kd=$('hoek');if(kd&&kd.offsetWidth)doos_.push([kd.offsetLeft+kd.offsetWidth/2,kd.offsetTop+kd.offsetHeight/2,kd.offsetWidth,kd.offsetHeight,1]);
   A.sort((a,b)=>(b.mij?1:0)-(a.mij?1:0)||b.lb.al-a.lb.al||a.id-b.id);const T_=[];
   for(const a of A){const q=a.lb,mij=a.mij,wil=q.in_&&(mij||q.aan);if(!wil){q.al=dt?Math.max(0,q.al-dt*5):0;if(!q.al||!q.in_)continue;}
-    const h=mij?22:16,t=mij?a.pos+'  '+a.code:a.code;g.font=(mij?'800 14.5px':'700 11px')+' Outfit,Arial,sans-serif';const w=q.w=g.measureText(t).width+(mij?14:18),hoog=DI?(mij?25:18):(mij?28:20),zij=w/2+(mij?26:15);
+    const h=mij?22:16,t=mij?a.pos+'  '+a.code:a.code;g.font=(mij?'800 14.5px':'700 11px')+' Outfit,Arial,sans-serif';const w=q.w=g.measureText(t).width+(mij?14:31),hoog=DI?(mij?25:18):(mij?28:20),zij=w/2+(mij?26:15);
     const K=DI?[0,-hoog,0,-hoog-23,zij+16,-8,-zij-16,-8]:[0,-hoog,zij,6,-zij,6,0,hoog+14,zij+6,-16,-zij-6,-16,zij+10,26,-zij-10,26,0,-hoog-24],nk=K.length/2;let past=-1;
     if(wil){if(vrij(q.X+K[q.kz%nk*2],q.Y+K[q.kz%nk*2+1],w,h,0)&&q.al)past=q.kz%nk;for(let r=0;r<2&&past<0;r++)for(let i=0;i<nk;i++)if(vrij(q.X+K[i*2],q.Y+K[i*2+1],w,h,!r)){past=i;break;}}
     let dx=K[Math.max(0,past)*2],dy=K[Math.max(0,past)*2+1];if(past<0){if(!mij){q.al=dt?Math.max(0,q.al-dt*5):0;}}else q.kz=past;
@@ -959,7 +959,7 @@ function naamplaatjes(L,cam,DI,dt){   // elk plaatje houdt zijn plek zolang het 
   for(const[a,x,y,w,h,t,hoog]of T_.reverse()){const q=a.lb,mij=a.mij,X=q.X,Y=q.Y,boven=Math.abs(x-X)<3&&y<Y&&y>Y-hoog-4;g.globalAlpha=q.al;g.font=(mij?'800 14.5px':'700 11px')+' Outfit,Arial,sans-serif';
     if(!boven){g.strokeStyle=mij?'#ffb347':'rgba(9,12,20,.6)';g.lineWidth=mij?2:1.2;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y+(DI?0:5));g.stroke();}
     if(mij){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(x-w/2-1,y-h/2,w+2,h+2.5,6);g.fill();g.fillStyle='#ffb347';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,5.5);g.fill();if(boven){g.beginPath();g.moveTo(X-5,y+h/2-1);g.lineTo(X+5,y+h/2-1);g.lineTo(X,y+h/2+6);g.fill();}g.fillStyle='#141008';g.fillText(t,x,y+.8);}
-    else{g.fillStyle='rgba(9,12,20,.78)';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,3.5);g.fill();g.fillStyle=TEAMS[a.team].a;g.fillRect(x-w/2+3.5,y-4.5,3.5,9);g.fillStyle='#fff';g.fillText(t,x+4,y+.6);}}
+    else{g.fillStyle='rgba(9,12,20,.78)';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,3.5);g.fill();g.fillStyle=TEAMS[a.team].a;g.fillRect(x-w/2+3.5,y-4.5,3.5,9);g.strokeStyle=SOORT[a.band].kleur;g.lineWidth=2.2;g.beginPath();g.arc(x+w/2-8,y,3.6,0,TAU);g.stroke();g.fillStyle='#fff';g.fillText(t,x-2.5,y+.6);}}
   g.globalAlpha=1;
 }
 Object.assign(D,{C,beeld3,camVer,werk,get bouwt(){return!!bouw;}});

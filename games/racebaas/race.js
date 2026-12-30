@@ -139,11 +139,11 @@ function teken(dt){
   // jouw auto's altijd, van de anderen enkel de dichtste; die keuze verandert hoogstens twee keer per seconde
   const mid=labels.filter(e=>e[0].mij).map(e=>e[0].pos),bij=a=>(a.pos===1&&!D?0:Math.min(...mid.map(p=>Math.abs(p-a.pos)).concat(99)))-(a.naamT?.5:0);
   if((naamT-=dt||0)<=0||!dt){naamT=.5;const an=labels.filter(e=>!e[0].mij).sort((a,b)=>bij(a[0])-bij(b[0]));an.forEach((e,i)=>{e[2]=i<(W<430?5:8);});labels.forEach(e=>{e[0].naamT=!!e[2];});}
-  for(const[a,q]of labels.reverse().filter(e=>e[0].mij||e[0].naamT).sort((a,b)=>(b[0].mij?1:0)-(a[0].mij?1:0)||a[0].id-b[0].id)){const mij=a.mij,h=(mij?17:13)*dpr,t=mij?a.pos+' '+a.code:a.code;g.font='700 '+(mij?12:9.5)*dpr+'px Outfit,sans-serif';const w=g.measureText(t).width+(mij?9:15)*dpr,x=kl(q[0],w/2+3,cw-w/2-3),y=q[1]-(D?24:25)*dpr;
+  for(const[a,q]of labels.reverse().filter(e=>e[0].mij||e[0].naamT).sort((a,b)=>(b[0].mij?1:0)-(a[0].mij?1:0)||a[0].id-b[0].id)){const mij=a.mij,h=(mij?17:13)*dpr,t=mij?a.pos+' '+a.code:a.code;g.font='700 '+(mij?12:9.5)*dpr+'px Outfit,sans-serif';const w=g.measureText(t).width+(mij?9:26)*dpr,x=kl(q[0],w/2+3,cw-w/2-3),y=q[1]-(D?24:25)*dpr;
     if(vakken.some(v=>Math.abs(v[0]-x)<(v[2]+w)/2+2&&Math.abs(v[1]-y)<(v[3]+h)/2+1)){if(!mij)continue;}vakken.push([x,y,w,h]);
     g.fillStyle=mij?'#ffb347':'rgba(10,13,22,.78)';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,4*dpr);g.fill();if(mij){g.beginPath();g.moveTo(q[0]-4*dpr,y+h/2-1);g.lineTo(q[0]+4*dpr,y+h/2-1);g.lineTo(q[0],y+h/2+5*dpr);g.fill();}
     else{g.fillStyle=TEAMS[a.team].a;g.fillRect(x-w/2+4*dpr,y-3.5*dpr,2.5*dpr,7*dpr);}
-    g.fillStyle=mij?'#141008':'#fff';g.fillText(t,x+(mij?0:3*dpr),y+.5*dpr);}
+    if(!mij){g.strokeStyle=SOORT[a.band].kleur;g.lineWidth=1.8*dpr;g.beginPath();g.arc(x+w/2-7*dpr,y,3*dpr,0,TAU);g.stroke();}g.fillStyle=mij?'#141008':'#fff';g.fillText(t,x-(mij?0:2.5*dpr),y+.5*dpr);}
   // regen
   if(R.regen>.05){g.fillStyle='rgba(18,28,54,'+.26*R.regen+')';g.fillRect(0,0,cw,ch);g.strokeStyle='rgba(205,222,250,.42)';g.lineWidth=1.1*dpr;g.beginPath();const n=Math.round((licht?26:90)*R.regen);
     for(let i=0;i<n;i++){const x=rnd()*cw*1.1,y=rnd()*ch,l=(12+rnd()*16)*dpr;g.moveTo(x,y);g.lineTo(x-l*.28,y+l);}g.stroke();}
@@ -189,22 +189,28 @@ function zet(e,k,v){if(e[k]!==v)e[k]=v;}
 const kwTijd=t=>rondetijd(t),secTijd=t=>(t*5.4).toFixed(1).replace('.',',');
 function kwaliBij(){   // de kaarten tijdens de kwalificatie: tijd, sectoren en nog eens proberen
   const K=R.kwali;R.cars.slice(0,2).forEach((a,i)=>{const e=kaarten_[i];
-    e.d.classList.toggle('volg',i===volg&&kijk==='dicht');zet(e.naam,'textContent',a.naam.split(' ')[0]);zet(e.pos,'textContent',a.kbest?'P'+a.pos:'–');
-    zet(e.gat,'textContent',a.fase===2?'Rijdt zijn ronde':a.fase===1?'Neemt aanloop':a.kbest?'Beste '+kwTijd(a.kbest):'Vertrekt zo');
+    e.d.classList.toggle('volg',i===volg&&kijk==='dicht');zet(e.naam,'textContent',a.naam.split(' ')[0]);zet(e.pos,'textContent',a.kbest||a.af?'P'+a.pos:'–');e.d.classList.toggle('af',!!a.af);
+    zet(e.gat,'textContent',a.af?'Afgevallen in Q'+a.af:a.fase===2?'Rijdt zijn ronde':a.fase===1?'Neemt aanloop':a.kbest?'Beste '+kwTijd(a.kbest):'Vertrekt zo');
     zet(e.kt,'textContent',a.fase===2?kwTijd(a.rt):a.fase===3?kwTijd(a.laatste):'–:––,–––');
     e.sec.forEach((q,n)=>{const c=a.sec[n];zet(q,'textContent',c?secTijd(c.t):'S'+(n+1));zet(q,'className',c?c.k:a.fase===2&&a.sec.length===n?'nu':'');});
     e.t.forEach((b,j)=>b.classList.toggle('aan',a.mode===j));
-    const mag=magNogEens(R,a);e.nog.disabled=!mag;zet(e.nog,'textContent',mag?'Nog een ronde':a.ks?'Klaar voor vertrek':a.fase<3?(a.run>1?'Tweede poging':'Eerste poging'):a.run>1?'Klaar':'Geen tijd meer');if(!mag&&!e.kies.hidden)e.kies.hidden=true;
+    const mag=magNogEens(R,a);e.nog.disabled=!mag;zet(e.nog,'textContent',a.af?'Afgevallen':mag?'Nog een ronde':a.ks?'Klaar voor vertrek':a.fase<3?(a.run>1?'Tweede poging':'Eerste poging'):a.run>1?'Klaar':inGevaar(R,a)?'Geen tijd meer':K.deel<3?'Voorlopig door':'Klaar');if(!mag&&!e.kies.hidden)e.kies.hidden=true;
   });
-  const over=Math.max(0,K.duur-R.t)/(TRAAG_K);zet($('ronde'),'textContent',over>0?'Nog '+Math.ceil(over)+' s':'Vlag gezwaaid');zetWeer(R.nat>.18?'Baan '+natWoord(R.nat):'Droog',R.nat>.65?'stort':R.nat>.18?'regen':'zon');kijkBij();$('vlag').hidden=true;
-  // het tijdenbord: de eerste drie en jouw rijders
-  const l=R.volg.filter(a=>a.kbest&&(a.pos<4||a.mij)),t=$('tijden');let h='';l.forEach((a,n)=>{h+='<div class="'+(a.mij?'mij':'')+(n&&l[n-1].pos<a.pos-1?' sprong':'')+'"><i style="background:'+(a.mij?lak().a:TEAMS[a.team].a)+'"></i><em>'+a.pos+'</em><span>'+a.code+'</span><b>'+(n?'+'+((a.kbest-l[0].kbest)*5.4).toFixed(3).replace('.',','):kwTijd(a.kbest))+'</b></div>';});if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}t.hidden=!l.length;
+  const over=Math.max(0,K.duur-R.t)/(TRAAG_K);zet($('ronde'),'textContent','Q'+K.deel+(over>0&&!K.tussen?' · '+Math.ceil(over)+' s':' klaar'));zetWeer(R.nat>.18?'Baan '+natWoord(R.nat):'Droog',R.nat>.65?'stort':R.nat>.18?'regen':'zon');kijkBij();$('vlag').hidden=true;
+  // het tijdenbord: de besten, de laatste die nog door mag, en jouw rijders
+  tussenBij();const grens=DOOR[K.deel],l=R.volg.filter(a=>a.kbest&&!a.af&&(a.pos<(grens?2:4)||a.pos===grens||a.mij)),t=$('tijden');let h='';l.forEach((a,n)=>{h+='<div class="'+(a.mij?'mij':'')+(grens&&a.pos>grens?' gevaar':'')+(n&&l[n-1].pos<a.pos-1?' sprong':'')+'"><i style="background:'+(a.mij?lak().a:TEAMS[a.team].a)+'"></i><em>'+a.pos+'</em><span>'+a.code+'</span><b>'+(n?'+'+((a.kbest-l[0].kbest)*5.4).toFixed(3).replace('.',','):kwTijd(a.kbest))+'</b></div>';});if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}t.hidden=!l.length||!!K.tussen;
+}
+function tussenBij(){   // na Q1 en Q2: wie valt er af?
+  const K=R.kwali,t=$('tussen'),aan=K.tussen>0;if(t.hidden===!aan)return;t.hidden=!aan;if(!aan)return;
+  const mij=R.cars.slice(0,2),af=mij.filter(a=>a.af),nieuw=af.filter(a=>a.af===K.deel);t.innerHTML='<h2>Q'+K.deel+' is klaar</h2><p></p><small>Afgevallen</small><div class="lijst"></div>';
+  t.children[1].textContent=!af.length?'Je rijders mogen allebei naar Q'+(K.deel+1)+'!':af.length===2?'Je rijders liggen eruit.':af[0].naam.split(' ')[0]+' ligt eruit'+(nieuw.length?'':' sinds Q'+af[0].af)+', '+mij.find(a=>!a.af).naam.split(' ')[0]+' gaat naar Q'+(K.deel+1)+'.';
+  K.weg.forEach(a=>t.lastChild.appendChild(naamRij(a.sl,a.pos,bandRing(a.band))));(nieuw.length?KLANK.fout:KLANK.fin)();
 }
 function snelBij(){   // de balk met versnellen, automatisch en naar het einde
   const k=!!(R&&R.kwali),auto=!!(R&&R.auto&&(R.auto[0]||R.auto[1]));document.querySelectorAll('#tempoknop button').forEach((b,i)=>b.classList.toggle('aan',snel===[1,2,4][i]));
   $('auto').hidden=k;const w=k?['Rustig','Gewoon','Alles']:['Sparen','Gewoon','Vol gas'];kaarten_.forEach(e=>e.t.forEach((b,i)=>zet(b,'textContent',w[i])));$('auto').classList.toggle('aan',auto);zet($('auto'),'textContent',auto?'Team regelt het zelf':'Automatisch');zet($('einde'),'textContent',k?'Overslaan':'Naar het einde');$('spel').classList.toggle('kwali',k);$('spel').classList.toggle('vanzelf',auto&&!k);
 }
-const TRAAG_K=.7;   // de kwalificatie loopt iets vlotter dan de race, anders duurt ze te lang
+const TRAAG_K=.85;   // de kwalificatie loopt iets vlotter dan de race, anders duurt ze te lang
 let autoAan=false;   // de knop Automatisch; wie versnelt, krijgt het er vanzelf bij
 function zetSnel(n){snel=n;vaart=(R&&R.kwali?TRAAG_K:TRAAG)*snel;if(R){const a=R.kwali?snel>1:autoAan||snel>1;R.auto=[a,a];
     if(R.kwali&&a)R.cars.slice(0,2).forEach(q=>{if(magNogEens(R,q))nogEens(R,q);});
@@ -230,9 +236,9 @@ function kijkBij(){   // de knoppen naast het kaartje
   zet($('kijkknop').lastChild,'textContent',ver?'Dichtbij':'Hele baan');zet($('tagknop').lastChild,'textContent',alle?'Alle namen':'Mijn auto’s');$('tagknop').classList.toggle('uit',!alle);
 }
 function torenBij(){   // alle 24 rijders: van links naar rechts, rij per rij (gekanteld: twee kolommen)
-  const k=!!R.kwali,s=R.volg.map(a=>a.code+(k?(a.kbest?'t':''):a.band+(a.uit?'x':'')+(a.inpit?'p':''))).join();if(s===torenS)return;torenS=s;const t=$('toren'),n=R.volg.length;
+  const k=!!R.kwali,s=R.volg.map(a=>a.code+(k?(a.kbest?'t':'')+a.af+a.band+R.kwali.deel:a.band+(a.uit?'x':'')+(a.inpit?'p':''))).join();if(s===torenS)return;torenS=s;const t=$('toren'),n=R.volg.length;
   if(t.children.length!==n)t.innerHTML='<div><i></i><em></em><span></span><s></s></div>'.repeat(n);
-  R.volg.forEach((a,i)=>{const d=t.children[i];d.className=(a.mij?'mij':'')+(k?a.kbest?'':' uit':a.uit?' uit':a.inpit?' pits':'');d.children[0].style.background=a.team?TEAMS[a.team].a:lak().a;d.children[1].textContent=i+1;d.children[2].textContent=a.code;d.children[3].style.background=k||a.inpit?'transparent':SOORT[a.band].kleur;});
+  R.volg.forEach((a,i)=>{const d=t.children[i];d.className=(a.mij?'mij':'')+(k?a.af?' uit':DOOR[R.kwali.deel]&&a.pos>DOOR[R.kwali.deel]?' gevaar':'':a.uit?' uit':a.inpit?' pits':'');d.children[0].style.background=a.team?TEAMS[a.team].a:lak().a;d.children[1].textContent=i+1;d.children[2].textContent=a.code;d.children[3].style.borderColor=k&&!a.kbest||a.inpit?'transparent':SOORT[a.band].kleur;});
 }
 function radio(a,t,lang){
   const d=document.createElement('div');if(a){const b=document.createElement('b');b.textContent=a.code;d.appendChild(b);d.style.borderColor=a.mij?'#ffb347':TEAMS[a.team].a;}else d.style.borderColor='#ffd21e';d.appendChild(document.createTextNode(t));
@@ -249,10 +255,10 @@ function nieuws(){
 function beginKwali(o,klaar){   // o: zie maakKwali; klaar(R) krijgt de uitslag
   if(window.Showroom)Showroom.weg();
   T=o.baan;R=maakKwali(o);R.naKwali=klaar;schermKlaar();document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);$('hub').hidden=true;$('lampen').hidden=true;
-  lagen();teken(0);state='race';if(SITE_UITLEG(['kwalificatie'],()=>{state='race';}))state='uitleg';
+  lagen();teken(0);state='race';if(SITE_UITLEG(['kwalificatie','afvallen'],()=>{state='race';}))state='uitleg';
 }
 function schermKlaar(){   // het racescherm klaarzetten voor R
-  $('tijden').hidden=true;$('reken').hidden=true;zetSnel(1);maten();SFEERACHTER(T);volg=0;kijk='dicht';ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
+  $('tussen').hidden=true;$('tijden').hidden=true;$('reken').hidden=true;zetSnel(1);maten();SFEERACHTER(T);volg=0;kijk='dicht';ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
   kaarten_.forEach((e,i)=>{const h=e.helm.getContext('2d');h.clearRect(0,0,68,68);tekenHelm(h,68,ALLES[R.cars[i].code].h);e.kies.hidden=true;e.laadt=0;});
   R.volg.forEach((a,i)=>a.pos=i+1);kaartBij();torenBij();tekenMini();
 }
@@ -288,7 +294,7 @@ function eindeKwali(){R.nieuws=[];state='over';kaartBij();torenBij();const f=R.n
 $('auto').onclick=()=>{if(!R||R.kwali||state!=='race')return;KLANK.tik();const aan=!(R.auto&&R.auto[0]);autoAan=aan;if(!aan&&snel>1)snel=1;zetSnel(snel);radio(null,aan?'Het team regelt nu zelf de pitstops, de banden en het tempo.':'Je beslist weer zelf.');kaartT=0;};
 $('einde').onclick=()=>{   // de rest uitrekenen, in stukjes zodat het scherm niet vastloopt
   if(!R||state!=='race')return;KLANK.tik();
-  if(R.kwali){rekenKwali(R);eindeKwali();return;}
+  if(R.kwali){rekenKwali(R);$('tussen').hidden=true;eindeKwali();return;}
   const Q=R;state='reken';$('reken').hidden=false;$('radio').innerHTML='';R.auto=[true,true];
   (function deel(){if(R!==Q||state!=='reken'){$('reken').hidden=true;return;}const t=performance.now();let n=0;while(!R.klaar&&performance.now()-t<30&&n<4000){stap(R,1/30);n++;}
     $('reken').firstChild.style.width=Math.min(100,Math.max(0,R.volg[0].s)/(R.ronden*T.LEN)*100)+'%';if(!R.klaar){setTimeout(deel,0);return;}

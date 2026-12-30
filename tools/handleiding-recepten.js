@@ -267,7 +267,8 @@ module.exports={
     const kaart=()=>p.evaluate(()=>{const q=document.querySelector('.kaart').getBoundingClientRect();return[q.left,q.top,q.width,q.height]});
     // de kwalificatie, stilgezet als beide rijders een sectortijd hebben
     await p.evaluate(()=>{state='stil';beginKwali({baan:baanVan(13),klasse:1,mijn:mijn(['Z','Z'],[null,null]),kans:0,duw:[2,1]},()=>{});state='stil';for(let i=0;i<4000&&R.cars[0].fase<3;i++)stapKwali(R,1/60);R.nieuws=[];$('radio').innerHTML='';teken(.016);kaartBij();torenBij();tekenMini();});await wacht(200);
-    const kw=await p.evaluate(()=>{const b=$('kaarten').getBoundingClientRect();return[b.top,b.height]});await knip('kwalificatie',0,kw[0]-2,390,kw[1]);await p.evaluate(()=>{$('tijden').hidden=true;$('spel').classList.remove('kwali');});
+    const kw=await p.evaluate(()=>{const b=$('kaarten').getBoundingClientRect();return[b.top,b.height]});await knip('kwalificatie',0,kw[0]-2,390,kw[1]);await p.evaluate(()=>{$('tijden').hidden=true;});
+    await p.evaluate(()=>{for(let i=0;i<9000&&!R.kwali.tussen;i++)stapKwali(R,1/60);R.nieuws=[];$('radio').innerHTML='';kaartBij();torenBij();});await wacht(200);const tk=await p.evaluate(()=>{const b=$('tussen').getBoundingClientRect();return[b.left,b.top,b.width,b.height]});await knip('afvallen',Math.max(0,tk[0]-6),tk[1]-6,Math.min(390,tk[2]+12),tk[3]+12);await p.evaluate(()=>{$('tussen').hidden=true;$('spel').classList.remove('kwali');});
     await race(13,24,()=>{zetSnel(4);});const bk=await p.evaluate(()=>{const b=$('balk').getBoundingClientRect();return[b.top,b.height]});await knip('versnellen',0,bk[0]-90,390,bk[1]+150);
     await race(13,24,()=>{R.cars[0].mode=2;R.cars[1].mode=0;});let q=await kaart();const y=await p.evaluate(()=>document.querySelector('.meters').getBoundingClientRect().top);await knip('tempo',0,y-4,390,106);
     await race(13,30,()=>{kaarten_[0].pit.onclick();});await knip('pitstop',0,q[1]-4,390,q[3]+10);

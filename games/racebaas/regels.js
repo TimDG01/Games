@@ -296,28 +296,49 @@ function sluitAf(R){
 }
 
 /* ---------- de kwalificatie ---------- */
-/* Iedereen rijdt alleen: een korte aanloop en dan één ronde tegen de klok. Is er nog tijd, dan mag het één keer opnieuw.
+/* Drie delen, zoals in het echt. In Q1 vallen de traagste 7 af, in Q2 weer 7, en in Q3 rijden de laatste 10 om pole position. De tijden beginnen telkens opnieuw.
+   Iedereen rijdt alleen: een korte aanloop en dan één ronde tegen de klok. Wie dreigt af te vallen, en iedereen in Q3, mag het nog één keer proberen als er tijd is.
    a.fase: 0 wacht in de pits, 1 aanloop, 2 de ronde tegen de klok, 3 klaar   a.ks: wanneer hij vertrekt   a.sec: tijden van de drie sectoren in deze ronde
-   a.mode is hier hoe hard hij duwt: 0 voorzichtig, 1 gewoon, 2 alles geven. */
+   a.af: in welk deel hij afviel (0: rijdt nog mee)   a.mode is hier hoe hard hij duwt: 0 voorzichtig, 1 gewoon, 2 alles geven. */
 const AANLOOP=.2,KWALIFOUT=[.02,.1,.3];   // aanloop in deel van een ronde, en de kans op een fout per ronde
+const DOOR=[0,17,10,0];   // hoeveel auto's er na elk deel overblijven
+const TUSSEN=2.8;         // zo lang staat de tussenstand er
 function maakKwali(o){   // o zoals bij maakRace, met o.duw: hoe hard elke rijder duwt
-  const R=maakRace(o),T=R.T,K=R.kwali={duur:T.T*1.4+8,sb:[0,0,0],rit:T.T*AANLOOP};
+  const R=maakRace(o),T=R.T;R.kwali={deel:0,duur:T.T*1.25+4,sb:[0,0,0],rit:T.T*AANLOOP,tussen:0,weg:[]};
   R.buien=[];R.pech=null;R.regen=R.natStart?R.nat:0;
-  for(const a of R.cars){a.fase=0;a.run=0;a.kbest=0;a.sec=[];a.secb=[];a.uit=1;a.lat=9000;a.v=0;a.mode=a.mij?(o.duw?o.duw[a.j]:1):rnd()<.35?2:1;if(!a.mij)a.band=R.nat>.62?'W':R.nat>.24?'I':'Z';}
-  // de anderen vertrekken om de beurt, met genoeg plaats ertussen; ongeveer de helft probeert het nog eens
-  const plekken=[],eind=K.duur-K.rit;for(let t=.75;t<eind;t+=.72)if(Math.abs(t-3)>.5)plekken.push(t);
-  const rij=R.cars.filter(a=>!a.mij).sort(()=>rnd()-.5);rij.forEach(a=>{a.ks=plekken.shift()||1;});
-  for(const t of plekken){const a=rij.find(q=>!q.ks2&&q.ks+T.T*(1+AANLOOP)+2<t);if(a&&rnd()<.8)a.ks2=t;}
-  R.cars[0].ks=.01;R.cars[1].ks=3;kwaliStand(R);return R;
+  for(const a of R.cars){a.af=0;a.kbest=0;a.mode=a.mij?(o.duw?o.duw[a.j]:1):rnd()<.35?2:1;if(!a.mij)a.band=R.nat>.62?'W':R.nat>.24?'I':'Z';}
+  startDeel(R);return R;
 }
-function kwaliStand(R){R.volg=R.cars.slice().sort((a,b)=>a.kbest&&b.kbest?a.kbest-b.kbest:a.kbest?-1:b.kbest?1:a.id-b.id);R.volg.forEach((a,i)=>{a.pos=i+1;});}
-const magNogEens=(R,a)=>a.fase===3&&a.run<2&&!a.ks&&R.t<R.kwali.duur-R.kwali.rit;
+function startDeel(R){
+  const K=R.kwali,T=R.T,mee=R.cars.filter(a=>!a.af);K.deel++;K.sb=[0,0,0];K.weg=[];
+  for(const a of mee){a.fase=0;a.run=0;a.kbest=0;a.sec=[];a.secb=[];a.uit=1;a.lat=9000;a.v=0;a.ks=0;a.ks2=0;a.spin=0;}
+  // de anderen zijn al bezig als jij vertrekt, mooi verdeeld over de baan; sommigen proberen het nog eens
+  const voor=T.T*1.15,rij=mee.filter(a=>!a.mij).sort(()=>rnd()-.5),gat=voor*1.08/Math.max(1,rij.length);
+  rij.forEach((a,i)=>{a.ks=-voor+gat*(i+.5);if(rnd()<.4)a.ks2=T.T*(.05+rnd()*.15);});
+  R.t=-voor;while(R.t<-.02)stapKwali(R,1/30);R.t=0;
+  R.nieuws=[];mee.filter(a=>a.mij).forEach((a,i)=>{a.ks=.01+i*T.T*.12;});kwaliStand(R);
+}
+const kwVolg=(a,b)=>a.af!==b.af?(a.af||9)>(b.af||9)?-1:1:a.kbest&&b.kbest?a.kbest-b.kbest:a.kbest?-1:b.kbest?1:a.id-b.id;
+function kwaliStand(R){R.volg=R.cars.slice().sort(kwVolg);R.volg.forEach((a,i)=>{a.pos=i+1;});}
+const inGevaar=(R,a)=>!a.af&&(!a.kbest||R.kwali.deel<3&&a.pos>DOOR[R.kwali.deel]);
+const magNogEens=(R,a)=>!a.af&&!R.kwali.tussen&&a.fase===3&&a.run<2&&!a.ks&&(R.kwali.deel===3||inGevaar(R,a))&&R.t<R.kwali.duur-R.kwali.rit;
 function nogEens(R,a,band){   // vertrekken zodra er plaats is op de baan
   if(!magNogEens(R,a))return false;if(band)a.band=band;a.ks=R.t+.05;return true;
 }
+function eindeDeel(R){
+  const K=R.kwali;kwaliStand(R);
+  if(K.deel===3){for(const a of R.cars)a.kwali=a.kbest||1e3+a.id;R.klaar=true;return;}
+  K.weg=R.volg.slice(DOOR[K.deel]).filter(a=>!a.af);for(const a of K.weg)a.af=K.deel;
+  for(const a of R.cars){a.uit=1;a.lat=9000;a.ks=0;}
+  kwaliStand(R);K.tussen=TUSSEN;
+}
 function stapKwali(R,dt){
-  const T=R.T,LEN=T.LEN,K=R.kwali;R.t+=dt;
+  const T=R.T,LEN=T.LEN,K=R.kwali;
+  if(R.klaar)return;
+  if(K.tussen){if((K.tussen-=dt)<=0){K.tussen=0;startDeel(R);if(R.cars[0].af&&R.cars[1].af){R.auto=[true,true];while(!R.klaar)stapKwali(R,1/30);}}return;}   // rijden jouw auto's niet meer mee, dan wordt de rest berekend
+  R.t+=dt;
   for(const a of R.cars){
+    if(a.af)continue;
     if(a.ks&&R.t>=a.ks){
       const s0=-AANLOOP*LEN;
       if(R.cars.some(b=>b!==a&&!b.uit&&(b.fase<3||b.mij)&&Math.abs(((b.s-s0)%LEN+LEN*1.5)%LEN-LEN/2)<AUTO*3))a.ks=R.t+.15;
@@ -341,13 +362,13 @@ function stapKwali(R,dt){
         const tot=a.rt-(a.s-grens)/a.v,t=tot-a.sec.reduce((x,q)=>x+q.t,0),k=!K.sb[n]||t<K.sb[n]?'paars':!a.secb[n]||t<a.secb[n]?'groen':'geel';
         if(k==='paars')K.sb[n]=t;if(!a.secb[n]||t<a.secb[n])a.secb[n]=t;a.sec.push({t,k});
         if(n===2){a.rt=tot;a.fase=3;a.uitT=1.3;a.laatste=tot;const eerst=!R.cars.some(q=>q.kbest&&q.kbest<=tot);if(!a.kbest||tot<a.kbest)a.kbest=tot;kwaliStand(R);
-          if(a.mij)meld(R,a,(eerst?'De snelste tijd van allemaal!':'Klaar! Voorlopig sta ik '+a.pos+'e.'),'tijd');
-          if(!a.mij&&a.run<2&&a.ks2){a.ks=Math.max(a.ks2,R.t+1.6);if(a.ks>K.duur-K.rit)a.ks=0;}
-          if(a.mij&&R.auto&&R.auto[a.j]&&a.run<2&&magNogEens(R,a))a.ks=R.t+.6;}
+          if(a.mij)meld(R,a,(eerst?'De snelste tijd van allemaal!':'Klaar! Voorlopig sta ik '+a.pos+'e.'+(inGevaar(R,a)?' Dat is niet genoeg.':'')),'tijd');
+          if(!a.mij&&a.run<2&&a.ks2){a.ks=Math.max(a.ks2,R.t+1.6);if(a.ks>K.duur-K.rit)a.ks=0;}}
       }
     }else if(a.fase===3&&!a.mij&&(a.uitT-=dt)<0){a.uit=1;a.lat=9000;}
   }
-  const bezig=R.cars.some(a=>a.ks||a.fase===1||a.fase===2);
-  if(!bezig&&(!R.cars.slice(0,2).some(a=>magNogEens(R,a))||R.genoeg)){for(const a of R.cars)a.kwali=a.kbest||1e3+a.id;kwaliStand(R);R.klaar=true;}
+  if(R.t<0)return;
+  if(R.auto)for(const a of R.cars.slice(0,2))if(R.auto[a.j]&&a.pos>2&&magNogEens(R,a))a.ks=R.t+.6;
+  if(!R.cars.some(a=>!a.af&&(a.ks||a.fase===1||a.fase===2))&&!R.cars.slice(0,2).some(a=>magNogEens(R,a)))eindeDeel(R);
 }
-function rekenKwali(R){R.auto=[true,true];for(const a of R.cars.slice(0,2))if(magNogEens(R,a))a.ks=R.t+.05;for(let i=0;i<9000&&!R.klaar;i++)stapKwali(R,1/30);return R;}   // de rest uitrekenen
+function rekenKwali(R){R.auto=[true,true];for(let i=0;i<20000&&!R.klaar;i++)stapKwali(R,1/30);return R;}   // de rest uitrekenen
