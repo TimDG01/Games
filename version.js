@@ -347,13 +347,13 @@ window.SITE_SOUND=(function(){
     const st=document.createElement('style');
     // Kevervanger heeft vier getallen naast elkaar: daar krijgt eerst elk getal zoveel plaats als het nodig heeft
     const vier=top.querySelectorAll('.stat').length>3,trap=vier?['breed','vol','vol2']:['vol','vol2'];
-    st.textContent='.top.breed{grid-template-columns:44px repeat(4,minmax(max-content,1fr)) 44px 44px}'+
+    st.textContent='.top.breed{grid-template-columns:44px 44px repeat(4,minmax(max-content,1fr)) 44px}'+
       '.top.vol .stat b{font-size:'+(vier?14:17)+'px}.top.vol .stat span{font-size:9px;letter-spacing:.02em}'+
       '.top.vol2 .stat b{font-size:12px}.top.vol2 .stat span{font-size:8px;letter-spacing:0}';
     document.head.appendChild(st);
     let vol='',kort='';
     const past=()=>{
-      const r=top.getBoundingClientRect(),k=top.querySelector('.sndbtn').getBoundingClientRect();
+      const r=top.getBoundingClientRect(),k=top.lastElementChild.getBoundingClientRect();
       if(k.right>r.right-8)return false;
       return Array.from(top.querySelectorAll('.stat b')).every(b=>b.scrollWidth<=b.clientWidth+1);
     };
