@@ -919,7 +919,7 @@ function deelLicht(w,k){
   w.scene.fog.color.copy(w.mistk).lerp(deel.uGrijsk.value,rg*.85);w.eind.material.color.setRGB(1-.5*rg,1-.47*rg,1-.42*rg);w.eind.material.opacity=1-.55*rg;r.toneMappingExposure=F3.licht*(kijk==='dicht'?1:w.nacht?1.25:1.12);r.shadowMap.enabled=true;w.zon.castShadow=D.niveau<1&&kijk==='dicht';
 }
 function beeld3(w,dt){
-  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=R.cars[volg].uit?R.cars[1-volg]:R.cars[volg],rijdt=state==='race',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
+  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
   deelLicht(w);if(DI)camDicht(w,dt,f);else camVer(w);deel.uVaart.value=DI&&!C.tv&&rijdt?zacht(.1,.75,C.snel||0)*.85:0;w.scene.fog.density=DI?w.F3.mist*1e-4*(1+R.regen*1.1):.00006;
   w.lucht.position.copy(cam.position);w.eind.position.x=cam.position.x;w.eind.position.z=cam.position.z;w.eind.visible=w.lucht.visible=DI;if(w.bol)w.bol.rotation.y=klok*.12;
   bomenKiezen(w,cam,!DI);{const u=w.ver.material.uniforms,q=1/Math.PI;u.uZs.value.copy(w.zonr).transformDirection(cam.matrixWorldInverse);u.uLicht.value.copy(w.zon.color).multiplyScalar(w.zon.intensity*q*(w.nacht?.45:DI?1.05:1.75));u.uHem.value.copy(w.hemel.color).multiplyScalar(w.hemel.intensity*q*1.05);u.uGr.value.copy(w.hemel.groundColor).multiplyScalar(w.hemel.intensity*q);}
@@ -984,6 +984,7 @@ function naamplaatjes(L,cam,DI,dt){   // elk plaatje houdt zijn plek zolang het 
   if(!DI){for(const a of A)doos_.push([a.lb.X,a.lb.Y+6,16,13,0]);
     for(const a of A)if(a.mij){const x=a.lb.X,y=a.lb.Y+7;g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=4.6;g.fillStyle='rgba(255,196,110,.22)';g.beginPath();g.ellipse(x,y,18,14,0,0,TAU);g.fill();g.stroke();g.strokeStyle='#ffb347';g.lineWidth=2.6;g.stroke();}}
   const kd=$('hoek');if(kd&&kd.offsetWidth)doos_.push([kd.offsetLeft+kd.offsetWidth/2,kd.offsetTop+kd.offsetHeight/2,kd.offsetWidth,kd.offsetHeight,1]);
+  {const e=$('links');if(e.offsetWidth)doos_.push([e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2,e.offsetWidth,e.offsetHeight,1]);}
   A.sort((a,b)=>(b.mij?1:0)-(a.mij?1:0)||b.lb.al-a.lb.al||a.id-b.id);const T_=[];
   for(const a of A){const q=a.lb,mij=a.mij,wil=q.in_&&(mij||q.aan);if(!wil){q.al=dt?Math.max(0,q.al-dt*5):0;if(!q.al||!q.in_)continue;}
     const h=mij?22:16,t=mij?a.pos+'  '+a.code:a.code;g.font=(mij?'800 14.5px':'700 11px')+' Outfit,Arial,sans-serif';const w=q.w=g.measureText(t).width+(mij?14:31),hoog=DI?(mij?25:18):(mij?28:20),zij=w/2+(mij?26:15);

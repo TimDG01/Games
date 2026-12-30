@@ -10,7 +10,7 @@
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 document.documentElement.className=licht?'licht':'mooi';
 </script>
-<link rel="stylesheet" href="stijl.css?v=17.63">
+<link rel="stylesheet" href="stijl.css?v=17.64">
 </head><body>
 <div id="wrap">
   <div id="spel">
@@ -25,7 +25,7 @@ document.documentElement.className=licht?'licht':'mooi';
     <div id="veld"><canvas id="c"></canvas><div id="hoek"><button id="cam" aria-label="Kaartje: wissel tussen dichtbij en de hele baan"><canvas width="184" height="184"></canvas></button>
         <button id="kijkknop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="v" d="M5 17c-3-3-1-9 3-9 3 0 3-4 7-4 5 0 7 5 5 8s-4 2-6 4-6 4-9 1z"/><path class="d" d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM14.5 14.5 21 21M10 7.5v5M7.5 10h5"/></svg><span></span></button>
         <button id="tagknop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v9h-7l-2 4-2-4H3zM7 10.5h10"/></svg><span></span></button></div>
-      <div id="vlag" hidden>Safety car</div><div id="tijden" hidden></div><div id="reken" hidden><i></i><span>De rest van de race wordt uitgerekend</span></div><div id="lampen" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="radio"></div></div>
+      <div id="vlag" hidden>Safety car</div><div id="links"><div id="teller"><small></small><b>0</b><span>km/u</span></div><div id="tijden" hidden></div></div><div id="reken" hidden><i></i><span>De rest van de race wordt uitgerekend</span></div><div id="lampen" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="radio"></div></div>
     <div id="balk"><div id="tempoknop" role="group" aria-label="Hoe snel de race loopt"><button>1×</button><button>2×</button><button>4×</button></div><button id="auto">Automatisch</button><button id="einde">Naar het einde</button></div>
     <div id="kaarten"></div>
   </div>
@@ -60,21 +60,22 @@ document.documentElement.className=licht?'licht':'mooi';
   <div id="vel" hidden><div></div></div>
   <div id="koffer" hidden><h2></h2><canvas width="520" height="400"></canvas><div id="buit"></div><button class="groot">Openen</button></div>
 </div>
-<script src="../../version.js?v=17.63"></script>
+<script src="../../version.js?v=17.64"></script>
 <script>const $=id=>document.getElementById(id);try{$('ver').textContent=SITE_VERSION}catch(e){}</script>
-<script src="geluid.js?v=17.63"></script>
-<script src="circuitlijnen.js?v=17.63"></script>
-<script src="circuits.js?v=17.63"></script>
-<script src="regels.js?v=17.63"></script>
-<script src="spullen.js?v=17.63"></script>
-<script src="tekenen.js?v=17.63"></script>
-<script src="baan.js?v=17.63"></script>
-<script src="race.js?v=17.63"></script>
-<script src="drie.js?v=17.63"></script>
-<script src="showroom.js?v=17.63"></script>
-<script src="helm.js?v=17.63"></script>
-<script src="verf.js?v=17.63"></script>
-<script src="paddock.js?v=17.63"></script>
-<script src="team.js?v=17.63"></script>
-<script src="handleiding.js?v=17.63"></script>
+<script src="geluid.js?v=17.64"></script>
+<script src="circuitlijnen.js?v=17.64"></script>
+<script src="circuits.js?v=17.64"></script>
+<script src="regels.js?v=17.64"></script>
+<script src="snelheid.js?v=17.64"></script>
+<script src="spullen.js?v=17.64"></script>
+<script src="tekenen.js?v=17.64"></script>
+<script src="baan.js?v=17.64"></script>
+<script src="race.js?v=17.64"></script>
+<script src="drie.js?v=17.64"></script>
+<script src="showroom.js?v=17.64"></script>
+<script src="helm.js?v=17.64"></script>
+<script src="verf.js?v=17.64"></script>
+<script src="paddock.js?v=17.64"></script>
+<script src="team.js?v=17.64"></script>
+<script src="handleiding.js?v=17.64"></script>
 </body></html>

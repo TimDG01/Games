@@ -48,7 +48,11 @@ button{font-family:var(--body);color:inherit}
 .ktijden div{display:flex;margin:3px -2px 0}.ktijden i{flex:1;min-width:0;margin:0 2px;height:22px;border-radius:5px;background:#0a0d16;color:#8f98b8;font:700 12px/22px var(--body);text-align:center}
 .ktijden .nu{box-shadow:inset 0 0 0 1.5px #8f98b8;color:#fff}.ktijden .paars{background:#a03cf0;color:#fff}.ktijden .groen{background:#1fa34a;color:#fff}.ktijden .geel{background:#e8bd24;color:#1a1503}
 .kwali .nog{display:block;width:100%;height:42px;margin-top:6px;border:0;border-radius:8px;background:var(--accent);color:#141008;font-size:14px;font-weight:700;cursor:pointer}.kwali .nog[disabled]{background:#2b3553;color:#8d95b0}
-#tijden{position:absolute;left:8px;top:8px;width:142px;border-radius:8px;overflow:hidden;background:rgba(8,11,20,.8);font-size:12px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums}
+#links{position:absolute;left:8px;top:8px;pointer-events:none}
+#teller{display:inline-block;box-sizing:border-box;width:76px;padding:4px 0 5px;border-radius:8px;background:rgba(8,11,20,.8);text-align:center;line-height:1}
+#teller small{display:block;font-size:12px;font-weight:700;color:#cfd6ee}#teller.mij small{color:#ffb347}#teller b{display:block;font:400 25px/1.1 var(--display);font-variant-numeric:tabular-nums}#teller span{display:block;font-size:12px;color:#cfd6ee}
+#toren{cursor:pointer}#toren div.gevolgd{box-shadow:0 0 0 2px var(--accent)}
+#tijden{margin-top:5px;width:142px;border-radius:8px;overflow:hidden;background:rgba(8,11,20,.8);font-size:12px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums}
 #tijden div{display:flex;align-items:center;height:21px;padding-right:7px}#tijden i{width:4px;height:100%;margin-right:5px}#tijden em{font-style:normal;width:18px;color:#a3aac6}#tijden b{margin-left:auto}
 #tijden .mij{background:#f4f0e6;color:#10141f}#tijden .mij em{color:#4b5370}#tijden .sprong{border-top:2px solid rgba(255,255,255,.35)}
 #reken{position:absolute;left:50%;top:50%;width:230px;margin:-32px 0 0 -115px;height:64px;border-radius:10px;overflow:hidden;background:rgba(8,11,20,.92);display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;padding:0 14px}
@@ -198,6 +202,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .duw{display:flex;margin-top:9px;border-radius:9px;background:#0a0d16;padding:3px}.duw button{flex:1;border:0;background:none;height:40px;border-radius:7px;font-size:14px;font-weight:700;color:#aab2cd;padding:0;cursor:pointer}.duw .aan.t0{background:#2f8fe0;color:#fff}.duw .aan.t1{background:#f0c63a;color:#1a1503}.duw .aan.t2{background:#e8402f;color:#fff}
 .tabel .grens{border-bottom:2px dashed #6fe08a;border-radius:0}
 .minik{display:grid;grid-template-columns:1fr 1fr;grid-gap:1px 10px;margin-top:4px;font:400 12.5px/1.35 var(--body);color:#cfd6ee}.minik span{display:flex;justify-content:space-between}.minik b{color:#fff}
+.minsom{display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.18);font-size:14px;font-weight:700}.minsom b{color:#ffb347}.minsom.groot_{font-size:17px;margin-top:9px;padding-top:8px}
 .ding .prijs small{display:inline;margin-left:5px;font-size:12px}
 #verf{position:absolute;top:0;right:0;bottom:0;left:0;z-index:45;background:#0c101d}
 .chip{display:inline-block;background:#12182e;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
@@ -333,3 +338,5 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 #paused{z-index:30}
 .panel #muziekknop,.panel #makers{display:block;width:auto;margin:0;padding:8px 12px;border:2px solid #2f3860;border-radius:4px;background:transparent;box-shadow:none;color:#9097b5;font:600 14px/1.2 var(--body)}
 #paused .knoprij>*{margin:4px!important}#paused .knoprij{gap:0}#vel a{color:#ffd591}
+@media (orientation:landscape) and (max-width:600px){#teller{width:58px}#teller b{font-size:20px}#teller small,#teller span{font-size:11px}}
+.kwali #teller{display:flex;align-items:center;width:100%;padding:3px 7px}.kwali #teller b{font-size:17px;margin:0 5px 0 auto}.kwali #tijden{margin-top:3px}

@@ -68,6 +68,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      op lijken). Vorm: helmPunt in drie.js, beschildering: helmVerf in drie.js, ook voor de helm in de auto.
      Onderdelen (vizier, luchtgaten, spoiler): helm.js. Tekening voor classic: helmTekening in tekenen.js.
      Nakijken uit alle hoeken: Helm3.proef(rijder,maat,hoek,kip). Echte rijders dragen hun helm ook in de race.
+ [x] 17.64: teller met de snelheid van de auto die je volgt (snelheid.js, snelheidBij in race.js). Enkel om te tonen:
+     de race rekent in eigen eenheden. Per circuit afgesteld op echte metingen, de bronnen staan in snelheid.js.
+     Madrid: hoogste snelheid en traagste bocht zijn nog de verwachting van voor de eerste race.
+     Tik op een naam in de toren om eender welke auto te volgen. Totaal van de punten bij elke rijder voor je hem koopt.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

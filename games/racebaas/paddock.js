@@ -145,7 +145,7 @@ function kiesBoost(j,klaar){
 
 /* ---------- garage en rijders ---------- */
 const waarRijdt=x=>{const t=teamVan(x);return t>0?'Rijdt bij '+TEAMS[t].naam:'';};
-const miniKort=x=>{const k=punten(x,1);return'<div class="minik">'+RIJDSTATS.map(s=>'<span>'+KORT[s].slice(0,s==='inhalen'?5:s==='verdedigen'?5:9)+(s==='inhalen'||s==='verdedigen'?'.':'')+'<b>'+Math.round(k[s])+'</b></span>').join('')+'</div>';};
+const miniKort=x=>{const k=punten(x,1);return'<div class="minik">'+RIJDSTATS.map(s=>'<span>'+KORT[s].slice(0,s==='inhalen'?5:s==='verdedigen'?5:9)+(s==='inhalen'||s==='verdedigen'?'.':'')+'<b>'+Math.round(k[s])+'</b></span>').join('')+'</div><div class="minsom">Totaal<b>'+som(k)+'</b></div>';};
 function kaartje(x,klein){
   const n=niv(x),vol=n>=GRAAD[x.graad].max,op=x.soort==='rijder'?!x.oud:open(x),rij_=x.soort==='rijder';
   const d=el('<button class="ding'+(gebruikt(x)?' aan':'')+(n||op?'':' dicht')+'">'+x.naam+(x.f?'<small class="functie">'+BATTERIJFUNCTIES[x.f].naam+'</small>':'')+(klein?'':(x.f?'<small>'+BATTERIJFUNCTIES[x.f].kort+'</small>':'')+'<small class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n:'')+'</small>'+
@@ -187,7 +187,7 @@ function detail(x){
   h+=st.map(s=>ststaaf(s,k[s]||0,r?Math.max(rijderMax(),som(k)/6*1.6):MAXS[s]/(s==='modus'?1:2.6),zit||r?undefined:nu[s]||0)).join('');
   if(!zit&&!r)h+='<p style="font-size:13px;margin-top:4px">Groen en rood: vergeleken met wat er nu op je auto zit.</p>';
   if(na)h+='<p>Kaarten: <b>'+kaarten(x)+'/'+nodigK[n-1]+'</b>. Op niveau '+(n+1)+': '+Object.keys(na).map(s=>STATS[s][0].toLowerCase()+' '+Math.round(na[s])).join(', ')+'.</p>';
-  if(r)h+='<p>'+bandWoord(k.banden)+'</p>';
+  if(r)h+='<div class="minsom groot_">Totaal<b>'+som(k)+' punten</b></div><p>'+bandWoord(k.banden)+'</p>';
   if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+munt+(koopPrijs(x)-B.munten)+'. ':'')+(open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
   kn.push(knop('Sluiten',dicht_,'zacht'));
   if(teKoop(x))kn.push(knop(munt+koopPrijs(x),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
