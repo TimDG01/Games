@@ -166,7 +166,9 @@ const teKoop=x=>!niv(x)&&!x.oud&&(x.soort==='rijder'||open(x));
 const alleX=()=>DELEN.concat(RIJDERS);
 const lak=()=>ontwerpen().find(k=>k.id===B.kleur)||KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
 function geld(n){B.munten+=n;toonGeld();}
-function toonGeld(){document.querySelectorAll('.geld').forEach(e=>e.textContent=B.munten);}
+// Geld staat overal in miljoenen euro. In B.munten en in alle prijzen blijft het een klein getal: 1 is 10.000 euro.
+const euro=n=>'€\u00a0'+String(Math.round(n)/100).replace('.',',')+'\u00a0M';
+function toonGeld(){document.querySelectorAll('.geld').forEach(e=>e.textContent=euro(B.munten));}
 function geefKaart(x,n){
   if(!niv(x)){B.heeft[x.id]=1;B.nieuw[x.id]=1;n--;}
   if(n>0)B.kaart[x.id]=kaarten(x)+n;
@@ -261,7 +263,7 @@ function herstelSeizoen(){
 herstelSeizoen();
 let vrij=null;   // een vrije race: {i: circuit, zaad}. Telt nergens voor mee.
 const VRIJLOON=.2;   // deel van het gewone prijzengeld
-// Een race kost nooit munten en iedereen verdient er iets mee, ook wie laatste wordt.
+// Een race kost nooit geld en iedereen verdient er iets mee, ook wie laatste wordt.
 const LOON=[150,128,112,100,92,85,79,74,70,66,62,59,56,54,52,50,48,46,45,44,43,42,41,40];
 const SEIZOENLOON=[400,300,240,200,170,150,135,120,110,100,95,90],ONTWIKKEL=[0,160,260,360];   // ontwikkelingsgeld voor wie niet stijgt, elk seizoen meer
 const maalK=()=>1+.17*(B.klasse-1);

@@ -5,7 +5,6 @@ const PREP={};   // de berekende kwalificatie van een vrije race; die van je sei
 let kwBand=['Z','Z'],kwDuw=[1,1];
 const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;};
 const knop=(t,f,k)=>{const b=document.createElement('button');b.className=k||'groot';b.innerHTML=t;b.onclick=f;return b;};
-const munt='<span class="munt"></span>';
 function tabIcoon(g,id){g.scale(52/24,52/24);g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=2;g.lineCap='round';g.lineJoin='round';g.beginPath();
   if(id==='race'){g.moveTo(5,21);g.lineTo(5,3);g.stroke();for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2===0)g.fillRect(6+i*3.6,4+j*3.4,3.6,3.4);g.strokeRect(6,4,14.4,10.2);}
   if(id==='garage'){g.arc(12,12,5.5,0,TAU);g.lineWidth=3.4;g.stroke();for(let i=0;i<8;i++){const a=i/8*TAU;g.beginPath();g.moveTo(12+Math.cos(a)*7,12+Math.sin(a)*7);g.lineTo(12+Math.cos(a)*9.6,12+Math.sin(a)*9.6);g.stroke();}}
@@ -42,7 +41,7 @@ function tabRace(r){
   const vb=knop('Vrije race',()=>{KLANK.tik();vrijLijst();},'zacht');vb.style.cssText='width:100%;margin-bottom:14px';r.appendChild(vb);
   const d=el('<div class="vak"><h3 style="margin:0 0 6px">Doelen</h3></div>');
   B.doelen.forEach((q,i)=>{const s=DOELEN.find(x=>x.id===q.id),af=q.nu>=q.n,e=el('<div class="rij" style="margin-top:9px"><div class="g"><div style="font-size:15px;font-weight:600">'+s.t(q.n)+'</div><div class="kbalk'+(af?' vol':'')+'"><i style="width:'+q.nu/q.n*100+'%"></i><span>'+q.nu+'/'+q.n+'</span></div></div></div>');
-    const k=knop(munt+q.loon,()=>{if(!af)return;geld(q.loon);B.laatsteDoel=q.id;B.doelen.splice(i,1);KLANK.koop();toonHub('race',1);},af?'groot':'zacht');k.style.cssText='font-size:15px;padding:10px 12px;'+(af?'':'opacity:.7');e.appendChild(k);d.appendChild(e);});
+    const k=knop(euro(q.loon),()=>{if(!af)return;geld(q.loon);B.laatsteDoel=q.id;B.doelen.splice(i,1);KLANK.koop();toonHub('race',1);},af?'groot':'zacht');k.style.cssText='font-size:15px;padding:10px 12px;'+(af?'':'opacity:.7');e.appendChild(k);d.appendChild(e);});
   r.appendChild(d);
 }
 function held(c,j,maat){   // de eigen auto in de garage, met banden en gereedschap ernaast
@@ -74,7 +73,7 @@ function lijntje(c,i){   // het circuit als lijn, rechtstreeks uit de punten: ee
 function vrijLijst(){
   kijkWeg();vrij=null;state='hub';R=null;$('hub').hidden=false;const r=$('hubrol');r.innerHTML='';$('hubkop').textContent='Vrije race';
   const t=knop('Terug',()=>toonHub('race'),'zacht');t.style.cssText='width:100%;margin-bottom:12px';r.appendChild(t);
-  r.appendChild(el('<p>Kies een circuit en rijd er meteen. Je verdient een beetje munten, maar geen punten en geen koffer. Je seizoen blijft staan waar het staat.</p>'));
+  r.appendChild(el('<p>Kies een circuit en rijd er meteen. Je verdient een klein prijzengeld, maar geen punten en geen koffer. Je seizoen blijft staan waar het staat.</p>'));
   const g=el('<div class="rooster"></div>');r.appendChild(g);
   CIRCUITS.forEach((c,i)=>{const b=el('<button class="ding"><canvas width="240" height="150"></canvas>'+c.naam+'<small>'+c.land+' · '+c.ronden+' ronden</small></button>');lijntje(b.firstChild,i);
     b.onclick=()=>{KLANK.tik();vrijY=r.scrollTop;vrij={i,zaad:Math.floor(rnd()*1e9)};voorbereiden();};g.appendChild(b);});
@@ -154,12 +153,12 @@ function kiesBoost(j,n,klaar){
   const k=boostK(j),best=boostBest(n,j),voor=ALLES[B.stoel[j]].naam.split(' ')[0],kies=b=>{keusBoost[j]=b;dicht_();klaar();};
   const v=vel('Boost voor '+voor,'<p style="margin-bottom:8px">Hij werkt de hele race en is daarna op. Bij elke boost staat wat hij '+voor+' op dit circuit oplevert.</p>',[knop(keusBoost[j]?'Geen boost':'Zonder boost',()=>{KLANK.tik();kies(null);},'zacht')]),h=v.querySelector('.inhoud');
   const teller=b=>(B.boost[b]||0)-(keusBoost[1-j]===b?1:0);
-  [best].concat(Object.keys(BOOSTS).filter(b=>b!==best)).forEach(b=>{const heb=teller(b)>0,q=el('<button class="boostkeus'+(keusBoost[j]===b?' aan':'')+'"><span class="g">'+(b===best?'<em>Beste keuze hier</em>':'')+'<b>'+BOOSTS[b].naam+'</b><small>'+boostTekst(b,k,n)+'</small></span><i>'+(heb?'×'+teller(b):munt+boostPrijs(b))+'</i></button>');
-    q.insertBefore(boostDoek(b),q.firstChild);q.setAttribute('aria-label',BOOSTS[b].naam+(heb?', je hebt er '+teller(b):', kopen voor '+boostPrijs(b)));
-    q.onclick=()=>{if(heb)KLANK.tik();else{if(B.munten<boostPrijs(b)){q.querySelector('small').textContent='Je hebt hiervoor te weinig op je rekening';KLANK.tik();return;}if(!koopt(boostPrijs(b)))return;B.boost[b]=(B.boost[b]||0)+1;bewaar();}kies(b);};h.appendChild(q);});
+  [best].concat(Object.keys(BOOSTS).filter(b=>b!==best)).forEach(b=>{const heb=teller(b)>0,q=el('<button class="boostkeus'+(keusBoost[j]===b?' aan':'')+'"><span class="g">'+(b===best?'<em>Beste keuze hier</em>':'')+'<b>'+BOOSTS[b].naam+'</b><small>'+boostTekst(b,k,n)+'</small></span><i>'+(heb?'×'+teller(b):euro(boostPrijs(b)))+'</i></button>');
+    q.insertBefore(boostDoek(b),q.firstChild);q.setAttribute('aria-label',BOOSTS[b].naam+(heb?', je hebt er '+teller(b):', kopen voor '+euro(boostPrijs(b))));
+    q.onclick=()=>{if(heb)KLANK.tik();else{if(B.munten<boostPrijs(b)){q.querySelector('small').textContent='Je hebt hiervoor te weinig geld';KLANK.tik();return;}if(!koopt(boostPrijs(b)))return;B.boost[b]=(B.boost[b]||0)+1;bewaar();}kies(b);};h.appendChild(q);});
 }
 function boostVel(b){   // één boost van dichtbij, in de winkel
-  const x=BOOSTS[b],n=B.boost[b]||0,v=vel(x.naam,'<div class="helmdoos"></div><p style="margin:0 0 8px"><b>'+x.doet+'</b>, één hele race lang, voor één rijder. '+(n?'Je hebt er <b>'+n+'</b>.':'Je hebt er nog geen.')+'</p><p class="wanneer ja"><b>Wanneer wel?</b>'+x.goed+'</p><p class="wanneer nee"><b>Wanneer niet?</b>'+x.niet+'</p><p>Je kiest hem vlak voor de start, bij je banden.</p>',[knop('Sluiten',dicht_,'zacht'),knop('Kopen '+munt+boostPrijs(b),()=>{if(!koopt(boostPrijs(b)))return;B.boost[b]=(B.boost[b]||0)+1;bewaar();toonHub(null,1);boostVel(b);})]);
+  const x=BOOSTS[b],n=B.boost[b]||0,v=vel(x.naam,'<div class="helmdoos"></div><p style="margin:0 0 8px"><b>'+x.doet+'</b>, één hele race lang, voor één rijder. '+(n?'Je hebt er <b>'+n+'</b>.':'Je hebt er nog geen.')+'</p><p class="wanneer ja"><b>Wanneer wel?</b>'+x.goed+'</p><p class="wanneer nee"><b>Wanneer niet?</b>'+x.niet+'</p><p>Je kiest hem vlak voor de start, bij je banden.</p>',[knop('Sluiten',dicht_,'zacht'),knop('Kopen '+euro(boostPrijs(b)),()=>{if(!koopt(boostPrijs(b)))return;B.boost[b]=(B.boost[b]||0)+1;bewaar();toonHub(null,1);boostVel(b);})]);
   groteHelm(v.querySelector('.helmdoos'),x);
 }
 
@@ -169,7 +168,7 @@ const miniKort=x=>{const k=punten(x,1);return'<div class="minik">'+RIJDSTATS.map
 function kaartje(x,klein){
   const n=niv(x),vol=n>=GRAAD[x.graad].max,op=x.soort==='rijder'?!x.oud:open(x),rij_=x.soort==='rijder';
   const d=el('<button class="ding'+(gebruikt(x)?' aan':'')+(n||op?'':' dicht')+'">'+x.naam+(x.f?'<small class="functie">'+BATTERIJFUNCTIES[x.f].naam+'</small>':'')+(klein?'':(x.f?'<small>'+BATTERIJFUNCTIES[x.f].kort+'</small>':'')+'<small class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n:'')+'</small>'+
-    (n?'<div class="kbalk'+(magUp(x)||vol?' vol':'')+'"><i style="width:'+(vol?100:Math.min(100,kaarten(x)/nodigK[n-1]*100))+'%"></i><span>'+(vol?'Hoogste niveau':kaarten(x)+'/'+nodigK[n-1]+(magUp(x)?' ▲':''))+'</span></div>':(rij_&&!n?'<small>'+waarRijdt(x)+'</small>'+miniKort(x):'')+'<span class="prijs">'+munt+koopPrijs(x)+(op?'':'<small>vanaf klasse '+x.van+'</small>')+'</span>'))+'</button>');
+    (n?'<div class="kbalk'+(magUp(x)||vol?' vol':'')+'"><i style="width:'+(vol?100:Math.min(100,kaarten(x)/nodigK[n-1]*100))+'%"></i><span>'+(vol?'Hoogste niveau':kaarten(x)+'/'+nodigK[n-1]+(magUp(x)?' ▲':''))+'</span></div>':(rij_&&!n?'<small>'+waarRijdt(x)+'</small>'+miniKort(x):'')+'<span class="prijs">'+euro(koopPrijs(x))+(op?'':'<small>vanaf klasse '+x.van+'</small>')+'</span>'))+'</button>');
   d.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),x),d.firstChild);d.onclick=()=>{KLANK.tik();detail(x);};return d;
 }
 let slot='motor';
@@ -180,7 +179,7 @@ function tabGarage(r){
   const a=autoStats(),v=el('<div class="vak"><div class="rij"><h3 class="g" style="margin:0">Auto</h3><b>'+som(a)+' punten</b></div>'+AUTOSTATS.map(s=>ststaaf(s,a[s],MAXS[s])).join('')+'<p class="klein">Je twee auto’s rijden met dezelfde onderdelen.</p></div>');r.appendChild(v);
   const s=el('<div class="slots"></div>');for(const q of SLOTS){const x=ALLES[B.zit[q.id]],b=kaartje(x,1);b.className='ding'+(slot===q.id?' aan':'');while(b.children.length>1)b.removeChild(b.lastChild);b.lastChild.textContent=q.kort||q.naam;if(DELEN.some(d=>d.slot===q.id&&magUp(d)&&B.munten>=kostUp(d)))b.appendChild(el('<span class="stip" style="right:4px">▲</span>'));b.onclick=()=>{slot=q.id;KLANK.tik();toonHub('garage',1);if(slot==='batterij')SITE_UITLEG(['batterij']);};s.appendChild(b);}r.appendChild(s);
   r.appendChild(el('<h3>'+SLOTS.find(q=>q.id===slot).naam+'</h3>'));const g=el('<div class="rooster"></div>');DELEN.filter(d=>d.slot===slot).sort((a,b)=>a.van-b.van||a.graad-b.graad).forEach(d=>g.appendChild(kaartje(d)));if(slot==='batterij')r.appendChild(el('<p>Elke batterij werkt anders in de race. Tik erop om te lezen wat ze doet.</p>'));r.appendChild(g);
-  r.appendChild(el('<h3 id="kleuren">Kleuren</h3>'));{const b=knop('Kleur je auto',()=>{KLANK.tik();openVerf((ja,l)=>{if(ja){B.schets=l;kleurNu='schets';bewaar();}toonHub('garage',1);if(ja)koopOntwerp();},kleurKijk.lak());});b.style.cssText='width:100%;margin-bottom:12px';r.appendChild(b);r.appendChild(el('<p>Maak je eigen ontwerp, vanaf de kleur die je hieronder ziet. Proberen is gratis, kopen kost '+munt+EIGENPRIJS+'. Je geeft het een naam en het krijgt een eigen vakje.</p>'));}kleurKiezer(r);
+  r.appendChild(el('<h3 id="kleuren">Kleuren</h3>'));{const b=knop('Kleur je auto',()=>{KLANK.tik();openVerf((ja,l)=>{if(ja){B.schets=l;kleurNu='schets';bewaar();}toonHub('garage',1);if(ja)koopOntwerp();},kleurKijk.lak());});b.style.cssText='width:100%;margin-bottom:12px';r.appendChild(b);r.appendChild(el('<p>Maak je eigen ontwerp, vanaf de kleur die je hieronder ziet. Proberen is gratis, kopen kost '+euro(EIGENPRIJS)+'. Je geeft het een naam en het krijgt een eigen vakje.</p>'));}kleurKiezer(r);
 }
 /* Eén auto waarop je door de kleuren bladert. Je ziet elke kleur meteen op de auto, en betaalt pas als je op de koopknop tikt.
    Er is maar één 3D-beeld: kijkPlaats (team.js) zet het hier neer zodra je naar beneden schuift, en weer bovenaan als je teruggaat. Klassiek krijgt een lichte tekening. */
@@ -192,7 +191,7 @@ function kleurKiezer(r){
   const heb=q=>q.id!=='schets'&&(!KLEUREN.includes(q)||B.kleuren.indexOf(q.id)>=0),nm=knop('Naam wijzigen',()=>{KLANK.tik();noemOntwerp(L[n]);},'zacht');nm.style.cssText='width:100%;margin-bottom:12px';
   const plat=()=>{doos.innerHTML='';const c=doek(720,400),g=c.getContext('2d');g.fillStyle='#1a2240';g.fillRect(0,0,720,400);g.fillStyle=L[n].a;g.fillRect(0,0,720,8);g.translate(360,180);g.scale(5.4,5.4);tekenAuto(g,L[n],{fijn:true,band:SOORT.Z.kleur,helm:ALLES[B.stoel[kijkAuto]].h,nr:nummer(B.stoel[kijkAuto])});doos.appendChild(c);};
   const bij=()=>{const q=L[n],h=heb(q),aan=B.kleur===q.id;kleurNu=q.id;v.querySelector('b').textContent=q.naam;v.querySelector('small').textContent='Kleur '+(n+1)+' van '+L.length+(aan?' · op je auto':h?' · van jou':q.id==='schets'?' · nog niet gekocht':'');
-    kn.innerHTML=aan?'Op je auto':h?'Zet op mijn auto':'Kopen '+munt+(q.prijs||EIGENPRIJS);nm.hidden=!h||KLEUREN.includes(q);kn.className=aan||h?'zacht':'groot';kn.disabled=aan;kn.style.opacity=aan?.6:1;
+    kn.innerHTML=aan?'Op je auto':h?'Zet op mijn auto':'Kopen '+euro(q.prijs||EIGENPRIJS);nm.hidden=!h||KLEUREN.includes(q);kn.className=aan||h?'zacht':'groot';kn.disabled=aan;kn.style.opacity=aan?.6:1;
     for(let i=0;i<L.length;i++){st.children[i].className=(i===n?'aan ':'')+(L[i].id==='schets'?'schets':'');st.children[i].setAttribute('aria-pressed',i===n);}};
   const naar=i=>{n=(i+L.length)%L.length;KLANK.tik();bij();if(kleurKijk.drie())Showroom.verf(L[n]);else if(licht||DRIE.kapot)plat();};
   const kies=()=>{const q=L[n];if(B.kleur===q.id)return;if(q.id==='schets')return koopOntwerp();if(!heb(q)){if(!koopt(q.prijs))return;B.kleuren.push(q.id);}else KLANK.tik();B.kleur=q.id;bewaar();stippen();bij();if(licht||DRIE.kapot){const t=r.querySelector('.kijk');if(t&&t.toon)t.toon();}else Showroom.eigen();};
@@ -200,15 +199,15 @@ function kleurKiezer(r){
   [0,1].forEach(z=>{v.children[1+z].onclick=()=>naar(n+(z?1:-1));});
   kleurKijk={doos,lak:()=>L[n],drie:()=>!licht&&!!DRIE.cv&&DRIE.cv.parentNode===doos};doos.plat_=plat;if(licht||DRIE.kapot)plat();bij();r.appendChild(v);r.appendChild(st);r.appendChild(kn);r.appendChild(nm);
 }
-/* Een eigen ontwerp kopen: naam kiezen en betalen. Wie te weinig munten heeft, houdt het ontwerp als schets bij de kleuren. */
+/* Een eigen ontwerp kopen: naam kiezen en betalen. Wie te weinig geld heeft, houdt het ontwerp als schets bij de kleuren. */
 function ontwerpVel(kop,q,naam,onder,knoppen){
   const v=vel(kop,'<canvas width="640" height="260" style="width:100%;max-width:320px;display:block;margin:0 auto 10px"></canvas>'+(knoppen.length>1?'<input class="naamveld" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Naam van je ontwerp">':'')+'<p>'+onder+'</p>',knoppen),g=v.querySelector('canvas').getContext('2d'),i=v.querySelector('input');
   g.translate(320,130);g.scale(5.4,5.4);tekenAuto(g,q,{fijn:true,band:SOORT.Z.kleur,helm:ALLES[B.stoel[0]].h,nr:nummer(B.stoel[0])});if(i)naamVeld(i,naam.t,t=>{naam.t=t;});
 }
 function koopOntwerp(){
   const q=goedeLak(B.schets,'schets','');if(!q)return;const kort=EIGENPRIJS-B.munten,naam={t:'Ontwerp '+(B.eigen.length+1)};
-  if(kort>0)return ontwerpVel('Je nieuwe ontwerp',q,naam,'Je hebt nog '+munt+kort+' nodig om dit te kopen. Het blijft bij je kleuren staan tot je genoeg hebt, of tot je een ander ontwerp maakt.',[knop('Oké',dicht_)]);
-  ontwerpVel('Geef het een naam',q,naam,'Hoogstens 14 tekens. Het komt meteen op je auto.',[knop('Later',dicht_,'zacht'),knop('Kopen '+munt+EIGENPRIJS,()=>{if(!B.schets||!koopt(EIGENPRIJS))return;B.eigen.push(Object.assign({},B.schets,{naam:schoneNaam(naam.t)||'Ontwerp '+(B.eigen.length+1)}));B.schets=null;B.kleur=kleurNu='e'+B.eigen.length;bewaar();dicht_();toonHub('garage',1);})]);
+  if(kort>0)return ontwerpVel('Je nieuwe ontwerp',q,naam,'Je hebt nog '+euro(kort)+' nodig om dit te kopen. Het blijft bij je kleuren staan tot je genoeg hebt, of tot je een ander ontwerp maakt.',[knop('Oké',dicht_)]);
+  ontwerpVel('Geef het een naam',q,naam,'Hoogstens 14 tekens. Het komt meteen op je auto.',[knop('Later',dicht_,'zacht'),knop('Kopen '+euro(EIGENPRIJS),()=>{if(!B.schets||!koopt(EIGENPRIJS))return;B.eigen.push(Object.assign({},B.schets,{naam:schoneNaam(naam.t)||'Ontwerp '+(B.eigen.length+1)}));B.schets=null;B.kleur=kleurNu='e'+B.eigen.length;bewaar();dicht_();toonHub('garage',1);})]);
 }
 function noemOntwerp(q){
   const naam={t:q.naam};ontwerpVel('Naam wijzigen',q,naam,'Hoogstens 14 tekens.',[knop('Toch niet',dicht_,'zacht'),knop('Bewaren',()=>{const l=q.id==='eigen'?B.lak:B.eigen[+q.id.slice(1)-1];l.naam=schoneNaam(naam.t)||q.naam;bewaar();KLANK.tik();dicht_();toonHub('garage',1);})]);
@@ -224,7 +223,7 @@ function tabRijders(r){
   const eigen=RIJDERS.filter(x=>niv(x)&&B.stoel.indexOf(x.id)<0);if(eigen.length){r.appendChild(el('<h3>Reserverijders</h3>'));const e=el('<div class="rooster"></div>');eigen.forEach(x=>e.appendChild(kaartje(x)));r.appendChild(e);}
   r.appendChild(el('<h3>Rijdersmarkt</h3>'));const m=el('<div class="rooster"></div>');RIJDERS.filter(teKoop).sort((a,b)=>a.prijs-b.prijs).forEach(x=>m.appendChild(kaartje(x)));r.appendChild(el('<p>Je mag iedereen kopen, als je genoeg gespaard hebt. Bij zijn oude team rijdt dan een invaller.</p>'));r.appendChild(m);
 }
-function tekort(p){vel('Te weinig munten','<p>Je hebt nog '+munt+(p-B.munten)+' nodig. Munten verdien je met races, doelen en koffers.</p>',[knop('Oké',dicht_)]);}
+function tekort(p){vel('Te weinig geld','<p>Je hebt nog '+euro(p-B.munten)+' nodig. Geld verdien je met races, doelen en koffers.</p>',[knop('Oké',dicht_)]);}
 function koopt(p){const n=performance.now();if(n-tikRem<400)return false;if(B.munten<p){tekort(p);return false;}tikRem=n;geld(-p);KLANK.koop();bewaar();return true;}
 const bandWoord=b=>{const n=Math.round(rondenExtra(b)*2)/2;return n>0?'Banden sparen: doet ongeveer <b>'+String(n).replace('.',',')+(n>1?' ronden':' ronde')+' langer</b> met een set dan een beginner.':'Banden sparen: nog een beginner. Train Banden om langer met een set te doen.';};
 function detail(x){
@@ -236,13 +235,13 @@ function detail(x){
   if(!zit&&!r)h+='<p style="font-size:13px;margin-top:4px">Groen en rood: vergeleken met wat er nu op je auto zit.</p>';
   if(na)h+='<p>Kaarten: <b>'+kaarten(x)+'/'+nodigK[n-1]+'</b>. Op niveau '+(n+1)+': '+Object.keys(na).map(s=>STATS[s][0].toLowerCase()+' '+Math.round(na[s])).join(', ')+'.</p>';
   if(r)h+='<div class="minsom groot_">Totaal<b>'+som(k)+' punten</b></div><p>'+bandWoord(k.banden)+'</p>';
-  if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+munt+(koopPrijs(x)-B.munten)+'. ':'')+(open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
+  if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+euro(koopPrijs(x)-B.munten)+'. ':'')+(open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
   kn.push(knop('Sluiten',dicht_,'zacht'));
-  if(teKoop(x))kn.push(knop(munt+koopPrijs(x),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
+  if(teKoop(x))kn.push(knop(euro(koopPrijs(x)),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
   if(n&&!zit)kn.push(knop(r?'In de auto':'Monteren',()=>{if(!r){B.zit[x.slot]=x.id;KLANK.pit();toonHub(null,1);return;}
     vel('Wie maakt plaats?','<p>Kies wie '+x.naam+' vervangt.</p>',B.stoel.map((id,j)=>knop(ALLES[id].naam.split(' ')[0],()=>{B.stoel[j]=x.id;KLANK.koop();toonHub(null,1);},'zacht')));},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
-  if(magUp(x)&&!r)kn.push(knop('▲ '+munt+ku,()=>{if(!koopt(ku))return;B.kaart[x.id]-=nodigK[n-1];B.heeft[x.id]++;doel('up',1);toonHub(null,1);detail(x);}));
+  if(magUp(x)&&!r)kn.push(knop('▲ '+euro(ku),()=>{if(!koopt(ku))return;B.kaart[x.id]-=nodigK[n-1];B.heeft[x.id]++;doel('up',1);toonHub(null,1);detail(x);}));
   const v=vel(x.naam,h,kn);if(r||!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
 }
 const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[x.slot];
@@ -253,11 +252,11 @@ function tabWinkel(r){
   if(B.koffers.length)r.appendChild(kofferKaart());
   r.appendChild(el('<h3>Aanbod</h3>'));r.appendChild(el('<p>Kaarten om te verbeteren. Na elke race ligt er iets anders.</p>'));
   const g=el('<div class="rooster" style="grid-template-columns:repeat(3,1fr)"></div>');
-  B.aanbod.forEach(a=>{const x=ALLES[a.id],b=kaartje(x,1);b.appendChild(el('<small>'+a.n+(a.n>1?' kaarten':' kaart')+'</small>'));b.appendChild(el('<span class="prijs">'+(a.op?'Gekocht':munt+a.prijs)+'</span>'));b.className='ding'+(a.op?' dicht':'');b.onclick=()=>{if(a.op||!koopt(a.prijs))return;geefKaart(x,a.n);a.op=1;toonHub('winkel',1);};g.appendChild(b);});r.appendChild(g);
+  B.aanbod.forEach(a=>{const x=ALLES[a.id],b=kaartje(x,1);b.appendChild(el('<small>'+a.n+(a.n>1?' kaarten':' kaart')+'</small>'));b.appendChild(el('<span class="prijs">'+(a.op?'Gekocht':euro(a.prijs))+'</span>'));b.className='ding'+(a.op?' dicht':'');b.onclick=()=>{if(a.op||!koopt(a.prijs))return;geefKaart(x,a.n);a.op=1;toonHub('winkel',1);};g.appendChild(b);});r.appendChild(g);
   r.appendChild(el('<h3>Koffers</h3>'));const m=1+.12*(B.klasse-1);
-  for(const s of['brons','zilver','goud']){const K=KOFFERS[s],p=Math.round(K.prijs*m/10)*10,v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+K.naam+'</b><div style="font-size:14px;color:#cfd6ee">'+K.s+' soorten kaarten'+(K.hoog?', minstens 1 zeldzaam':'')+(K.boost>=1?', met een boost':', soms een boost')+'</div></div></div>');metFoto(0,()=>tekenKoffer(v.firstChild.getContext('2d'),180,138,s,0));const b=knop(munt+p,()=>{if(koopt(p))openKoffer(s);});b.style.fontSize='16px';v.appendChild(b);r.appendChild(v);}
+  for(const s of['brons','zilver','goud']){const K=KOFFERS[s],p=Math.round(K.prijs*m/10)*10,v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+K.naam+'</b><div style="font-size:14px;color:#cfd6ee">'+K.s+' soorten kaarten'+(K.hoog?', minstens 1 zeldzaam':'')+(K.boost>=1?', met een boost':', soms een boost')+'</div></div></div>');metFoto(0,()=>tekenKoffer(v.firstChild.getContext('2d'),180,138,s,0));const b=knop(euro(p),()=>{if(koopt(p))openKoffer(s);});b.style.fontSize='16px';v.appendChild(b);r.appendChild(v);}
   r.appendChild(el('<h3>Boosts</h3>'));r.appendChild(el('<p>Een boost maakt één rijder een hele race lang beter in één ding. Tik erop om te zien wanneer je hem gebruikt.</p>'));
-  const bg=el('<div class="rooster"></div>');for(const b in BOOSTS){const n=B.boost[b]||0,q=el('<button class="ding">'+BOOSTS[b].naam+'<small>'+BOOSTS[b].doet+'</small><span class="prijs">'+munt+boostPrijs(b)+'</span>'+(n?'<span class="aantal">×'+n+'</span>':'')+'</button>');q.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),BOOSTS[b]),q.firstChild);q.onclick=()=>{KLANK.tik();boostVel(b);};bg.appendChild(q);}r.appendChild(bg);
+  const bg=el('<div class="rooster"></div>');for(const b in BOOSTS){const n=B.boost[b]||0,q=el('<button class="ding">'+BOOSTS[b].naam+'<small>'+BOOSTS[b].doet+'</small><span class="prijs">'+euro(boostPrijs(b))+'</span>'+(n?'<span class="aantal">×'+n+'</span>':'')+'</button>');q.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),BOOSTS[b]),q.firstChild);q.onclick=()=>{KLANK.tik();boostVel(b);};bg.appendChild(q);}r.appendChild(bg);
 }
 function openKoffer(soort,klaar){
   const k=$('koffer'),c=k.querySelector('canvas'),g=c.getContext('2d'),b=k.querySelector('.groot'),buit=$('buit');const inhoud=vulKoffer(soort);bewaar();   // de inhoud staat meteen op de rekening
@@ -268,7 +267,7 @@ function openKoffer(soort,klaar){
     fase=1;KLANK.open();const t0=performance.now();(function f(){const t=licht?1:Math.min(1,(performance.now()-t0)/(drie?800:450));open=1-Math.pow(1-t,3);if(drie)Helm3.open(open);tekenKoffer(g,520,400,soort,open);if(t<1)return requestAnimationFrame(f);
       inhoud.forEach((i,n)=>{let d;if(i.x){d=kaartje(i.x,1);d.appendChild(el('<small class="r'+i.x.graad+'">'+(i.nieuw?'Nieuw!':'+'+i.n+(i.n>1?' kaarten':' kaart'))+'</small>'));}
         else if(i.boost){d=el('<div class="ding">'+BOOSTS[i.boost].naam.replace(/(Rechtuit|Bochten|Banden|Turbo|Haaien)/,'$1\u00ad')+'<small>'+BOOSTS[i.boost].doet+'</small></div>');d.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),BOOSTS[i.boost]),d.firstChild);}
-        else d=el('<div class="ding"><div style="height:55px;display:grid;place-items:center;font-size:34px">'+munt+'</div>'+i.munt+'<small>munten</small></div>');
+        else d=el('<div class="ding"><div style="height:55px;display:grid;place-items:center;font-size:34px"><span class="munt">€</span></div>'+euro(i.munt)+'<small>geld</small></div>');
         d.className='ding';d.onclick=null;d.style.animationDelay=n*.13+'s';buit.appendChild(d);});k.className='af';b.textContent='Mooi!';setTimeout(()=>{fase=2;},350);})();
   };
 }
@@ -287,7 +286,7 @@ function tabStand(r){
 /* ---------- na de race ---------- */
 function naVrij(){   // een vrije race: enkel een klein loon
   const mij=R.cars.slice(0,2),best=Math.min(mij[0].eind,mij[1].eind),mu=mij.reduce((s,a)=>s+Math.round(LOON[a.eind-1]*maalK()*VRIJLOON),0);geld(mu);bewaar();
-  toonUitslag(best);$('loon').innerHTML='<span>Vrije race <b>+'+mu+'</b></span><span>Telt niet voor je seizoen</span>';
+  toonUitslag(best);$('loon').innerHTML='<span>Vrije race <b>+'+euro(mu)+'</b></span><span>Telt niet voor je seizoen</span>';
   $('klaar').hidden=false;(best<=3?KLANK.win:KLANK.fin)();$('volgende').onclick=()=>{$('klaar').hidden=true;vrijLijst();};
 }
 function toonUitslag(best){
@@ -306,7 +305,7 @@ function naRace(){
   if(S.race>=4)eind=sluitSeizoen();
   B.koffers.push(kof);bewaar();toonGeld();   // blijft liggen als je nu stopt
   toonUitslag(best);
-  $('loon').innerHTML='<span>Prijzengeld <b>+'+mu+'</b></span>'+(inhM?'<span>'+inh+' ingehaald <b>+'+inhM+'</b></span>':'')+(sr?'<span>Snelste ronde <b>+25</b></span>':'')+'<span>Punten <b>'+pt+'</b></span><span>Training: '+tr.join(', ')+'</span>'+(mij.some(a=>a.straf)?'<span>10 seconden straf: maar één soort band gebruikt</span>':'');
+  $('loon').innerHTML='<span>Prijzengeld <b>+'+euro(mu)+'</b></span>'+(inhM?'<span>'+inh+' ingehaald <b>+'+euro(inhM)+'</b></span>':'')+(sr?'<span>Snelste ronde <b>+'+euro(sr)+'</b></span>':'')+'<span>Punten <b>'+pt+'</b></span><span>Training: '+tr.join(', ')+'</span>'+(mij.some(a=>a.straf)?'<span>10 seconden straf: maar één soort band gebruikt</span>':'');
   $('klaar').hidden=false;(best<=3?KLANK.win:KLANK.fin)();
   $('volgende').onclick=()=>{$('klaar').hidden=true;tab='race';B.koffers.splice(B.koffers.lastIndexOf(kof),1);toonHub('race');openKoffer(kof,eind?()=>seizoenEinde(eind):()=>toonHub('race'));bewaar();};
 }
@@ -319,7 +318,7 @@ function nieuwIn(k){   // wat er in een klasse bijkomt
 function seizoenEinde(e){
   toonHub('race');const op=e.op;KLANK[op||e.p===1?'win':'fin']();
   vel(e.p===1?'Kampioen!':'Seizoen voorbij','<p>'+esc(teamNaam())+' eindigde als <b>'+e.p+'e van '+TEAMS.length+'</b>.'+(op?(e.wild?' Je krijgt een <b>wildcard</b> omdat je zo lang volhield.':'')+' Je gaat naar <b>klasse '+B.klasse+'</b>: snellere tegenstanders en betere prijzen.':' De beste '+TELWOORD[STIJGERS]+' teams gaan naar de volgende klasse.')+'</p>'+
-    (op?nieuwIn(B.klasse):'<p class="functievak">Je krijgt <b>'+munt+e.dev+' ontwikkelingsgeld</b> om je auto te verbeteren, en je tegenstanders rijden volgend seizoen iets trager.'+(B.vast>=WILDCARD?' Bovendien krijg je een <b>wildcard</b>: volgend seizoen stijg je in elk geval.':'')+'</p>')+'<div class="tabel" style="margin-top:10px">'+e.st.map((q,n)=>'<div class="'+(q.i?'':'mij')+(n===STIJGERS-1?' grens':'')+'"><i style="background:'+(q.i?TEAMS[q.i].a:lak().a)+'"></i><em>'+(n+1)+'</em><span>'+esc(q.naam)+'</span><b>'+q.p+'</b></div>').join('')+'</div><p>Prijs: '+munt+e.m+' en een koffer.</p>',[knop('Verder',()=>{dicht_();if(B.koffers.length)openKoffer(B.koffers.pop());else toonHub('race');bewaar();})]);
+    (op?nieuwIn(B.klasse):'<p class="functievak">Je krijgt <b>'+euro(e.dev)+' ontwikkelingsgeld</b> om je auto te verbeteren, en je tegenstanders rijden volgend seizoen iets trager.'+(B.vast>=WILDCARD?' Bovendien krijg je een <b>wildcard</b>: volgend seizoen stijg je in elk geval.':'')+'</p>')+'<div class="tabel" style="margin-top:10px">'+e.st.map((q,n)=>'<div class="'+(q.i?'':'mij')+(n===STIJGERS-1?' grens':'')+'"><i style="background:'+(q.i?TEAMS[q.i].a:lak().a)+'"></i><em>'+(n+1)+'</em><span>'+esc(q.naam)+'</span><b>'+q.p+'</b></div>').join('')+'</div><p>Prijs: '+euro(e.m)+' en een koffer.</p>',[knop('Verder',()=>{dicht_();if(B.koffers.length)openKoffer(B.koffers.pop());else toonHub('race');bewaar();})]);
 }
 
 /* ---------- schuiven met de vinger: version.js houdt gewoon scrollen tegen ---------- */

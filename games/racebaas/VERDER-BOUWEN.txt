@@ -34,7 +34,7 @@ Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die oo
 in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
 
 3. WAT DE EIGENAAR BELANGRIJK VINDT
-- Een race kost nooit munten. Ook de laatste verdient iets. Je mag nooit vastzitten.
+- Een race kost nooit geld. Ook de laatste verdient iets. Je mag nooit vastzitten.
 - Iets makkelijker dan F1 Clash, maar niet meteen aan de top.
 - Visueel zo mooi mogelijk, dicht bij F1 Clash, en toch vlot op een iPhone.
 - Een race duurt 3 a 4 minuten, hoogstens 5.
@@ -84,13 +84,15 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Klassiek krijgt bewust GEEN 3D (wens van de eigenaar) maar lichte tekeningen in dezelfde kleuren en vormen
      (tekenDeel in tekenen.js, met Deel3.ontwerp). Vergeet klassiek nooit bij iets nieuws.
  [x] 17.67: kleuren kiezen op één draaibare auto onderaan de garage (kleurKiezer in paddock.js), betalen met de koopknop.
-     Eigen ontwerpen kosten EIGENPRIJS munten, krijgen een naam en een eigen vakje (B.eigen; B.schets = nog niet gekocht;
+     Eigen ontwerpen kosten EIGENPRIJS, krijgen een naam en een eigen vakje (B.eigen; B.schets = nog niet gekocht;
      B.lak = gratis kleuren van bij de start). Aanpassen maakt altijd een nieuw ontwerp, het oude blijft.
      Het ene 3D-beeld verhuist met het schuiven mee tussen de auto bovenaan en de kleuren (kijkPlaats in team.js).
  [x] 17.68: boosts als 3D-dingen (BOOST in deel.js, foto's in boosts.webp, licht getekend in tekenBoost in tekenen.js), met uitleg
      wanneer je ze gebruikt, en te koop in de winkel (boostPrijs in spullen.js, op vraag van de eigenaar). Bij de keuze voor de race
      (kiesBoost in paddock.js) staat wat elke boost die rijder daar oplevert: boostWinst in regels.js rekent met dezelfde getallen
      als de race. Nameten: node tools/racebaas-balans.js boosts. De race zelf is niet veranderd.
+ [x] 17.69: euro's in plaats van munten (vraag van de eigenaar). Enkel de weergave: toon elk bedrag met euro(n) in spullen.js.
+     1 in B.munten of in een prijs is 10.000 euro, dus 660 is € 6,6 M.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

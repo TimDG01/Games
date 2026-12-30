@@ -557,7 +557,7 @@ const GAMES = [
   {
     title: 'Racebaas',
     href: 'games/racebaas/',
-    description: 'Leid je eigen raceteam: kies de banden, de pitstops en het tempo van je twee rijders, en reageer op regen en de safety car. Met munten koop en verbeter je motor, batterij en vleugels, en haal je nieuwe rijders in huis.',
+    description: 'Leid je eigen raceteam: kies de banden, de pitstops en het tempo van je twee rijders, en reageer op regen en de safety car. Met je prijzengeld koop en verbeter je motor, batterij en vleugels, en haal je nieuwe rijders in huis.',
     tag: 'Arcade',
     test: true,
     bestKey: 'racebaas-klasse',
@@ -1181,7 +1181,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
       ...(b.parels == null ? [] : [[b.parels + ' parels']]),   // een ouder bestand heeft nog geen parels
       ...(v.munten == null ? [] : [['Vuurvliegjes', 'spel'], ['level ' + (d['vuurvliegjes-level'] || 1)], [v.munten + ' munten']]),   // bestond nog niet in oudere bestanden
       ...(s.munten == null ? [] : [['Snoetjes', 'spel'], ['level ' + (d['snoetjes-level'] || 1)], ...(d['snoetjes-tweelingen-level'] ? [['Tweelingen: level ' + d['snoetjes-tweelingen-level']]] : []), [s.munten + ' munten']]),
-      ...(r.munten == null ? [] : [['Racebaas', 'spel'], ['klasse ' + (r.klasse || 1)], [r.munten + ' munten']]),
+      ...(r.munten == null ? [] : [['Racebaas', 'spel'], ['klasse ' + (r.klasse || 1)], ['€ ' + String(r.munten / 100).replace('.', ',') + ' M']]),
       ['Patience', 'spel'],
       [(d['patience-centjes'] == null ? 50 : d['patience-centjes']) + ' centjes'],
     ];
