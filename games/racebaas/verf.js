@@ -106,7 +106,7 @@ function bouw(){
 function verras(){   // een toevallige lak waarvan de kleuren goed bij elkaar passen
   const h=Math.random()*360,donker=Math.random()<.4,a=Math.random()<.16?['#f4f5f7','#14161c','#b9c0cc'][Math.floor(Math.random()*3)]:naarHex(h,.72+Math.random()*.25,.36+Math.random()*.2),bij=[150,180,210,32,-32][Math.floor(Math.random()*5)];
   const b=donker?naarHex((h+bij+360)%360,.55,.13):Math.random()<.4?'#f4f5f7':naarHex((h+bij+360)%360,.8,.46+Math.random()*.12);let c='#f4f5f7';for(const k of[naarHex((h+bij/2+400)%360,.95,.58),'#f4f5f7','#ffd21e','#14161c'])if(kleurVer(k,a)>190&&kleurVer(k,b)>190){c=k;break;}
-  const vorig=L.p;L={a,b,c,p:vorig,g:['glans','glans','metaal','metaal','mat','chroom'][Math.floor(Math.random()*6)]};while(L.p===vorig)L.p=Math.floor(Math.random()*PATRONEN.length);kleuren={};KLANK.modus();bouw();toon();
+  const vorig=L.p;L={a,b,c,p:vorig,g:['glans','glans','metaal','metaal','mat','chroom'][Math.floor(Math.random()*6)]};while(L.p===vorig)L.p=Math.floor(Math.random()*PATRONEN.length);kleuren={};KLANK.tik();bouw();toon();
 }
 function maatje(){if(!d)return;const w=d.clientWidth,h=d.clientHeight,br=w>h;const s=['verf'];if(br)s.push('breed');if(h<400||!br&&h<600)s.push('laag');if((br?w*.47:w)<350)s.push('smal');const k=s.join(' ');if(d.className!==k){d.className=k;bouw();}plat();}
 function sluit(){

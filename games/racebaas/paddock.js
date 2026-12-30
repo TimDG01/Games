@@ -266,7 +266,7 @@ function nieuwIn(k){   // wat er in een klasse bijkomt
     (d.length>b.length?'<p>Ook te koop: '+reeks(d.filter(x=>!x.f).map(x=>x.naam))+'.</p>':'')+(r.length?'<p>Vanaf nu ook in koffers: '+reeks(r.map(x=>x.naam))+'.</p>':'');
 }
 function seizoenEinde(e){
-  toonHub('race');const op=e.op;KLANK.win();
+  toonHub('race');const op=e.op;KLANK[op||e.p===1?'win':'fin']();
   vel(e.p===1?'Kampioen!':'Seizoen voorbij','<p>'+esc(teamNaam())+' eindigde als <b>'+e.p+'e van '+TEAMS.length+'</b>.'+(op?(e.wild?' Je krijgt een <b>wildcard</b> omdat je zo lang volhield.':'')+' Je gaat naar <b>klasse '+B.klasse+'</b>: snellere tegenstanders en betere prijzen.':' De beste '+TELWOORD[STIJGERS]+' teams gaan naar de volgende klasse.')+'</p>'+
     (op?nieuwIn(B.klasse):'<p class="functievak">Je krijgt <b>'+munt+e.dev+' ontwikkelingsgeld</b> om je auto te verbeteren, en je tegenstanders rijden volgend seizoen iets trager.'+(B.vast>=WILDCARD?' Bovendien krijg je een <b>wildcard</b>: volgend seizoen stijg je in elk geval.':'')+'</p>')+'<div class="tabel" style="margin-top:10px">'+e.st.map((q,n)=>'<div class="'+(q.i?'':'mij')+(n===STIJGERS-1?' grens':'')+'"><i style="background:'+(q.i?TEAMS[q.i].a:lak().a)+'"></i><em>'+(n+1)+'</em><span>'+esc(q.naam)+'</span><b>'+q.p+'</b></div>').join('')+'</div><p>Prijs: '+munt+e.m+' en een koffer.</p>',[knop('Verder',()=>{dicht_();if(B.koffers.length)openKoffer(B.koffers.pop());else toonHub('race');bewaar();})]);
 }

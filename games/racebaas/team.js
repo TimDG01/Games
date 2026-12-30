@@ -56,7 +56,7 @@ function toonStap(n){
   const v=$('voet');v.innerHTML='';
   if(n||N.oud)v.appendChild(knop(n?'Terug':'Toch niet',()=>{KLANK.tik();if(n)toonStap(n-1);else{stopTeam();toonHub('stand');}},'zacht'));
   const ga=knop(n===3?'Naar de eerste race':'Verder',()=>{if(ga.disabled)return;if(n<3){KLANK.tik();toonStap(n+1);return;}
-    maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r});N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.win();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
+    maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r});N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.fin();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
   [stapNaam,stapAuto,stapRijders,stapKlaar][n](r);bijStap();
 }
 function bijStap(){   // budget en de knop Verder

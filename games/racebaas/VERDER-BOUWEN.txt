@@ -61,8 +61,9 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.60: helmen in 3D (helm.js), met foto's voor de lijsten in helmen.webp
  [x] 17.61: menu rechts bovenaan (pauzeer in race.js), geluid links, pijltje gaat één scherm terug
      (terugIn in paddock.js zoekt de knop "Terug" op het scherm)
- [ ] muziek en betere geluiden: de eigenaar kiest eerst uit voorbeelden. Muziek en geluidjes gaan apart
-     aan en uit. De muziekknop in het menu is klaar maar verborgen: zie MUZIEK in geluid.js
+ [x] 17.62: muziek en echte geluiden, gekozen door de eigenaar (geluid.js, bestanden in klank/). Garage en
+     race hebben eigen muziek, de 4 racenummers en 3 motoropnames wisselen af. Muziek (menu) en geluid
+     (luidspreker) gaan apart aan en uit. De makers staan in het menu en MOETEN vermeld blijven.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

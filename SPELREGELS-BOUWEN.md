@@ -60,6 +60,8 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Een tik die een uitglijdende lijst stopt, mag niets kiezen of kopen. En vang een dubbele tik op als elke tik iets koopt (`rem` en `gekocht` in Vuurvliegjes).
 - [ ] Pauze of van app wisselen telt nooit als het loslaten van de vinger: gooi een half gebaar gewoon weg.
 - [ ] Geluid: vraag eerst `SITE_SOUND.on` en maak geluidsknopen per geluid opnieuw. Bewaarde knopen zwijgen na het wisselen van app.
+- [ ] Muziek: één `Audio`-speler voor alle nummers, gestart in een tik. Een iPhone negeert `volume`, dus zet de luidheid in het bestand. Voorbeeld: `geluid.js` in Racebaas. Muziek en geluid krijgen elk een schakelaar, en de licentie en maker van elk bestand staan erbij.
+- [ ] Scripts van één game delen hun globale namen: zoek een nieuwe naam eerst op in de andere bestanden. Een dubbele naam laat een heel bestand wegvallen.
 
 ## Afwerking
 

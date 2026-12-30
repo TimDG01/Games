@@ -1,0 +1,15 @@
+Muziek en geluiden van Racebaas. Licenties nagekeken bij de bron op 30-12-2026.
+CC BY 4.0 = maker vermelden (https://creativecommons.org/licenses/by/4.0/). CC0 = vrij.
+Aangepast: volume, soms ingekort, in- en uitvloeien.
+
+garage.mp3  "Leopard Print Elevator" Kevin MacLeod (incompetech.com), CC BY 4.0
+race1.mp3   "Eighties Action" Kevin MacLeod (incompetech.com), CC BY 4.0
+race2.mp3   "Exhilarate" Kevin MacLeod (incompetech.com), CC BY 4.0
+race3.mp3   "Voltaic" Kevin MacLeod (incompetech.com), CC BY 4.0
+race4.mp3   "Blown Away" Kevin MacLeod (incompetech.com), CC BY 4.0
+win.mp3     "Discovery Hit" Kevin MacLeod (incompetech.com), CC BY 4.0
+motor1.mp3  "F1 Single Car Pass" WebbFilmsUK, CC BY 4.0, https://freesound.org/people/WebbFilmsUK/sounds/200810/
+motor2.mp3  Ears68, CC0, https://freesound.org/s/150338
+motor3.mp3  Heigh-hoo, CC0, https://freesound.org/s/41855
+pit.mp3     sevenbsb, CC0, https://freesound.org/people/sevenbsb/sounds/349398/
+regen.mp3   qubodup, CC0, https://freesound.org/people/qubodup/sounds/212580/
