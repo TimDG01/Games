@@ -19,6 +19,7 @@ Leer je iets nieuws, zet het er dan bij: één regel, bij het juiste onderdeel.
 - [ ] Echte 3D-beelden kun je vooraf laten tekenen en als vellen meegeven. Dat is mooier en tijdens het spelen lichter dan alles live tekenen. Een voorbeeld staat in commit `d8bdbf8`, map `tools/ijskar/`.
 - [ ] Komt er in de mooie lay-out iets bij, dan krijgt klassiek een lichte tekening ervan.
 - [ ] Verschilt de stijl veel, gebruik dan twee stijlbladen (`stijl-mooi` en `stijl-licht`) en verwijder er meteen één. Een klasse als voorvoegsel verandert welke regel voorgaat.
+- [ ] Knoppen bovenaan: pijltje terug en geluid links, het menu helemaal rechts (wens van de eigenaar). Snoetjes is het voorbeeld; andere spellen pas aanpassen als de eigenaar het vraagt.
 
 ## Uitleg bij iets nieuws
 

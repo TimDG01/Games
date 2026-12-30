@@ -37,7 +37,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 #top .rond i{position:absolute;left:50%;top:50%;margin:-6px 0 0 -8px;width:16px;height:12px;border:solid var(--fg);border-width:3px 0}
 #top .rond i:after{content:'';position:absolute;left:0;right:0;top:1.5px;height:3px;background:var(--fg)}
 .home:focus-visible,#top .rond:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-#top .sndbtn{order:1}.dwars #top .sndbtn{order:0}
+.dwars #top .pil{order:1}   /* gekanteld: de drie ronde knoppen naast elkaar, level en munten eronder */
 .home{position:relative;z-index:5}   /* de terugknop blijft boven de pop-ups */
 .pil{height:36px;border-radius:18px;background:rgba(29,38,74,.86);display:flex;align-items:center;justify-content:center;
   font-family:var(--display);font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -77,7 +77,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .dwars #hulp b.koop{font-size:11px}
 .dwars #hulp b .munt{display:none}
 .dwars #strook{font-size:14px}.dwars #strook span{padding:6px 9px;border-radius:12px}
-.dwars #top{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:flex-start;height:auto}
+.dwars #top{display:flex;grid-column-gap:0;flex-wrap:wrap;justify-content:space-between;align-content:flex-start;height:auto}
 .dwars #top>*{margin-bottom:8px}
 .dwars #top .pil{width:100%;font-size:14px;height:32px}
 .dwars #top .home,.dwars #top .rond,.dwars #top .sndbtn{width:38px;height:38px}
@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .ding.slot{cursor:default;background:rgba(255,255,255,.04);color:#a9b0c8}.ding.slot canvas{filter:grayscale(1);opacity:.45}.ding.slot small{color:#a9b0c8}.ding.slot .prijs{font:600 14px/1.15 var(--body);color:#c4cadf}
 @media (min-width:560px){.nummers{grid-template-columns:repeat(10,minmax(0,1fr))}.blad > *{max-width:860px}.rooster{grid-template-columns:repeat(6,minmax(0,1fr))}.rooster.groot{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:440px){#hulp button{width:64px;height:64px;margin:0 6px}#stap button{width:60px}#stap span{padding:2px 5px}}
-@media (max-width:345px){#hulp button{width:54px;height:54px;margin:0 4px}#stap button{width:56px;font-size:12px}#stap span{padding:2px 4px}.keuze b{font-size:14px}.keuze small{font-size:13px}#tip{padding:9px 10px}#tip p{font-size:15px;line-height:1.25;margin-right:8px}#tip button{padding:11px 10px;font-size:15px}.pil{font-size:12px}#top{grid-column-gap:5px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
+@media (max-width:345px){#hulp button{width:54px;height:54px;margin:0 4px}#stap button{width:56px;font-size:12px}#stap span{padding:2px 4px}.keuze b{font-size:14px}.keuze small{font-size:13px}#tip{padding:9px 10px}#tip p{font-size:15px;line-height:1.25;margin-right:8px}#tip button{padding:11px 10px;font-size:15px}.pil{font-size:12px}#top{grid-column-gap:5px}#lvl{padding:0 3px}.ding{font-size:14px}.ding small{font-size:13px}.ding .prijs{font-size:13px}.tabs button{font-size:13px}#strook{font-size:15px}}
 @media (max-height:640px){.panel{padding:14px 18px 12px;gap:8px}.panel h1{font-size:24px}#pic,#klaarpic,#vrijpic{width:70%;margin:0 auto}#pakpic{width:86%;margin:0 auto}.panel p{font-size:15px}}
 @media (orientation:landscape) and (max-height:480px) and (min-width:560px){
   .panel{max-width:470px;padding:12px 20px 10px;gap:8px}.panel h1{font-size:22px}.panel p{font-size:15px;line-height:1.3}
@@ -177,10 +177,10 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="bg"></canvas><div id="veilig"></div>
   <div id="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
-    <button class="rond" id="menu" aria-label="Menu"><i></i></button>
     <button class="sndbtn" aria-label="Geluid aan of uit"></button>
     <button class="pil" id="lvl" aria-haspopup="dialog">Level 1</button>
     <div class="pil" id="beurs"><span class="munt"></span><span class="geld">0</span></div>
+    <button class="rond" id="menu" aria-label="Menu"><i></i></button>
   </div>
   <canvas id="stand" role="img"></canvas>
   <canvas id="bord" tabindex="0" aria-label="Speelbord. Pijltjes om te bewegen, spatie voor een kruisje, Enter voor een dier."></canvas>
@@ -275,7 +275,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=17.57"></script>
+<script src="../../version.js?v=17.58"></script>
 <script>
 const $=id=>document.getElementById(id);
 try{$('ver').textContent=SITE_VERSION}catch(e){}
