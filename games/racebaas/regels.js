@@ -300,7 +300,7 @@ function sluitAf(R){
    Iedereen rijdt alleen: een korte aanloop en dan één ronde tegen de klok. Wie dreigt af te vallen, en iedereen in Q3, mag het nog één keer proberen als er tijd is.
    a.fase: 0 wacht in de pits, 1 aanloop, 2 de ronde tegen de klok, 3 klaar   a.ks: wanneer hij vertrekt   a.sec: tijden van de drie sectoren in deze ronde
    a.af: in welk deel hij afviel (0: rijdt nog mee)   a.mode is hier hoe hard hij duwt: 0 voorzichtig, 1 gewoon, 2 alles geven. */
-const AANLOOP=.2,KWALIFOUT=[.02,.1,.3];   // aanloop in deel van een ronde, en de kans op een fout per ronde
+const AANLOOP=.12,KWALIFOUT=[.02,.1,.3];   // aanloop in deel van een ronde, en de kans op een fout per ronde
 const DOOR=[0,17,10,0];   // hoeveel auto's er na elk deel overblijven
 const TUSSEN=2.8;         // zo lang staat de tussenstand er
 function maakKwali(o){   // o zoals bij maakRace, met o.duw: hoe hard elke rijder duwt

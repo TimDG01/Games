@@ -107,7 +107,7 @@ function kwaliUitslag(U){
   const V=U.volg,mij=U.cars.slice(0,2),best=Math.min(mij[0].pos,mij[1].pos),l=$('kwlijst'),m=$('kwmij');R=null;state='over';document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);
   $('kwkop').textContent=best===1?'Pole position!':best<=3?'Bijna vooraan!':'Kwalificatie';m.innerHTML='';l.innerHTML='';
   mij.forEach(a=>{const d=el('<div><b>P'+a.pos+'</b><div>'+ALLES[a.code].naam.split(' ')[0]+'<small>'+(a.kbest?rondetijd(a.kbest):'Geen tijd')+'</small></div></div>');d.insertBefore(helmDoek(ALLES[a.code],34),d.firstChild);m.appendChild(d);});
-  V.forEach((a,i)=>l.appendChild(naamRij(a.sl,i+1,(!a.kbest?'Geen tijd':a.af?'Q'+a.af:i?'+'+((a.kbest-V[0].kbest)*5.4).toFixed(2).replace('.',','):'Pole')+bandRing(a.band))));
+  V.forEach((a,i)=>l.appendChild(naamRij(a.sl,i+1,(!a.kbest?'Geen tijd':a.af?'Q'+a.af:i?'+'+((a.kbest-V[0].kbest)*5.4).toFixed(1).replace('.',','):'Pole')+bandRing(a.band))));
   $('kwaliuit').hidden=false;(best<=3?KLANK.win:KLANK.fin)();$('kwverder').onclick=()=>{KLANK.tik();$('kwaliuit').hidden=true;$('hub').hidden=false;state='hub';voorbereiden();};
 }
 function bandKeuze(c,nu,zet,kw){   // de vijf banden als knoppen

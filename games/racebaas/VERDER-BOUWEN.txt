@@ -55,6 +55,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] smallere auto's, 12 pitboxen, nieuwe camera's, nieuw startscherm
  [x] 17.55: weertekens (weerbericht in regels.js, weerTeken in tekenen.js). Eén druppel is
      twijfel: ongeveer de helft wordt echt regen. De andere tekens kloppen altijd.
+ [x] 17.57: kwalificatie in Q1, Q2 en Q3 (DOOR, startDeel, eindeDeel in regels.js); de band
+     van elke rijder als ringetje in de toren, op de naamplaatjes en in de uitslag (bandRing)
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
