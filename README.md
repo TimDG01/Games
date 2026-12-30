@@ -226,6 +226,8 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 - `spullen.js`: onderdelen, batterijfuncties, rijders, prijzen, koffers, startauto's en startbudget, training, en bewaren (`racebaas-spel`, `racebaas-klasse`).
 - `team.js`: een team maken, je twee auto's bekijken en rijders trainen. De naam van het team kiest de speler zelf: zet hem met `textContent` of door `esc()`, nooit rechtstreeks als html.
 - `tekenen.js`: auto, helmen, onderdelen. `baan.js`: het circuit en de omgeving. `race.js`: het racescherm. `paddock.js`: de schermen tussen de races.
+- `drie.js`: het 3D-racebeeld, `showroom.js`: je auto in 3D, `verf.js`: het kleurenscherm (bewaart `B.lak`).
+- `VERDER-BOUWEN.txt`: hoe alles samenhangt, wat de eigenaar wil en wat nog moet. Hou het bij.
 
 Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een zwakke, een gewone en een goede speler).
 Streefcijfers: een gewone speler doet 1,5 tot 3 seizoenen over een klasse, een goede speler 1 tot 1,7, een zwakke hoogstens 4 (dan is er de wildcard). Een race kost nooit munten. `TRAAG` in `regels.js` bepaalt hoe lang een race duurt. De regenbanden (`NATVERLIES`) zijn zo afgesteld dat de intermediair wint op een vochtige baan en de wet in een stortbui.

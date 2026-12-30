@@ -68,7 +68,7 @@ function stapNaam(r){
   const w=el('<div class="vak"><h3>Je kleuren</h3><div class="verven"></div></div>');
   STARTKLEUR.forEach(id=>{const q=KLEUREN.find(z=>z.id===id),b=el('<button aria-label="'+q.naam+'"><i style="background:'+q.a+'"></i><i style="background:'+q.b+'"></i></button>');b.className=N.kleur===id?'aan':'';
     b.onclick=()=>{if(N.kleur===id)return;N.kleur=B.kleur=id;KLANK.tik();for(const z of w.children[1].children)z.className=z===b?'aan':'';k.toon();};w.children[1].appendChild(b);});
-  const vb=knop('Kleur je auto',()=>{KLANK.tik();openVerf(()=>{state='hub';if(B.kleur==='eigen')N.kleur='eigen';toonStap(0);});},'zacht');vb.style.cssText='width:100%;margin-top:12px';w.appendChild(vb);r.appendChild(w);
+  const vb=knop('Kleur je auto zelf',()=>{KLANK.tik();openVerf(()=>{state='hub';if(B.kleur==='eigen')N.kleur='eigen';toonStap(0);});});vb.style.cssText='width:100%;margin-top:12px';w.appendChild(vb);r.appendChild(w);
 }
 function naamVeld(i,waarde,bij){   // een tekstveld dat het spel met rust laat: toetsen blijven in het veld, en Enter of een tik ernaast sluit het toetsenbord
   i.value=waarde;i.oninput=()=>bij(i.value);

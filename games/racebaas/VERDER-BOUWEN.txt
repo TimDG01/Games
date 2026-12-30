@@ -46,16 +46,13 @@ in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
 - Daarna tools/bump-version.sh <versie> en push naar main.
 
 5. TAKEN
-Stand: 17.53 is live. De volgende versie (alles bij A) staat op de branch
-claude/project-thread-bqhsx2 tot ze volledig nagekeken is.
-
-A. Gebouwd, nog samen na te kijken en live te zetten
- [ ] 11 echte teams, 22 rijders te koop, invallers, 24 auto's
- [ ] kwalificatie rijden, tweede poging, overslaan
- [ ] races van 3,5 a 4 minuten, 1x/2x/4x, Automatisch, Naar het einde
- [ ] ontwikkelingsgeld en wildcard zodat je nooit vastzit; top 4 van 12 stijgt
- [ ] kleurenscherm, ook in stap 1 van een nieuw team
- [ ] smallere auto's, 12 pitboxen, nieuwe camera's, nieuw startscherm
+A. Live sinds 17.54 (de eigenaar moet het nog keuren)
+ [x] 11 echte teams, 22 rijders te koop, invallers, 24 auto's
+ [x] kwalificatie rijden, tweede poging, overslaan
+ [x] races van 3,5 a 4 minuten, 1x/2x/4x, Automatisch, Naar het einde
+ [x] ontwikkelingsgeld en wildcard zodat je nooit vastzit; top 4 van 12 stijgt
+ [x] kleurenscherm, ook in stap 1 van een nieuw team
+ [x] smallere auto's, 12 pitboxen, nieuwe camera's, nieuw startscherm
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

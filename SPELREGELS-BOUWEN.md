@@ -80,3 +80,4 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
 - [ ] Beestenboel, dieren die op hun kom wachten (`wachters`) staan enkel voor het oog in of onder de rij: ze tellen nooit mee in `T.rij`, anders verlies je door snel te tikken.
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.
+- Racebaas: beweegt een auto naar links en rechts op een recht stuk, zoek dan eerst in de ideale lijn (`T.L`): ruis in de bochten van de kaart maakt daar kleine zwenkingen. Laat een inhaalpoging altijd aan één kant tot ze voorbij is.
