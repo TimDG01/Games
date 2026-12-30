@@ -140,7 +140,7 @@ const mijn=(band,boost)=>B.stoel.map((id,j)=>({code:id,naam:ALLES[id].naam,band:
 const eigenF=()=>BATTERIJFUNCTIES[ALLES[B.zit.batterij].f];   // de functie van de gemonteerde batterij
 const rondetijd=t=>{const s=t*5.4,m=Math.floor(s/60),q=(s-m*60).toFixed(3);return m+':'+(q.length<6?'0':'')+q.replace('.',',');};
 function vel(kop,html,knoppen){const v=$('vel').firstElementChild;v.innerHTML='<h2>'+kop+'</h2><div class="inhoud">'+html+'</div>';const k=el('<div class="knoppen"></div>');knoppen.forEach(b=>k.appendChild(b));v.appendChild(k);$('vel').hidden=false;schuif(v.children[1]);return v;}
-const dicht_=()=>{$('vel').hidden=true;};
+const dicht_=()=>{$('vel').hidden=true;kijkTerug();};
 function kiesBoost(j,klaar){
   const v=vel('Boost voor '+ALLES[B.stoel[j]].naam.split(' ')[0],'<p>Een boost werkt de hele race voor één rijder en is daarna op.</p><div class="rooster" style="margin-top:10px;grid-template-columns:1fr 1fr"></div>',[knop('Geen boost',()=>{keusBoost[j]=null;dicht_();klaar();},'zacht')]);
   for(const b in BOOSTS){const vrij=(B.boost[b]||0)-(keusBoost[1-j]===b?1:0);if(vrij<=0)continue;const q=el('<button class="ding'+(keusBoost[j]===b?' aan':'')+'">'+BOOSTS[b]+' ×'+vrij+'<small>+'+STATS[b][0]+'</small></button>');q.onclick=()=>{keusBoost[j]=b;KLANK.tik();dicht_();klaar();};v.querySelector('.rooster').appendChild(q);}
@@ -153,7 +153,7 @@ function kaartje(x,klein){
   const n=niv(x),vol=n>=GRAAD[x.graad].max,op=x.soort==='rijder'?!x.oud:open(x),rij_=x.soort==='rijder';
   const d=el('<button class="ding'+(gebruikt(x)?' aan':'')+(n||op?'':' dicht')+'">'+x.naam+(x.f?'<small class="functie">'+BATTERIJFUNCTIES[x.f].naam+'</small>':'')+(klein?'':(x.f?'<small>'+BATTERIJFUNCTIES[x.f].kort+'</small>':'')+'<small class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n:'')+'</small>'+
     (n?'<div class="kbalk'+(magUp(x)||vol?' vol':'')+'"><i style="width:'+(vol?100:Math.min(100,kaarten(x)/nodigK[n-1]*100))+'%"></i><span>'+(vol?'Hoogste niveau':kaarten(x)+'/'+nodigK[n-1]+(magUp(x)?' ▲':''))+'</span></div>':(rij_&&!n?'<small>'+waarRijdt(x)+'</small>'+miniKort(x):'')+'<span class="prijs">'+munt+koopPrijs(x)+(op?'':'<small>vanaf klasse '+x.van+'</small>')+'</span>'))+'</button>');
-  d.insertBefore(plaat(x,licht?200:320).cloneNode(),d.firstChild);d.firstChild.getContext('2d').drawImage(plaat(x,licht?200:320),0,0);d.onclick=()=>{KLANK.tik();detail(x);};return d;
+  d.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),x),d.firstChild);d.onclick=()=>{KLANK.tik();detail(x);};return d;
 }
 let slot='motor';
 function tabGarage(r){
@@ -185,7 +185,7 @@ const bandWoord=b=>{const n=Math.round(rondenExtra(b)*2)/2;return n>0?'Banden sp
 function detail(x){
   const n=niv(x),k=punten(x,n||1),r=x.soort==='rijder',nu=r?null:punten(ALLES[B.zit[x.slot]]),st=r?RIJDSTATS:AUTOSTATS.filter(s=>x.k[s]||nu[s]),vol=n>=GRAAD[x.graad].max,kn=[],ku=kostUp(x);
   const na=n&&!vol?punten(x,n+1):null,zit=gebruikt(x);
-  let h=(r?'<div class="helmdoos"></div>':'<canvas width="640" height="400" style="width:170px;height:106px;display:block;margin:8px auto;border-radius:10px"></canvas>')+'<div style="text-align:center;font-weight:600;font-size:15px" class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n+' van '+GRAAD[x.graad].max:'')+'</div>';
+  let h=(r||!licht?'<div class="helmdoos"></div>':'<canvas width="640" height="400" style="width:170px;height:106px;display:block;margin:8px auto;border-radius:10px"></canvas>')+'<div style="text-align:center;font-weight:600;font-size:15px" class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n+' van '+GRAAD[x.graad].max:'')+'</div>';
   if(x.f)h+='<p class="functievak"><b>'+BATTERIJFUNCTIES[x.f].naam+'</b><br>'+BATTERIJFUNCTIES[x.f].tekst+(zit?'':'<br><small>Nu op je auto: '+eigenF().naam.toLowerCase()+'.</small>')+'</p>';
   h+=st.map(s=>ststaaf(s,k[s]||0,r?Math.max(rijderMax(),som(k)/6*1.6):MAXS[s]/(s==='modus'?1:2.6),zit||r?undefined:nu[s]||0)).join('');
   if(!zit&&!r)h+='<p style="font-size:13px;margin-top:4px">Groen en rood: vergeleken met wat er nu op je auto zit.</p>';
@@ -198,27 +198,28 @@ function detail(x){
     vel('Wie maakt plaats?','<p>Kies wie '+x.naam+' vervangt.</p>',B.stoel.map((id,j)=>knop(ALLES[id].naam.split(' ')[0],()=>{B.stoel[j]=x.id;KLANK.koop();toonHub(null,1);},'zacht')));},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
   if(magUp(x)&&!r)kn.push(knop('▲ '+munt+ku,()=>{if(!koopt(ku))return;B.kaart[x.id]-=nodigK[n-1];B.heeft[x.id]++;doel('up',1);toonHub(null,1);detail(x);}));
-  const v=vel(x.naam,h,kn);if(r)groteHelm(v.querySelector('.helmdoos'),x);else v.querySelector('canvas').getContext('2d').drawImage(plaat(x,640),0,0);
+  const v=vel(x.naam,h,kn);if(r||!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
 }
 const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[x.slot];
 
 /* ---------- winkel en koffers ---------- */
-function kofferKaart(){const v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+KOFFERS[B.koffers[0]].naam+'</b><div style="font-size:14px;color:#cfd6ee">'+(B.koffers.length>1?'Er staan '+B.koffers.length+' koffers klaar':'Staat voor je klaar')+'</div></div></div>');tekenKoffer(v.firstChild.getContext('2d'),180,138,B.koffers[0],0);const b=knop('Openen',()=>openKoffer(B.koffers.shift()));b.style.fontSize='15px';v.appendChild(b);return v;}
+function kofferKaart(){const v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+KOFFERS[B.koffers[0]].naam+'</b><div style="font-size:14px;color:#cfd6ee">'+(B.koffers.length>1?'Er staan '+B.koffers.length+' koffers klaar':'Staat voor je klaar')+'</div></div></div>');{const q=v.firstChild.getContext('2d'),s=B.koffers[0];metFoto(0,()=>tekenKoffer(q,180,138,s,0));}const b=knop('Openen',()=>openKoffer(B.koffers.shift()));b.style.fontSize='15px';v.appendChild(b);return v;}
 function tabWinkel(r){
   if(B.koffers.length)r.appendChild(kofferKaart());
   r.appendChild(el('<h3>Aanbod</h3>'));r.appendChild(el('<p>Kaarten om te verbeteren. Na elke race ligt er iets anders.</p>'));
   const g=el('<div class="rooster" style="grid-template-columns:repeat(3,1fr)"></div>');
   B.aanbod.forEach(a=>{const x=ALLES[a.id],b=kaartje(x,1);b.appendChild(el('<small>'+a.n+(a.n>1?' kaarten':' kaart')+'</small>'));b.appendChild(el('<span class="prijs">'+(a.op?'Gekocht':munt+a.prijs)+'</span>'));b.className='ding'+(a.op?' dicht':'');b.onclick=()=>{if(a.op||!koopt(a.prijs))return;geefKaart(x,a.n);a.op=1;toonHub('winkel',1);};g.appendChild(b);});r.appendChild(g);
   r.appendChild(el('<h3>Koffers</h3>'));const m=1+.12*(B.klasse-1);
-  for(const s of['brons','zilver','goud']){const K=KOFFERS[s],p=Math.round(K.prijs*m/10)*10,v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+K.naam+'</b><div style="font-size:14px;color:#cfd6ee">'+K.s+' soorten kaarten'+(K.hoog?', minstens 1 zeldzaam':'')+(K.boost>=1?', met een boost':', soms een boost')+'</div></div></div>');tekenKoffer(v.firstChild.getContext('2d'),180,138,s,0);const b=knop(munt+p,()=>{if(koopt(p))openKoffer(s);});b.style.fontSize='16px';v.appendChild(b);r.appendChild(v);}
+  for(const s of['brons','zilver','goud']){const K=KOFFERS[s],p=Math.round(K.prijs*m/10)*10,v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+K.naam+'</b><div style="font-size:14px;color:#cfd6ee">'+K.s+' soorten kaarten'+(K.hoog?', minstens 1 zeldzaam':'')+(K.boost>=1?', met een boost':', soms een boost')+'</div></div></div>');metFoto(0,()=>tekenKoffer(v.firstChild.getContext('2d'),180,138,s,0));const b=knop(munt+p,()=>{if(koopt(p))openKoffer(s);});b.style.fontSize='16px';v.appendChild(b);r.appendChild(v);}
   r.appendChild(el('<h3>Jouw boosts</h3>'));const bs=Object.keys(BOOSTS).filter(b=>B.boost[b]>0);r.appendChild(el('<div>'+(bs.map(b=>'<span class="chip">'+BOOSTS[b]+' ×'+B.boost[b]+'</span>').join('')||'<p>Je hebt er nu geen. Ze zitten in koffers.</p>')+'</div>'));
 }
 function openKoffer(soort,klaar){
   const k=$('koffer'),c=k.querySelector('canvas'),g=c.getContext('2d'),b=k.querySelector('.groot'),buit=$('buit');const inhoud=vulKoffer(soort);bewaar();   // de inhoud staat meteen op de rekening
-  k.querySelector('h2').textContent=KOFFERS[soort].naam;buit.innerHTML='';c.hidden=false;tekenKoffer(g,520,400,soort,0);b.textContent='Openen';k.className='';k.hidden=false;let fase=0;
+  k.querySelector('h2').textContent=KOFFERS[soort].naam;buit.innerHTML='';c.hidden=false;let open=0;metFoto(0,()=>tekenKoffer(g,520,400,soort,open));b.textContent='Openen';k.className='';k.hidden=false;let fase=0;
+  const h=k.querySelector('.kofferbeeld'),drie=!licht&&window.Helm3&&Helm3.toon(h,{soort:'koffer',k:soort,id:'koffer-'+soort});h.classList.toggle('groot3',!!drie);   // de echte 3D-koffer; de foto staat er tot hij klaar is
   b.onclick=()=>{
     if(fase===1)return;if(fase===2){k.hidden=true;toonGeld();if(klaar)klaar();else toonHub(null,1);return;}
-    fase=1;KLANK.open();const t0=performance.now();(function f(){const t=licht?1:Math.min(1,(performance.now()-t0)/450);tekenKoffer(g,520,400,soort,1-Math.pow(1-t,3));if(t<1)return requestAnimationFrame(f);
+    fase=1;KLANK.open();const t0=performance.now();(function f(){const t=licht?1:Math.min(1,(performance.now()-t0)/(drie?800:450));open=1-Math.pow(1-t,3);if(drie)Helm3.open(open);tekenKoffer(g,520,400,soort,open);if(t<1)return requestAnimationFrame(f);
       inhoud.forEach((i,n)=>{let d;if(i.x){d=kaartje(i.x,1);d.appendChild(el('<small class="r'+i.x.graad+'">'+(i.nieuw?'Nieuw!':'+'+i.n+(i.n>1?' kaarten':' kaart'))+'</small>'));}
         else d=el('<div class="ding"><div style="height:55px;display:grid;place-items:center;font-size:34px">'+(i.boost?'⚡':munt)+'</div>'+(i.boost?BOOSTS[i.boost]:i.munt)+'<small>'+(i.boost?'boost':'munten')+'</small></div>');
         d.className='ding';d.onclick=null;d.style.animationDelay=n*.13+'s';buit.appendChild(d);});k.className='af';b.textContent='Mooi!';setTimeout(()=>{fase=2;},350);})();

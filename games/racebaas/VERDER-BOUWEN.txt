@@ -25,7 +25,10 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   race.js           racescherm: knoppen, toren, versnellen, 2D-beeld
   baan.js, tekenen.js  2D-tekeningen van baan, auto's, helmen, onderdelen
   drie.js           3D-racebeeld (three.js in lib/). showroom.js: auto in de garage
-  helm.js           3D-helmen; helmen.webp maak je met tools/racebaas-helmen.js
+  helm.js           3D-helmen; helmen.webp maak je met tools/racebaas-helmen.js. Hier zit ook het draaibare
+                    toonbeeld (Helm3.toon) voor alles wat je groot bekijkt
+  deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
+                    maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
   handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
 Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
 in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
@@ -74,6 +77,12 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Tik op een naam in de toren om eender welke auto te volgen. Totaal van de punten bij elke rijder voor je hem koopt.
  [x] 17.65: bij de bandenkeuze voor de race staat hoeveel ronden de race duurt (startScherm in paddock.js)
      en welke regels gelden. Op de knop Pitstop staat of de stop nog verplicht is (pitPlicht en moetNogPitten in regels.js).
+ [x] 17.66: alle 44 onderdelen, de 5 banden en de 4 koffers in 3D (deel.js), gemaakt naar foto's van echte F1-onderdelen.
+     Elk onderdeel heeft een eigen ontwerp: de tabellen MOTOR, BATTERIJ, VOOR, ACHTER, BAK, REM en VEER. Batterijen tonen
+     hun functie. Tik je op een onderdeel, dan draai je het met je vinger; de koffer gaat in 3D open. In lijsten: foto's.
+     Er is maar een 3D-beeld: na een onderdeel geeft kijkTerug (team.js) het terug aan de auto in de garage.
+     Klassiek krijgt bewust GEEN 3D (wens van de eigenaar) maar lichte tekeningen in dezelfde kleuren en vormen
+     (tekenDeel in tekenen.js, met Deel3.ontwerp). Vergeet klassiek nooit bij iets nieuws.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

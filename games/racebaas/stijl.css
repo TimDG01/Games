@@ -192,7 +192,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 #koffer{position:absolute;top:0;right:0;bottom:0;left:0;z-index:50;background:#0c1122;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
 .mooi #koffer{background:radial-gradient(circle at 50% 38%,#3a4a86,#0a0e1c 70%)}
 #koffer h2{margin:0 0 8px;font:400 23px/1.15 var(--display)}
-#koffer>canvas{width:260px;height:200px}
+#koffer .kofferbeeld{position:relative;width:260px;height:200px;border-radius:16px;overflow:hidden}#koffer .kofferbeeld canvas{display:block;width:100%;height:100%}#koffer .kofferbeeld.groot3{width:min(340px,92vw);height:262px}
 #buit{display:flex;flex-wrap:wrap;justify-content:center;max-width:520px;margin:6px 0 14px}
 #buit .ding{width:104px;margin:4px;text-align:center;font-size:13px;cursor:default;overflow-wrap:anywhere;word-break:break-word}
 .mooi #buit .ding{animation:plop .35s backwards}
@@ -265,7 +265,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (orientation:landscape) and (max-height:480px){.kijk{height:200px}.kijk.laag{height:170px}.voet{padding-top:6px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 9px)}.voet button{padding-top:9px;padding-bottom:9px}.stappen{margin-bottom:8px}}
 @media (min-width:560px){.rooster{grid-template-columns:repeat(3,minmax(0,1fr))}.slots{grid-template-columns:repeat(7,1fr)}}
 .slots .stip{top:2px}
-@media (max-height:700px) and (orientation:portrait){#koffer.af>canvas{width:130px;height:100px}#buit .ding{width:84px;font-size:12px;padding:5px}#buit{margin:4px 0 10px}}
+@media (max-height:700px) and (orientation:portrait){#koffer.af .kofferbeeld{width:130px;height:100px}#buit .ding{width:84px;font-size:12px;padding:5px}#buit{margin:4px 0 10px}}
 @media (max-width:345px){.slots .ding{font-size:10.5px;padding:4px}.slots{grid-gap:5px}#ronde,#weer{font-size:12px;padding:0 2px}.top>*{margin-right:4px}.kies button{font-size:12px;padding-left:3px}.kies .band{margin-right:3px}.tempo button{font-size:11px}.acties button{font-size:12px}.pil{font-size:13px}.kaart{padding:6px}.kop b{font-size:18px}#toren div{font-size:10px}#toren div s{margin-right:2px;width:7px;height:7px}#toren div em{min-width:11px}#toren div i{margin-right:2px}}
 @media (max-width:430px){.kies button{font-size:12px;padding-left:3px}.kies .band{width:26px;height:26px;margin-right:3px}}
 @media (max-width:400px){.blad header h2{font-size:18px}}
@@ -290,7 +290,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
   .staaf{margin:2px 0;height:7px}
   .blad>*{max-width:860px}.blad{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-top:6px}
   .tabs button{height:36px}.tabs canvas{display:none}.stip{top:1px}
-  #vel>div{max-width:560px;padding:10px 14px}#vel .knoppen{margin-top:8px}#vel .inhoud>canvas{float:left;width:128px!important;height:80px!important;margin:4px 14px 6px 0!important}#koffer>canvas{width:156px;height:120px}#koffer.af>canvas{display:none}
+  #vel>div{max-width:560px;padding:10px 14px}#vel .knoppen{margin-top:8px}#vel .inhoud>canvas{float:left;width:128px!important;height:80px!important;margin:4px 14px 6px 0!important}#koffer .kofferbeeld{width:156px;height:120px}#koffer.af .kofferbeeld{display:none}
   #koffer{padding:6px}#koffer h2{margin:0;font-size:19px}#buit .ding{width:96px}
 }
 @media (orientation:landscape) and (max-height:350px){.pil{font-size:12px;padding:0 2px}.acties button{font-size:13px}.kop{height:27px}.kop small{display:none}.staafnaam{display:none}.band{width:28px;height:28px}.tempo button{height:28px}.acties button{height:31px}.kies{top:33px}#buit .ding{width:86px;font-size:12px;padding:5px}#buit{margin:2px 0 6px}.slots .ding{font-size:11px}.kaart{padding:4px 7px}}

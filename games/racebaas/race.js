@@ -221,7 +221,7 @@ function kaartBij(){
   R.cars.slice(0,2).forEach((a,i)=>{const e=kaarten_[i];
     e.d.classList.toggle('volg',i===volg&&kijk==='dicht');zet(e.naam,'textContent',a.naam.split(' ')[0]);zet(e.pos,'textContent','P'+a.pos);
     const na=R.volg[a.pos],voor=a.voor;zet(e.gat,'textContent',a.fin?'Gefinisht':a.inpit?'In de pits':a.pos===1?(na&&!na.uit?'Voorsprong '+gatT((a.s-na.s)/280):'Op kop'):voor?'Op '+voor.code+': '+gatT(a.gat):'');
-    if(e.soort!==a.band){e.soort=a.band;e.band.style.backgroundImage=bandPlaat(a.band);}const o=1-a.slijt;e.b.style.transform='scaleX('+o.toFixed(3)+')';e.b.style.background=o>.5?'#4fd06a':o>.25?'#f0c63a':'#ff4a3a';zet(e.bp,'textContent',Math.round(o*100)+'%');
+    if(e.soort!==a.band){e.soort=a.band;e.band.style.cssText=bandStijl(a.band);}const o=1-a.slijt;e.b.style.transform='scaleX('+o.toFixed(3)+')';e.b.style.background=o>.5?'#4fd06a':o>.25?'#f0c63a':'#ff4a3a';zet(e.bp,'textContent',Math.round(o*100)+'%');
     e.k.style.transform='scaleX('+a.kracht.toFixed(3)+')';e.t.forEach((b,j)=>b.classList.toggle('aan',a.mode===j));
     const rl=a.bf.rem&&!a.fin&&a.kracht<1&&(a.remt||R.sc);if(rl)e.laadt=klok;zet(e.kp,'textContent',e.laadt&&klok-e.laadt<.35?'⚡':'');
     const sn=a.bf.id==='snelstart'&&a.ronde>1;zet(e.inht,'textContent',sn?BATTERIJFUNCTIES.gewoon.knop:a.bf.knop);e.inh.classList.toggle('twee',a.bf.stoten>1);e.inh.classList.toggle('vlug',a.bf.volg>1&&a.modus<1&&!a.modusAan&&a.gat<1&&!R.sc);
