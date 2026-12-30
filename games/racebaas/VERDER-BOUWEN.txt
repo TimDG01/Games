@@ -72,6 +72,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      de race rekent in eigen eenheden. Per circuit afgesteld op echte metingen, de bronnen staan in snelheid.js.
      Madrid: hoogste snelheid en traagste bocht zijn nog de verwachting van voor de eerste race.
      Tik op een naam in de toren om eender welke auto te volgen. Totaal van de punten bij elke rijder voor je hem koopt.
+ [x] 17.65: bij de bandenkeuze voor de race staat hoeveel ronden de race duurt (startScherm in paddock.js)
+     en welke regels gelden. Op de knop Pitstop staat of de stop nog verplicht is (pitPlicht en moetNogPitten in regels.js).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

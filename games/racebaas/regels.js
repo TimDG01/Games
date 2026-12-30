@@ -287,11 +287,13 @@ function stap(R,dt){
   }
   if(R.eersteFin&&(R.cars.every(a=>a.uit||a.fin)||R.t>R.eersteFin+T.T*1.6)&&!R.klaar)sluitAf(R);
 }
+// In een droge race moet elke rijder twee soorten banden gebruiken, dus minstens één keer stoppen. Niet in een sprint, en niet als het regent of geregend heeft.
+const STRAF=10,pitPlicht=R=>!R.sprint&&!R.isRegen&&!R.natStart,moetNogPitten=(R,a)=>pitPlicht(R)&&Object.keys(a.soorten).length<2;
 function sluitAf(R){
   // wie nog rijdt, houdt zijn plaats. In een droge race zijn twee soorten banden verplicht, anders 10 straftellen.
   let eind=Math.max.apply(null,R.cars.map(a=>a.fin||0));
   for(const a of R.volg)if(!a.uit&&!a.fin)a.fin=eind+=1;
-  for(const a of R.cars){a.straf=!R.sprint&&!R.isRegen&&!R.natStart&&!a.uit&&Object.keys(a.soorten).length<2?10:0;a.totaal=a.uit?1e9-a.s:a.fin+a.straf;}
+  for(const a of R.cars){a.straf=!a.uit&&moetNogPitten(R,a)?STRAF:0;a.totaal=a.uit?1e9-a.s:a.fin+a.straf;}
   R.uitslag=R.cars.slice().sort((a,b)=>a.totaal-b.totaal);R.uitslag.forEach((a,i)=>a.eind=i+1);R.klaar=true;
 }
 

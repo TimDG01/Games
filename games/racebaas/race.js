@@ -226,7 +226,7 @@ function kaartBij(){
     const rl=a.bf.rem&&!a.fin&&a.kracht<1&&(a.remt||R.sc);if(rl)e.laadt=klok;zet(e.kp,'textContent',e.laadt&&klok-e.laadt<.35?'⚡':'');
     const sn=a.bf.id==='snelstart'&&a.ronde>1;zet(e.inht,'textContent',sn?BATTERIJFUNCTIES.gewoon.knop:a.bf.knop);e.inh.classList.toggle('twee',a.bf.stoten>1);e.inh.classList.toggle('vlug',a.bf.volg>1&&a.modus<1&&!a.modusAan&&a.gat<1&&!R.sc);
     const kan=magModus(R,a);e.inh.classList.toggle('kan',kan);e.inh.classList.toggle('bezig',a.modusAan>0);e.inhb.style.transform='scaleX('+(a.modusAan>0?Math.min(1,a.modusAan/a.md):a.modus).toFixed(3)+')';
-    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'textContent',a.inpit?(a.stop>0?(a.stop/TRAAG).toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕':'Pitstop');if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
+    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'innerHTML',a.inpit?(a.stop>0?(a.stop/TRAAG).toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕':'Pitstop'+(a.fin||a.uit||!pitPlicht(R)?'':!moetNogPitten(R,a)?'<small>✓ gedaan</small>':'<small class="moet">'+(kanPit(R,a)?'verplicht':'+'+STRAF+' s straf')+'</small>'));if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
   });
   const r=Math.min(R.ronden,Math.max(1,R.volg[0].ronde));zet($('ronde'),'textContent','Ronde '+r+'/'+R.ronden);
   const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);if(R.regen>.65)zetWeer('Stortbui','stort');else if(R.regen>.12)zetWeer('Motregen','regen');else if(R.nat>.18)zetWeer(natTekst(),'wolk');else if(k)zetWeer('Regen komt','druppel');else zetWeer('Droog','zon');kijkBij();
