@@ -3,7 +3,9 @@
 window.Showroom=(()=>{
 'use strict';
 const D=DRIE;let S=null,houder=null,nu=0,vorm=null,loopt=0,vorig=0;
-const sleutel=()=>B.kleur+'|'+B.stoel.join();
+const sleutel=()=>B.kleur+'|'+JSON.stringify(B.lak||0)+'|'+B.stoel.join();
+let proef=null,flitsT=-1;   // proef: de lak die je in het kleurenscherm aan het kiezen bent
+const mijnLak=()=>vulLak(proef||lak()),blad=(i,k)=>D.doekje(D.lakBlad({l:mijnLak(),nr:nummer(B.stoel[i]),team:0,helm:(ALLES[B.stoel[i]]||RIJDERS[0]).h,cam:i?'#ffe14a':'#14161c'},k||(D.r.capabilities.maxTextureSize>=4096?1.75:1)));
 const zicht={hoek:.62,snel:.22,sleep:null,schuif:0,doel:0,kip:.2};
 function studio(){   // de omgeving die in de lak spiegelt: een donkere hal met grote lampen
   const s=new THREE.Scene(),g=new THREE.BoxGeometry(1,1,1),b=(x,y,z,w,h,d,k,f)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(k).multiplyScalar(f)}));m.position.set(x,y,z);m.scale.set(w,h,d);s.add(m);return m;};
@@ -15,19 +17,20 @@ function studio(){   // de omgeving die in de lak spiegelt: een donkere hal met 
 function bouw(){
   const r=D.r,sc=new THREE.Scene(),env=studio();sc.environment=env.texture;sc.background=new THREE.Color(0x05070b);sc.fog=null;
   if(!vorm){const f=innerWidth*devicePixelRatio>700?2:1;vorm={romp:D.autoVorm(2),wiel:D.wielVorm(2),ring:D.ringVorm(2),blad:D.doekje(D.wielBlad())};vorm.blad.vast=true;}
-  const cam=new THREE.PerspectiveCamera(26,1,1,400),zon=new THREE.DirectionalLight(0xfff1dc,1.15);zon.position.set(14,42,18);zon.castShadow=true;zon.shadow.mapSize.set(1024,1024);const q=zon.shadow.camera;q.left=q.bottom=-23;q.right=q.top=23;q.near=10;q.far=90;zon.shadow.bias=-.0006;zon.shadow.normalBias=.05;zon.shadow.radius=3;sc.add(zon,zon.target);
+  const cam=new THREE.PerspectiveCamera(26,1,1,400),zon=new THREE.DirectionalLight(0xfff1dc,1.5);zon.position.set(14,42,18);zon.castShadow=true;zon.shadow.mapSize.set(1024,1024);const q=zon.shadow.camera;q.left=q.bottom=-23;q.right=q.top=23;q.near=10;q.far=90;zon.shadow.bias=-.0006;zon.shadow.normalBias=.05;zon.shadow.radius=3;sc.add(zon,zon.target);
   // vloer: donker en half doorzichtig over een gespiegelde auto, met een lichtvlek in het midden
   const vl=new THREE.Mesh(new THREE.PlaneGeometry(340,340),new THREE.MeshBasicMaterial({transparent:true,map:D.doekje(D.canvasje(512,512,(g,w)=>{const v=g.createRadialGradient(w/2,w/2,6,w/2,w/2,w/2);v.addColorStop(0,'rgba(64,70,86,.72)');v.addColorStop(.09,'rgba(44,49,63,.78)');v.addColorStop(.24,'rgba(19,22,31,.9)');v.addColorStop(.5,'rgba(10,12,19,.97)');v.addColorStop(1,'rgba(7,9,14,0)');g.fillStyle=v;g.fillRect(0,0,w,w);}))}));vl.rotation.x=-Math.PI/2;vl.renderOrder=2;sc.add(vl);
   const sm=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.5}));sm.rotation.x=-Math.PI/2;sm.position.y=.03;sm.receiveShadow=true;sm.renderOrder=3;sc.add(sm);
   const vlek=D.doekje(D.canvasje(256,128,(g,w,h)=>{g.filter='none';g.translate(w/2,h/2);g.scale(2.1,2.1);g.shadowColor='#000';g.shadowBlur=16;g.shadowOffsetX=4000;g.translate(-4000/2.1,0);g.fillStyle='#000';schaduwAuto(g);g.fill();}));
   // achterwand: een zachte gloed in de kleur van het team
-  const a=lak().a,wand=new THREE.Mesh(new THREE.PlaneGeometry(260,90),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:D.doekje(D.canvasje(256,128,(g,w,h)=>{g.save();g.scale(2,1);const v=g.createRadialGradient(64,h*.0,2,64,h*.0,h*.62);v.addColorStop(0,tint(a,.05).replace(')',',.34)').replace('rgb','rgba'));v.addColorStop(.5,tint(a,-.45).replace(')',',.12)').replace('rgb','rgba'));v.addColorStop(1,'rgba(10,13,21,0)');g.fillStyle=v;g.fillRect(0,0,w,h);g.restore();}))}));wand.renderOrder=-1;sc.add(wand);
+  const a=mijnLak().a,wand=new THREE.Mesh(new THREE.PlaneGeometry(260,90),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:D.doekje(D.canvasje(256,128,(g,w,h)=>{g.save();g.scale(2,1);const v=g.createRadialGradient(64,h*.0,2,64,h*.0,h*.62);v.addColorStop(0,tint(a,.05).replace(')',',.34)').replace('rgb','rgba'));v.addColorStop(.5,tint(a,-.45).replace(')',',.12)').replace('rgb','rgba'));v.addColorStop(1,'rgba(10,13,21,0)');g.fillStyle=v;g.fillRect(0,0,w,h);g.restore();}))}));wand.renderOrder=-1;sc.add(wand);
   const maakAuto=i=>{
-    const id=B.stoel[i],t=D.doekje(D.lakBlad({l:lak(),nr:nummer(id),team:0,helm:ALLES[id].h,cam:i?'#ffe14a':'#14161c'},r.capabilities.maxTextureSize>=4096?1.75:1));
+    const t=blad(i);
     const m=D.autoMat({map:t,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15},true),mw=D.autoMat({map:vorm.blad,envMapIntensity:.9}),mr=D.autoMat({color:D.ringKleur('Z'),envMapIntensity:.3}),G=new THREE.Group(),zet=(o,spiegel)=>{
       const b=new THREE.Mesh(vorm.romp,m);b.castShadow=b.receiveShadow=!spiegel;o.add(b);
       D.WIEL.forEach(([x,z,st,br],n)=>{const w=new THREE.Group();w.position.set(x,st,z);w.scale.set(st,st,z>0?br:-br);w.rotation.y=n<2?.0:0;for(const q of[new THREE.Mesh(vorm.wiel,mw),new THREE.Mesh(vorm.ring,mr)]){q.castShadow=!spiegel&&q.material===mw;q.receiveShadow=!spiegel;q.rotation.z=n*.7;w.add(q);}o.add(w);});};
-    const echt=new THREE.Group(),sp=new THREE.Group();zet(echt);zet(sp,1);sp.scale.y=-1;G.add(echt,sp);
+    const echt=new THREE.Group(),sp=new THREE.Group();zet(echt);zet(sp,1);sp.scale.y=-1;G.add(echt,sp);G.lakm=m;G.scale.setScalar(36/AUTO);   // de studio is gemaakt voor een auto van 36 lang
+    D.afwerking(m,mijnLak().g);
     const c=new THREE.Mesh(new THREE.PlaneGeometry(256/2.1*D.SCH,128/2.1*D.SCH),new THREE.MeshBasicMaterial({map:vlek,transparent:true,opacity:.85,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.02;c.renderOrder=3;G.add(c);G.wielen=[...echt.children.slice(1),...sp.children.slice(1)];return G;};
   const autos=[0,1].map(maakAuto);sc.add(autos[0],autos[1]);
   return S={sc,cam,env,autos,wand,vlek,zon,sleutel:sleutel()};
@@ -35,15 +38,20 @@ function bouw(){
 function beeldje(t){
   loopt=0;if(!houder||!S)return;if(!houder.isConnected){weg();return;}
   loopt=requestAnimationFrame(beeldje);const dt=Math.min(.05,(t-vorig)/1000||0);
-  if(document.hidden||state!=='hub'){vorig=t;return;}const b=houder.getBoundingClientRect();if(b.width<2||b.bottom<0||b.top>innerHeight)return;vorig=t;
+  if(document.hidden||state!=='hub'&&!proef){vorig=t;return;}const b=houder.getBoundingClientRect();if(b.width<2||b.bottom<0||b.top>innerHeight)return;vorig=t;
   if(!zicht.sleep){zicht.snel+=((zicht.rust?0:.22)-zicht.snel)*Math.min(1,dt*1.6);zicht.hoek+=zicht.snel*dt;zicht.kip+=(.2-zicht.kip)*Math.min(1,dt*.8);}
   zicht.schuif+=(nu-zicht.schuif)*(1-Math.exp(-dt*6));if(Math.abs(nu-zicht.schuif)<.0008)zicht.schuif=nu;
+  if(flitsT>=0){flitsT+=dt;D.flits.value=smalF(-17,24,flitsT/.85);if(flitsT>.95){flitsT=-1;D.flits.value=-99;}}
   teken3(b.width,b.height);
+}
+const smalF=(a,b,t)=>a+(b-a)*t;
+function verf(l,grof){   // een andere lak proberen (null: terug naar de echte). grof: vlug, terwijl je aan een balk schuift
+  proef=l;if(!S)return;S.sleutel=sleutel();if(!l){S.sleutel='';return;}const G=S.autos[nu],o=G.lakm.map;G.lakm.map=blad(nu,grof?.6:0);o.dispose();D.afwerking(G.lakm,mijnLak().g);if(!grof)flitsT=0;
 }
 function teken3(w,h){
   const r=D.r,pr=Math.min(devicePixelRatio||1,2);if(S.w!==w||S.h!==h||S.pr!==pr||r.eigenaar!=='showroom'){S.w=w;S.h=h;S.pr=pr;r.eigenaar='showroom';r.setPixelRatio(pr);r.setSize(w,h,false);}
-  r.toneMappingExposure=1.05;r.shadowMap.enabled=true;
-  const v=w/h,cam=S.cam,af=Math.max(42/v/Math.tan(13*Math.PI/180)/2+7,13.5/Math.tan(13*Math.PI/180)/2*1.55+10),kip=zicht.kip;cam.aspect=v;cam.position.set(0,2.6+Math.sin(kip)*af,Math.cos(kip)*af);cam.lookAt(0,2.4,0);cam.updateProjectionMatrix();
+  r.toneMappingExposure=1.22;r.shadowMap.enabled=true;
+  const v=w/h,cam=S.cam,af=Math.max((proef?39:42)/v/Math.tan(13*Math.PI/180)/2+7,13.5/Math.tan(13*Math.PI/180)/2*1.55+10),kip=zicht.kip;cam.aspect=v;cam.position.set(0,2.6+Math.sin(kip)*af,Math.cos(kip)*af);cam.lookAt(0,2.4,0);cam.updateProjectionMatrix();
   S.wand.position.set(0,44,-90);
   const br=30+26*v;S.autos.forEach((a,i)=>{const p=i-zicht.schuif;a.visible=Math.abs(p)<.995;a.position.x=p*br;a.rotation.y=zicht.hoek+p*.9;});
   r.info.reset();r.render(S.sc,cam);
@@ -58,11 +66,11 @@ function vingers(h){
 function start(){
   if(!houder||!D.klaar)return;try{if(S&&S.sleutel!==sleutel())sloop();const nieuw=!S;if(!S)bouw();S.w=0;if(nieuw)zicht.schuif=nu;houder.appendChild(D.cv);D.r.eigenaar='';if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){plat(e);}
 }
-function plat(e){const h=houder;D.stuk(e);if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
+function plat(e){const h=houder;D.stuk(e);if(proef&&window.Verf){Verf.plat3();return;}if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
 function sloop(){if(!S)return;S.autos.forEach(D.ruim);S.vlek.dispose();S.env.dispose();S.zon.shadow.dispose();S.sc.environment=null;D.ruim(S.sc);S=null;}
 function weg(){houder=null;cancelAnimationFrame(loopt);loopt=0;if(D.cv&&D.cv.parentNode&&D.r.eigenaar!=='race')D.cv.parentNode.removeChild(D.cv);}
 return{
   toon(h,o){if(!D.kan())return false;nu=o&&o.auto?1:0;houder=h;if(getComputedStyle(h).position==='static')h.style.position='relative';vingers(h);D.laad(start);setTimeout(()=>{if(D.kapot&&houder===h&&!h.firstChild)plat('laden');},4000);return true;},
-  weg,sloop,zicht,get S(){return S;},teken:teken3,
+  weg,sloop,zicht,verf,flits(){flitsT=0;},get S(){return S;},teken:teken3,
 };
 })();

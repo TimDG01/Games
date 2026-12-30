@@ -24,13 +24,35 @@ button{font-family:var(--body);color:inherit}
 .rond i{display:block;margin:0 auto;width:13px;height:15px;border:solid var(--fg);border-width:0 4px}
 .pil{height:36px;border-radius:8px;background:#0a0d16;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:1;min-width:0;padding:0 6px}
 .mooi .pil{box-shadow:inset 0 1px 4px #000,0 1px 0 rgba(255,255,255,.08)}
-#toren{flex:none;display:grid;grid-template-columns:repeat(6,1fr);grid-gap:3px;padding:6px 8px}
-#toren div{height:22px;border-radius:4px;background:#0a0d16;display:flex;align-items:center;font-size:11.5px;font-weight:700;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#toren{flex:none;display:grid;grid-template-columns:repeat(8,1fr);grid-gap:3px;padding:5px 6px}
+#toren div{height:20px;min-width:0;border-radius:4px;background:#0a0d16;display:flex;align-items:center;font-size:11.5px;font-weight:700;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #toren div i{flex:none;width:3px;height:100%;margin-right:3px}
 #toren div em{font-style:normal;color:#8f98b8;min-width:14px;font-size:10.5px;letter-spacing:-.04em}
+#toren div span{min-width:0}
 #toren div s{text-decoration:none;width:9px;height:9px;border-radius:50%;margin-left:auto;margin-right:3px;flex:none;box-shadow:0 0 0 1px rgba(150,158,178,.75)}
 #toren div.mij{background:#f4f0e6;color:#10141f}#toren div.mij em{color:#4b5370}
-#toren div.uit{opacity:.35}
+#toren div.uit{opacity:.35}#toren div.pits{opacity:.7}
+#toren div.mij{box-shadow:0 0 0 1.5px #ffb347}
+/* de balk onder het beeld: versnellen, automatisch, naar het einde */
+#balk{flex:none;display:flex;align-items:stretch;padding:6px 9px 0;height:44px}
+#balk button{border:0;border-radius:8px;background:#2a3350;color:var(--fg);font-size:14px;font-weight:700;line-height:1.05;padding:0 9px;cursor:pointer;white-space:nowrap}
+#tempoknop{flex:none;display:flex;background:#0a0d16;border-radius:9px;padding:2px}
+#balk #tempoknop button{width:40px;padding:0;background:none;color:#aab2cd;font-size:15px;border-radius:7px}#balk #tempoknop .aan{background:var(--accent);color:#141008}
+#auto{flex:1;min-width:0;margin-left:7px}#balk #auto.aan{background:#1f8d51;color:#fff;white-space:normal}.kwali #toren s{display:none}
+#einde{flex:none;margin-left:7px}
+.kwali #einde{flex:1}
+.vanzelf .kaart .kop b::after{content:'AUTO';display:block;font:700 9px/1 var(--body);color:#5fe093;text-align:center;letter-spacing:.06em}
+/* tijdens de kwalificatie: tijden in plaats van banden en pitstop */
+.ktijden,.nog{display:none}.kwali .meters,.kwali .acties{display:none}
+.kwali .ktijden{display:block;margin:2px 0 7px}.ktijden b{display:block;font:400 21px/1.2 var(--display);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ktijden div{display:flex;margin:3px -2px 0}.ktijden i{flex:1;min-width:0;margin:0 2px;height:22px;border-radius:5px;background:#0a0d16;color:#8f98b8;font:700 12px/22px var(--body);text-align:center}
+.ktijden .nu{box-shadow:inset 0 0 0 1.5px #8f98b8;color:#fff}.ktijden .paars{background:#a03cf0;color:#fff}.ktijden .groen{background:#1fa34a;color:#fff}.ktijden .geel{background:#e8bd24;color:#1a1503}
+.kwali .nog{display:block;width:100%;height:42px;margin-top:6px;border:0;border-radius:8px;background:var(--accent);color:#141008;font-size:14px;font-weight:700;cursor:pointer}.kwali .nog[disabled]{background:#2b3553;color:#8d95b0}
+#tijden{position:absolute;left:8px;top:8px;width:142px;border-radius:8px;overflow:hidden;background:rgba(8,11,20,.8);font-size:12px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums}
+#tijden div{display:flex;align-items:center;height:21px;padding-right:7px}#tijden i{width:4px;height:100%;margin-right:5px}#tijden em{font-style:normal;width:18px;color:#a3aac6}#tijden b{margin-left:auto}
+#tijden .mij{background:#f4f0e6;color:#10141f}#tijden .mij em{color:#4b5370}#tijden .sprong{border-top:2px solid rgba(255,255,255,.35)}
+#reken{position:absolute;left:50%;top:50%;width:230px;margin:-32px 0 0 -115px;height:64px;border-radius:10px;overflow:hidden;background:rgba(8,11,20,.92);display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;padding:0 14px}
+#reken i{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--accent)}
 #veld{flex:1;min-height:0;position:relative;overflow:hidden;background:#2c4a2a}
 #c{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 #radio{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;flex-direction:column;align-items:center}
@@ -100,13 +122,14 @@ button{font-family:var(--body);color:inherit}
 .zacht,.panel>button.zacht:not(.snd){font-family:var(--display);font-size:15px;color:var(--fg);background:#33407a;border:0;border-radius:4px;padding:12px 10px;cursor:pointer;box-shadow:0 4px 0 #1c2650}
 button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #pic{display:block;width:100%;height:auto;border-radius:6px}
-.lijst{display:grid;grid-template-columns:1fr 1fr;grid-gap:4px 8px;text-align:left;font-size:14px;grid-auto-flow:column;grid-template-rows:repeat(6,auto)}
+.lijst{display:grid;grid-template-columns:1fr 1fr;grid-gap:4px 8px;text-align:left;font-size:14px;grid-auto-flow:column;grid-template-rows:repeat(12,auto)}
 .lijst div{display:flex;align-items:center;background:#12182e;border-radius:4px;height:24px;overflow:hidden;font-weight:600;white-space:nowrap}
-.lijst div i{width:5px;height:100%;margin-right:6px;flex:none}.lijst div em{font-style:normal;color:#8f98b8;width:20px}
-.lijst div span{margin-left:auto;margin-right:7px;color:#cfd6ee;font-weight:400;font-size:13px}
+.lijst div i{width:5px;height:100%;margin-right:6px;flex:none}.lijst div em{font-style:normal;color:#8f98b8;width:20px;flex:none}
+.lijst div u{text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis}.lijst div span{flex:none;margin-left:auto;padding-left:4px;margin-right:7px;color:#cfd6ee;font-weight:400;font-size:13px}
 .lijst .mij{background:#f4f0e6;color:#10141f}.lijst .mij em,.lijst .mij span{color:#4b5370}
 .loon{display:flex;flex-wrap:wrap;justify-content:center;font-size:15px;color:#cfd6ee;margin:-2px}
 .loon span{margin:2px 7px}.loon b{color:#ffd98a}
+.kwmij{display:flex}.kwmij>div{flex:1;min-width:0;display:flex;align-items:center;background:#12182e;border-radius:10px;padding:8px;text-align:left;font-size:16px;font-weight:700}.kwmij>div+div{margin-left:8px}.kwmij .helm{margin-right:7px}.kwmij>div>div{min-width:0;overflow:hidden;text-overflow:ellipsis}.kwmij b{order:3;margin-left:auto;font:400 22px/1 var(--display);color:var(--accent)}.kwmij small{display:block;font-size:12.5px;font-weight:400;color:#cfd6ee}
 /* ---- paddock ---- */
 .blad{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:#141a2c;
   padding:10px 0 0;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
@@ -172,6 +195,11 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @keyframes plop{from{transform:scale(.2) rotate(-12deg);opacity:0}70%{transform:scale(1.1)}}
 .keuze{display:flex;margin-top:8px}.keuze button{flex:1;min-width:0;border:2px solid transparent;background:#12182e;border-radius:10px;padding:7px 2px;font-size:12px;font-weight:600;cursor:pointer}
 .keuze button+button{margin-left:5px}.keuze button.aan{border-color:var(--accent);background:#33407a}.keuze .band{margin:0 auto 4px;width:42px;height:42px}.keuze span{font-weight:400;color:#b9c1da}
+.duw{display:flex;margin-top:9px;border-radius:9px;background:#0a0d16;padding:3px}.duw button{flex:1;border:0;background:none;height:40px;border-radius:7px;font-size:14px;font-weight:700;color:#aab2cd;padding:0;cursor:pointer}.duw .aan.t0{background:#2f8fe0;color:#fff}.duw .aan.t1{background:#f0c63a;color:#1a1503}.duw .aan.t2{background:#e8402f;color:#fff}
+.tabel .grens{border-bottom:2px dashed #6fe08a;border-radius:0}
+.minik{display:grid;grid-template-columns:1fr 1fr;grid-gap:1px 10px;margin-top:4px;font:400 12.5px/1.35 var(--body);color:#cfd6ee}.minik span{display:flex;justify-content:space-between}.minik b{color:#fff}
+.ding .prijs small{display:inline;margin-left:5px;font-size:12px}
+#verf{position:absolute;top:0;right:0;bottom:0;left:0;z-index:45;background:#0c101d}
 .chip{display:inline-block;background:#12182e;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 /* ---- je team: auto's bekijken, team maken, trainen ---- */
 .kijk{position:relative;height:236px;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#07090f}
@@ -242,16 +270,16 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (max-height:600px) and (orientation:portrait){.kop{height:32px}.tempo button{height:32px}.acties button{height:38px}}
 /* gekantelde telefoon en breed scherm: baan links, de twee rijders rechts (zie ook dwars in het script) */
 @media (orientation:landscape) and (min-width:560px){
-  #spel{display:grid;grid-template-columns:70px 1fr 236px;grid-template-rows:44px 1fr;grid-gap:5px;padding:5px;
+  #spel{display:grid;grid-template-columns:92px minmax(0,1fr) 226px;grid-template-rows:44px 1fr 38px;grid-gap:5px;padding:5px;
     padding-left:calc(env(safe-area-inset-left,0px) + 5px);padding-right:calc(env(safe-area-inset-right,0px) + 5px)}
-  .top{grid-column:1/3;padding:0}#toren{grid-column:1;grid-template-columns:1fr;grid-template-rows:repeat(12,1fr);padding:0}#toren div{height:auto;min-height:0}
+  .top{grid-column:1/3;padding:0}#toren{grid-column:1;grid-row:2/4;grid-template-columns:1fr 1fr;grid-template-rows:repeat(12,1fr);grid-auto-flow:column;padding:0}#toren div em{display:none}#balk{grid-column:2;grid-row:3;padding:0;height:auto}#toren div{height:auto;min-height:0}
   #veld{grid-column:2;grid-row:2;border-radius:8px}
-  #kaarten{grid-column:3;grid-row:1/3;flex-direction:column;padding:0;min-height:0}.kaart{flex:1;margin:0;min-height:0;display:flex;flex-direction:column;justify-content:center}.kaart+.kaart{margin-top:5px}
+  #kaarten{grid-column:3;grid-row:1/4;flex-direction:column;padding:0;min-height:0}.kaart{flex:1;margin:0;min-height:0;display:flex;flex-direction:column;justify-content:center}.kaart+.kaart{margin-top:5px}
 }
 @media (orientation:landscape) and (min-height:481px) and (min-width:560px){.kaart{justify-content:flex-start}.kies{bottom:auto;grid-template-rows:repeat(3,52px)}}
 @media (orientation:landscape) and (max-height:480px) and (min-width:560px){
   .panel{max-width:560px;padding:10px 18px 9px;gap:7px}.panel h1{font-size:21px}#pic{display:none}.panel>button:not(.snd){padding:9px}
-  .lijst{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,auto)}
+  .lijst{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,auto);grid-gap:3px 5px;font-size:12.5px}.lijst div{height:21px}.lijst div span{font-size:11px;margin-right:4px}.lijst div em{width:17px}.panel{max-width:660px}
   #klaar .snd{display:none}
   .kaart{justify-content:space-between}.kop{height:32px}.kop canvas{width:28px;height:28px}.meters{margin:1px 0 4px}.tempo button{height:32px}.acties{margin-top:4px}.acties button{height:36px}.kies{top:43px;padding-bottom:5px;grid-gap:4px}.kies .band{width:24px;height:24px}
   .staaf{margin:2px 0;height:7px}
@@ -265,3 +293,17 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (orientation:landscape) and (max-height:350px){#buit .ding{width:80px;margin:2px;font-size:11px}#buit .ding small{font-size:11px}}
 @media (max-height:700px),(max-width:380px){#buit .ding{font-size:11px!important;padding:5px 2px}}
 @media (prefers-reduced-motion:reduce){.mooi #buit .ding{animation:none}}
+/* 24 rijders op kleine schermen */
+@media (max-width:360px){#toren div em{display:none}#toren div{position:relative}#toren div s{position:absolute;right:0;top:0;width:3px!important;height:100%!important;border-radius:0;margin:0!important;box-shadow:none}#toren div span{margin-left:1px}#toren div{font-size:11px!important}#balk{padding:5px 6px 0}#balk button{font-size:12px;padding:0 6px}#balk #tempoknop button{width:32px;font-size:13px}.ktijden b{font-size:16px}.ktijden i{font-size:10.5px}.duw button{font-size:12.5px}.minik{font-size:11px;grid-gap:1px 6px}#tijden{width:126px;font-size:11px}.lijst{grid-gap:3px 5px;font-size:12px}.lijst div span{font-size:11px;margin-right:4px}.kwmij .helm{display:none!important}}
+@media (min-width:361px) and (max-width:430px) and (orientation:portrait){#toren div{font-size:11px}#toren div em{font-size:9.5px;min-width:12px}#toren div i{margin-right:2px}#balk #auto.aan{font-size:12.5px}#balk button{font-size:13px}.kwmij .helm{display:none}#toren div{position:relative}#toren div s{position:absolute;right:0;top:0;width:3px;height:100%;border-radius:0;margin:0;box-shadow:none}}
+@media (max-height:700px) and (orientation:portrait){#balk{height:40px}#toren{padding:4px 6px;grid-gap:2px}#toren div{height:18px}.lijst{grid-gap:3px 6px}.lijst div{height:20px}#tijden div{height:18px}}
+@media (max-height:600px) and (orientation:portrait){#balk{height:36px}#toren div{height:16px}.panel h1{font-size:21px}.lijst div{height:18px}.kwali .nog{height:36px}.kwmij>div{padding:5px 8px}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){.kwali .nog{height:34px;margin-top:4px}.kwali .ktijden{margin:0 0 4px}.ktijden b{font-size:19px}.ktijden i{height:20px;line-height:20px}#tijden div{height:19px}#balk button{font-size:13px}}
+@media (orientation:landscape) and (max-height:350px){#spel{grid-template-columns:78px minmax(0,1fr) 214px;grid-template-rows:42px 1fr 34px}#balk #tempoknop button{width:27px;font-size:12px}#balk button{font-size:11px;padding:0 5px}#auto,#einde{margin-left:4px;white-space:normal!important}#toren div{font-size:10.5px}#toren div s{display:none}.ktijden b{font-size:16px}.ktijden i{height:17px;line-height:17px}.kwali .nog{height:29px}#tijden{width:122px;font-size:11px}#tijden div{height:17px}.vanzelf .kaart .kop b::after{font-size:8px}}
+.overlay{grid-template-columns:minmax(0,1fr)}
+@media (max-width:360px){.kop canvas{width:28px;height:28px;margin-right:4px}.kop b{font-size:16px!important}.kop small{font-size:11px}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){#kwaliuit .snd{display:none}#klaar h1,#kwaliuit h1{text-align:left;padding-left:34px}#klaarteam{text-align:left;padding-left:34px}#kwaliuit .panel{gap:6px}.kwmij>div{padding:5px 10px}}
+@media (orientation:landscape) and (max-width:640px){.lijst{font-size:11.5px}.lijst div i{margin-right:4px}.lijst div em{width:15px}.lijst div span{font-size:10px;margin-right:3px;padding-left:2px}}
+#kwaliuit{z-index:30}
+@media (orientation:landscape) and (max-width:700px){#balk button{font-size:12px!important;padding:0 6px}#balk #tempoknop button{width:32px}#auto{white-space:normal!important}#auto,#einde{margin-left:4px}}
+@media (orientation:landscape) and (max-width:600px){#balk button{font-size:11px!important;padding:0 5px}#balk #tempoknop button{width:27px}}

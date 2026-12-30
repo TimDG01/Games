@@ -37,25 +37,53 @@ const DELEN=[
   ['rem','Bijter',0,1,{bocht:5,pit:4}],['rem','Klauw',0,1,{bocht:6.5,pit:2}],['rem','Koolstofklem',1,3,{bocht:6,pit:5}],['rem','Noodstop',2,7,{bocht:6.5,pit:5}],['rem','Vuurvreter',1,5,{bocht:8.5,pit:1.5}],['rem','Anker',3,9,{bocht:7,pit:5.5}],
   ['veer','Springveer',0,1,{bocht:5,pit:5}],['veer','Stabiel',0,2,{bocht:3.5,pit:8}],['veer','Kattenpoot',1,4,{bocht:6.5,pit:5}],['veer','Zweefarm',2,6,{bocht:6.5,pit:6}],['veer','Sprinkhaan',1,5,{bocht:3,pit:9.5}],['veer','Zwanendons',3,8,{bocht:8.5,pit:4.5}],
 ].map((d,i,A)=>({id:d[0]+A.slice(0,i).filter(q=>q[0]===d[0]).length,soort:'deel',slot:d[0],naam:d[1],graad:d[2],van:d[3],k:d[4],f:d[5]}));
-// rijders zijn verzonnen; de punten zijn die op niveau 1. h: helm (hoofdkleur, tweede kleur, streepkleur, patroon)
-const RIJDERS=[
+/* De rijders van 2027, enkel met hun naam. De specs zijn onze eigen spelwaarden op niveau 1 (een hogere graad maakt ze groter), in lijn met de eindstand van 2026.
+   Elk: code, naam, graad, vanaf welke klasse er kaarten van hem in koffers zitten, specs (tempo, inhalen, verdedigen, banden, start, regen), helm, prijs.
+   Kopen mag altijd, als je genoeg gespaard hebt. Koop je iemand, dan rijdt er bij zijn oude team een invaller, ook als hij bij jou op de reservebank zit. */
+const ECHT=[
+  ['ANT','Kimi Antonelli',3,9,[11,9.5,8.5,9,9,9],['#1cc7b2','#ffffff','#e23b3b',1],4200],
+  ['RUS','George Russell',2,7,[10,8.5,9,8.5,11,8.5],['#1b3f8f','#1cc7b2','#ffffff',0],1700],
+  ['LEC','Charles Leclerc',2,6,[10.5,9,8.5,7,8.5,7.5],['#ffffff','#d4121f','#1b1b1f',2],1450],
+  ['HAM','Lewis Hamilton',2,7,[9.5,9.5,9.5,9.5,8,11],['#ffe14a','#7a2fd0','#1b1b1f',3],1800],
+  ['VER','Max Verstappen',3,9,[10.3,11.5,10.5,7.5,9,10.5],['#26348f','#ff8a1f','#ffffff',1],3900],
+  ['HAD','Isack Hadjar',1,5,[9.5,9,8,8,10,8],['#26348f','#e8edf6','#ff4d5e',2],760],
+  ['NOR','Lando Norris',2,6,[10,9,8,10,7,8.5],['#c8f23c','#1d3f8f','#ff7bd0',3],1600],
+  ['PIA','Oscar Piastri',2,5,[9.5,8.5,9.5,11,9,6.5],['#ffb52e','#17304f','#43a0ff',0],1350],
+  ['LAW','Liam Lawson',1,4,[9,9.5,11,7.5,8,8],['#f2f4f8','#c3202b','#1b1b1f',1],620],
+  ['LIN','Arvid Lindblad',1,3,[9,10.5,7,7,9.5,7.5],['#ffd21e','#2f6fe0','#ffffff',2],520],
+  ['GAS','Pierre Gasly',1,4,[9,8,8.5,9,8,10.5],['#ff6fb5','#1c3fc4','#ffffff',3],580],
+  ['COL','Franco Colapinto',1,3,[8.5,11,7.5,8,8,7],['#8fd3ff','#ffffff','#ffd21e',0],480],
+  ['BEA','Oliver Bearman',1,3,[9,9,9,7,8,8.5],['#aab1bf','#c3202b','#ffffff',1],460],
+  ['CAM','Rafael Câmara',0,2,[8.5,9,7,7,9.5,7],['#1b8f4d','#ffe14a','#1c3fc4',2],190],
+  ['HUL','Nico Hülkenberg',0,2,[9,7,9,8,7,11],['#c8f23c','#17171c','#ffffff',0],270],
+  ['BOR','Gabriel Bortoleto',0,2,[8.5,8.5,8,9,9.5,7.5],['#ffd21e','#1b8f4d','#17171c',1],280],
+  ['SAI','Carlos Sainz',0,3,[9.5,8,10,9.5,7,7],['#d4121f','#ffd21e','#1d3f8f',2],300],
+  ['ALB','Alexander Albon',0,1,[8.5,8,8.5,11.5,7.5,7],['#ffffff','#43a0ff','#d4121f',3],250],
+  ['ALO','Fernando Alonso',0,3,[8.5,9,12,8,10.5,8],['#43a0ff','#ffd21e','#d4121f',0],290],
+  ['STR','Lance Stroll',0,1,[7.5,8,8,8,8,11],['#0f7a4b','#d6f74a','#17171c',1],180],
+  ['PER','Sergio Pérez',0,1,[8,7.5,9,12,7,7],['#e6c36a','#17171c','#1b8f4d',2],200],
+  ['BOT','Valtteri Bottas',0,1,[8,6.5,8.5,9,11,7.5],['#9fd8ff','#ffffff','#1d3f8f',3],170],
+];
+// de verzonnen rijders van vroeger. Wie er een heeft, houdt hem, maar ze zijn niet meer te koop. De anderen zijn invallers.
+const VROEGER=[
   ['VOS','Sam Vos',0,1,[8,8,8,7,9,7],['#ff7a1a','#ffffff','#14213d',0]],
   ['MAA','Lotte Maas',0,1,[8,7,8,10,7,8],['#2ec4b6','#0b3c49','#ffffff',1]],
   ['KER','Milo Kersten',0,1,[8,11,7,6,11,6],['#e63946','#1d1d1d','#ffd166',2]],
   ['OKA','Emi Okabe',0,2,[9,8,8,13,7,8],['#ffffff','#e85d9b','#3a2a6b',3]],
   ['DUB','Luc Dubosc',0,2,[9,8,11,8,7,14],['#1d4ed8','#93c5fd','#ffffff',0]],
   ['SIL','Rafa Silvano',1,3,[8.5,10.5,7,7,9,6.5],['#16a34a','#fde047','#1e3a8a',1]],
-  ['LIN','Freya Lindahl',1,3,[8.5,7,9,10.5,7,9.5],['#7dd3fc','#1e3a5f','#ffe14a',2]],
+  ['LDH','Freya Lindahl',1,3,[8.5,7,9,10.5,7,9.5],['#7dd3fc','#1e3a5f','#ffe14a',2]],
   ['ADE','Kofi Adeyo',1,4,[9.5,9,9.5,8,9,7],['#111827','#f59e0b','#dc2626',3]],
   ['RSS','Bianca Rosso',2,5,[9,9.5,8,8,9,8],['#b91c1c','#ffffff','#16a34a',1]],
   ['VAL','Nico Valcor',2,7,[9.5,8,10,9,9,8.5],['#4c1d95','#e9d5ff','#facc15',2]],
   ['ZHA','Mei Zhao',2,8,[9.5,10,9,9.5,8,9],['#f5f5f4','#dc2626','#111827',0]],
-  ['STR','Astrid Storm',3,10,[9.5,9.5,9.5,9,9.5,10],['#facc15','#111827','#ffffff',3]],
+  ['STM','Astrid Storm',3,10,[9.5,9.5,9.5,9,9.5,10],['#facc15','#111827','#ffffff',3]],
   ['HAV','Nora Haven',0,3,[7.5,6,13,9,6,8],['#0f766e','#fde68a','#ffffff',2]],
   ['PEL','Tibo Pellin',1,6,[8,13,6,7,12,6],['#f97316','#1e1b4b','#ffffff',1]],
   ['IDR','Samir Idrissi',2,9,[8.5,8,8,12,8,11.5],['#e0f2fe','#0369a1','#f43f5e',0]],
   ['KAV','Priya Kaval',3,8,[10.5,9,8,9,9,8],['#701a75','#f0abfc','#fde047',3]],
-].map(d=>({id:d[0],soort:'rijder',code:d[0],naam:d[1],graad:d[2],van:d[3],h:d[5],k:{tempo:d[4][0],inhalen:d[4][1],verdedigen:d[4][2],banden:d[4][3],start:d[4][4],regen:d[4][5]}}));
+];
+const RIJDERS=ECHT.map(d=>d.concat(0)).concat(VROEGER.map(d=>d.concat(0,1))).map(d=>({id:d[0],soort:'rijder',code:d[0],naam:d[1],graad:d[2],van:d[3],h:d[5],prijs:d[6],oud:d[7],k:{tempo:d[4][0],inhalen:d[4][1],verdedigen:d[4][2],banden:d[4][3],start:d[4][4],regen:d[4][5]}}));
 const ALLES={};DELEN.concat(RIJDERS).forEach(x=>ALLES[x.id]=x);
 // een boost geldt één race lang voor één rijder
 const BOOSTS={snel:'Rechtuitraket',bocht:'Bochtenkoning',tempo:'Turbokoffie',inhalen:'Haaientand',verdedigen:'Muurtje',banden:'Bandenbalsem',pit:'Snelle handen',modus:'Extra volt'};
@@ -71,14 +99,34 @@ const KOFFERS={   // aantal kaarten, hoeveel soorten, kans op een boost, minsten
 const nodigK=[2,3,5,7,10,13,17,22];   // kaarten voor het volgende niveau
 const kostUp=x=>Math.round(35*Math.pow(1.42,niv(x)-1)*GRAAD[x.graad].duur/5)*5;
 const kaartPrijs=x=>[9,24,60,150][x.graad];
-const koopPrijs=x=>[90,320,900,2600][x.graad]+(x.soort==='rijder'?40:0);
+const koopPrijs=x=>x.prijs||[90,320,900,2600][x.graad]+(x.soort==='rijder'?40:0);
+
+/* ---------- wie rijdt waar ---------- */
+// Elke plek bij een ander team heeft een vaste invaller, en een tweede voor als de eerste bij jou rijdt. Zo verspringt er midden in een seizoen niets.
+const RESERVE=['CON Conti','BAU Bauer','NIL Nilsen','KSK Koski','TAN Tanabe','REY Reyes','MRO Moro','CLY Clay','NVK Novik','FAR Faraz','DRI Driessen','WES Westra','OLM Olmos','PIR Pires','HEN Hendrix','JAN Jansson','MUR Murai','TOR Torvald','GRE Greco','DEL Delvaux','SOU Souto','WIN Winters'];
+const teamVan=x=>TEAMS.findIndex(t=>t.r&&t.r.some(q=>q[0]===x.id));
+function ploeg(t){   // de twee rijders die nu voor team t rijden
+  return TEAMS[t].r.map(([c,kr],j)=>{const x=ALLES[c];if(!niv(x))return{code:c,naam:x.naam,kracht:kr,k:x.k};
+    const n=(t-1)*2+j,v=VROEGER[n]&&ALLES[VROEGER[n][0]];if(v&&!niv(v))return{code:v.id,naam:v.naam,kracht:kr-INVAL,k:v.k,inval:x};
+    return{code:RESERVE[n].slice(0,3),naam:RESERVE[n].slice(4),kracht:kr-INVAL,inval:x};});
+}
+// een plek op de baan: '#0' en '#1' zijn jouw auto's, '3-1' is de tweede rijder van team 3
+function plekInfo(s){if(s[0]==='#'){const x=ALLES[B.stoel[+s[1]]];return{code:x.code,naam:x.naam,kleur:lak().a,mij:1,x};}const t=+s.split('-')[0],q=ploeg(t)[+s.split('-')[1]];return{code:q.code,naam:q.naam,kleur:TEAMS[t].a,mij:0,team:t};}
+const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 
 /* ---------- bewaren ---------- */
 const OPSLAG='racebaas-spel';
-const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,VOS:1,MAA:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
-  stoel:['VOS','MAA'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle'});
+const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
+  stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,vast:0,echt:1});
 let B=leegSpel();
-try{const o=JSON.parse(localStorage.getItem(OPSLAG));if(o&&typeof o==='object'){B=Object.assign(B,o);
+/* Een spel van voor de echte rijders (tot 17.53): Lindahl en Storm krijgen een andere code, want LIN en STR zijn nu Lindblad en Stroll.
+   De punten van de vijf teams van toen gaan naar de vijf sterkste teams van nu. */
+function zetOm(o){
+  if(o.echt)return;o.echt=1;const om={LIN:'LDH',STR:'STM'},sl=q=>{if(q&&typeof q==='object')for(const c in om)if(q[c]!==undefined){q[om[c]]=q[c];delete q[c];}};
+  if(!o.heeft)return;[o.heeft,o.kaart,o.tr,o.nieuw].forEach(sl);if(o.stoel)o.stoel=o.stoel.map(c=>om[c]||c);if(o.aanbod)o.aanbod.forEach(a=>{a.id=om[a.id]||a.id;});
+  const S=o.seizoen;if(S&&S.punt){const p={};['CON','BAU','NIL','KSK','TAN','REY','MRO','CLY','NVK','FAR'].forEach((c,i)=>{if(S.punt[c])p[(1+(i>>1))+'-'+i%2]=S.punt[c];});for(const c of['#0','#1'])if(S.punt[c])p[c]=S.punt[c];S.punt=p;}
+}
+try{const o=JSON.parse(localStorage.getItem(OPSLAG));if(o&&typeof o==='object'){zetOm(o);B=Object.assign(B,o);
   // een spel van voor je zelf een team kon maken: alles blijft, het team heet gewoon 'Jouw team'. Was er nog niets gedaan, dan mag je er nog een maken.
   if(!o.team&&(o.races>0||o.munten!==150||Object.keys(o.heeft||{}).length>9||Object.keys(o.kaart||{}).length||o.seizoen&&o.seizoen.race>0))B.team={naam:'Jouw team'};}}catch(e){}
 const schoneNaam=t=>Array.from(String(t||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()).slice(0,14).join('').trim();
@@ -86,16 +134,21 @@ const teamNaam=()=>B.team&&schoneNaam(B.team.naam)||'Jouw team';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');   // een zelfgekozen naam mag nooit als html gelezen worden
 function zetTeam(naam){if(naam!==undefined)B.team={naam:schoneNaam(naam)||'Jouw team'};TEAMS[0].naam=teamNaam();}
 zetTeam();
-function bewaar(){try{localStorage.setItem(OPSLAG,JSON.stringify(B));localStorage.setItem('racebaas-klasse',Math.max(B.klasse,+localStorage.getItem('racebaas-klasse')||1))}catch(e){}}
+// de kleuren die de speler zelf mengde (verf.js); enkel echte kleurcodes, want ze gaan ook de pagina in
+const isKleur=c=>/^#[0-9a-f]{6}$/i.test(c),eigenLak=()=>{const l=B.lak;return l&&isKleur(l.a)&&isKleur(l.b)?Object.assign({},l,{id:'eigen',naam:'Eigen kleuren',c:isKleur(l.c)?l.c:l.b,p:+l.p||0}):null;};
+function bewaar(){
+  if(typeof N!=='undefined'&&N)return;   // terwijl je een nieuw team maakt, blijft je oude spel staan
+  try{localStorage.setItem(OPSLAG,JSON.stringify(B));localStorage.setItem('racebaas-klasse',Math.max(B.klasse,+localStorage.getItem('racebaas-klasse')||1))}catch(e){}}
 const niv=x=>B.heeft[x.id]||0,kaarten=x=>B.kaart[x.id]||0;
 const punten=(x,n)=>{const r={},g=GRAAD[x.graad].maal,m=g*(1+.13*((n||niv(x)||1)-1)),t=x.soort==='rijder'&&training(x).t;for(const s in x.k)r[s]=x.k[s]*m+(t&&t[s]||0)*g;return r;};
 function autoStats(zit){const r={snel:0,bocht:0,kracht:0,pit:0,modus:0};for(const s of SLOTS){const k=punten(ALLES[(zit||B.zit)[s.id]]);for(const q in k)r[q]+=k[q];}return r;}
 const som=k=>Math.round(Object.keys(k).reduce((a,s)=>a+k[s],0));
 const teamScore=()=>som(autoStats())+som(punten(ALLES[B.stoel[0]]))+som(punten(ALLES[B.stoel[1]]));
 const magUp=x=>niv(x)&&niv(x)<GRAAD[x.graad].max&&kaarten(x)>=nodigK[niv(x)-1];
-const open=x=>x.van<=B.klasse||niv(x)>0;
+const open=x=>niv(x)>0||!x.oud&&x.van<=B.klasse;   // zit het in koffers?
+const teKoop=x=>!niv(x)&&!x.oud&&(x.soort==='rijder'||open(x));
 const alleX=()=>DELEN.concat(RIJDERS);
-const lak=()=>KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
+const lak=()=>B.kleur==='eigen'&&eigenLak()||KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
 function geld(n){B.munten+=n;toonGeld();}
 function toonGeld(){document.querySelectorAll('.geld').forEach(e=>e.textContent=B.munten);}
 function geefKaart(x,n){
@@ -133,13 +186,13 @@ const STARTAUTOS=[
   {id:'kompas',naam:'Kompas',prijs:470,kort:'Van alles wat',tekst:'Nergens de beste, maar ook nergens zwak. Werkt op elk circuit.',zit:{},op:{motor0:2,rem0:2}},
   {id:'spaarvarken',naam:'Spaarvarken',prijs:330,kort:'Goedkoop',tekst:'Een eenvoudige auto. Je houdt geld over voor betere rijders of voor je eerste kaarten.',zit:{},op:{}},
 ];
-const STARTRIJDERS=[['KER',150],['VOS',200],['MAA',210],['DUB',260],['OKA',280]];
+const STARTRIJDERS=RIJDERS.filter(x=>!x.oud&&!x.graad).sort((a,b)=>a.prijs-b.prijs).map(x=>[x.id,x.prijs]);
 const startZit=a=>Object.assign({},STARTZIT,a.zit);
 function startStats(a){const z=startZit(a),r={snel:0,bocht:0,kracht:0,pit:0,modus:0};for(const s in z){const k=punten(ALLES[z[s]],a.op[z[s]]||1);for(const q in k)r[q]+=k[q];}return r;}
 function maakSpel(o){   // o: {naam, kleur, auto: id, rijders: [code, code]}
-  const a=STARTAUTOS.find(q=>q.id===o.auto),prijs=c=>STARTRIJDERS.find(q=>q[0]===c)[1];B=leegSpel();B.zit=startZit(a);B.heeft={};
+  const a=STARTAUTOS.find(q=>q.id===o.auto),prijs=c=>STARTRIJDERS.find(q=>q[0]===c)[1];const l=B.lak;B=leegSpel();B.lak=l;B.zit=startZit(a);B.heeft={};
   for(const s in B.zit)B.heeft[B.zit[s]]=a.op[B.zit[s]]||1;for(const c of o.rijders)B.heeft[c]=1;
-  B.stoel=o.rijders.slice();B.kleur=o.kleur;B.kleuren=[o.kleur];B.munten=STARTBUDGET-a.prijs-prijs(o.rijders[0])-prijs(o.rijders[1]);zetTeam(o.naam);
+  B.stoel=o.rijders.slice();B.kleur=o.kleur;B.kleuren=o.kleur==='eigen'?['oranje']:[o.kleur];B.munten=STARTBUDGET-a.prijs-prijs(o.rijders[0])-prijs(o.rijders[1]);zetTeam(o.naam);
 }
 
 /* ---------- rijders trainen ---------- */
@@ -152,22 +205,24 @@ const magTrain=(x,s)=>niv(x)>0&&trainSom(x)<trainMax(x)&&trainNu(x,s)<specMax(x)
 const kanTrain=x=>RIJDSTATS.some(s=>magTrain(x,s));
 function geefTraining(id,n){B.tr=B.tr||{};const t=B.tr[id]=B.tr[id]||{p:0,t:{}};t.p+=n;}
 function train(x,s){if(!magTrain(x,s))return false;const t=B.tr[x.id];t.p-=trainKost(x,s);t.t[s]=(t.t[s]||0)+1;return true;}
-const raceTraining=a=>a.uit?1:a.eind===1?4:a.eind<=3?3:a.eind<=8?2:1;   // hoeveel trainingspunten een rijder aan een race overhoudt
+const raceTraining=a=>a.eind===1?5:a.eind<=3?4:a.eind<=10?3:2;   // hoeveel trainingspunten een rijder aan een race overhoudt
 const testPrijs=()=>Math.round(60*maalK()/5)*5,magTest=x=>niv(x)>0&&training(x).dag!==B.races;   // één testdag per rijder tussen twee races: 2 punten
 function testdag(x){if(!magTest(x))return false;geefTraining(x.id,2);B.tr[x.id].dag=B.races;return true;}
 
 /* ---------- doelen ---------- */
 const DOELEN=[
-  {id:'inhaal',t:n=>'Haal '+n+' auto’s in',n:[8,12,18]},{id:'podium',t:n=>'Eindig '+n+' keer op het podium',n:[1,2,3]},{id:'ronde',t:n=>n>1?'Rijd '+n+' keer de snelste ronde':'Rijd de snelste ronde van een race',n:[1,1,2]},
-  {id:'punten',t:n=>'Haal '+n+' punten',n:[30,50,80]},{id:'modus',t:n=>'Gebruik '+n+' keer de inhaalmodus',n:[5,8,12]},{id:'race',t:n=>'Rijd '+n+' races uit',n:[2,3,4]},{id:'up',t:n=>'Verbeter '+n+' keer iets',n:[1,2,3]},{id:'train',t:n=>'Train '+n+' keer een rijder',n:[1,2,3]},{id:'nat',t:()=>'Haal punten in een natte race',n:[1]},
+  {id:'inhaal',t:n=>'Haal '+n+' auto’s in',n:[8,12,18]},{id:'top',t:n=>'Eindig '+n+' keer bij de eerste tien',n:[1,2,4]},{id:'podium',van:3,t:n=>'Eindig '+n+' keer op het podium',n:[1,2,3]},{id:'ronde',t:n=>n>1?'Rijd '+n+' keer de snelste ronde':'Rijd de snelste ronde van een race',n:[1,1,2]},
+  {id:'punten',t:n=>'Haal '+n+' punten',n:[8,20,40]},{id:'modus',t:n=>'Gebruik '+n+' keer de inhaalmodus',n:[5,8,12]},{id:'race',t:n=>'Rijd '+n+' races uit',n:[2,3,4]},{id:'up',t:n=>'Verbeter '+n+' keer iets',n:[1,2,3]},{id:'train',t:n=>'Train '+n+' keer een rijder',n:[1,2,3]},{id:'nat',t:()=>'Haal punten in een natte race',n:[1]},
 ];
-function vulDoelen(){while(B.doelen.length<3){const v=DOELEN.filter(d=>!B.doelen.some(q=>q.id===d.id)&&d.id!==B.laatsteDoel),d=v[Math.floor(rnd()*v.length)],i=Math.floor(rnd()*d.n.length);B.doelen.push({id:d.id,n:d.n[i],nu:0,loon:Math.round((50+35*i)*(1+.12*(B.klasse-1))/5)*5});}}
+function vulDoelen(){while(B.doelen.length<3){const v=DOELEN.filter(d=>!(d.van>B.klasse)&&!B.doelen.some(q=>q.id===d.id)&&d.id!==B.laatsteDoel),d=v[Math.floor(rnd()*v.length)],i=Math.floor(rnd()*d.n.length);B.doelen.push({id:d.id,n:d.n[i],nu:0,loon:Math.round((50+35*i)*(1+.12*(B.klasse-1))/5)*5});}}
 function doel(id,n){if(vrij)return;for(const d of B.doelen)if(d.id===id)d.nu=Math.min(d.n,d.nu+n);}
 
 /* ---------- seizoen ---------- */
-// vier races, waarvan één sprint; de beste twee teams gaan naar de volgende klasse
+// vier races, waarvan één sprint; de beste STIJGERS teams gaan naar de volgende klasse
 // Komt de speler voor het eerst in een klasse, dan staan de nieuwe circuits van die klasse vooraan. De rest is gemengd, liefst circuits
 // die vorig seizoen niet aan de beurt waren.
+const STIJGERS=4,WILDCARD=3;   // na zoveel seizoenen zonder te stijgen, stijg je het volgende seizoen in elk geval
+const TELWOORD=['','','twee','drie','vier','vijf','zes'];
 const nieuweCircuits=k=>CIRCUITS.map((c,i)=>i).filter(i=>CIRCUITS[i].van===k);
 function nieuwSeizoen(){
   const r=zaad(Math.floor(rnd()*1e9)),k=[],vorig=B.vorig||[],vers=B.versKlasse!==B.klasse,lot={};
@@ -179,7 +234,7 @@ function nieuwSeizoen(){
   let s=1+Math.floor(r()*2);
   if(!CIRCUITS[k[s]].sprint){if(CIRCUITS[k[3-s]].sprint)s=3-s;else{const q=[3,0].find(i=>CIRCUITS[k[i]].sprint);if(q!==undefined){const t=k[s];k[s]=k[q];k[q]=t;}}}
   B.vorig=k.slice();B.versKlasse=B.klasse;
-  B.seizoen={klasse:B.klasse,race:0,k,sprint:s,zaad:Math.floor(r()*1e9),punt:{}};
+  B.seizoen={klasse:B.klasse,race:0,k,sprint:s,zaad:Math.floor(r()*1e9),punt:{},rang:{}};
 }
 // een bewaard seizoen van voor de echte circuits: de races en punten blijven, de circuits komen uit de nieuwe lijst
 function herstelSeizoen(){
@@ -190,6 +245,18 @@ function herstelSeizoen(){
 herstelSeizoen();
 let vrij=null;   // een vrije race: {i: circuit, zaad}. Telt nergens voor mee.
 const VRIJLOON=.2;   // deel van het gewone prijzengeld
-const LOON=[130,105,88,75,64,55,47,40,33,27,21,15];
+// Een race kost nooit munten en iedereen verdient er iets mee, ook wie laatste wordt.
+const LOON=[150,128,112,100,92,85,79,74,70,66,62,59,56,54,52,50,48,46,45,44,43,42,41,40];
+const SEIZOENLOON=[400,300,240,200,170,150,135,120,110,100,95,90],ONTWIKKEL=[0,160,260,360];   // ontwikkelingsgeld voor wie niet stijgt, elk seizoen meer
 const maalK=()=>1+.17*(B.klasse-1);
-function teamStand(){const p=B.seizoen.punt;return TEAMS.map((t,i)=>({i,naam:t.naam,p:(i?t.r.map(r=>r[0]):['#0','#1']).reduce((a,c)=>a+(p[c]||0),0)})).sort((a,b)=>b.p-a.p||a.i-b.i);}
+function teamStand(){   // bij gelijke punten telt de som van alle plaatsen
+  const p=B.seizoen.punt,g=B.seizoen.rang||{};return TEAMS.map((t,i)=>{const k=i?[i+'-0',i+'-1']:['#0','#1'],tel=q=>k.reduce((a,c)=>a+(q[c]||0),0);return{i,naam:t.naam,p:tel(p),g:tel(g)};}).sort((a,b)=>b.p-a.p||a.g-b.g||a.i-b.i);}
+function telPunten(U,ptn){const S=B.seizoen;S.rang=S.rang||{};U.forEach((a,i)=>{S.punt[a.sl]=(S.punt[a.sl]||0)+(a.uit?0:ptn[i]||0);S.rang[a.sl]=(S.rang[a.sl]||0)+i+1;});}
+/* Het einde van een seizoen: prijzengeld, koffer, en stijgen of blijven. Wie blijft, krijgt ontwikkelingsgeld en de volgende keer iets tragere tegenstanders. */
+function sluitSeizoen(){
+  const st=teamStand(),p=st.findIndex(q=>q.i===0)+1,e={st,p,m:Math.round(SEIZOENLOON[p-1]*maalK()/10)*10};
+  B.koffers.push(p===1?'kampioen':p<=3?'goud':'zilver');if(p===1)B.titels++;
+  if(p<=STIJGERS||B.vast>=WILDCARD){e.wild=p>STIJGERS;B.klasse++;B.vast=0;e.op=1;}else{B.vast=(B.vast||0)+1;e.dev=Math.round(ONTWIKKEL[Math.min(B.vast,ONTWIKKEL.length-1)]*maalK()/10)*10;}
+  B.munten+=e.m+(e.dev||0);B.seizoen=null;nieuwSeizoen();return e;
+}
+const kofferVoor=best=>best===1?'goud':best<=6?'zilver':'brons';

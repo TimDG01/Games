@@ -37,9 +37,9 @@ const CIRCUITS=[
 ];
 const baanLengte=c=>Math.round(4400+(LIJNEN[c.id].km*1000-4300)*.35);   // lange circuits zijn ook in het spel langer
 for(const c of CIRCUITS)c.ronden=Math.round(36000/baanLengte(c));   // overal ongeveer even lang racen
-// maten van de baan, in de eenheden van het spel (een auto is 36 lang). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
-const PITIN=330,PITUIT=130,BREED=36,STARTGAT=24,LANE=42,BOX=56,BOXGAT=44;
-const boxPlek=team=>-232+team*BOXGAT;   // hoever de box van een team van de streep ligt
+// maten van de baan, in de eenheden van het spel: een auto is AUTO lang en ongeveer 10 breed, dus er passen er drie naast elkaar op de baan (BREED). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
+const AUTO=26,PITIN=385,PITUIT=130,BREED=38,STARTGAT=19,LANE=43,BOX=57,BOXGAT=26;
+const boxPlek=team=>-292+team*BOXGAT;   // hoever de box van een team van de streep ligt
 function maakBaan(c){
   const ruw=LIJNEN[c.id].p,q=[];for(let i=0;i<ruw.length;i+=2)q.push([ruw[i],ruw[i+1]]);
   // gelijke stapjes van 2
@@ -56,12 +56,15 @@ function maakBaan(c){
   for(let r=0;r<2;r++){for(let i=N-1;i>=0;i--){const b=V[(i+1)%N];V[i]=Math.min(V[i],Math.sqrt(b*b+2*780*ds));}for(let i=0;i<N;i++){const a=V[(i+N-1)%N];V[i]=Math.min(V[i],Math.sqrt(a*a+2*330*ds));}}
   const R=new Float32Array(N);let T=0;for(let i=0;i<N;i++){R[i]=kl((V[i]-235)/90,0,1);T+=ds/V[i];}
   // ideale lijn: in de bocht aan de binnenkant, ervoor en erna aan de buitenkant. Links van de rijrichting is positief.
-  let L=new Float32Array(N);for(let i=0;i<N;i++)L[i]=kl(-G[i]*2600,-1,1);
-  const breed=glad(L,50,2),smal=glad(L,12,2);for(let i=0;i<N;i++)L[i]=kl(smal[i]*17-breed[i]*13,-10.5,10.5);
+  // Enkel echte bochten tellen mee: kleine oneffenheden op een recht stuk mogen de auto's niet laten zwenken.
+  let L=new Float32Array(N);for(let i=0;i<N;i++){const k=Math.abs(G[i]);L[i]=k<.0045?0:-Math.sign(G[i])*kl((k-.0045)*420,0,1);}
+  const breed=glad(L,95,2),smal=glad(L,22,2);for(let i=0;i<N;i++)L[i]=kl(smal[i]*19-breed[i]*17,-11.5,11.5);
+  L=glad(L,40,2);
   // waar de baan zichzelf kruist (Suzuka): [plaats eronder, plaats erboven]
   let kruis=null;for(let i=0;i<N&&!kruis;i+=4)for(let j=i+60;j<N-60+Math.min(i,0);j+=4)if(Math.abs(x[i]-x[j])<6&&Math.abs(y[i]-y[j])<6&&Math.abs(HX[i]*HY[j]-HY[i]*HX[j])>.4){let m=1e9;for(let a=i-8;a<i+9;a++)for(let b=j-8;b<j+9;b++){const A=(a+N)%N,B=b%N,d=Math.hypot(x[A]-x[B],y[A]-y[B]);if(d<m){m=d;kruis=[A*ds,B*ds];}}break;}
   const k=LIJNEN[c.id];
   return{c,N,ds,LEN:len,x,y,HX,HY,K:G,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
+    max:BREED/2-7,   // hoe ver het midden van een auto opzij mag
     i(s){return((Math.floor(s/ds)%N)+N)%N;},
     plek(s,lat){const f=((s/ds)%N+N)%N,i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
       return{x:px+hy*lat,y:py-hx*lat,a:Math.atan2(hy,hx)};}};

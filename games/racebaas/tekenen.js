@@ -5,9 +5,15 @@ const verloop=(g,x1,y1,x2,y2,k)=>{if(licht)return k[Math.floor(k.length/2)];cons
 const blok=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r||0);};
 
 /* De auto van bovenaf, neus naar rechts, 100 lang en 38 breed rond het midden. Het licht zit apart (lichtAuto), want de auto draait. */
-// lak: a hoofdkleur, b tweede kleur, v kleur van de vleugels (anders a), p patroon. 0 tot 5 zijn voor de speler, 11 tot 15 voor de andere teams.
-const TEAMLAK=[null,{v:'#ffe14a',p:11},{v:'#7deade',p:12},{v:'#ffffff',p:13},{v:'#ffd93b',p:14},{v:'#d9f7c8',p:15}];
-const teamLak=i=>i?Object.assign({a:TEAMS[i].a,b:TEAMS[i].b},TEAMLAK[i]):lak();
+// lak: a hoofdkleur, b tweede kleur, c accent (streep, eindplaten, spiegels), p patroon (nummer in PATRONEN), g afwerking. Een lak zonder c of g krijgt ze van vulLak.
+const PATRONEN=['Streep','Halve neus','Lijnen','Vlekken','Verloop','Zebra','Strepen','Blokjes','Zigzag','Halve wagen'],AFWERKING={glans:'Glanzend',metaal:'Metallic',mat:'Mat',chroom:'Parelmoer'};
+const TEAMLAK=[null,{p:4,c:'#e8edf0',g:'metaal'},{p:0,c:'#ffffff'},{p:6,c:'#ffd23a',g:'mat'},{p:1,c:'#14161c'},{p:2,c:'#ff4a3a'},{p:4,c:'#ffffff',g:'chroom'},{p:6,c:'#ffffff'},{p:9,c:'#e0322c',g:'metaal'},{p:8,c:'#0b1c4a'},{p:2,c:'#d6f74a',g:'metaal'},{p:7,c:'#ffffff'}];   // de beschildering van de andere teams, zelf bedacht
+const teamLak=i=>i?Object.assign({a:TEAMS[i].a,b:TEAMS[i].b},TEAMLAK[i]||{p:i%10}):vulLak(lak());
+const kleurVer=(x,y)=>{const n=parseInt(x.slice(1),16),m=parseInt(y.slice(1),16);return Math.abs((n>>16)-(m>>16))+Math.abs((n>>8&255)-(m>>8&255))+Math.abs((n&255)-(m&255));};
+function vulLak(l){   // geeft een lak met een accent en een afwerking terug
+  if(l.c&&l.g)return l;const wit=kleurVer(l.a,'#f4f5f7')>170&&kleurVer(l.b,'#f4f5f7')>170;
+  return Object.assign({},l,{c:l.c||(wit?'#f4f5f7':'#ff7a1a'),g:l.g||(l.id==='zilver'||l.id==='goud'?'metaal':l.id==='paars'||l.id==='nacht'?'chroom':l.id==='camo'?'mat':'glans')});
+}
 const NUMMER={};function nummer(code){if(!NUMMER[code]){let n=0;for(let i=0;i<code.length;i++)n=n*7+code.charCodeAt(i);NUMMER[code]=n%97+2;}return NUMMER[code];}
 function patroon(g,l){   // beschildering binnen de omtrek van de auto
   const vlak=p=>{for(const z of[-1,1]){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]*z);g.closePath();g.fill();}};
@@ -18,18 +24,18 @@ function patroon(g,l){   // beschildering binnen de omtrek van de auto
   if(l.p===3){const r=zaad(5);for(let i=0;i<30;i++){g.beginPath();g.ellipse(-44+r()*92,-14+r()*28,2.4+r()*4.6,1.6+r()*2.6,r()*3,0,TAU);g.fill();}}
   if(l.p===4){g.fillStyle=licht?l.b:(()=>{const v=g.createLinearGradient(-40,0,30,0);v.addColorStop(0,l.b);v.addColorStop(1,l.a);return v;})();g.fillRect(-46,-16,licht?34:90,32);}
   if(l.p===5)for(let i=0;i<10;i++){g.beginPath();g.moveTo(-46+i*9.8,-16);g.lineTo(-41.6+i*9.8,-16);g.quadraticCurveTo(-35+i*9.8,0,-42+i*9.8,16);g.lineTo(-47+i*9.8,16);g.quadraticCurveTo(-39+i*9.8,0,-46+i*9.8,-16);g.fill();}
-  if(l.p===11){vlak([6,15,-3,15,-20,5,-34,2.6,-22,3]);g.fillStyle='#5a0610';vlak([-9,15,-14,15,-27,5.4,-36,3,-26,4.6]);g.fillStyle=l.b;vlak([50,0,50,5,40,5,34,0]);}   // Falco: gele vleugels en een gele snavel
-  if(l.p===12){vlak([50,0,50,5,24,5,8,3.4,-6,5.2,-46,5.2,-46,0]);g.fillStyle='#f4fbfa';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?1.3:i%4?4.2:6;g.lineTo(-20+Math.cos(a)*r,Math.sin(a)*r);}g.fill();vlak([6,11.6,-14,11,-17,12,6,13]);}   // Noordster: donkere rug met een ster
-  if(l.p===13){for(const z of[-1,1]){g.beginPath();g.ellipse(-7,z*10,11,3.1,z*-.1,0,TAU);g.fill();}vlak([50,0,50,5,33,4.6,28,2,32,0]);g.fillStyle='#0c1f57';vlak([24,0,18,2.6,8,4,-10,4.6,-46,4,-46,0]);}   // Orka: donkere rug, witte buik en witte vlekken
-  if(l.p===14){vlak([8,14,-3,7.2,-3.2,10,-21,6,-6.4,13.4,-6.4,10.9]);vlak([-24,15,-46,15,-46,0,-27,0,-23,4]);vlak([50,0,50,5,42,5,38,2,40,0]);vlak([34,0,22,2.4,16,2,24,0]);}   // Bliksem: zwarte schicht over de flank
-  if(l.p===15){const k=[l.b,'#0e5f33','#5cc98a'];[[8,15,-3,15,2,8],[-3,15,2,8,-9,7],[-9,7,-3,15,-15,14],[-9,7,-15,14,-22,5],[50,0,50,5,43,3.6,40,0],[43,3.6,36,4.6,40,0]].forEach((q,i)=>{g.fillStyle=k[(i*2)%3];vlak(q);});g.fillStyle=l.b;vlak([-14,0,-46,0,-46,1.7,-26,2.4]);}   // Smaragd: geslepen vlakken
+  if(l.p===6){vlak([-46,1,50,1,50,2.6,-46,3.4]);vlak([-46,4.3,24,3.4,24,4,-46,5.4]);vlak([5,10.4,-20,10,-22,11.6,4,12.2]);}
+  if(l.p===7)for(let i=0;i<13;i++)for(let j=-7;j<7;j++)if((i+j)%2===0){g.globalAlpha=i<6?1:Math.max(.12,1-(i-5)*.14);g.fillRect(-46+i*4,j*2.3,4,2.3);}g.globalAlpha=1;
+  if(l.p===8)vlak([-46,0,-34,0,-30,6,-22,2.4,-16,9,-8,4.6,0,13,6,15,-46,15]);
+  if(l.p===9){g.fillRect(-46,0,98,18);}
+  if(l.c){g.fillStyle=l.c;vlak([8,8.2,-6,7.2,-24,4.6,-46,3.3,-46,4.2,-25,5.9,-7,8.6,8,9.2]);vlak([50,3,30,3.6,30,4.2,50,3.9]);g.fillStyle=l.b;}   // het accent: een dunne streep over de flank en de neus
 }
 const rompPad=g=>{g.beginPath();g.moveTo(48.6,0);g.quadraticCurveTo(48.6,-2.9,45,-3.1);g.lineTo(25,-4.4);g.bezierCurveTo(18,-5,14,-5.4,10.5,-6.6);g.lineTo(8.4,-7.2);g.lineTo(8.2,-12);g.quadraticCurveTo(8,-13.8,5,-13.9);g.lineTo(-7,-13.5);g.bezierCurveTo(-18,-12.6,-24,-8,-31,-4.8);g.lineTo(-45,-3);
   g.lineTo(-45,3);g.lineTo(-31,4.8);g.bezierCurveTo(-24,8,-18,12.6,-7,13.5);g.lineTo(5,13.9);g.quadraticCurveTo(8,13.8,8.2,12);g.lineTo(8.4,7.2);g.lineTo(10.5,6.6);g.bezierCurveTo(14,5.4,18,5,25,4.4);g.lineTo(45,3.1);g.quadraticCurveTo(48.6,2.9,48.6,0);g.closePath();};
 const vleugelPad=g=>{g.beginPath();g.moveTo(44.6,-17);g.quadraticCurveTo(49.6,-9,50,0);g.quadraticCurveTo(49.6,9,44.6,17);g.lineTo(37.6,17);g.quadraticCurveTo(41.4,8,41.4,3);g.lineTo(41.4,-3);g.quadraticCurveTo(41.4,-8,37.6,-17);g.closePath();};
 const WIELEN=[[-33.5,14.4,16.6,8.4],[31,15,14.4,6.8]];
-function tekenAuto(g,l,o){   // o: band (kleur), helm, fijn, nr, cam (kleur van de cameradoos), stuur (hoek van de voorwielen), a (rijrichting, dan komt het licht erbij)
-  o=o||{};const hard=o.band===SOORT.H.kleur,band=o.band||'#ffd21e',kool='#17191f',v0=l.v||l.a,fijn=!licht&&o.fijn;
+function tekenAuto(g,l,o){l=vulLak(l);   // o: band (kleur), helm, fijn, nr, cam (kleur van de cameradoos), stuur (hoek van de voorwielen), a (rijrichting, dan komt het licht erbij)
+  o=o||{};const hard=o.band===SOORT.H.kleur,band=o.band||'#ffd21e',kool='#17191f',v0=l.a,fijn=!licht&&o.fijn;
   const wiel=(x,y,w,h,a)=>{   // loopvlak, en de gekleurde ring op de schouders van de band
     const m=h/2;g.save();g.translate(x,y);if(a)g.rotate(a);
     g.fillStyle='#050608';blok(g,-w/2-.6,-m-.6,w+1.2,h+1.2,3);g.fill();
@@ -50,13 +56,16 @@ function tekenAuto(g,l,o){   // o: band (kleur), helm, fijn, nr, cam (kleur van 
   g.fillStyle='#0d0e12';g.save();g.translate(-.9,0);vleugelPad(g);g.fill();g.restore();vleugelPad(g);g.fillStyle=v0;g.fill();
   if(!licht){const v=g.createLinearGradient(37,0,50,0);v.addColorStop(0,'rgba(0,0,0,.42)');v.addColorStop(.55,'rgba(0,0,0,.04)');v.addColorStop(1,'rgba(255,255,255,.3)');g.fillStyle=v;g.fill();}
   g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.75;g.beginPath();for(const z of[-1,1]){g.moveTo(46.4,z*3.6);g.quadraticCurveTo(45.6,z*11,41.6,z*16.6);if(fijn){g.moveTo(43.8,z*3.4);g.quadraticCurveTo(43.2,z*10,39.4,z*16.8);}}g.stroke();
-  g.fillStyle=l.v?l.a:l.b;for(const z of[-1,1]){blok(g,36.6,z*17-.9,9.4,1.8,.8);g.fill();}
+  g.fillStyle=l.c;for(const z of[-1,1]){blok(g,36.6,z*17-.9,9.4,1.8,.8);g.fill();}
   // carrosserie
   g.save();rompPad(g);g.fillStyle=l.a;g.fill();g.clip();patroon(g,l);
   if(!licht){   // bolle vormen, links en rechts gelijk
     let v=g.createLinearGradient(0,-14,0,14);const f=fijn?1:.6;for(const[p,k]of[[0,'0,0,0,.26'],[.1,'255,255,255,.1'],[.2,'255,255,255,.26'],[.33,'0,0,0,.05'],[.4,'0,0,0,.2'],[.5,'255,255,255,.34'],[.6,'0,0,0,.2'],[.67,'0,0,0,.05'],[.8,'255,255,255,.26'],[.9,'255,255,255,.1'],[1,'0,0,0,.26']])v.addColorStop(p,'rgba('+k+')');g.globalAlpha=f;g.fillStyle=v;g.fillRect(-46,-15,58,30);
     v=g.createLinearGradient(0,-5,0,5);for(const[p,k]of[[0,'0,0,0,.32'],[.25,'0,0,0,.02'],[.5,'255,255,255,.42'],[.75,'0,0,0,.02'],[1,'0,0,0,.32']])v.addColorStop(p,'rgba('+k+')');g.fillStyle=v;g.fillRect(12,-7,38,14);g.globalAlpha=1;
   }
+  if(!licht&&l.g!=='mat'&&l.g!=='glans'){   // metallic: fijne glinstering; parelmoer: een zweem van een andere kleur
+    if(l.g==='chroom'){const v=g.createLinearGradient(-46,-14,46,14);[['120,220,255',.3],['255,150,230',.26],['255,235,160',.24],['140,255,220',.28]].forEach(([k,q],i)=>v.addColorStop(i/3,'rgba('+k+','+q+')'));g.fillStyle=v;g.fillRect(-46,-15,97,30);}
+    const v=g.createLinearGradient(-46,0,50,0);for(let i=0;i<=12;i++)v.addColorStop(i/12,i%2?'rgba(255,255,255,.17)':'rgba(0,0,0,.12)');g.fillStyle=v;g.fillRect(-46,-15,97,30);}
   g.restore();rompPad(g);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=.8;g.stroke();
   // luchtinlaten en, van dichtbij, naden, koelsleuven en reclame
   g.fillStyle='#07080b';for(const z of[-1,1]){blok(g,6.6,z*9.9-2.7,2.5,5.4,1.1);g.fill();}
@@ -77,14 +86,14 @@ function tekenAuto(g,l,o){   // o: band (kleur), helm, fijn, nr, cam (kleur van 
   // luchthapper en cameradoos
   g.fillStyle='#07080b';blok(g,-7,-2,2.6,4,1);g.fill();g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();if(fijn){g.fillStyle='#07080b';g.fillRect(-9,-2.8,1.4,5.6);g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();}
   // spiegels en achtervleugel
-  g.fillStyle=v0;for(const z of[-1,1]){blok(g,10.8,z*9-1.7,2,3.4,.8);g.fill();}
+  g.fillStyle=l.c;for(const z of[-1,1]){blok(g,10.8,z*9-1.7,2,3.4,.8);g.fill();}
   if(!licht){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-42,-12.6,3.4,25.2);}
   g.fillStyle='#0d0e12';blok(g,-50.4,-14.6,10,29.2,1.2);g.fill();
   g.fillStyle=licht?v0:verloop(g,-50,0,-41,0,[tint(v0,-.3),v0,tint(v0,.3)]);g.fillRect(-49.8,-13.4,5,26.8);g.fillStyle=licht?v0:verloop(g,-44,0,-41,0,[tint(v0,-.25),v0]);g.fillRect(-44.2,-13.4,3.2,26.8);
-  g.fillStyle=l.v?l.a:l.b;for(const z of[-1,1]){blok(g,-50.8,z*14-1,10.8,2,.8);g.fill();}
-  if(fijn){g.fillStyle=l.v?l.a:l.b;g.fillRect(-48.4,-7,2.2,14);g.fillStyle='#0d0e12';g.fillRect(-46,-.7,4,1.4);}
+  g.fillStyle=l.c;for(const z of[-1,1]){blok(g,-50.8,z*14-1,10.8,2,.8);g.fill();}
+  if(fijn){g.fillStyle=l.b;g.fillRect(-48.4,-7,2.2,14);g.fillStyle='#0d0e12';g.fillRect(-46,-.7,4,1.4);}
   g.fillStyle='#7a0d0d';blok(g,-51.4,-1.7,1.8,3.4,.6);g.fill();
-  if(o.a!==undefined&&!licht)lichtAuto(g,o.a);
+  if(o.a!==undefined&&!licht&&l.g!=='mat')lichtAuto(g,o.a);
 }
 const licht3=k=>{const n=parseInt(k.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>120?'#14161c':'#ffffff';};   // reclame die altijd leesbaar is
 function lichtLaag(g){   // de kant van min y in het licht, de andere in de schaduw; op de auto gelegd met de sterkte die bij de rijrichting past

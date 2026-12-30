@@ -31,7 +31,7 @@ function kijkplek(r,o){   // o: {klein, wissel: wat er na een andere auto moet g
 const kijkWeg=()=>{if(window.Showroom)Showroom.weg();};
 function wisselRijder(j){   // een andere rijder in auto j zetten
   const v=vel('Wie rijdt in auto '+(j+1)+'?','<div class="wielijst"></div>',[knop('Sluiten',dicht_,'zacht')]),l=v.querySelector('.wielijst');
-  RIJDERS.filter(niv).sort((a,b)=>som(punten(b))-som(punten(a))).forEach(x=>{const i=B.stoel.indexOf(x.id),q=el('<button class="'+(i===j?'aan':'')+'"><div class="rij"><div class="g"><b></b><small>'+(i===j?'Rijdt in deze auto':i>=0?'Rijdt nu in auto '+(i+1)+': dan wisselen ze':'Sterk in '+sterk(x))+'</small></div><em>'+som(punten(x))+'</em></div></button>');
+  RIJDERS.filter(x=>niv(x)>0).sort((a,b)=>som(punten(b))-som(punten(a))).forEach(x=>{const i=B.stoel.indexOf(x.id),q=el('<button class="'+(i===j?'aan':'')+'"><div class="rij"><div class="g"><b></b><small>'+(i===j?'Rijdt in deze auto':i>=0?'Rijdt nu in auto '+(i+1)+': dan wisselen ze':'Sterk in '+sterk(x))+'</small></div><em>'+som(punten(x))+'</em></div></button>');
     q.querySelector('b').textContent=x.naam;q.firstChild.insertBefore(helmDoek(x,38),q.firstChild.firstChild);
     q.onclick=()=>{if(i>=0)B.stoel[i]=B.stoel[j];B.stoel[j]=x.id;KLANK.koop();dicht_();toonHub(null,1);};l.appendChild(q);});
   if(RIJDERS.filter(niv).length<3)l.appendChild(el('<p>Meer rijders vind je op het tabblad Rijders en in koffers.</p>'));
@@ -42,7 +42,7 @@ const NAMEN=['Turbotijgers','Racevossen','Vollegas','De Snelkoppen','Team Vonk',
 let N=null;   // wat je al gekozen hebt. Je oude spel wordt pas gewist als je nieuwe team klaar is.
 const kostN=()=>(N.auto?STARTAUTOS.find(a=>a.id===N.auto).prijs:0)+N.r.reduce((a,c)=>a+STARTRIJDERS.find(q=>q[0]===c)[1],0),restN=()=>STARTBUDGET-kostN();
 const veiligN=prijs=>{const l=STARTRIJDERS.map(q=>q[1]).sort((a,b)=>a-b);return prijs+l[0]+l[1]<=STARTBUDGET;};   // zo kun je nooit vastlopen
-function maakTeam(){N={stap:0,naam:'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null};B=leegSpel();tab='race';toonStap(0);}
+function maakTeam(){N={stap:0,naam:'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null};{const l=B.lak;B=leegSpel();B.lak=l;}tab='race';toonStap(0);}
 function stopTeam(){if(N&&N.oud){B=N.oud;N=null;zetTeam();}$('voet').hidden=true;$('tabs').hidden=false;}
 function toonStap(n){
   N.stap=n;state='hub';R=null;vrij=null;$('start').hidden=true;$('hub').hidden=false;$('tabs').hidden=true;$('voet').hidden=false;$('vel').hidden=true;
@@ -67,8 +67,8 @@ function stapNaam(r){
   const bord=()=>{b.firstChild.textContent=schoneNaam(N.naam)||'Jouw team';for(const q of l.children)q.className=q.textContent===schoneNaam(N.naam)?'aan':'';};bord();
   const w=el('<div class="vak"><h3>Je kleuren</h3><div class="verven"></div></div>');
   STARTKLEUR.forEach(id=>{const q=KLEUREN.find(z=>z.id===id),b=el('<button aria-label="'+q.naam+'"><i style="background:'+q.a+'"></i><i style="background:'+q.b+'"></i></button>');b.className=N.kleur===id?'aan':'';
-    b.onclick=()=>{if(N.kleur===id)return;N.kleur=B.kleur=id;KLANK.tik();for(const z of w.lastChild.children)z.className=z===b?'aan':'';k.toon();};w.lastChild.appendChild(b);});
-  r.appendChild(w);
+    b.onclick=()=>{if(N.kleur===id)return;N.kleur=B.kleur=id;KLANK.tik();for(const z of w.children[1].children)z.className=z===b?'aan':'';k.toon();};w.children[1].appendChild(b);});
+  const vb=knop('Kleur je auto',()=>{KLANK.tik();openVerf(()=>{state='hub';if(B.kleur==='eigen')N.kleur='eigen';toonStap(0);});},'zacht');vb.style.cssText='width:100%;margin-top:12px';w.appendChild(vb);r.appendChild(w);
 }
 function naamVeld(i,waarde,bij){   // een tekstveld dat het spel met rust laat: toetsen blijven in het veld, en Enter of een tik ernaast sluit het toetsenbord
   i.value=waarde;i.oninput=()=>bij(i.value);
@@ -86,7 +86,7 @@ function autoPrent(a){   // de startauto's van bovenaf, elk op een plek die bij 
   else if(a.id==='kompas'){g.fillStyle='#565a63';g.fillRect(0,0,240,125);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;for(const q of[34,50]){g.beginPath();g.arc(120,62,q,0,TAU);g.stroke();}g.fillStyle='rgba(255,210,30,.5)';for(let i=0;i<4;i++){g.save();g.translate(120,62);g.rotate(i*TAU/4+TAU/8);g.beginPath();g.moveTo(58,0);g.lineTo(44,-6);g.lineTo(44,6);g.fill();g.restore();}}
   else{g.fillStyle='#8d7758';g.fillRect(0,0,240,125);if(!licht){g.fillStyle=korrel(g,ruisTegel(256,1.4,.4,.1),1);g.fillRect(0,0,240,125);}for(let i=0;i<9;i++){const x=16+r()*208,y=i%2?14+r()*12:100+r()*14;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(x+2,y+3,7,0,TAU);g.fill();g.fillStyle='#f0bb3c';g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.strokeStyle='#ffe9a8';g.lineWidth=1.4;g.beginPath();g.arc(x,y,4.6,0,TAU);g.stroke();}}
   g.translate(120,62);g.rotate(h);g.scale(1.75,1.75);g.save();g.translate(3,4);g.fillStyle='rgba(0,0,0,.4)';schaduwAuto(g);g.restore();
-  tekenAuto(g,KLEUREN.find(k=>k.id===N.kleur),{helm:['#fff','#222','#c00',0],fijn:true,band:SOORT[a.id==='spaarvarken'?'H':a.id==='kompas'?'M':'Z'].kleur,a:h});return c;
+  tekenAuto(g,lak(),{helm:['#fff','#222','#c00',0],fijn:true,band:SOORT[a.id==='spaarvarken'?'H':a.id==='kompas'?'M':'Z'].kleur,a:h});return c;
 }
 function stapAuto(r){
   r.appendChild(el('<p>Je hebt '+munt+'<b>'+STARTBUDGET+'</b> voor een auto en twee rijders. Later maak je elk onderdeel beter.</p>'));
@@ -132,7 +132,7 @@ function trainScherm(x){
     const v=el('<div class="vak"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · niveau '+n+'</small><small>Totaal '+som(k)+'</small></div><div class="totaal punten"><b>'+p+'</b><small>'+(p===1?'punt':'punten')+' te<br>verdelen</small></div></div><div class="vakjes"></div><p class="klein">'+(op?'Alle trainingen van niveau '+n+' zijn gebruikt.'+(vol?'':' Breng hem een niveau hoger voor 4 nieuwe.'):trainSom(x)+' van '+trainMax(x)+' trainingen gebruikt op niveau '+n+'. Kies dus goed.')+'</p></div>');
     v.firstChild.insertBefore(helmDoek(x,60),v.firstChild.firstChild);for(let i=0;i<trainMax(x);i++)v.querySelector('.vakjes').appendChild(el('<i class="'+(i<trainSom(x)?'aan':'')+'"></i>'));d.appendChild(v);
     const w=el('<div class="vak trainlijst"></div>');
-    for(const s of RIJDSTATS){const kost=trainKost(x,s),mag=magTrain(x,s),dicht=trainNu(x,s)>=specMax(x),e=el('<div class="trainrij"><div class="g"><div class="kopje"><b>'+STATS[s][0]+'</b><em>'+Math.round(k[s])+'</em></div><div class="lang"><i style="width:'+Math.min(100,k[s]/max*100)+'%"></i><u style="left:'+Math.min(100,(k[s]-trainNu(x,s)*g)/max*100)+'%;width:'+Math.min(100,trainNu(x,s)*g/max*100)+'%"></u></div><small>'+STATS[s][1].charAt(0).toUpperCase()+STATS[s][1].slice(1)+'</small></div></div>');
+    for(const s of RIJDSTATS){const kost=trainKost(x,s),mag=magTrain(x,s),dicht=trainNu(x,s)>=specMax(x),e=el('<div class="trainrij"><div class="g"><div class="kopje"><b>'+STATS[s][0]+'</b><em>'+Math.round(k[s])+'</em></div><div class="lang"><i style="width:'+Math.min(100,k[s]/max*100)+'%"></i><u style="left:'+Math.min(100,(k[s]-trainNu(x,s)*g)/max*100)+'%;width:'+Math.min(100,trainNu(x,s)*g/max*100)+'%"></u></div><small>'+(s==='banden'?bandWoord(k.banden).replace('Banden sparen: d','D').replace('Banden sparen: n','N'):STATS[s][1].charAt(0).toUpperCase()+STATS[s][1].slice(1))+'</small></div></div>');
       const b=knop(dicht?'Vol':'<b>+'+(g%1?g.toFixed(1).replace('.',','):g)+'</b><small>'+kost+' punten</small>',()=>{const q=performance.now();if(!mag||q-trainTik<250)return;trainTik=q;train(x,s);doel('train',1);KLANK.koop();bewaar();teken();},'trainknop'+(mag?' kan':''));b.disabled=!mag;b.setAttribute('aria-label',STATS[s][0]+' trainen');e.appendChild(b);w.appendChild(e);}
     d.appendChild(w);
     const mt=magTest(x)&&!op,tp=testPrijs(),z=el('<div class="vak rij"><div class="g"><b>Testdag</b><small>'+(op?'Eerst een niveau hoger.':mt?'2 trainingspunten extra. Eén keer tussen twee races.':'Al geweest. Na de volgende race mag het weer.')+'</small></div></div>'),zb=knop(munt+tp,()=>{if(!mt||!koopt(tp))return;testdag(x);bewaar();teken();},mt?'groot':'zacht');if(!mt)zb.style.opacity=.55;zb.style.fontSize='16px';z.appendChild(zb);d.appendChild(z);

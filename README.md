@@ -217,7 +217,7 @@ Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`
 
 ## Racebaas
 
-Racemanager op de echte circuits van de Formule 1-kalender van 2027. Teams en rijders zijn verzonnen; gebruik geen echte logo's of namen van teams.
+Racemanager op de echte circuits van de Formule 1-kalender van 2027. De 11 teams en 22 rijders van 2027 staan er enkel met hun naam in; gebruik geen echte logo's of beschilderingen. De verzonnen rijders van vroeger zijn invallers.
 De game wordt nog getest: `test: true` in `GAMES` (`index.html`) zet ze onderaan. Haal dat weg als ze goedgekeurd is.
 Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat veranderen:
 
@@ -227,5 +227,5 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 - `team.js`: een team maken, je twee auto's bekijken en rijders trainen. De naam van het team kiest de speler zelf: zet hem met `textContent` of door `esc()`, nooit rechtstreeks als html.
 - `tekenen.js`: auto, helmen, onderdelen. `baan.js`: het circuit en de omgeving. `race.js`: het racescherm. `paddock.js`: de schermen tussen de races.
 
-Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een gewone en een goede speler).
-Streefcijfers: een gewone speler doet 1,5 tot 3 seizoenen over een klasse, een goede speler 1 tot 1,7. De regenbanden (`NATVERLIES`) zijn zo afgesteld dat de intermediair wint op een vochtige baan en de wet in een stortbui.
+Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een zwakke, een gewone en een goede speler).
+Streefcijfers: een gewone speler doet 1,5 tot 3 seizoenen over een klasse, een goede speler 1 tot 1,7, een zwakke hoogstens 4 (dan is er de wildcard). Een race kost nooit munten. `TRAAG` in `regels.js` bepaalt hoe lang een race duurt. De regenbanden (`NATVERLIES`) zijn zo afgesteld dat de intermediair wint op een vochtige baan en de wet in een stortbui.

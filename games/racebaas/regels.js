@@ -13,26 +13,40 @@ const buiWoord=k=>k>.65?'stortbui':'lichte bui';
 const bandNr=(c,b)=>c.banden['HMZ'.indexOf(b)];
 
 /* ---------- de race ---------- */
-// Tegenstanders: verzonnen teams en rijders. kracht: hoeveel sneller of trager dan het gemiddelde van de klasse.
+/* De race duurt op het scherm langer dan in de berekening: één echte seconde is TRAAG seconden hier. Zo duurt een race 3 tot 4 minuten.
+   De tijd van een pitstop staat overal in echte seconden, zodat de teller klopt. */
+const TRAAG=.56;
+// De tegenstanders: de teams en rijders van 2027, enkel met hun naam. De kleuren zijn van ons. r: de twee rijders (zie RIJDERS in spullen.js)
+// met hoeveel sneller of trager ze zijn dan het gemiddelde van de klasse, volgens de eindstand van 2026. Mercedes blijft dus in elke klasse het sterkst.
 // bat: welke batterijfunctie het team heeft (zie BATTERIJFUNCTIES in spullen.js) en vanaf welke klasse; ervoor is het een gewone.
 const TEAMS=[
   {naam:'Jouw team',a:'#ff7a1a',b:'#14213d'},
-  {naam:'Falco',a:'#c8141e',b:'#ffe14a',bat:['schild',5],kracht:.013,r:[['CON','Conti'],['BAU','Bauer']]},
-  {naam:'Noordster',a:'#12b5a6',b:'#0d1b2a',bat:['slipstream',4],kracht:.007,r:[['NIL','Nilsen'],['KSK','Koski']]},
-  {naam:'Orka',a:'#2456d6',b:'#ffffff',bat:['remkracht',2],kracht:0,r:[['TAN','Tanabe'],['REY','Reyes']]},
-  {naam:'Bliksem',a:'#f2c511',b:'#1a1a1a',bat:['dubbel',2],kracht:-.007,r:[['MRO','Moro'],['CLY','Clay']]},
-  {naam:'Smaragd',a:'#1b8f4d',b:'#d9f7c8',bat:['snelstart',3],kracht:-.013,r:[['NVK','Novik'],['FAR','Faraz']]},
+  {naam:'Mercedes',a:'#1cc7b2',b:'#10151c',bat:['lang',5],r:[['ANT',.0205],['RUS',.0155]]},
+  {naam:'Ferrari',a:'#d4121f',b:'#ffe14a',bat:['schild',5],r:[['LEC',.014],['HAM',.0148]]},
+  {naam:'Red Bull',a:'#26348f',b:'#ff4d5e',bat:['remkracht',4],r:[['VER',.0175],['HAD',.009]]},
+  {naam:'McLaren',a:'#ffb52e',b:'#1d3f8f',bat:['dubbel',3],r:[['NOR',.015],['PIA',.0118]]},
+  {naam:'Racing Bulls',a:'#f2f4f8',b:'#3355ff',bat:['snelstart',3],r:[['LAW',.007],['LIN',.0035]]},
+  {naam:'Alpine',a:'#ff6fb5',b:'#1c3fc4',bat:['slipstream',4],r:[['GAS',.005],['COL',.0025]]},
+  {naam:'Haas',a:'#aab1bf',b:'#c3202b',bat:['dubbel',6],r:[['BEA',.0012],['CAM',-.004]]},
+  {naam:'Audi',a:'#a5794a',b:'#17171c',bat:['duo',7],r:[['HUL',-.0008],['BOR',-.0002]]},
+  {naam:'Williams',a:'#43a0ff',b:'#ffffff',bat:['slipstream',6],r:[['SAI',-.0015],['ALB',-.003]]},
+  {naam:'Aston Martin',a:'#0f7a4b',b:'#d6f74a',bat:['schild',8],r:[['ALO',-.0025],['STR',-.0065]]},
+  {naam:'Cadillac',a:'#3b3f4a',b:'#e6c36a',bat:['remkracht',8],r:[['PER',-.0058],['BOT',-.007]]},
 ];
-const PUNTEN=[25,18,15,12,10,8,6,4,2,1,0,0],SPRINT=[8,7,6,5,4,3,2,1,0,0,0,0];
-const NIVEAU=[0,.0015,.0135,.019,.0275,.0365,.0412,.048,.0565,.0655,.074];
-const niveau=k=>k<=10?NIVEAU[k]:k<=15?.074+(k-10)*.0098:.123+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
+const INVAL=.0045;   // hoeveel trager een invaller is dan de rijder die hij vervangt
+const PUNTEN=[25,18,15,12,10,8,6,4,2,1],SPRINT=[8,7,6,5,4,3,2,1];   // wie lager eindigt, krijgt er geen
+const NIVEAU=[0,.001,.0115,.021,.031,.039,.046,.054,.0635,.073,.082];
+// Vangrail: wie een seizoen niet stijgt, krijgt de volgende keer iets tragere tegenstanders, tot hij weer meedoet.
+const HULP=[0,.012,.034,.06];
+const hulpVan=v=>HULP[Math.min(v||0,HULP.length-1)];
+const niveau=k=>k<=10?NIVEAU[k]:k<=15?.082+(k-10)*.0098:.131+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
 const functieVan=(t,klasse)=>TEAMS[t].bat&&klasse>=TEAMS[t].bat[1]?TEAMS[t].bat[0]:'gewoon';
 const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een sprint is iets meer dan de helft
 /* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat}   bat: de functie van de batterij
    k.* zijn punten zoals in de garage; 8 is een beginner */
 function maakRace(o){
   const T=o.baan,c=T.c,sprint=!!o.sprint,R={T,sprint,ronden:rondenVan(c,sprint),t:0,cars:[],sc:null,scGeweest:0,nat:0,regen:0,buien:[],nieuws:[],klaar:false,eersteFin:0,klasse:o.klasse,mist:0,verwacht:null,snelste:null};
-  const n=niveau(o.klasse),ref=8+(o.klasse-1)*1.35;
+  const n=niveau(o.klasse)-hulpVan(o.hulp),ref=8+(o.klasse-1)*1.35;
   // het weer
   const w=o.weer||zaad(Math.floor(rnd()*1e9)),Tr=T.T*R.ronden;
   // een bui: [begin, einde, hoe hard het regent]. Soort: een lichte bui, een stortbui, of een bui die onderweg harder of zachter wordt
@@ -40,8 +54,8 @@ function maakRace(o){
   if(w()<(o.kans===undefined?c.regen:o.kans)){const a=w()<.22?-20:Tr*(.18+w()*.5),d=Tr*(.3+w()*.4),h=a+d*.5;
     if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
   R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
-  if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*5);R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
-  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0};};
+  if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
+  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0};};
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
@@ -51,14 +65,15 @@ function maakRace(o){
     const f=.0005*(k[c.rijder]-ref);a.ps+=f;a.pb+=f;   // de rijdersstat die op dit circuit telt
     if(c.deel==='snel')a.ps+=.0005*(k.snel-ref*2);if(c.deel==='bocht')a.pb+=.0004*(k.bocht-ref*2.7);if(c.deel==='kracht')x.kracht*=1.2;if(c.deel==='pit')x.pit*=1.2;
     a.inh=x.inhalen;a.ver=x.verdedigen;a.regenk=x.regen;a.startk=x.start+a.bf.start;
-    a.slijtf=1.04-.0085*(x.banden-8);a.laad=.75+.02*x.kracht;a.pitt=kl(3.5-.055*x.pit,1.8,3.6);
+    a.slijtf=slijtVan(x.banden);a.laad=.75+.02*x.kracht;a.pitt=kl(3.5-.055*x.pit,1.8,3.6);
     a.mk=(.022+.0008*x.modus)*a.bf.kracht;a.md=(2.6+.07*x.modus)*a.bf.duur;a.ml=(.75+.02*x.modus)*a.bf.laad;
     a.band=m.band||'M';
     R.cars.push(a);
   });
-  for(let t=1;t<TEAMS.length;t++)TEAMS[t].r.forEach((r,j)=>{
-    const a=maak(t,j,r[0],r[1],functieVan(t,o.klasse)),z=zaad(t*31+j*7+o.klasse*3),p=n+TEAMS[t].kracht+(j?-.0025:.0025)+(z()-.5)*.005-.0035;
-    a.ps=p+(z()-.5)*.008;a.pb=2*p-a.ps;a.inh=a.ver=a.regenk=a.startk=ref+(z()-.5)*5;a.slijtf=1.03-.0085*(ref-8);a.laad=1;a.pitt=kl(3.0-.05*o.klasse,2.1,3)+z()*.3;a.mk=.03*a.bf.kracht;a.md=3*a.bf.duur;a.ml=a.bf.laad;a.wachtRegen=.3+rnd()*1.1;
+  for(let t=1;t<TEAMS.length;t++)ploeg(t).forEach((r,j)=>{
+    // k: hoe goed de rijder is in elke spec, tegenover een gemiddelde rijder. Een goede starter is dat dus ook bij de tegenstander.
+    const a=maak(t,j,r.code,r.naam,functieVan(t,o.klasse)),z=zaad(t*31+j*7+o.klasse*3),p=n+r.kracht+(z()-.5)*.004-.0035,k=q=>ref+((r.k?r.k[q]:8)-8.5)*1.6;
+    a.ps=p+(z()-.5)*.008;a.pb=2*p-a.ps;a.inh=k('inhalen');a.ver=k('verdedigen');a.regenk=k('regen');a.startk=k('start');a.slijtf=slijtVan(k('banden'));a.laad=1;a.pitt=kl(3.0-.05*o.klasse,2.1,3)+z()*.3;a.mk=.03*a.bf.kracht;a.md=3*a.bf.duur;a.ml=a.bf.laad;a.wachtRegen=.3+rnd()*1.1;
     a.band=sprint?(rnd()<.6?'M':'Z'):['M','Z','M','H'][Math.floor(rnd()*4)];
     R.cars.push(a);
   });
@@ -71,14 +86,17 @@ function maakRace(o){
   return R;
 }
 function zetGrid(R,grid){
-  const r=grid?grid.map(k=>R.cars.find(a=>a.code===k)).filter(Boolean):R.cars.slice().sort((a,b)=>a.kwali-b.kwali);
-  r.forEach((a,i)=>{a.s=-(14+i*STARTGAT);a.lat=i%2?-8.5:8.5;a.gridlat=a.lat;a.grid=i+1;a.reactie=kl(.42-.009*a.startk+(rnd()-.3)*.3,.04,.7);});
+  const r=grid?grid.map(k=>R.cars.find(a=>a.sl===k)).filter(Boolean):R.cars.slice().sort((a,b)=>a.kwali-b.kwali);
+  r.forEach((a,i)=>{a.s=-(11+i*STARTGAT);a.lat=i%2?-8:8;a.gridlat=a.lat;a.grid=i+1;a.reactie=kl(.42-.009*a.startk+(rnd()-.3)*.3,.04,.7);});
   R.volg=r;
 }
+const slijtVan=b=>1.04/(1+.018*Math.max(0,b-8));   // de spec Banden: hoe hoger, hoe trager de banden slijten
+// hoeveel ronden een rijder langer doet met een set mediums dan een beginner, op een gemiddeld circuit
+const rondenExtra=b=>6.1*(1/slijtVan(b)-1/slijtVan(8));
 const leven=(R,a,b)=>(NATBAND[b]?(b==='I'?10.5:12)/slijtNat(R,b):DUUR[bandNr(R.T.c,b)]/R.T.c.slijt)*R.T.c.ronden/9;
 const slijtNat=(R,b)=>b==='I'?1+2.2*Math.max(0,.3-R.nat)/.3:1+2.2*Math.max(0,.6-R.nat)/.6;   // een regenband op een te droge baan slijt tot drie keer zo snel
 function planAI(R,a){   // na hoeveel ronden de volgende stop komt
-  const l=leven(R,a,a.band)/a.slijtf;a.stopNa=a.ronde+Math.max(2,Math.round(l*(.72+rnd()*.16)));
+  const l=leven(R,a,a.band)/a.slijtf;a.stopNa=a.ronde+Math.max(a.slijt>.3?0:2,Math.round(l*(.72+rnd()*.16)*(1-a.slijt)));
 }
 const inBaan=a=>!a.uit&&!a.inpit;
 function tempo(R,a){   // hoeveel sneller of trager dan de gewone snelheid op dit punt
@@ -126,11 +144,29 @@ function denkAI(R,a){
   if(a.slijt<.45&&a.kracht>.6)a.mode=2;if(a.kracht<.25&&a.mode===2)a.mode=1;if(a.slijt>.82)a.mode=0;
   if(R.sc)a.mode=0;else if(over<2.2&&a.slijt<.8&&a.kracht>.08)a.mode=2;
   if(magModus(R,a)&&rnd()<.03)gebruikModus(R,a);
+  denkPit(R,a,over,nodigSoort);
+}
+function denkPit(R,a,over,nodigSoort){
   if(a.pit||a.inpit||over<1||!kanPit(R,a))return;
   const natfout=a.band==='W'?R.regen<.2?R.nat<.36:R.nat<.55&&R.regen<.6:a.band==='I'?R.nat<.17||R.nat>.76&&R.regen>.6:R.nat>.32;
   if(natfout){a.fout=(a.fout||0)+1/3;if(a.fout>a.wachtRegen*4&&over>1){const b=besteBand(R,a,over);if(b!==a.band)a.pit=b;}return;}
   a.fout=0;if(NATBAND[a.band]){if(a.slijt>.86&&over>1.5)a.pit=besteBand(R,a,over);return;}if(R.sprint)return;
   if(a.ronde>=a.stopNa&&(over>1.6||nodigSoort)&&(a.slijt+over/leven(R,a,a.band)>.98||nodigSoort)||R.sc&&a.slijt>.38&&over>2&&nodigSoort||nodigSoort&&over<2.2)a.pit=besteBand(R,a,over);
+}
+/* Het team regelt het zelf voor een eigen rijder: pitstops, banden, tempo en inhaalmodus.
+   Wat de speler zelf aantikte, gaat voor: a.hand is tot wanneer zijn tempo blijft staan, a.nietPit tot wanneer het team niet binnenroept. */
+function denkTeam(R,a){
+  const over=R.ronden-a.ronde+.9,nodigSoort=!R.sprint&&R.droog&&Object.keys(a.soorten).length<2,maat=R.cars[1-a.j];
+  if(a.stopNa===undefined){a.wachtRegen=.35;planAI(R,a);}
+  if(!(a.hand>R.t))a.mode=R.sc||a.slijt>.9?0:a.kracht>.6&&a.slijt<.8||a.mode===2&&a.kracht>.06||over<1.6&&a.kracht>.06?2:1;
+  if(rnd()<.3)gebruikModus(R,a);
+  if(a.nietPit>R.t||(maat.pit||maat.inpit)&&!maat.uit&&a.slijt<.88&&over>2)return;   // niet samen binnen
+  if(R.sprint&&a.slijt>.95&&over>1.5&&kanPit(R,a)&&!a.pit&&!a.inpit){a.pit=besteBand(R,a,over);return;}
+  denkPit(R,a,over,nodigSoort);
+}
+function vrijeKant(R,a,voor){   // aan welke kant is er plaats om erlangs te gaan? De binnenkant van de volgende bocht heeft de voorkeur
+  const T=R.T,m=T.max;let k=T.L[T.i(a.s+90)]>0?1:-1;const past=q=>{const l=voor.lat+q*12;return Math.abs(l)<=m+4&&!R.cars.some(c=>c!==a&&c!==voor&&inBaan(c)&&Math.abs(c.s-voor.s)<AUTO*1.6&&Math.abs(c.lat-l)<9);};
+  return past(k)?k:past(-k)?-k:voor.lat>0?-1:1;
 }
 function stap(R,dt){
   const T=R.T,LEN=T.LEN;R.t+=dt;
@@ -147,11 +183,11 @@ function stap(R,dt){
   const volg=R.cars.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:a.uit!==b.uit?a.uit-b.uit:b.s-a.s);
   volg.forEach((a,i)=>{a.pos=i+1;});R.volg=volg;
   // pech bij een tegenstander, en dan de safety car
-  if(R.pech&&R.t>R.pech.t){const a=R.cars.find(q=>q.team===R.pech.team&&q.j===R.pech.wie);if(a.inpit||a.fin||T.R[T.i(a.s)]>.6||pitDeel(T,a.s)>0)R.pech.t+=.4;else{R.pech=null;a.uit=1;a.v=0;a.lat=(T.K[T.i(a.s)]>0?1:-1)*(BREED/2+9);meld(R,a,a.naam+' staat stil langs de baan!','pech');
+  if(R.pech&&R.t>R.pech.t){const a=R.cars.find(q=>q.team===R.pech.team&&q.j===R.pech.wie);if(a.inpit||a.fin||T.R[T.i(a.s)]>.6||pitDeel(T,a.s)>0)R.pech.t+=.4;else{R.pech=null;a.uit=1;a.v=0;a.lat=(T.K[T.i(a.s)]>0?1:-1)*(BREED/2+7);meld(R,a,a.naam+' staat stil langs de baan!','pech');
     const l=volg.find(inBaan)||volg[0];R.sc={s:l.s+110,v:200,tot:R.t+T.T*2.1,fase:1};R.scGeweest=1;meld(R,null,'Safety car op de baan. Een pitstop kost nu minder tijd.','sc');}}
   if(R.sc){
     const max=Math.max.apply(null,volg.filter(a=>inBaan(a)&&!a.fin).map(a=>a.s).concat([-1e9]));
-    R.sc.v+=kl(T.V[T.i(R.sc.s)]*.52-R.sc.v,-300*dt,200*dt);R.sc.s=Math.max(R.sc.s+R.sc.v*dt,max+46);
+    R.sc.v+=kl(T.V[T.i(R.sc.s)]*.52-R.sc.v,-300*dt,200*dt);R.sc.s=Math.max(R.sc.s+R.sc.v*dt,max+34);
     if(R.t>R.sc.tot||R.eersteFin||(volg[0]&&R.ronden*LEN-volg[0].s<LEN*.7)){R.sc=null;meld(R,null,'De safety car gaat eraf. We racen weer!','groen');}
   }
   let vorige=null;
@@ -159,7 +195,7 @@ function stap(R,dt){
     const a=volg[q];if(a.uit)continue;
     const i=T.i(a.s),base=T.V[i];
     if(!a.fin)a.rt+=dt;
-    if((a.denk=(a.denk||0)-dt)<=0){a.denk=.33;a.ruis+=((rnd()-.5)*.02-a.ruis)*.25;if(!a.mij&&!a.fin)denkAI(R,a);}
+    if((a.denk=(a.denk||0)-dt)<=0){a.denk=.33;a.ruis+=((rnd()-.5)*.02-a.ruis)*.25;if(!a.fin){if(!a.mij)denkAI(R,a);else if(R.auto&&R.auto[a.j])denkTeam(R,a);}}
     // batterij, motorstand en banden
     if(R.t>.5&&!a.fin&&!a.stop){
       if(a.mode===2){a.kracht-=dt/24;if(a.kracht<=0){a.kracht=0;a.mode=1;if(a.mij)meld(R,a,'Mijn krachtbron is leeg, ik ga terug naar gewoon.','leeg');}}
@@ -176,18 +212,18 @@ function stap(R,dt){
     a.gat=voor&&!a.fin?(voor.s-a.s)/Math.max(120,(a.v+voor.v)/2):99;a.voor=voor;
     if(!a.inpit&&voor&&!voor.fin&&!a.fin&&R.t>3){
       const d=voor.s-a.s;
-      if(d<150&&d>40&&T.R[i]>.5&&!R.sc)doelv*=1.012;   // in de slipstream
+      if(d<150&&d>29&&T.R[i]>.5&&!R.sc)doelv*=1.012;   // in de slipstream
       if(R.sc){}
-      else if(a.pas===voor.id){doelv*=1.085;a.pasT-=dt;if(a.pasT<0)a.pas=null;}
+      else if(a.pas===voor.id){doelv*=1.075;a.pasT-=dt;if(a.pasT<0)a.pas=null;}
       else if(d<62){
-        const pv=tempo(R,voor),kans=(.52+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1);
+        const pv=tempo(R,voor),kans=(.45+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1);
         if(a.mij&&voor.bf.muur&&voor.modusAan>0&&voor.schildGemeld!==voor.stootNr){voor.schildGemeld=voor.stootNr;meld(R,a,voor.naam+' heeft zijn schild aan, ik kom er moeilijk voorbij.','schild');}
         a.vast=(a.vast||0)+dt;
-        if(p>pv-.009&&rnd()<kans*dt){a.pas=voor.id;a.pasT=3.6;a.kant=(T.L[T.i(a.s+60)]>0?-1:1);}
-        else if(d<40)doelv=Math.min(doelv,voor.v*(d<30?.88:.95));else doelv=Math.min(doelv,Math.max(voor.v*1.01,120));
+        if(p>pv-.009&&rnd()<kans*dt){a.pas=voor.id;a.pasT=3.6;a.kant=vrijeKant(R,a,voor);}
+        else if(d<AUTO+5)doelv=Math.min(doelv,voor.v*(d<AUTO+1?.88:.96));else doelv=Math.min(doelv,Math.max(voor.v*1.01,120));
       }
     }
-    if(a.pas!==null){const b=R.cars[a.pas];if(a.s>b.s+42){a.pas=null;if(!b.inpit&&!b.uit)a.ingehaald++;}else if(b.inpit||b.uit)a.pas=null;}
+    if(a.pas!==null){const b=R.cars[a.pas];if(a.s>b.s+AUTO+3){a.pas=null;if(!b.inpit&&!b.uit)a.ingehaald++;}else if(b.inpit||b.uit)a.pas=null;}
     if(a.spin>0){a.spin-=dt;doelv=Math.min(doelv,95);}
     else if(!a.fin&&!a.inpit&&!R.sc&&R.t>4){
       const f=(a.mij?.0011:.0016)*(a.mode===2?2.2:a.mode===0?.4:1)*(1+5*Math.max(0,a.slijt-.7)/.3)*(1+(a.band==='W'?.4*R.nat:a.band==='I'?.5*R.nat+7*Math.max(0,R.nat-.65):7*R.nat)*(1-kl(a.regenk/45,0,.6)));
@@ -195,7 +231,7 @@ function stap(R,dt){
     }
     if(R.sc&&!a.inpit&&!a.fin){
       const v=voor&&!voor.fin?voor.s:R.sc.s,vv=voor&&!voor.fin?voor.v:R.sc.v,d=v-a.s;
-      doelv=Math.min(doelv*.8,d<46?vv*.9:d<90?vv*1.03:9e9);
+      doelv=Math.min(doelv*.8,d<34?vv*.9:d<70?vv*1.03:9e9);
     }
     // pitstraat
     const m=((a.s%LEN)+LEN)%LEN;
@@ -204,10 +240,10 @@ function stap(R,dt){
       doelv=Math.min(doelv,180);const box=LEN+boxPlek(a.team),bs=Math.floor(a.s/LEN)*LEN+box;
       const doels=a.gestopt?1e12:(a.s%LEN>LEN/2||box<LEN?bs:bs-LEN);
       if(!a.gestopt){
-        const bezet=R.cars.some(b=>b!==a&&b.team===a.team&&b.stop>0),d=(bezet?doels-34:doels)-a.s;
+        const bezet=R.cars.some(b=>b!==a&&b.team===a.team&&b.stop>0),d=(bezet?doels-AUTO:doels)-a.s;
         if(!a.stop){doelv=Math.min(doelv,Math.sqrt(Math.max(0,2*420*d))+6);
-          if(d<1.5){if(bezet){doelv=0;a.v=0;}else{a.v=0;a.stop=a.pitt*(.92+rnd()*.2);a.stopt=a.stop;if(rnd()<.05)a.stop+=1.2;}}}
-        if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!a.mij&&!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
+          if(d<1.5){if(bezet){doelv=0;a.v=0;}else{a.v=0;a.stopt=a.pitt*(.92+rnd()*.2)+(rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}}}
+        if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
       }
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)a.inpit=0;
     }
@@ -218,14 +254,19 @@ function stap(R,dt){
     const oud=a.s;a.s+=a.v*dt;
     // opzij: startplek, ideale lijn, inhalen, pit
     let l;const pl=a.inpit?pitLat(T,a.s):0;
-    if(a.inpit){l=pl;if(!a.gestopt&&a.stop>=0){const box=LEN+boxPlek(a.team),mm=((a.s%LEN)+LEN)%LEN,mb=box%LEN;let d=mm-mb;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;l+=(BOX-LANE)*T.zij*kl(1-Math.abs(d)/30,0,1);}a.lat=l;}
+    if(a.inpit){l=pl;if(!a.gestopt&&a.stop>=0){const box=LEN+boxPlek(a.team),mm=((a.s%LEN)+LEN)%LEN,mb=box%LEN;let d=mm-mb;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;l+=(BOX-LANE)*T.zij*kl(1-Math.abs(d)/24,0,1);}a.lat=l;}
     else{
       const i2=T.i(a.s);l=T.L[i2]+a.dlat;if(R.t<4.5&&a.ronde<2){const f=kl((R.t-1.5)/3,0,1);l=a.gridlat*(1-f)+l*f;}
-      if(a.pas!==null&&a.voor&&a.voor.s-a.s<70)l=kl(a.voor.lat+a.kant*13.5,-12.5,12.5);
-      else if(voor&&voor.s-a.s<40&&R.t>4.5&&!R.sc&&a.pas===null){const k=voor.lat>0?-1:1;l=kl(voor.lat+k*13,-12,12);}   // naast elkaar in plaats van op elkaar
+      const b=a.pas!==null?R.cars[a.pas]:null,m=T.max;
+      if(b&&Math.abs(b.s-a.s)<80)l=kl(b.lat+a.kant*12,-m,m);   // inhalen: naar één kant en daar blijven tot je erlangs bent
+      else if(R.t>4.5&&!R.sc){   // iemand naast me? Dan hou ik mijn kant, zodat we netjes naast elkaar rijden
+        let n=null;for(const c of volg)if(c!==a&&inBaan(c)&&Math.abs(c.s-a.s)<AUTO+4&&Math.abs(c.lat-a.lat)<14&&(!n||Math.abs(c.s-a.s)<Math.abs(n.s-a.s)))n=c;
+        if(n&&(n.pas===a.id||n.s>a.s)){if(a.naast!==n.id){a.naast=n.id;a.nk=a.lat===n.lat?(a.id<n.id?1:-1):Math.sign(a.lat-n.lat);if(Math.abs(n.lat+a.nk*12)>m+5)a.nk=-a.nk;}l=kl(n.lat+a.nk*12,-m,m);}else a.naast=-1;
+      }
       if(a.fin)l=T.L[i2]*.3;
       if(a.spin>0)l+=Math.sin(a.spin*9)*7;
-      a.lat+=kl(l-a.lat,-38*dt,38*dt);
+      // sturen gaat vloeiend: eerst rustig op gang komen, dan rustig uitkomen
+      const w=kl((l-a.lat)*2.4,-26,26);a.dw=(a.dw||0)+kl(w-(a.dw||0),-85*dt,85*dt);a.lat+=a.dw*dt;
     }
     // over de streep
     if(Math.floor(a.s/LEN)>Math.floor(oud/LEN)&&a.s>=0){
@@ -242,3 +283,60 @@ function sluitAf(R){
   for(const a of R.cars){a.straf=!R.sprint&&!R.isRegen&&!R.natStart&&!a.uit&&Object.keys(a.soorten).length<2?10:0;a.totaal=a.uit?1e9-a.s:a.fin+a.straf;}
   R.uitslag=R.cars.slice().sort((a,b)=>a.totaal-b.totaal);R.uitslag.forEach((a,i)=>a.eind=i+1);R.klaar=true;
 }
+
+/* ---------- de kwalificatie ---------- */
+/* Iedereen rijdt alleen: een korte aanloop en dan één ronde tegen de klok. Is er nog tijd, dan mag het één keer opnieuw.
+   a.fase: 0 wacht in de pits, 1 aanloop, 2 de ronde tegen de klok, 3 klaar   a.ks: wanneer hij vertrekt   a.sec: tijden van de drie sectoren in deze ronde
+   a.mode is hier hoe hard hij duwt: 0 voorzichtig, 1 gewoon, 2 alles geven. */
+const AANLOOP=.2,KWALIFOUT=[.02,.1,.3];   // aanloop in deel van een ronde, en de kans op een fout per ronde
+function maakKwali(o){   // o zoals bij maakRace, met o.duw: hoe hard elke rijder duwt
+  const R=maakRace(o),T=R.T,K=R.kwali={duur:T.T*1.4+8,sb:[0,0,0],rit:T.T*AANLOOP};
+  R.buien=[];R.pech=null;R.regen=R.natStart?R.nat:0;
+  for(const a of R.cars){a.fase=0;a.run=0;a.kbest=0;a.sec=[];a.secb=[];a.uit=1;a.lat=9000;a.v=0;a.mode=a.mij?(o.duw?o.duw[a.j]:1):rnd()<.35?2:1;if(!a.mij)a.band=R.nat>.62?'W':R.nat>.24?'I':'Z';}
+  // de anderen vertrekken om de beurt, met genoeg plaats ertussen; ongeveer de helft probeert het nog eens
+  const plekken=[],eind=K.duur-K.rit;for(let t=.75;t<eind;t+=.72)if(Math.abs(t-3)>.5)plekken.push(t);
+  const rij=R.cars.filter(a=>!a.mij).sort(()=>rnd()-.5);rij.forEach(a=>{a.ks=plekken.shift()||1;});
+  for(const t of plekken){const a=rij.find(q=>!q.ks2&&q.ks+T.T*(1+AANLOOP)+2<t);if(a&&rnd()<.8)a.ks2=t;}
+  R.cars[0].ks=.01;R.cars[1].ks=3;kwaliStand(R);return R;
+}
+function kwaliStand(R){R.volg=R.cars.slice().sort((a,b)=>a.kbest&&b.kbest?a.kbest-b.kbest:a.kbest?-1:b.kbest?1:a.id-b.id);R.volg.forEach((a,i)=>{a.pos=i+1;});}
+const magNogEens=(R,a)=>a.fase===3&&a.run<2&&!a.ks&&R.t<R.kwali.duur-R.kwali.rit;
+function nogEens(R,a,band){   // vertrekken zodra er plaats is op de baan
+  if(!magNogEens(R,a))return false;if(band)a.band=band;a.ks=R.t+.05;return true;
+}
+function stapKwali(R,dt){
+  const T=R.T,LEN=T.LEN,K=R.kwali;R.t+=dt;
+  for(const a of R.cars){
+    if(a.ks&&R.t>=a.ks){
+      const s0=-AANLOOP*LEN;
+      if(R.cars.some(b=>b!==a&&!b.uit&&(b.fase<3||b.mij)&&Math.abs(((b.s-s0)%LEN+LEN*1.5)%LEN-LEN/2)<AUTO*3))a.ks=R.t+.15;
+      else{a.ks=0;a.run++;a.fase=1;a.uit=0;a.s=s0;a.v=T.V[T.i(a.s)]*.9;a.lat=T.L[T.i(a.s)];a.dw=0;a.rt=0;a.sec=[];a.spin=0;a.slijt=.02;a.vers=1;
+        a.ruis=(rnd()-.5)*.017+(a.run>1?.0025:0)+(a.mij?0:.004);   // de baan wordt een beetje sneller
+        a.foutR=rnd();a.foutOp=a.foutR<KWALIFOUT[a.mode]*(1+R.nat*.8)?LEN*(.08+rnd()*.85):0;a.foutM=a.mode;}
+    }
+    if(a.uit)continue;
+    const i=T.i(a.s),oud=a.s;let doelv=T.V[i]*tempo(R,a);
+    if(a.mij&&a.fase===2&&a.foutM!==a.mode){a.foutM=a.mode;a.foutOp=a.foutR<KWALIFOUT[a.mode]*(1+R.nat*.8)?Math.max(a.s+40,LEN*(.1+a.foutR*2.5)):0;}   // onderweg harder of zachter gaan duwen
+    if(a.foutOp&&a.fase===2&&a.s>a.foutOp&&T.R[i]<.5){a.foutOp=0;a.spin=.7;if(a.mij)meld(R,a,'Foutje! Ik gleed even wijd.','fout');}
+    if(a.spin>0){a.spin-=dt;doelv*=.66;}
+    if(a.fase===3)doelv=T.V[i]*.55;
+    const vv0=a.v;a.v=Math.max(0,a.v+kl(doelv-a.v,-700*dt,260*dt));a.remt=a.v<vv0-60*dt;a.s+=a.v*dt;
+    let l=T.L[T.i(a.s)];if(a.fase===3)l=T.zij*-T.max;   // uitrijden doe je aan de kant
+    const w=kl((l-a.lat)*2.4,-26,26);a.dw=(a.dw||0)+kl(w-(a.dw||0),-85*dt,85*dt);a.lat+=a.dw*dt;
+    if(a.fase===1&&a.s>=0){a.fase=2;a.rt=a.s/a.v;}
+    else if(a.fase===2){
+      a.rt+=dt;const n=a.sec.length,grens=LEN*(n+1)/3;
+      if(oud<grens&&a.s>=grens){
+        const tot=a.rt-(a.s-grens)/a.v,t=tot-a.sec.reduce((x,q)=>x+q.t,0),k=!K.sb[n]||t<K.sb[n]?'paars':!a.secb[n]||t<a.secb[n]?'groen':'geel';
+        if(k==='paars')K.sb[n]=t;if(!a.secb[n]||t<a.secb[n])a.secb[n]=t;a.sec.push({t,k});
+        if(n===2){a.rt=tot;a.fase=3;a.uitT=1.3;a.laatste=tot;const eerst=!R.cars.some(q=>q.kbest&&q.kbest<=tot);if(!a.kbest||tot<a.kbest)a.kbest=tot;kwaliStand(R);
+          if(a.mij)meld(R,a,(eerst?'De snelste tijd van allemaal!':'Klaar! Voorlopig sta ik '+a.pos+'e.'),'tijd');
+          if(!a.mij&&a.run<2&&a.ks2){a.ks=Math.max(a.ks2,R.t+1.6);if(a.ks>K.duur-K.rit)a.ks=0;}
+          if(a.mij&&R.auto&&R.auto[a.j]&&a.run<2&&magNogEens(R,a))a.ks=R.t+.6;}
+      }
+    }else if(a.fase===3&&!a.mij&&(a.uitT-=dt)<0){a.uit=1;a.lat=9000;}
+  }
+  const bezig=R.cars.some(a=>a.ks||a.fase===1||a.fase===2);
+  if(!bezig&&(!R.cars.slice(0,2).some(a=>magNogEens(R,a))||R.genoeg)){for(const a of R.cars)a.kwali=a.kbest||1e3+a.id;kwaliStand(R);R.klaar=true;}
+}
+function rekenKwali(R){R.auto=[true,true];for(const a of R.cars.slice(0,2))if(magNogEens(R,a))a.ks=R.t+.05;for(let i=0;i<9000&&!R.klaar;i++)stapKwali(R,1/30);return R;}   // de rest uitrekenen

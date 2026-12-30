@@ -9,7 +9,7 @@ const [bron,svg]=process.argv.slice(2);if(!bron){console.log('gebruik: node tool
 // start: waar de streep echt ligt, als de lijn in de bron ergens anders begint; om: de bron loopt tegen de rijrichting in
 // volgorde van de kalender van 2027: eigen naam, bestand
 const LIJST=[['sakhir','bh-2002'],['jeddah','sa-2021'],['melbourne','au-1953'],['suzuka','jp-1962'],['shanghai','cn-2004'],['miami','us-2022'],['montreal','ca-1978'],['monaco','mc-1929',{start:[7.4206,43.7347]}],['portimao','pt-2008'],['silverstone','gb-1948',{start:[-1.0222,52.0692]}],['spielberg','at-1969'],['spa','be-1925'],['budapest','hu-1986'],['monza','it-1922'],['madrid','es-2026'],['bakoe','az-2016'],['istanbul','tr-2005'],['singapore','sg-2008',{om:1}],['austin','us-2012'],['mexico','mx-1962'],['interlagos','br-1940'],['vegas','us-2023'],['lusail','qa-2004'],['yas','ae-2009']];
-const VRIJ=54,STAP=5,PITVAN=-250,PITTOT=25,PITDIEP=60,PITVRIJ=74;
+const VRIJ=56,STAP=5,PITVAN=-310,PITTOT=10,PITDIEP=60,PITVRIJ=74;
 const afst=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function gelijk(p,n){const c=[0];for(let i=0;i<p.length;i++)c.push(c[i]+afst(p[i],p[(i+1)%p.length]));const L=c[p.length],u=[];for(let k=0,j=0;k<n;k++){const s=k*L/n;while(c[j+1]<s)j++;const f=(s-c[j])/((c[j+1]-c[j])||1),a=p[j],b=p[(j+1)%p.length];u.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);}u.L=L;return u;}
 function kromme(p){   // vloeiende lijn door de punten (centripetale Catmull-Rom)
