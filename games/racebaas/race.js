@@ -3,8 +3,10 @@ const cv=$('c'),ctx=cv.getContext('2d',{alpha:false}),veld=$('veld');
 let state='start',R=null,T=null,W=0,H=0,dpr=1,ver=null,dicht=null,cam={x:500,y:500},ver_=null,kijk='dicht',volg=0,vaart=1,klok=0,lamp=0,sprites={},effect=[],rest=0,druppels=[],kaartT=0,torenT=0,torenS='',eindT=0;
 const VRIJ=120;   // hoeveel omgeving er rond de baan geschilderd wordt voor de camera dichtbij
 let zD=1,zV=1,VAK=[0,0,1,1],verVak=[0,0,1,1],verDraai=false,miniBeeld=null;
+const in3d=()=>typeof DRIE!=='undefined'&&DRIE.wil();   // het mooie 3D-beeld, of anders het beeld van bovenaf
 function maten(){
   const r=veld.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));dpr=Math.min(window.devicePixelRatio||1,licht?1.5:2);
+  const d3=in3d();cv.style.visibility=d3?'hidden':'';if(d3){cv.width=cv.height=1;dicht=ver=null;sprites={};return;}   // dan tekent drie.js
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(!T)return;
   zD=Math.max(licht?1:1.25,W/900);
   const bw=Math.max(T.b+VRIJ*2,W/zD+2),bh=Math.max(T.h+VRIJ*2,H/zD+2);VAK=[(T.b-bw)/2,(T.h-bh)/2,bw,bh];zoekVer(r);
@@ -12,7 +14,7 @@ function maten(){
 }
 // van ver: de baan zo groot mogelijk in het vak, weg van het kaartje, en een kwartslag gedraaid als dat veel scheelt
 function zoekVer(r){
-  const k=$('cam').getBoundingClientRect(),kx=k.width?k.left-r.left-5:1e9,ky=k.bottom-r.top+5,ks=k.right-r.left+5,P=[];
+  veld.classList.add('overzicht');const k=$('hoek').getBoundingClientRect();veld.classList.toggle('overzicht',kijk==='ver');const kx=k.width?k.left-r.left-5:1e9,ky=k.bottom-r.top+5,ks=k.right-r.left+5,P=[];
   for(let i=0;i<T.N;i+=10)P.push([T.x[i],T.y[i],34]);for(let s=-250;s<=10;s+=20){const p=T.plek(T.LEN+s,T.zij*108);P.push([p.x,p.y,6]);}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y,m]of P){x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m);}
   const kans=[];
@@ -26,6 +28,7 @@ function zoekVer(r){
   verVak=verDraai?[x0-Y/z,y1+X/z-W/z,H/z,W/z]:[x0-X/z,y0-Y/z,W/z,H/z];
 }
 function lagen(){   // de camera dichtbij en die van ver hebben elk hun eigen schildering
+  if(in3d())return;
   if(kijk==='dicht'){if(!dicht)dicht=laag(T,VAK,Math.min(zD*dpr,Math.sqrt((licht?5e6:13e6)/(VAK[2]*VAK[3])),4096/Math.max(VAK[2],VAK[3])));}
   else if(!ver)ver=laag(T,verVak,zV*dpr,verDraai);
 }
@@ -53,7 +56,8 @@ function eff(k){   // één zacht wolkje, gloed of streep per kleur, vooraf gete
 const autoMaat=()=>kijk==='dicht'?1:Math.max(1.2,24/(36*zV));   // van ver zijn de auto's groter dan echt, anders zie je ze niet
 const pof=(x,y,vx,vy,d,m,k,a,onder)=>{if(effect.length<(licht?40:130))effect.push({x,y,vx,vy,t:0,d,m,k,a,onder});};
 function teken(dt){
-  if(!T)return;const g=ctx,D=kijk==='dicht';lagen();
+  if(!T)return;if(in3d()&&R&&DRIE.teken(dt))return;
+  const g=ctx,D=kijk==='dicht';lagen();
   const f=R&&(R.cars[volg].uit?R.cars[1-volg]:R.cars[volg]);let z,ox,oy,sx,sy;const dr=!D&&verDraai?Math.PI/2:0;
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=true;
   if(D){
@@ -146,7 +150,7 @@ const kaarten_=[0,1].map(i=>{
   e.t.forEach((b,j)=>b.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin)return;if(j===2&&a.kracht<.04){radio(a,'Even wachten, mijn krachtbron is nog leeg.');return;}a.mode=j;KLANK.tik();kaartT=0;});
   e.inh.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin||a.uit)return;if(gebruikModus(R,a)){KLANK.modus();doel('modus',1);}else if(!a.modusAan&&!a.inpit)radio(a,waaromNiet(R,a));kaartT=0;};
   e.pit.onclick=()=>{const a=R&&R.cars[i];if(!a||a.inpit||a.fin||a.uit)return;KLANK.tik();if(a.pit){a.pit=null;kaartT=0;return;}if(!kanPit(R,a)){radio(a,a.ronde>=R.ronden?'Dit is de laatste ronde, ik rij door.':'Te laat, ik ben de pits al voorbij. Ik rij door.');return;}
-    e.kies.innerHTML='';for(const b of['Z','M','H','R']){const k=document.createElement('button');k.innerHTML=bandHtml(b)+SOORT[b].naam;k.setAttribute('aria-label',SOORT[b].naam);k.onclick=()=>{a.pit=b;e.kies.hidden=true;KLANK.tik();kaartT=0;};e.kies.appendChild(k);}
+    e.kies.innerHTML='';for(const b of BANDEN){const k=document.createElement('button');k.innerHTML=bandHtml(b)+'<span>'+(SOORT[b].kort||SOORT[b].naam)+'</span>';k.setAttribute('aria-label',SOORT[b].naam);k.onclick=()=>{a.pit=b;e.kies.hidden=true;KLANK.tik();kaartT=0;};e.kies.appendChild(k);}
     const w=document.createElement('button');w.className='weg';w.textContent='Toch niet';w.onclick=()=>{e.kies.hidden=true;};e.kies.appendChild(w);e.kies.hidden=false;};
   return e;
 });
@@ -161,11 +165,15 @@ function kaartBij(){
     const rl=a.bf.rem&&!a.fin&&a.kracht<1&&(a.remt||R.sc);if(rl)e.laadt=klok;zet(e.kp,'textContent',e.laadt&&klok-e.laadt<.35?'⚡':'');
     const sn=a.bf.id==='snelstart'&&a.ronde>1;zet(e.inht,'textContent',sn?BATTERIJFUNCTIES.gewoon.knop:a.bf.knop);e.inh.classList.toggle('twee',a.bf.stoten>1);e.inh.classList.toggle('vlug',a.bf.volg>1&&a.modus<1&&!a.modusAan&&a.gat<1&&!R.sc);
     const kan=magModus(R,a);e.inh.classList.toggle('kan',kan);e.inh.classList.toggle('bezig',a.modusAan>0);e.inhb.style.transform='scaleX('+(a.modusAan>0?Math.min(1,a.modusAan/a.md):a.modus).toFixed(3)+')';
-    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'textContent',a.inpit?(a.stop>0?a.stop.toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+SOORT[a.pit].naam+' ✕':'Pitstop');if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
+    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'textContent',a.inpit?(a.stop>0?a.stop.toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕':'Pitstop');if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
   });
   const r=Math.min(R.ronden,Math.max(1,R.volg[0].ronde));zet($('ronde'),'textContent','Ronde '+r+'/'+R.ronden);
-  const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);zet($('weer'),'textContent',R.regen>.3?'Regen':R.nat>.35?'Nat':k?'Regen komt':'Droog');
+  const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);zet($('weer'),'textContent',R.regen>.65?'Stortbui':R.regen>.12?'Motregen':R.nat>.18?'Baan '+natWoord(R.nat):k?'Regen komt':'Droog');kijkBij();
   $('vlag').hidden=!R.sc;
+}
+function kijkBij(){   // de knoppen naast het kaartje
+  const ver=kijk==='ver',alle=B.tags!=='mijn';veld.classList.toggle('overzicht',ver);
+  zet($('kijkknop').lastChild,'textContent',ver?'Dichtbij':'Hele baan');zet($('tagknop').lastChild,'textContent',alle?'Alle namen':'Mijn auto’s');$('tagknop').classList.toggle('uit',!alle);
 }
 function torenBij(){
   const s=R.volg.map(a=>a.code+a.band+(a.uit?'x':'')+(a.inpit?'p':'')).join();if(s===torenS)return;torenS=s;const t=$('toren');
@@ -179,12 +187,13 @@ function radio(a,t,lang){
 const NIEUWKLANK={pech:'fout',sc:'sc',regen:'regen',weer:'radio',groen:'radio',maat:'modus',schild:'radio',leeg:'radio',band:'radio',fout:'fout',pit:'pit',fin:'fin'};
 function nieuws(){
   let uitleg=null;
-  while(R.nieuws.length){const n=R.nieuws.shift();if(n.a&&!n.a.mij&&n.soort!=='pech')continue;if(!(n.soort==='sc'&&uitleg))radio(n.a,n.t);const k=NIEUWKLANK[n.soort];if(k)KLANK[k]();if(n.soort==='sc')uitleg='safetycar';if(n.soort==='regen')uitleg='regen';}
+  while(R.nieuws.length){const n=R.nieuws.shift();if(n.a&&!n.a.mij&&n.soort!=='pech')continue;if(!(n.soort==='sc'&&uitleg))radio(n.a,n.t);const k=NIEUWKLANK[n.soort];if(k)KLANK[k]();if(n.soort==='sc')uitleg='safetycar';if(n.soort==='regen')uitleg='regenbanden';}
   if(uitleg&&SITE_UITLEG([uitleg],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';
 }
 
 /* ---------- verloop ---------- */
 function beginRace(o){   // o: zie maakRace
+  if(window.Showroom)Showroom.weg();
   T=o.baan;R=maakRace(o);maten();SFEERACHTER(T);volg=0;kijk='dicht';ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
   kaarten_.forEach((e,i)=>{const h=e.helm.getContext('2d');h.clearRect(0,0,68,68);tekenHelm(h,68,ALLES[R.cars[i].code].h);e.kies.hidden=true;e.laadt=0;});
   R.volg.forEach((a,i)=>a.pos=i+1);kaartBij();torenBij();tekenMini();document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);$('hub').hidden=true;$('lampen').hidden=false;document.querySelectorAll('#lampen i').forEach(i=>i.className='');
@@ -208,7 +217,8 @@ function beeld(t){
   if((kaartT-=dt)<=0){kaartT=.12;kaartBij();tekenMini();}if((torenT-=dt)<=0){torenT=.4;torenBij();}
   if(R.klaar||R.cars[0].fin&&R.cars[1].fin){eindT+=dt;if(eindT>2.2){if(!R.klaar)for(let i=0;i<9000&&!R.klaar;i++)stap(R,1/30);R.nieuws=[];state='over';kaartBij();naRace();}}
 }
-$('cam').onclick=()=>{if(!R)return;kijk=kijk==='dicht'?'ver':'dicht';KLANK.tik();ver_=null;kaartT=0;if(state!=='race')teken(0);};
+$('cam').onclick=$('kijkknop').onclick=()=>{if(!R)return;kijk=kijk==='dicht'?'ver':'dicht';KLANK.tik();ver_=null;kaartT=0;kijkBij();if(state!=='race')teken(0);};
+$('tagknop').onclick=()=>{B.tags=B.tags==='mijn'?'alle':'mijn';KLANK.tik();bewaar();kijkBij();if(R&&state!=='race')teken(0);};
 cv.addEventListener('click',()=>$('cam').onclick());
 $('snel').onclick=()=>{vaart=vaart===1?2:vaart===2?3:1;$('snel').textContent=vaart+'×';KLANK.tik();};
 function pauzeer(){if(state==='race'||state==='lampen'){pauzeer.van=state;state='pauze';$('paused').hidden=false;}}

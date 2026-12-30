@@ -1,8 +1,15 @@
 // Racebaas: de regels van de race, zonder tekenwerk. Verander je hier iets, draai dan tools/racebaas-balans.js.
 /* ---------- banden ---------- */
-// zes droge soorten zoals in de regels van 2027, van C1 (hard) tot C6 (zachtst), en een regenband
+// zes droge soorten zoals in de regels van 2027, van C1 (hard) tot C6 (zachtst), en twee regenbanden: intermediair (I) en wet (W)
 const GRIP=[0,.008,.016,.024,.033,.042],DUUR=[13.5,11.4,9.4,7.6,6,4.7];
-const SOORT={H:{naam:'Hard',kleur:'#17181d'},M:{naam:'Medium',kleur:'#ffd21e'},Z:{naam:'Zacht',kleur:'#ff3b30'},R:{naam:'Regen',kleur:'#3d9bff'}};
+const SOORT={H:{naam:'Hard',kleur:'#17181d'},M:{naam:'Medium',kleur:'#ffd21e'},Z:{naam:'Zacht',kleur:'#ff3b30'},I:{naam:'Intermediair',kort:'Inter',kleur:'#2fc561'},W:{naam:'Wet',kleur:'#2d8cff'}};
+const NATBAND={I:1,W:1},DROOGBANDEN=['Z','M','H'],BANDEN=['Z','M','H','I','W'];
+/* Hoeveel trager een regenband is dan een gewone band op een droge baan, volgens hoe nat de baan is (0 droog, 1 kletsnat): [nat, verlies] met rechte lijnen ertussen.
+   Op vochtig asfalt (0,25 tot 0,65) wint de intermediair, daarboven de wet, eronder een gewone band. */
+const NATVERLIES={I:[[0,.042],[.3,.02],[.55,.032],[1,.13]],W:[[0,.08],[.5,.048],[.75,.041],[1,.044]]};
+const uitTabel=(t,x)=>{for(let i=1;i<t.length;i++)if(x<=t[i][0]||i===t.length-1){const a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*kl((x-a[0])/(b[0]-a[0]),0,1);}};
+const natWoord=n=>n>.65?'nat':n>.18?'vochtig':'droog';   // zo heet de baan op het scherm
+const buiWoord=k=>k>.65?'stortbui':'lichte bui';
 const bandNr=(c,b)=>c.banden['HMZ'.indexOf(b)];
 
 /* ---------- de race ---------- */
@@ -17,7 +24,8 @@ const TEAMS=[
   {naam:'Smaragd',a:'#1b8f4d',b:'#d9f7c8',bat:['snelstart',3],kracht:-.013,r:[['NVK','Novik'],['FAR','Faraz']]},
 ];
 const PUNTEN=[25,18,15,12,10,8,6,4,2,1,0,0],SPRINT=[8,7,6,5,4,3,2,1,0,0,0,0];
-const niveau=k=>k<=3?(k-1)*.0062:k<=10?.0124+(k-3)*.0072:k<=15?.0628+(k-10)*.0092:.1088+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
+const NIVEAU=[0,.0015,.0135,.019,.0275,.0365,.0412,.048,.0565,.0655,.074];
+const niveau=k=>k<=10?NIVEAU[k]:k<=15?.074+(k-10)*.0098:.123+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
 const functieVan=(t,klasse)=>TEAMS[t].bat&&klasse>=TEAMS[t].bat[1]?TEAMS[t].bat[0]:'gewoon';
 const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een sprint is iets meer dan de helft
 /* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat}   bat: de functie van de batterij
@@ -27,8 +35,11 @@ function maakRace(o){
   const n=niveau(o.klasse),ref=8+(o.klasse-1)*1.35;
   // het weer
   const w=o.weer||zaad(Math.floor(rnd()*1e9)),Tr=T.T*R.ronden;
-  if(w()<(o.kans===undefined?c.regen:o.kans)){const a=w()<.22?-20:Tr*(.18+w()*.5),d=Tr*(.25+w()*.4);R.buien.push([a,a+d]);}
-  if(R.buien[0]&&R.buien[0][0]<0)R.nat=R.regen=.9;
+  // een bui: [begin, einde, hoe hard het regent]. Soort: een lichte bui, een stortbui, of een bui die onderweg harder of zachter wordt
+  const u=w(),zacht=.42+w()*.14,hard=.86+w()*.14;R.soortBui=u<.42?'licht':u<.74?'stort':'wissel';
+  if(w()<(o.kans===undefined?c.regen:o.kans)){const a=w()<.22?-20:Tr*(.18+w()*.5),d=Tr*(.3+w()*.4),h=a+d*.5;
+    if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
+  R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
   if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*5);R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
   const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0};};
   o.mijn.forEach((m,j)=>{
@@ -51,7 +62,7 @@ function maakRace(o){
     a.band=sprint?(rnd()<.6?'M':'Z'):['M','Z','M','H'][Math.floor(rnd()*4)];
     R.cars.push(a);
   });
-  if(R.nat>.4)for(const a of R.cars)if(!a.mij)a.band='R';
+  if(R.nat>.3)for(const a of R.cars)if(!a.mij)a.band=besteBand(R,a,R.ronden);
   for(const a of R.cars){a.soorten[a.band]=1;a.ruis=0;}
   for(const a of R.cars)if(!a.mij&&!sprint)planAI(R,a);
   // kwalificatie: iedereen een rondje op zachte banden
@@ -64,7 +75,8 @@ function zetGrid(R,grid){
   r.forEach((a,i)=>{a.s=-(14+i*STARTGAT);a.lat=i%2?-8.5:8.5;a.gridlat=a.lat;a.grid=i+1;a.reactie=kl(.42-.009*a.startk+(rnd()-.3)*.3,.04,.7);});
   R.volg=r;
 }
-const leven=(R,a,b)=>(b==='R'?8+4*R.nat:DUUR[bandNr(R.T.c,b)]/R.T.c.slijt)*R.T.c.ronden/9;
+const leven=(R,a,b)=>(NATBAND[b]?(b==='I'?10.5:12)/slijtNat(R,b):DUUR[bandNr(R.T.c,b)]/R.T.c.slijt)*R.T.c.ronden/9;
+const slijtNat=(R,b)=>b==='I'?1+2.2*Math.max(0,.3-R.nat)/.3:1+2.2*Math.max(0,.6-R.nat)/.6;   // een regenband op een te droge baan slijt tot drie keer zo snel
 function planAI(R,a){   // na hoeveel ronden de volgende stop komt
   const l=leven(R,a,a.band)/a.slijtf;a.stopNa=a.ronde+Math.max(2,Math.round(l*(.72+rnd()*.16)));
 }
@@ -72,8 +84,8 @@ const inBaan=a=>!a.uit&&!a.inpit;
 function tempo(R,a){   // hoeveel sneller of trager dan de gewone snelheid op dit punt
   const T=R.T,r=T.R[T.i(a.s)];
   let p=1+a.ps*r+a.pb*(1-r)+a.ruis;
-  if(a.band==='R')p+=-.045*(1-R.nat)-.035*R.nat;
-  else{p+=GRIP[bandNr(T.c,a.band)];p-=R.nat*(.17-.0012*a.regenk);}
+  if(NATBAND[a.band])p-=uitTabel(NATVERLIES[a.band],R.nat)-.0005*(a.regenk-8)*R.nat;
+  else{p+=GRIP[bandNr(T.c,a.band)];p-=Math.max(0,R.nat-.06)*(.44-.003*a.regenk);}
   p-=.022*a.slijt+.075*Math.max(0,a.slijt-.75)/.25;if(a.slijt>=1)p-=.06;
   if(a.mode===2)p+=.014;else if(a.mode===0)p-=.014;
   if(a.modusAan>0)p+=a.mk*a.mf*(.35+.65*r);
@@ -102,7 +114,9 @@ function waaromNiet(R,a){   // wat de rijder zegt als de inhaalmodus nu niet mag
 const kanPit=(R,a)=>a.ronde<R.ronden-1||a.ronde===R.ronden-1&&((a.s%R.T.LEN)+R.T.LEN)%R.T.LEN<R.T.LEN-PITIN;
 function meld(R,a,t,soort){R.nieuws.push({a,t,soort});}
 function besteBand(R,a,over){   // wat een verstandige tegenstander kiest
-  if(R.nat>.42)return'R';
+  // verwacht: waar de baan naartoe gaat. Regent het nog, dan wordt ze zo nat als de bui hard is; anders droogt ze op.
+  const nat=R.regen>.2?(R.nat+Math.max(R.nat*.7,R.regen))/2:R.nat-.12;
+  if(nat>.62)return'W';if(nat>.24)return'I';
   const k=['Z','M','H'];for(const b of k)if(leven(R,a,b)*.93>=over&&(!R.droog||Object.keys(a.soorten).length>1||!a.soorten[b]))return b;
   return a.soorten.H&&Object.keys(a.soorten).length<2?'M':'H';
 }
@@ -113,21 +127,22 @@ function denkAI(R,a){
   if(R.sc)a.mode=0;else if(over<2.2&&a.slijt<.8&&a.kracht>.08)a.mode=2;
   if(magModus(R,a)&&rnd()<.03)gebruikModus(R,a);
   if(a.pit||a.inpit||over<1||!kanPit(R,a))return;
-  const natfout=a.band!=='R'?R.nat>.5:R.nat<.33;
-  if(natfout){a.fout=(a.fout||0)+1/3;if(a.fout>a.wachtRegen*4&&over>1)a.pit=besteBand(R,a,over);return;}
-  a.fout=0;if(R.sprint||a.band==='R')return;
+  const natfout=a.band==='W'?R.regen<.2?R.nat<.36:R.nat<.55&&R.regen<.6:a.band==='I'?R.nat<.17||R.nat>.76&&R.regen>.6:R.nat>.32;
+  if(natfout){a.fout=(a.fout||0)+1/3;if(a.fout>a.wachtRegen*4&&over>1){const b=besteBand(R,a,over);if(b!==a.band)a.pit=b;}return;}
+  a.fout=0;if(NATBAND[a.band]){if(a.slijt>.86&&over>1.5)a.pit=besteBand(R,a,over);return;}if(R.sprint)return;
   if(a.ronde>=a.stopNa&&(over>1.6||nodigSoort)&&(a.slijt+over/leven(R,a,a.band)>.98||nodigSoort)||R.sc&&a.slijt>.38&&over>2&&nodigSoort||nodigSoort&&over<2.2)a.pit=besteBand(R,a,over);
 }
 function stap(R,dt){
   const T=R.T,LEN=T.LEN;R.t+=dt;
   // weer
-  let doel=0;for(const b of R.buien)if(R.t>b[0]&&R.t<b[1])doel=1;
+  let doel=0,bui=null;for(const b of R.buien)if(R.t>b[0]&&R.t<=b[1]){bui=b;doel=b[2]||1;}
   const komt=R.buien.find(b=>b[0]>R.t&&b[0]-R.t<T.T*2.2);
-  if(komt&&!komt.gemeld){komt.gemeld=1;meld(R,null,'Regen verwacht over ongeveer '+Math.max(1,Math.round((komt[0]-R.t)/T.T))+' ronde'+(Math.round((komt[0]-R.t)/T.T)>1?'n':'')+'.','weer');}
-  if(doel&&R.regen<.05&&!R.regenGemeld){R.regenGemeld=1;R.isRegen=1;meld(R,null,'Het begint te regenen. Denk aan regenbanden!','regen');}
-  if(!doel&&R.regenGemeld&&R.t>R.buien[0][1]&&!R.stopGemeld){R.stopGemeld=1;meld(R,null,'De regen stopt, de baan droogt op.','weer');}
-  R.regen+=kl(doel-R.regen,-dt/5,dt/5);R.nat+=kl((R.regen>.3?1:0)-R.nat,-dt/(T.T*1.6),dt/(T.T*.8));
-  R.droog=R.nat<.2&&!R.isRegen&&!(R.buien[0]&&R.buien[0][0]<0);
+  if(komt&&!komt.gemeld){komt.gemeld=1;const n=Math.max(1,Math.round((komt[0]-R.t)/T.T));meld(R,null,'Over ongeveer '+n+(n>1?' ronden':' ronde')+(bui?(komt[2]>bui[2]?' gaat het harder regenen.':' gaat het zachter regenen.'):' verwachten we een '+buiWoord(komt[2]||1)+'.'),'weer');}
+  if(bui&&bui!==R.bui){const v=R.bui;R.bui=bui;R.isRegen=1;const h=(bui[2]||1)>.65;if(R.t>1)meld(R,null,v?(h?'Het regent nu veel harder. Denk aan wets!':'De regen wordt zachter. Intermediairs worden sneller.'):h?'Het giet! Denk aan wets.':'Het begint zacht te regenen. Denk aan intermediairs!',v?'weer':'regen');}
+  if(!bui&&R.bui&&!R.stopGemeld){R.stopGemeld=1;R.bui=null;meld(R,null,'De regen stopt, de baan droogt op.','weer');}
+  // de baan wordt zo nat als de bui hard is, en droogt trager op dan ze nat wordt
+  const plas=R.regen>.1?doel:0;R.regen+=kl(doel-R.regen,-dt/5,dt/5);R.nat+=kl(plas-R.nat,-dt/(T.T*2.4),dt/(T.T*.8));
+  R.droog=R.nat<.18&&!R.isRegen&&!R.natStart;
   // volgorde
   const volg=R.cars.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:a.uit!==b.uit?a.uit-b.uit:b.s-a.s);
   volg.forEach((a,i)=>{a.pos=i+1;});R.volg=volg;
@@ -151,7 +166,7 @@ function stap(R,dt){
       else a.kracht=Math.min(1,a.kracht+dt*a.laad/(a.mode?62:27));
       if(a.bf.rem&&(a.remt||R.sc))a.kracht=Math.min(1,a.kracht+dt*a.bf.rem);
       if(a.modusAan>0){a.modusAan-=dt;if(a.modusAan<0||a.inpit||R.sc)a.modusAan=0;}else a.modus=Math.min(1,a.modus+dt*a.ml*(a.gat<1&&!R.sc?a.bf.volg:1)/26);
-      a.slijt=Math.min(1,a.slijt+dt/(T.T*leven(R,a,a.band))*a.slijtf*(R.sc?.35:a.mode===2?1.5:a.mode===0?.62:1)*(a.band==='R'?1+1.2*(1-R.nat):1)*(a.inpit?0:1));
+      a.slijt=Math.min(1,a.slijt+dt/(T.T*leven(R,a,a.band))*a.slijtf*(R.sc?.35:a.mode===2?1.5:a.mode===0?.62:1)*(a.inpit?0:1));
       if(a.mij){if(a.slijt>.75&&!a.w1){a.w1=1;meld(R,a,'Mijn banden raken op!','band');}if(a.slijt>=1&&!a.w2){a.w2=1;meld(R,a,'Mijn banden zijn helemaal op, haal me binnen!','band');}}
     }
     let p=tempo(R,a),doelv=base*p;
@@ -165,17 +180,17 @@ function stap(R,dt){
       if(R.sc){}
       else if(a.pas===voor.id){doelv*=1.085;a.pasT-=dt;if(a.pasT<0)a.pas=null;}
       else if(d<62){
-        const pv=tempo(R,voor),kans=(.13+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.5:.4)*(voor.modusAan>0&&voor.bf.muur||1);
+        const pv=tempo(R,voor),kans=(.52+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1);
         if(a.mij&&voor.bf.muur&&voor.modusAan>0&&voor.schildGemeld!==voor.stootNr){voor.schildGemeld=voor.stootNr;meld(R,a,voor.naam+' heeft zijn schild aan, ik kom er moeilijk voorbij.','schild');}
         a.vast=(a.vast||0)+dt;
-        if(p>pv-.004&&rnd()<kans*dt){a.pas=voor.id;a.pasT=3.6;a.kant=(T.L[T.i(a.s+60)]>0?-1:1);}
+        if(p>pv-.009&&rnd()<kans*dt){a.pas=voor.id;a.pasT=3.6;a.kant=(T.L[T.i(a.s+60)]>0?-1:1);}
         else if(d<40)doelv=Math.min(doelv,voor.v*(d<30?.88:.95));else doelv=Math.min(doelv,Math.max(voor.v*1.01,120));
       }
     }
     if(a.pas!==null){const b=R.cars[a.pas];if(a.s>b.s+42){a.pas=null;if(!b.inpit&&!b.uit)a.ingehaald++;}else if(b.inpit||b.uit)a.pas=null;}
     if(a.spin>0){a.spin-=dt;doelv=Math.min(doelv,95);}
     else if(!a.fin&&!a.inpit&&!R.sc&&R.t>4){
-      const f=(a.mij?.0011:.0016)*(a.mode===2?2.2:a.mode===0?.4:1)*(1+5*Math.max(0,a.slijt-.7)/.3)*(1+(a.band==='R'?.6:7)*R.nat*(1-kl(a.regenk/45,0,.6)));
+      const f=(a.mij?.0011:.0016)*(a.mode===2?2.2:a.mode===0?.4:1)*(1+5*Math.max(0,a.slijt-.7)/.3)*(1+(a.band==='W'?.4*R.nat:a.band==='I'?.5*R.nat+7*Math.max(0,R.nat-.65):7*R.nat)*(1-kl(a.regenk/45,0,.6)));
       if(rnd()<f*dt){a.spin=.75;if(a.mij)meld(R,a,'Foutje, ik gleed even van de baan!','fout');}
     }
     if(R.sc&&!a.inpit&&!a.fin){
@@ -224,6 +239,6 @@ function sluitAf(R){
   // wie nog rijdt, houdt zijn plaats. In een droge race zijn twee soorten banden verplicht, anders 10 straftellen.
   let eind=Math.max.apply(null,R.cars.map(a=>a.fin||0));
   for(const a of R.volg)if(!a.uit&&!a.fin)a.fin=eind+=1;
-  for(const a of R.cars){a.straf=!R.sprint&&!R.isRegen&&!(R.buien[0]&&R.buien[0][0]<0)&&!a.uit&&Object.keys(a.soorten).length<2?10:0;a.totaal=a.uit?1e9-a.s:a.fin+a.straf;}
+  for(const a of R.cars){a.straf=!R.sprint&&!R.isRegen&&!R.natStart&&!a.uit&&Object.keys(a.soorten).length<2?10:0;a.totaal=a.uit?1e9-a.s:a.fin+a.straf;}
   R.uitslag=R.cars.slice().sort((a,b)=>a.totaal-b.totaal);R.uitslag.forEach((a,i)=>a.eind=i+1);R.klaar=true;
 }

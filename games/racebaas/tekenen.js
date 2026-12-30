@@ -188,6 +188,7 @@ function bandPlaat(b){   // één keer getekend, daarna is het gewoon een plaatj
   if(!licht){g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=.8;for(let i=0;i<36;i++){const a=i/36*TAU;g.beginPath();g.moveTo(32+Math.cos(a)*27.4,32+Math.sin(a)*27.4);g.lineTo(32+Math.cos(a+.05)*29.3,32+Math.sin(a+.05)*29.3);g.stroke();}}
   g.strokeStyle=hard?'#2c2f38':k;g.lineWidth=5;for(const a of[-2.62,.52]){g.beginPath();g.arc(32,32,23.6,a,a+2.1);g.stroke();}   // twee bogen, zoals op een echte band
   g.lineWidth=1.6;cirkel(19.6);g.stroke();
+  if(NATBAND[b]&&!licht){g.strokeStyle='#050608';g.lineWidth=b==='W'?2.1:1.4;const n=b==='W'?22:16;for(let i=0;i<n;i++){const a=i/n*TAU;g.beginPath();g.moveTo(32+Math.cos(a)*26.4,32+Math.sin(a)*26.4);g.lineTo(32+Math.cos(a+.1)*30.4,32+Math.sin(a+.1)*30.4);g.stroke();}}   // groeven die het water wegduwen
   if(!licht){g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.6;g.beginPath();g.arc(32,32,26.8,-2.5,-1.1);g.stroke();}
   cirkel(17.4);if(licht)g.fillStyle='#c3cad8';else{const v=g.createLinearGradient(20,16,44,48);v.addColorStop(0,'#fbfcfe');v.addColorStop(.5,'#aab3c4');v.addColorStop(1,'#5d6679');g.fillStyle=v;}g.fill();
   g.strokeStyle='rgba(20,24,36,.4)';g.lineWidth=1.5;for(let i=0;i<10;i++){const a=i/10*TAU;g.beginPath();g.moveTo(32+Math.cos(a)*12.6,32+Math.sin(a)*12.6);g.lineTo(32+Math.cos(a)*17,32+Math.sin(a)*17);g.stroke();}

@@ -223,7 +223,9 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 
 - `circuitlijnen.js`: de lijnen van de circuits, gemaakt met `tools/racebaas-circuits.js` uit https://github.com/bacinger/f1-circuits (MIT). Niet met de hand aanpassen.
 - `circuits.js`: per circuit de klasse waarin het opengaat, regen, slijtage, banden, sfeer en water. `regels.js`: de race zelf, zonder tekenwerk.
-- `spullen.js`: onderdelen, batterijfuncties, rijders, prijzen, koffers en bewaren (`racebaas-spel`, `racebaas-klasse`).
+- `spullen.js`: onderdelen, batterijfuncties, rijders, prijzen, koffers, startauto's en startbudget, training, en bewaren (`racebaas-spel`, `racebaas-klasse`).
+- `team.js`: een team maken, je twee auto's bekijken en rijders trainen. De naam van het team kiest de speler zelf: zet hem met `textContent` of door `esc()`, nooit rechtstreeks als html.
 - `tekenen.js`: auto, helmen, onderdelen. `baan.js`: het circuit en de omgeving. `race.js`: het racescherm. `paddock.js`: de schermen tussen de races.
 
 Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een gewone en een goede speler).
+Streefcijfers: een gewone speler doet 1,5 tot 3 seizoenen over een klasse, een goede speler 1 tot 1,7. De regenbanden (`NATVERLIES`) zijn zo afgesteld dat de intermediair wint op een vochtige baan en de wet in een stortbui.

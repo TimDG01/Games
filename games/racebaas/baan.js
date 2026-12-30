@@ -114,6 +114,10 @@ function boomPlaat(F,soort,n,z){   // elke soort boom staat in vier vormen klaar
   const s=soort+n+F.boom[1]+Math.round(z*20);if(RUIS[s])return RUIS[s];const m=16,c=doek(m*3.6*z,m*3.6*z),g=c.getContext('2d');g.scale(z,z);g.translate(m*1.6,m*1.6);groen(g,soort,[0,0,m,n*.27+.05],F,zaad(n*7+soort.length),!licht);return RUIS[s]=c;
 }
 
+// Voor het 3D-beeld (drie.js) schildert schilder enkel de grond. Wat rechtop staat, komt dan in LIJST3: [soort, x, y, hoek, ...].
+let LIJST3=null;
+function naarLijst(g,soort,x,y,rest){const m=g.getTransform(),b=LIJST3.basis,X=m.a*x+m.c*y+m.e,Y=m.b*x+m.d*y+m.f;LIJST3.push([soort,(X-b[1])/b[0],(Y-b[2])/b[0],Math.atan2(m.b,m.a)].concat(rest||[]));}
+
 // g staat al in wereldeenheden; vak = [x, y, breedte, hoogte] dat gevuld moet worden, z = beeldpunten per eenheid
 function schilder(g,T,vak,z){
   const c=T.c,F=sfeer(T),I=inrichting(T),[vx,vy,vw,vh]=vak,mooi=!licht,nacht=F.nacht||0,W=I.W,bocht=I.bocht,pit=I.pit,k0=c.id.length;
@@ -144,8 +148,8 @@ function schilder(g,T,vak,z){
     for(const x of vert)for(const y of hor){const r=hak(x,y,k0);for(let i=0;i<(mooi?5:2);i++){const v=r()<.5,o=r()<.5?6.5:STRAAT-6.5,l=STRAAT+26+r()*130,X=v?x+o:x+l,Y=v?y+l:y+o;if(!inVak(X,Y,10)||afstand(T,X,Y)<40||inWater(W,X,Y,12))continue;autootje(g,X,Y,v,r,mooi,nacht);}}
   }
   waterTeken(g,T,W,vak,mooi,F);
-  if(F.stad)cellen(BLOKX,BLOKY,(i,j)=>{const U=huizen(T,i,j);for(const h of U.huis)if(inVak(h[0]+h[2]/2,h[1]+h[3]/2,70))dak(g,h[0],h[1],h[2],h[3],zaad(h[4]),mooi,F);});
-  for(const q of c.iets||[])BOUWSEL[q[0]](g,q[1],q[2],q[3],zaad(9),mooi,nacht);
+  if(F.stad&&!LIJST3)cellen(BLOKX,BLOKY,(i,j)=>{const U=huizen(T,i,j);for(const h of U.huis)if(inVak(h[0]+h[2]/2,h[1]+h[3]/2,70))dak(g,h[0],h[1],h[2],h[3],zaad(h[4]),mooi,F);});
+  if(!LIJST3)for(const q of c.iets||[])BOUWSEL[q[0]](g,q[1],q[2],q[3],zaad(9),mooi,nacht);
   /* grind in de buitenbochten */
   for(const b of bocht){if(b.pit||!F.grind||!b.vrij||b.l<26)continue;
     const p=lijnPad(T,b.s-b.l*.45,b.s+b.l*.7,b.zij*36,5);g.lineCap='round';g.strokeStyle=F.rand;g.lineWidth=48;g.stroke(p);g.strokeStyle=F.grind;g.lineWidth=41;g.stroke(p);
@@ -153,7 +157,7 @@ function schilder(g,T,vak,z){
   /* de baan zelf */
   if(mooi){for(const[b,a]of[[20,.1],[16,.14],[13,.18]]){g.strokeStyle='rgba(0,0,0,'+a+')';g.lineWidth=BREED+b;g.stroke(vol);}}
   g.strokeStyle=F.rand;g.lineWidth=BREED+11;g.stroke(vol);
-  if(!F.grind){if(mooi){g.save();g.translate(3,4);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=BREED+15;g.stroke(vol);g.restore();}g.strokeStyle=nacht?'#8f96ab':'#eceae4';g.lineWidth=BREED+15;g.stroke(vol);g.strokeStyle=nacht?'#33384a':'#8f8d86';g.lineWidth=BREED+11;g.stroke(vol);}   // muren langs een stratencircuit
+  if(!F.grind&&!LIJST3){if(mooi){g.save();g.translate(3,4);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=BREED+15;g.stroke(vol);g.restore();}g.strokeStyle=nacht?'#8f96ab':'#eceae4';g.lineWidth=BREED+15;g.stroke(vol);g.strokeStyle=nacht?'#33384a':'#8f8d86';g.lineWidth=BREED+11;g.stroke(vol);}   // muren langs een stratencircuit
   // kerbs: binnenkant van de bocht en buitenkant bij het uitkomen
   const kerb=nacht?['#e0218a','#1f6fc4','#d3222a'][k0%3]:c.sfeer==='palmen'?'#0fa3b1':c.sfeer==='stadzand'?'#1f6fc4':'#d3222a';
   for(const b of bocht)for(const[zij,van,tot]of[[b.zij,-.55,.6],[-b.zij,.35,1.05]]){if(-zij===T.zij&&pitDeel(T,b.s)>0)continue;const p=lijnPad(T,b.s+b.l*van,b.s+b.l*tot,-zij*(BREED/2+1),3);g.lineWidth=6.5;g.strokeStyle='#f3f0ea';g.stroke(p);g.setLineDash([7,7]);g.strokeStyle=kerb;g.stroke(p);g.setLineDash([]);}
@@ -169,32 +173,35 @@ function schilder(g,T,vak,z){
   /* finish, startplaatsen, pitmuur */
   opBaan(g,T,0,()=>{for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#111':'#fff';g.fillRect(j*4.5,-BREED/2+i*BREED/8,4.5,BREED/8);}});
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;for(let i=0;i<12;i++)opBaan(g,T,T.LEN-14-i*STARTGAT+18,()=>{const y=i%2?8.5:-8.5;g.beginPath();g.moveTo(-5,y-7.5);g.lineTo(0,y-7.5);g.lineTo(0,y+7.5);g.lineTo(-5,y+7.5);g.stroke();});
-  const muur=lijnPad(T,T.LEN-260,T.LEN+40,T.zij*(BREED/2+7),6);g.strokeStyle='#c9ced8';g.lineWidth=3.4;g.stroke(muur);g.strokeStyle='#d3222a';g.setLineDash([9,9]);g.stroke(muur);g.setLineDash([]);
+  if(!LIJST3){const muur=lijnPad(T,T.LEN-260,T.LEN+40,T.zij*(BREED/2+7),6);g.strokeStyle='#c9ced8';g.lineWidth=3.4;g.stroke(muur);g.strokeStyle='#d3222a';g.setLineDash([9,9]);g.stroke(muur);g.setLineDash([]);}
   /* het pitgebouw: één dak dat meebuigt, met per team een luifel in de teamkleur */
   TEAMS.forEach((t,i)=>opBaan(g,T,T.LEN+boxPlek(i),()=>{const k=i?t:lak();g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-19,-BOX-8,38,16);g.strokeStyle='#ffe14a';g.lineWidth=1.1;g.strokeRect(-19,-BOX-8,38,16);g.fillStyle=k.a;g.fillRect(-19,-BOX+6,38,2);}));
   const a0=pit.k(boxPlek(0)-22),b0=pit.k(boxPlek(5)+22),d=pit.diep;
+  if(!LIJST3){
   if(mooi)veeg(rij(a0,b0,0).concat(rij(a0,b0,d,true)).map(p=>[p[0]+5,p[1]+7]),'rgba(0,0,0,.4)');
   veeg(rij(a0,b0,0).concat(rij(a0,b0,d,true)),'#aeb6c4');if(mooi){veeg(rij(a0,b0,k=>d(k)*.62).concat(rij(a0,b0,d,true)),'#c6cdd9');veeg(rij(a0,b0,k=>d(k)-2.4).concat(rij(a0,b0,d,true)),'#eef1f6');}
   TEAMS.forEach((t,i)=>{const k=i?t:lak(),a=pit.k(boxPlek(i)-22),b=pit.k(boxPlek(i)+22),m=(a+b)/2;
     veeg(rij(a,b,-1).concat(rij(a,b,8,true)),k.a);veeg(rij(a,b,8).concat(rij(a,b,10,true)),k.b);
     const h=d(m);if(h>24){veeg(rij(m-1.5,m+1.5,h*.42).concat(rij(m-1.5,m+1.5,h*.8,true)),k.a);veeg(rij(m-1.5,m+1.5,h*.57).concat(rij(m-1.5,m+1.5,h*.65,true)),k.b);if(mooi)for(const q of[-2.7,2.1]){veeg(rij(m+q,m+q+.8,h*.46).concat(rij(m+q,m+q+.8,h*.6,true)),'#7d8698');veeg(rij(m+q,m+q+.8,h*.7).concat(rij(m+q,m+q+.8,h*.8,true)),'#8e97a9');}}
     if(mooi){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;const p=pit.op(b,-1),q=pit.op(b,h);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();}});
+  }
   // vrachtwagens achter de garages
-  if(mooi)for(let i=0,al=[];i<12;i++){const k=a0+(i+.5)*(b0-a0)/12,p=pit.op(k,d(k)+22),n=pit[kl(Math.round(k),0,kn)];if(al.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14)||pit.some((q,e)=>Math.hypot(q.x+q.nx*q.d*.7-p[0],q.y+q.ny*q.d*.7-p[1])<q.d*.3+21)||!I.vrij(p[0],p[1],8,24)&&(afstand(T,p[0],p[1])<44||inWater(W,p[0],p[1],14)||I.bezet(p[0],p[1],12)||I.bijIets(p[0],p[1],12)))continue;al.push(p);const t=TEAMS[1+(i>>1)%5];
+  if(mooi)for(let i=0,al=[];i<12;i++){const k=a0+(i+.5)*(b0-a0)/12,p=pit.op(k,d(k)+22),n=pit[kl(Math.round(k),0,kn)];if(al.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14)||pit.some((q,e)=>Math.hypot(q.x+q.nx*q.d*.7-p[0],q.y+q.ny*q.d*.7-p[1])<q.d*.3+21)||!I.vrij(p[0],p[1],8,24)&&(afstand(T,p[0],p[1])<44||inWater(W,p[0],p[1],14)||I.bezet(p[0],p[1],12)||I.bijIets(p[0],p[1],12)))continue;al.push(p);const t=TEAMS[1+(i>>1)%5];if(LIJST3){LIJST3.push(['truck',p[0],p[1],Math.atan2(n.ny,n.nx),t.a,t.b]);continue;}
     g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(n.ny,n.nx));g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-11,-4,28,12);g.fillStyle='#eef1f6';g.fillRect(8,-4.6,7,9.2);g.fillStyle='#20242e';g.fillRect(11,-4,2,8);g.fillStyle=t.a;g.fillRect(-14,-5,21,10);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-14,-5,21,2);g.fillStyle=t.b;g.fillRect(-6,-5,4,10);g.restore();}
   // startportaal
-  opBaan(g,T,14,()=>{if(mooi){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(6,-24,7,54);}g.fillStyle='#262b38';g.fillRect(0,-27,6.5,54);g.fillStyle='#ff3b30';for(let i=0;i<5;i++)g.fillRect(2,-18+i*8,2.8,4.6);});
+  if(!LIJST3)opBaan(g,T,14,()=>{if(mooi){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(6,-24,7,54);}g.fillStyle='#262b38';g.fillRect(0,-27,6.5,54);g.fillStyle='#ff3b30';for(let i=0;i<5;i++)g.fillRect(2,-18+i*8,2.8,4.6);});
   /* tribunes, parkings en tenten */
-  for(const q of I.tribunes)rechtop(q,()=>tribune(g,0,0,q.w,q.h,zaad(Math.round(q.s)),mooi));
+  if(!LIJST3)for(const q of I.tribunes)rechtop(q,()=>tribune(g,0,0,q.w,q.h,zaad(Math.round(q.s)),mooi));
   for(const q of I.parking)rechtop(q,()=>{const r=zaad(q.z);
-    if(q.tent){for(let i=0;i<2;i++){const x=i*28;if(mooi){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+4,5,24,32);}g.fillStyle='#f3f1ea';g.fillRect(x,0,25,33);g.fillStyle='#d9d6cc';g.beginPath();g.moveTo(x,0);g.lineTo(x+12.5,16.5);g.lineTo(x,33);g.fill();g.fillStyle='#e6e3da';g.beginPath();g.moveTo(x,33);g.lineTo(x+12.5,16.5);g.lineTo(x+25,33);g.fill();g.fillStyle=TEAMS[1+Math.floor(r()*5)].a;g.fillRect(x,0,25,3);}return;}
+    if(q.tent){for(let i=0;i<2;i++){const x=i*28;if(LIJST3){naarLijst(g,'tent',x+12.5,16.5,[TEAMS[1+Math.floor(r()*5)].a]);continue;}if(mooi){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+4,5,24,32);}g.fillStyle='#f3f1ea';g.fillRect(x,0,25,33);g.fillStyle='#d9d6cc';g.beginPath();g.moveTo(x,0);g.lineTo(x+12.5,16.5);g.lineTo(x,33);g.fill();g.fillStyle='#e6e3da';g.beginPath();g.moveTo(x,33);g.lineTo(x+12.5,16.5);g.lineTo(x+25,33);g.fill();g.fillStyle=TEAMS[1+Math.floor(r()*5)].a;g.fillRect(x,0,25,3);}return;}
     g.fillStyle=nacht?'#3a3d48':'#7c7f84';g.fillRect(0,0,q.w,q.h);for(let y=0;y<3;y++)for(let x=3;x<q.w-7;x+=7.4)if(r()<.8)autootje(g,x+3,8+y*15,true,r,mooi,nacht);});
   // bandenstapels en reclameborden
-  for(const b of bocht){if(b.pit||!b.vrij)continue;const n=Math.floor(b.l*1.1/8);for(let i=0;i<n;i++){const l=b.zij*(F.grind?60:31),p=naast(T,b.s-b.l*.4+i*9.6,l),x=p[0],y=p[1];if(afstand(T,x,y)<Math.abs(l)-4||inWater(W,x,y,3)||I.bijPit(x,y,2))continue;
+  for(const b of bocht){if(b.pit||!b.vrij)continue;const n=Math.floor(b.l*1.1/8);for(let i=0;i<n;i++){const l=b.zij*(F.grind?60:31),p=naast(T,b.s-b.l*.4+i*9.6,l),x=p[0],y=p[1];if(afstand(T,x,y)<Math.abs(l)-4||inWater(W,x,y,3)||I.bijPit(x,y,2))continue;if(LIJST3){LIJST3.push(['stapel',x,y,0,i%4<2]);continue;}
     if(mooi){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+1.6,y+2,3.9,0,TAU);g.fill();}g.fillStyle=i%4<2?'#e9e9ec':'#c9252d';g.beginPath();g.arc(x,y,3.9,0,TAU);g.fill();g.fillStyle='#17181c';g.beginPath();g.arc(x,y,1.8,0,TAU);g.fill();}}
   const borden=['#1f6fc4','#ffb347','#d3222a','#1b8f4d','#f4f0e6','#6d28d9'];
-  for(const[[x,y],[e,f],i]of I.borden){if(mooi){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=4;g.beginPath();g.moveTo(x+2,y+3);g.lineTo(e+2,f+3);g.stroke();}g.strokeStyle=borden[i%6];g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(e,f);g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.setLineDash([5,3,9,3]);g.stroke();g.setLineDash([]);}
+  if(!LIJST3)for(const[[x,y],[e,f],i]of I.borden){if(mooi){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=4;g.beginPath();g.moveTo(x+2,y+3);g.lineTo(e+2,f+3);g.stroke();}g.strokeStyle=borden[i%6];g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(e,f);g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.setLineDash([5,3,9,3]);g.stroke();g.setLineDash([]);}
   /* bomen, palmen, rotsen */
+  if(LIJST3)return;
   cellen(PERK,PERK,(i,j)=>{for(const[x,y,m,q]of bomenIn(T,i,j)){if(!inVak(x,y,20))continue;if(F.stad&&!opPlein(T,x,y,m))continue;const s=F.groei[Math.floor(q*F.groei.length)],p=boomPlaat(F,s,Math.floor(q*97)%4,z),k=m*(F.stad?.8:1)/16,e=16*3.6*k;g.drawImage(p,x-25.6*k,y-25.6*k,e,e);}});
   /* nacht: alles donkerder, met schijnwerpers langs de baan */
   if(nacht&&mooi){g.fillStyle='rgba(6,8,30,'+nacht+')';g.fillRect(vx,vy,vw,vh);g.globalCompositeOperation='lighter';const paal=[],v=vlek('190,204,255',1);for(let s=0,i=0;s<T.LEN;s+=88,i++)paal.push(naast(T,s,(i%2?1:-1)*(s<150||s>T.LEN-350?-T.zij*(i%2?1:-1):1)*25));
@@ -211,6 +218,7 @@ function vlek(k,fel){   // zachte ronde vlek, vooraf getekend
 }
 const WAGENS=['#f2f3f5','#c9ced8','#3a3f4a','#8e2430','#24508f','#d9b13a','#2f6b57','#e8e4da'];
 function autootje(g,x,y,rechtop,r,mooi,nacht){   // een gewone auto op straat of op de parking
+  if(LIJST3){naarLijst(g,'auto',x,y,[rechtop,WAGENS[Math.floor(r()*8)]]);return;}
   const w=rechtop?5:11,h=rechtop?11:5;if(mooi){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-w/2+1,y-h/2+1.4,w,h);}g.fillStyle=WAGENS[Math.floor(r()*8)];if(mooi){blok(g,x-w/2,y-h/2,w,h,1.6);g.fill();}else g.fillRect(x-w/2,y-h/2,w,h);
   g.fillStyle=nacht?'#0f1320':'#232936';if(rechtop){g.fillRect(x-1.9,y-2.8,3.8,2);g.fillRect(x-1.9,y+2,3.8,1.6);}else{g.fillRect(x+1,y-1.9,2,3.8);g.fillRect(x-3.6,y-1.9,1.6,3.8);}
 }
@@ -236,10 +244,10 @@ function waterTeken(g,T,W,vak,mooi,F){
   const m=T.c.zee?150:110;for(let j=Math.floor(vy/m)-1;j<=(vy+vh)/m;j++)for(let i=Math.floor(vx/m)-1;i<=(vx+vw)/m;i++){const q=hak(i,j,61);if(q()<.35)continue;const x=(i+.25+q()*.5)*m,y=(j+.25+q()*.5)*m;let ok=afstand(T,x,y)>42&&!(T.c.haven||[]).some(h=>Math.hypot(h[0]+Math.cos(h[2])*h[3]/2-x,h[1]+Math.sin(h[2])*h[3]/2-y)<h[3]/2+45);for(let a=0;a<6&&ok;a++)ok=inWater(W,x+Math.cos(a)*24,y+Math.sin(a)*24,0);if(ok)boot(g,x,y,q()*TAU,mooi,.7+q()*.6);}
 }
 function steiger(g,x,y,a,l,mooi){   // een aanlegsteiger met jachten aan weerskanten
-  g.save();g.translate(x,y);g.rotate(a);if(mooi){g.fillStyle='rgba(0,25,45,.35)';g.fillRect(2,0,l,7);}g.fillStyle='#cdbb98';g.fillRect(-14,-3,l+14,6);g.fillStyle='#a8946c';for(let i=0;i<l;i+=5)g.fillRect(i,-3,1,6);
+  g.save();g.translate(x,y);g.rotate(a);if(LIJST3)naarLijst(g,'steiger',0,0,[l]);if(mooi){g.fillStyle='rgba(0,25,45,.35)';g.fillRect(2,0,l,7);}g.fillStyle='#cdbb98';g.fillRect(-14,-3,l+14,6);g.fillStyle='#a8946c';for(let i=0;i<l;i+=5)g.fillRect(i,-3,1,6);
   const r=zaad(Math.round(x+y));for(let i=12;i<l;i+=13)for(const z of[-1,1]){if(r()<.12)continue;const m=.62+r()*.42;g.save();g.translate(i,z*(5+17*m));g.rotate(z*Math.PI/2);boot(g,0,0,0,mooi,m,1);g.restore();}g.restore();
 }
-function boot(g,x,y,a,mooi,m,vast){g.save();g.translate(x,y);g.rotate(a);g.scale(m||1,m||1);if(mooi){if(!vast){g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.5;g.beginPath();g.moveTo(-15,-4);g.lineTo(-34,-9);g.moveTo(-15,4);g.lineTo(-34,9);g.stroke();}g.fillStyle='rgba(0,20,40,.35)';g.beginPath();g.ellipse(2,4,16,6,0,0,TAU);g.fill();}
+function boot(g,x,y,a,mooi,m,vast){if(LIJST3){g.save();g.translate(x,y);g.rotate(a);naarLijst(g,'boot',0,0,[m||1,!!vast]);g.restore();return;}g.save();g.translate(x,y);g.rotate(a);g.scale(m||1,m||1);if(mooi){if(!vast){g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.5;g.beginPath();g.moveTo(-15,-4);g.lineTo(-34,-9);g.moveTo(-15,4);g.lineTo(-34,9);g.stroke();}g.fillStyle='rgba(0,20,40,.35)';g.beginPath();g.ellipse(2,4,16,6,0,0,TAU);g.fill();}
   g.fillStyle='#fdfdfd';g.beginPath();g.moveTo(17,0);g.quadraticCurveTo(8,-7,-14,-5);g.lineTo(-14,5);g.quadraticCurveTo(8,7,17,0);g.fill();g.fillStyle='#b9824a';g.fillRect(-11,-3,14,6);g.fillStyle='#1c2f4a';g.fillRect(-2,-2.6,5,5.2);g.restore();}
 const BOUWSEL={   // bijzondere gebouwen: reuzenrad, stadion en een lichtgevende bol
   rad(g,x,y,m,r,mooi,nacht){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x+8,y+m*.98,m*.8,m*.2,0,0,TAU);g.fill();g.strokeStyle='#8f97a8';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x-m*.45,y+m*1.02);g.moveTo(x,y);g.lineTo(x+m*.45,y+m*1.02);g.stroke();

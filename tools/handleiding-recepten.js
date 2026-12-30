@@ -259,20 +259,28 @@ module.exports={
   },
 
   racebaas:async({p,open,wacht,knip,rond,teken})=>{
+    const laadtijd=3500;   // het 3D-beeld in de garage moet eerst laden
     await open();
+    await p.evaluate(()=>zetTeam('Turbotijgers'));
     // een race op een vast moment, stilgezet
-    const race=async(k,t,f)=>{await p.evaluate(([k,t,f])=>{state='stil';beginRace({baan:baanVan(k),klasse:1,mijn:mijn(['M','Z'],[null,null]),kans:0});state='stil';R.buien=k===11?[[14,400]]:[];$('lampen').hidden=true;for(let i=0;i<t*60;i++)stap(R,1/60);R.nieuws=[];(0,eval)('('+f+')')();teken(.016);kaartBij();torenBij();tekenMini();$('radio').innerHTML='';},[k,t,f.toString()]);await wacht(200);};
+    const race=async(k,t,f)=>{await p.evaluate(([k,t,f])=>{state='stil';beginRace({baan:baanVan(k),klasse:1,mijn:mijn(['M','Z'],[null,null]),kans:0});state='stil';R.buien=k===11?[[14,400,.5]]:[];$('lampen').hidden=true;for(let i=0;i<t*60;i++)stap(R,1/60);R.nieuws=[];(0,eval)('('+f+')')();teken(.016);kaartBij();torenBij();tekenMini();$('radio').innerHTML='';},[k,t,f.toString()]);await wacht(200);};
     const kaart=()=>p.evaluate(()=>{const q=document.querySelector('.kaart').getBoundingClientRect();return[q.left,q.top,q.width,q.height]});
     await race(13,24,()=>{R.cars[0].mode=2;R.cars[1].mode=0;});let q=await kaart();const y=await p.evaluate(()=>document.querySelector('.meters').getBoundingClientRect().top);await knip('tempo',0,y-4,390,106);
     await race(13,30,()=>{kaarten_[0].pit.onclick();});await knip('pitstop',0,q[1]-4,390,q[3]+10);
     await race(13,24,()=>{for(const a of R.cars.slice(0,2)){a.pos=5;a.gat=.4;a.modus=1;}R.cars[0].modusAan=2;R.cars[0].md=3;});await knip('inhaalmodus',0,y-4,390,q[1]+q[3]-y+10);
-    await race(11,34,()=>{R.regen=1;R.nat=1;for(let i=0;i<50;i++)teken(.016);});const v=await p.evaluate(()=>{const r=veld.getBoundingClientRect();return[r.left,r.top,r.width,r.height]});await knip('regen',0,v[1]+v[3]*.38,390,200);
+    const v=await p.evaluate(()=>{const r=veld.getBoundingClientRect();return[r.left,r.top,r.width,r.height]});
+    await race(11,34,()=>{R.regen=.5;R.nat=.45;R.cars[0].band='I';R.cars[1].band='W';kaarten_[0].pit.onclick();});q=await kaart();await knip('regenbanden',0,q[1]-4,390,q[3]+10);
+    await p.evaluate(()=>{kaarten_[0].kies.hidden=true;});await race(9,30,()=>{kijk='ver';kijkBij();});await knip('helebaan',0,v[1],390,v[3]-4,700);
     await race(13,26,()=>{const l=R.volg.find(a=>!a.uit);R.sc={s:l.s+60,v:150,tot:1e9};volg=l.mij?l.j:0;if(!l.mij){const m=R.cars[0];m.s=l.s-40;R.volg=R.cars.slice().sort((a,b)=>b.s-a.s);}ver_=null;klok=.3;});await knip('safetycar',0,v[1]+v[3]*.3,390,220);
-    await p.evaluate(()=>{for(const x of alleX())if(x.van<3){B.heeft[x.id]=2;B.kaart[x.id]=2;}toonHub('garage');});await wacht(200);
-    const g=await p.evaluate(()=>{const s=document.querySelector('.slots').getBoundingClientRect();return[s.top,s.height]});await knip('garage',6,g[0]-4,378,g[1]+8);
+    await p.evaluate(()=>{maakTeam();toonStap(1);$('hubrol').scrollTop=64;});await wacht(300);const st=await p.evaluate(()=>{const e=document.querySelector('.startautos').getBoundingClientRect(),z=document.querySelector('.startautos .ding').getBoundingClientRect();return[z.top,z.height]});await knip('team',6,st[0]-4,378,st[1]+8,700);
+    await p.evaluate(()=>{maakSpel({naam:'Turbotijgers',kleur:'oranje',auto:'kompas',rijders:['VOS','MAA']});stopTeam();geefTraining('VOS',9);B.kaart.VOS=2;B.heeft.VOS=2;for(const s of['tempo','tempo','start'])train(ALLES.VOS,s);geefTraining('VOS',5);trainScherm(ALLES.VOS);});await wacht(200);
+    const tr=await p.evaluate(()=>{const a=document.querySelector('.trainlijst').getBoundingClientRect(),b=document.querySelector('.trainlijst').previousSibling.getBoundingClientRect();return[b.top,a.top+165]});await knip('trainen',6,tr[0]-4,378,tr[1]-tr[0],700);
+    await p.evaluate(()=>{for(const x of alleX())if(x.van<3){B.heeft[x.id]=2;B.kaart[x.id]=2;}toonHub('garage');if(window.Showroom)Showroom.zicht.hoek=.7;});await wacht(laadtijd);
+    const kd=await p.evaluate(()=>{const s=document.querySelector('.kijk').getBoundingClientRect();return[s.top,s.height]});await knip('kijken',6,kd[0]-4,378,kd[1]+8);
+    const g=await p.evaluate(()=>{$('hubrol').scrollTop=document.querySelector('.slots').offsetTop-20;const s=document.querySelector('.slots').getBoundingClientRect();return[s.top,s.height]});await knip('garage',6,g[0]-4,378,g[1]+8);
     await p.evaluate(()=>{const v=B.klasse;B.klasse=10;for(const x of DELEN)if(x.f)B.heeft[x.id]=2;slot='batterij';toonHub('garage');$('hubrol').scrollTop=$('hubrol').querySelector('.rooster').offsetTop-60;B.klasse=v;for(const d of $('hubrol').querySelector('.rooster').children)d.querySelectorAll('.kbalk').forEach(k=>k.remove());slot='motor';});await wacht(200);
     const ac=await p.evaluate(()=>{const s=document.querySelector('.rooster').getBoundingClientRect(),d=document.querySelectorAll('.rooster .ding')[3].getBoundingClientRect();return[s.top,d.bottom]});await knip('batterij',6,ac[0]-4,378,ac[1]-ac[0]+8,840);
-    await p.evaluate(()=>toonHub('rijders'));await wacht(200);const r=await p.evaluate(()=>{const s=document.querySelector('.rooster').getBoundingClientRect();return[s.top,s.height]});await knip('rijders',6,r[0]-4,378,r[1]+8);
+    await p.evaluate(()=>toonHub('rijders'));await wacht(200);const r=await p.evaluate(()=>{const s=document.querySelector('.rijders2').getBoundingClientRect();return[s.top,s.height]});await knip('rijders',6,r[0]-4,378,r[1]+8,700);
     await teken('koffer',()=>{const c=doek(216,216),h=doek(208,160);const g=c.getContext('2d');g.fillStyle='#27325c';g.fillRect(0,0,216,216);tekenKoffer(h.getContext('2d'),208,160,'goud',0);g.drawImage(h,4,24);return c.toDataURL('image/webp',.85);});
   },
 
