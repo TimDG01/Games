@@ -63,7 +63,7 @@ function sprite(a,z,stuur){   // auto, schaduw en licht, elk één keer getekend
   const L=AUTO*z*FIJN,nieuw=()=>{const c=doek(L*1.16,L*.56),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.scale(L/100,L/100);return[c,g];},sc=a==='sc'?'sc':'auto';
   const[c,g]=nieuw();
   if(a==='sc')tekenSafety(g);
-  else tekenAuto(g,teamLak(a.team),{band:SOORT[a.band].kleur,helm:a.mij?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],fijn:z>3,cam:a.j?'#ffe14a':'#14161c',stuur:(stuur||0)*.15});
+  else tekenAuto(g,teamLak(a.team),{band:SOORT[a.band].kleur,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],fijn:z>3,cam:a.j?'#ffe14a':'#14161c',stuur:(stuur||0)*.15});
   const sd='schaduw|'+sc+maat,sl='licht|'+maat;
   if(!sprites[sd]){const[d,q]=nieuw();if(!licht){q.shadowColor='rgba(0,0,0,.55)';q.shadowBlur=L*.03;q.shadowOffsetX=4000;q.translate(-4000/(L/100),0);}q.fillStyle=licht?'rgba(0,0,0,.4)':'#000';if(a==='sc'){safetyPad(q);q.fill();}else schaduwAuto(q);sprites[sd]=d;}
   if(!licht&&!sprites[sl]){const[d,q]=nieuw();lichtLaag(q);sprites[sl]=d;}

@@ -72,6 +72,45 @@ class Bouwer{
 const WIT=[1,1,1],MAT0=[.8,0,0];
 const lin=h=>{const c=new H3.Color(h);return[c.r,c.g,c.b];};   // '#rrggbb' naar lineaire kleur
 D.Bouwer=Bouwer;D.lin=lin;D.doekje=doekje;D.canvasje=canvasje;
+/* ---------- de helm: vorm en beschildering, voor helm.js (groot) en voor de rijder in de auto ----------
+   Nagemeten op foto's van F1-helmen uit 2024 en 2025: hoge bol, vizier laag en ver naar opzij, kin vooruit, onderrand die naar achteren oploopt.
+   Een plek op de helm is een draaihoek a (0 = voorkant, 180 = achterkant) en een hoogtehoek f (90 = kruin, -60 = onderaan). */
+const HV=[[[-60,1.46],[-37,1.4],[-26.6,1.335],[-18.7,1.245],[-11.9,1.17],[5,1.115],[18,1.105],[33,1.115],[53,1.11],[71,1.1],[90,1.1],[109,1.073],[132.6,1.02],[159,.997],[181.7,1],[203,1],[217,.985],[240,.95]],
+  [[-60,1.17],[-49,1.09],[-34,.975],[-13,.9],[10,.893],[31,.965],[49,1.045],[66,1.085],[90,1.1],[114,1.085]]];
+const hvLees=(t,f)=>{let i=0;while(i<t.length-2&&t[i+1][0]<f)i++;const A=t[Math.max(0,i-1)],B=t[i],C=t[i+1],E=t[Math.min(t.length-1,i+2)],d=C[0]-B[0],u=(f-B[0])/d,m=(C[1]-A[1])/(C[0]-A[0])*d,n=(E[1]-B[1])/(E[0]-B[0])*d,q=u*u,w=q*u;return(2*w-3*q+1)*B[1]+(w-2*q+u)*m+(3*q-2*w)*C[1]+(w-q)*n;};
+const GR=Math.PI/180;
+D.helmPunt=(a,f)=>{   // graden naar [x,y,z]; de kruin zit rond 1,08 en de helm is iets meer dan 2 lang en hoog
+  const c=Math.cos(a*GR),s=Math.sin(a*GR),v=hvLees(HV[0],c>=0?f:180-f),z=hvLees(HV[1],f),q=Math.pow(Math.pow(Math.abs(c)/v,2.25)+Math.pow(Math.abs(s)/z,2.25),-1/2.25),d=(90-f)*GR,t=Math.min(1,d/.75),w=t*t*(3-2*t),r=q*w+(1.1+.045*d*c-.085*d*d)*(1-w),k=Math.cos(f*GR)*r;return[c*k,Math.sin(f*GR)*r,s*k];};
+D.helmHoek=(a,y)=>{let l=-60,h=90;for(let i=0;i<14;i++){const m=(l+h)/2;if(D.helmPunt(a,m)[1]<y)l=m;else h=m;}return(l+h)/2;};   // welke f hoort bij hoogte y
+D.helmVerf=(g,x,y,w,h,k,code)=>{   // de helm opengevouwen: van links naar rechts helemaal rond (voorkant in het midden), van boven naar onder van kruin naar kin
+  const[a,b,c,p]=k,X=q=>x+w*(180-q)/360,Y=f=>y+h*(90-f)/150,gr=w/360;
+  const vlak=(kl_,pt,rond)=>{for(const s of[1,-1]){g.beginPath();if(rond){g.moveTo(X(s*pt[0][0]),Y(pt[0][1]));for(let i=1;i<rond-1;i++){const A=pt[i],B=pt[i+1],e=i===rond-2;g.quadraticCurveTo(X(s*A[0]),Y(A[1]),X(s*(e?B[0]:(A[0]+B[0])/2)),Y(e?B[1]:(A[1]+B[1])/2));}for(let i=rond;i<pt.length;i++)g.lineTo(X(s*pt[i][0]),Y(pt[i][1]));}else for(const q of pt)g.lineTo(X(s*q[0]),Y(q[1]));g.fillStyle=kl_;g.fill();}};
+  const boven=(pt,d)=>pt.map(q=>[q[0],q[1]+d]),dicht=(pt,f)=>pt.concat([[180,f],[0,f]]);
+  const streep=(kl_,van,tot,voor,achter)=>{   // een baan over de kruin, van het voorhoofd (hoogte voor) naar het achterhoofd (hoogte achter); van en tot: afstand tot het midden
+    for(const kant of[0,1]){const L=[],R=[],f0=kant?achter:voor;for(let i=0;i<=30;i++){const f=f0+(90-f0)*i/30,q=D.helmPunt(kant?180:0,f),r=Math.abs(q[0])+1e-4,hk=d=>{const e=d>=r?90:Math.asin(d/r)/GR;return kant?180-e:e;};L.push([hk(van),f]);R.push([hk(tot),f]);}vlak(kl_,L.concat(R.reverse()));}};
+  const ster=(q,f,R,r,n,kl_)=>{for(const s of[1,-1]){g.beginPath();for(let i=0;i<n*2;i++){const t=-Math.PI/2+i*Math.PI/n,d=i%2?r:R;g.lineTo(X(s*q)+Math.cos(t)*d*gr*1.05,Y(f)+Math.sin(t)*d*gr);}g.fillStyle=kl_;g.fill();}},rondje=(q,f,R,kl_)=>{for(const s of[1,-1]){g.beginPath();g.ellipse(X(s*q),Y(f),R*gr*1.05,R*gr,0,0,TAU);g.fillStyle=kl_;g.fill();}};
+  const don=tint(b,-.35),lich=tint(a,.3);
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=a;g.fillRect(x,y,w,h);
+  if(p===0){   // golven die van de kin naar achteren oplopen
+    const G=[[0,-27],[38,-25],[78,-19],[112,4],[146,34],[180,42]];vlak(c,dicht(boven(G,7),-60),6);vlak(a,dicht(boven(G,4.6),-60),6);vlak(b,dicht(boven(G,3),-60),6);
+    const K=[[0,-46],[50,-43],[95,-36],[135,-14],[180,-6]];vlak(don,dicht(boven(K,1.5),-60),5);vlak(c,dicht(K,-60),5);
+    streep(b,0,.3,17,48);streep(c,.35,.4,17,48);streep(c,0,.05,17,48);
+  }else if(p===1){   // racestrepen over de kruin en een schuin blok achter het vizier
+    streep(b,0,.36,17,-60);streep(c,.42,.5,17,-60);
+    vlak(b,[[112,40],[146,46],[128,-6],[92,-60],[0,-60],[0,-33],[30,-31],[74,-24],[104,-2]]);vlak(c,[[150,46],[157,46],[139,-8],[108,-60],[97,-60],[132,-6]]);
+    vlak(c,[[0,-33],[30,-31],[74,-24],[104,-2],[104,1.5],[74,-20.5],[30,-28],[0,-30]]);
+  }else if(p===2){   // scherpe scherven vanuit het draaipunt
+    const Z=[[0,34],[26,41],[52,31],[84,50],[112,36],[140,56],[160,42],[180,50]];vlak(c,Z.map(q=>[q[0],q[1]-3.4]).concat([[180,90],[0,90]]));vlak(b,Z.concat([[180,90],[0,90]]));
+    [[[180,30],[180,19],c],[[180,12],[180,-4],b],[[178,-12],[164,-34],c],[[152,-42],[128,-56],b]].forEach(q=>vlak(q[2],[[114,14],q[0],q[1]]));
+    vlak(c,[[0,-24],[24,-26],[58,-21],[86,-19],[112,4],[100,-60],[0,-60]]);vlak(b,[[0,-28],[24,-30],[58,-25],[84,-23],[104,-6],[92,-60],[0,-60]]);streep(c,0,.07,38,54);
+  }else{   // embleem achter het vizier, met grote vlakken eromheen
+    vlak(b,[[0,46],[44,50],[84,44],[106,30],[122,-10],[84,-23],[40,-27],[0,-29],[0,-60],[180,-60],[180,-22],[150,-28],[126,-8],[116,34],[92,54],[48,62],[0,58]]);
+    vlak(c,[[0,43],[44,47],[82,41],[102,28],[102,25],[82,37.6],[44,44],[0,40]]);streep(b,0,.16,58,20);streep(c,.2,.25,62,20);
+    rondje(148,14,25,c);rondje(148,14,22.5,a);rondje(148,14,20.5,b);ster(148,14,16,7,5,c);
+  }
+  if(code){g.textAlign='center';g.textBaseline='middle';g.font='800 '+Math.round(gr*13)+'px Outfit,Arial,sans-serif';g.fillStyle=parseInt(b.slice(1,3),16)*.3+parseInt(b.slice(3,5),16)*.59+parseInt(b.slice(5),16)*.11>140?'#14161c':'#fff';for(const s of[1,-1]){g.save();g.translate(X(s*70),Y(p===0?-32:-36));g.rotate(s*.12);g.fillText(code,0,0);g.restore();}}
+  const v=g.createLinearGradient(0,Y(-15),0,Y(-55));v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=v;g.fillRect(x,y,w,h);g.restore();
+};
 const kromme=(P,t)=>{   // vloeiende lijn door de punten (Catmull-Rom); elk punt mag even veel getallen hebben
   const n=P.length-1,f=kl(t,0,1)*n,i=Math.min(n-1,Math.floor(f)),u=f-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(n,i+2)];
   return b.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u));};
@@ -178,7 +217,7 @@ D.autoVorm=(fijn,o)=>{   // fijn: 2 showroom, 1 dichtbij, 0 ver weg. Geeft een v
   buis([[-4.6,13.2,-4.9],[-1,15.2,-5.4],[4,16.6,-5],[8.6,17,-3.4],[11.4,16.9,0],[8.6,17,3.4],[4,16.6,5],[-1,15.2,5.4],[-4.6,13.2,4.9]],()=>[.62,.72],[8,20,48][F],M.kool,staal(o.halo===undefined?9:o.halo),[3,6,12][F]);
   buis([[11.3,16.8,0],[13.6,14.8,0],[15.8,12.1,0]],()=>[.34,.8],[3,5,10][F],M.kool,staal(9),[5,7,10][F]);
   // helm, kraag en stuur
-  {const hx=3,hy=13.9,r=3.05;g.rooster([8,16,34][F],[5,10,22][F],(u,v)=>{const a=(u-.5)*TAU,b=v*Math.PI,s=Math.sin(b),c=Math.cos(b);return[hx+Math.cos(a)*s*r*1.14-(c<-.3?(-c-.3)*.5:0),hy+c*r*.98,Math.sin(a)*s*r*.94,(HE.x+u*HE.w)/AT,(HE.y+v*HE.h)/AT];},{mat:M.helm},false);
+  {const hx=2.9,hy=13.8,r=2.95;g.rooster([10,20,40][F],[6,11,26][F],(u,v)=>{const a=(u-.5)*360,q=D.helmPunt(a,90-v*140);return[hx+q[0]*r,hy+q[1]*r,q[2]*r,(HE.x+(1-u)*HE.w)/AT,(HE.y+v*140/150*HE.h)/AT];},{mat:M.helm},false);
     buis([[7,12.7,-4.1],[2,13.1,-4.4],[-1.6,13.6,-3.6],[-2.8,13.9,0],[-1.6,13.6,3.6],[2,13.1,4.4],[7,12.7,4.1]],()=>[.95,.9],[6,12,26][F],M.mat,staal(2),[3,5,10][F]);
     if(F){g.doos(9.2,11,0,.7,2,4.4,{mat:M.mat,kleur:[.03,.03,.035]});}
     g.rooster([6,10,16][F],[3,4,7][F],verf((u,v)=>{const a=(u-.5)*TAU,b=v*Math.PI*.5;return[2.4+Math.cos(a)*Math.sin(b)*3.2,9.6+Math.cos(b)*2.4,Math.sin(a)*Math.sin(b)*4.2];},staal(7)),{mat:M.mat},false);}   // schouders
@@ -254,14 +293,11 @@ D.lakBlad=(o,k)=>canvasje(AT*k,AT*k,(g)=>{   // o: {l lak, nr, helm, cam, team};
   vak(EV.x,EV.y,EV.w,EV.h,()=>{g.fillStyle=l.c;g.fillRect(EV.x,EV.y,EV.w,EV.h);g.fillStyle=l.a;g.fillRect(EV.x,EV.y+EV.h*.72,EV.w,EV.h*.08);});
   vak(EA.x,EA.y,EA.w,EA.h,()=>{g.fillStyle=l.c;g.fillRect(EA.x,EA.y,EA.w,EA.h);g.fillStyle=v0;g.fillRect(EA.x,EA.y+EA.h*.66,EA.w,EA.h*.34);tekst(String(o.nr),EA.x+EA.w*.5,EA.y+EA.h*.37,42,licht3(l.c),0,0,'800');});
   // helm: het midden van het vak is de voorkant
-  vak(HE.x,HE.y,HE.w,HE.h,()=>{const h=o.helm||['#fff','#333','#c00',0],mx=HE.x+HE.w/2;g.fillStyle=h[0];g.fillRect(HE.x,HE.y,HE.w,HE.h);g.fillStyle=h[1];
-    if(h[3]===1){for(const s of[-1,1]){g.beginPath();g.moveTo(mx+s*70,HE.y);g.lineTo(mx+s*105,HE.y);g.lineTo(mx+s*150,HE.y+HE.h);g.lineTo(mx+s*95,HE.y+HE.h);g.fill();}g.fillRect(HE.x,HE.y,HE.w,HE.h*.13);}
-    else if(h[3]===2){g.fillRect(HE.x,HE.y,HE.w,HE.h*.3);g.fillStyle=h[2];for(let i=0;i<12;i++){g.beginPath();g.moveTo(HE.x+i*26,HE.y+HE.h*.62);g.lineTo(HE.x+i*26+14,HE.y+HE.h*.34);g.lineTo(HE.x+i*26+20,HE.y+HE.h*.34);g.lineTo(HE.x+i*26+8,HE.y+HE.h*.62);g.fill();}}
-    else if(h[3]===3){for(const s of[-1,1]){g.beginPath();g.arc(mx+s*100,HE.y+HE.h*.5,36,0,TAU);g.fill();}g.fillRect(HE.x,HE.y,HE.w,HE.h*.2);g.fillStyle=h[2];for(const s of[-1,1]){g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?10:24;g.lineTo(mx+s*100+Math.cos(a)*q,HE.y+HE.h*.5+Math.sin(a)*q);}g.fill();}}
-    else{g.fillRect(HE.x,HE.y+HE.h*.6,HE.w,HE.h*.4);g.fillStyle=h[2];g.fillRect(HE.x,HE.y+HE.h*.57,HE.w,HE.h*.05);g.fillStyle=h[1];g.fillRect(HE.x,HE.y,HE.w,HE.h*.17);}
-    const y=HE.y+HE.h*.36,b=74;g.fillStyle='#08090c';g.beginPath();g.moveTo(mx-b,y);g.quadraticCurveTo(mx,y-7,mx+b,y);g.lineTo(mx+b-6,y+30);g.quadraticCurveTo(mx,y+40,mx-b+6,y+30);g.fill();
-    const v=g.createLinearGradient(0,y,0,y+34);v.addColorStop(0,'#39506e');v.addColorStop(.4,'#141c28');v.addColorStop(1,'#07090d');g.fillStyle=v;g.beginPath();g.moveTo(mx-b+4,y+3);g.quadraticCurveTo(mx,y-3,mx+b-4,y+3);g.lineTo(mx+b-9,y+27);g.quadraticCurveTo(mx,y+36,mx-b+9,y+27);g.fill();
-    g.fillStyle='#e9edf4';g.fillRect(mx-40,y-2,80,4);g.fillStyle='#0b0c10';for(let i=-3;i<4;i++)g.fillRect(mx+i*9-3,HE.y+HE.h*.72,6,5);});
+  vak(HE.x,HE.y,HE.w,HE.h,()=>{const h=o.helm||['#fff','#333','#c00',0],mx=HE.x+HE.w/2,X=q=>mx-q/360*HE.w,Y=f=>HE.y+(90-f)/150*HE.h;D.helmVerf(g,HE.x,HE.y,HE.w,HE.h,h);
+    // vizier met een strook bovenaan, rubberen rand, draaipunt en luchtgaten
+    const viz=(d,k)=>{g.beginPath();g.moveTo(X(-112),Y(18+d));g.quadraticCurveTo(X(0),Y(14.5+d),X(112),Y(18+d));g.lineTo(X(113+d),Y(6-d));g.quadraticCurveTo(X(88),Y(-15-d),X(50),Y(-15-d));g.quadraticCurveTo(X(0),Y(-12.5-d),X(-50),Y(-15-d));g.quadraticCurveTo(X(-88),Y(-15-d),X(-113-d),Y(6-d));g.closePath();g.fillStyle=k;g.fill();};
+    const v=g.createLinearGradient(0,Y(18),0,Y(-15));v.addColorStop(0,'#39506e');v.addColorStop(.4,'#141c28');v.addColorStop(1,'#07090d');viz(1.6,'#08090c');viz(0,v);g.save();g.clip();g.fillStyle=h[2];g.fillRect(X(125),Y(20),X(-125)-X(125),Y(8)-Y(20));g.restore();
+    g.fillStyle='#0b0c10';for(const q of[-1,1]){g.beginPath();g.arc(X(q*109),Y(15),5,0,TAU);g.fill();g.fillRect(X(q*23)-8,Y(-18.5),16,3);}});
   // effen vakjes
   const eff=['#0c0d0f','#aab0bb','#040405','#5d6f86','#ff2a1c',o.cam||'#14161c',l.a,l.b,l.c,'#141519','#ffffff'];eff.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*ST.m,ST.y,ST.m,ST.m);});
   g.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<14;y++)for(let x=0;x<14;x++)if((x+y)%4<2)g.fillRect(x*4,ST.y+y*4,4,4);   // weefsel van de koolstof
@@ -283,7 +319,7 @@ D.autoMat=(o,fysisch,extra)=>{
     if(extra)extra(s);};
   return m;
 };
-D.lakVan=a=>({l:vulLak(teamLak(a.team)),nr:nummer(a.code),team:a.team,helm:a.mij&&ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],cam:a.j?'#ffe14a':'#14161c'});
+D.lakVan=a=>({l:vulLak(teamLak(a.team)),nr:nummer(a.code),team:a.team,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],cam:a.j?'#ffe14a':'#14161c'});
 // plaats van de vier wielen: [x, z, straal, breedte], in wereldmaten
 D.WIEL=[[31,1],[31,-1],[-33.5,1],[-33.5,-1]].map(([x,z])=>{const v=x>0;return[x*SCH,z*(v?15:14.3)*SCH,(v?6.75:6.95)*SCH,(v?6.4:8.2)*SCH];});
 D.SCH=SCH;D.kromme=kromme;D.opX=opX;D.staal=staal;D.plaat3=plaat3;D.ringKleur=b=>{const c=new H3.Color(b==='H'?'#6d7380':(SOORT[b]||SOORT.M).kleur);c.multiplyScalar(.72);if(b==='Z')c.g*=.4,c.b*=.4;return c;};

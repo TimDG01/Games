@@ -133,18 +133,23 @@ function tekenHelm(g,m,h){   // een helm die naar rechts kijkt; m = maat van het
 function helmTekening(g,m,h){   // de tekening van opzij; m = maat van het vak
   g.save();g.scale(m/100,m/100);
   if(!licht){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(50,90,34,6,0,0,TAU);g.fill();}
-  const vorm=()=>{g.beginPath();g.moveTo(14,60);g.bezierCurveTo(8,22,36,8,56,9);g.bezierCurveTo(80,10,93,30,92,52);g.lineTo(93,70);g.quadraticCurveTo(92,83,80,85);g.lineTo(62,87);g.lineTo(52,80);g.lineTo(28,84);g.quadraticCurveTo(17,80,14,60);g.closePath();};
-  g.save();vorm();g.fillStyle=h[0];g.fill();g.clip();g.fillStyle=h[1];
-  if(h[3]===0){g.beginPath();g.moveTo(8,62);g.quadraticCurveTo(40,44,96,70);g.lineTo(96,95);g.lineTo(8,95);g.fill();g.fillStyle=h[2];g.beginPath();g.moveTo(8,62);g.quadraticCurveTo(40,44,96,70);g.lineTo(96,76);g.quadraticCurveTo(40,52,8,69);g.fill();}
-  if(h[3]===1){g.beginPath();g.moveTo(30,0);g.lineTo(50,0);g.lineTo(26,50);g.lineTo(10,96);g.lineTo(-4,60);g.fill();g.fillStyle=h[2];g.beginPath();g.moveTo(54,0);g.lineTo(62,0);g.lineTo(34,50);g.lineTo(20,96);g.lineTo(14,96);g.lineTo(29,50);g.fill();}
-  if(h[3]===2){g.fillRect(0,0,100,24);g.fillStyle=h[2];for(let i=0;i<3;i++){g.beginPath();g.moveTo(12+i*13,56);g.lineTo(24+i*11,30);g.lineTo(31+i*11,30);g.lineTo(20+i*13,56);g.fill();}}
-  if(h[3]===3){g.beginPath();g.arc(36,54,21,0,TAU);g.fill();g.fillStyle=h[2];g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?6:14;g.lineTo(36+Math.cos(a)*r,54+Math.sin(a)*r);}g.fill();}
+  // dezelfde vorm en ontwerpen als de 3D-helm (helmPunt en helmVerf in drie.js), van opzij gezien
+  const vlak=(k,f)=>{g.fillStyle=k;g.beginPath();f();g.closePath();g.fill();},hoeken=(k,...p)=>vlak(k,()=>{for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);});
+  const vorm=()=>{g.beginPath();g.moveTo(43,8.5);g.bezierCurveTo(68,8,85,22,89,42);g.lineTo(92,62);g.quadraticCurveTo(95,72,94,80);g.quadraticCurveTo(93,90,84,89);g.quadraticCurveTo(48,86,15,76);g.bezierCurveTo(2,62,4,38,17,23);g.quadraticCurveTo(28,9,43,8.5);g.closePath();};
+  const[a,b,c,p]=h;g.save();vorm();g.fillStyle=a;g.fill();g.clip();
+  if(p===0){const golf=d=>()=>{g.moveTo(100,69+d);g.bezierCurveTo(60,72+d,40,46+d,0,22+d);g.lineTo(0,100);g.lineTo(100,100);};vlak(c,golf(-5));vlak(a,golf(-3));vlak(b,golf(-1.5));vlak(c,()=>{g.moveTo(100,86);g.quadraticCurveTo(40,80,0,54);g.lineTo(0,100);g.lineTo(100,100);});vlak(b,()=>{g.moveTo(14,24);g.quadraticCurveTo(50,-2,86,32);g.lineTo(90,0);g.lineTo(10,0);});}
+  if(p===1){hoeken(b,24,30,36,30,38,48,56,66,100,74,100,100,24,100,14,56);hoeken(c,100,71,56,63,38,45,38,49,56,67,100,75);hoeken(c,18,28,22,29,12,56,21,100,14,100,6,56);vlak(b,()=>{g.moveTo(10,28);g.quadraticCurveTo(48,-4,88,34);g.lineTo(90,0);g.lineTo(0,0);});vlak(c,()=>{g.moveTo(10,28);g.quadraticCurveTo(48,-4,88,34);g.lineTo(88,38);g.quadraticCurveTo(48,1,10,32);});}
+  if(p===2){hoeken(c,0,28,20,24,34,33,50,20,66,32,78,24,100,32,100,0,0,0);hoeken(b,0,25,20,21,34,30,50,17,66,29,78,21,100,29,100,0,0,0);hoeken(c,37,42,0,32,0,40);hoeken(b,37,42,0,47,0,57);hoeken(c,37,42,2,64,12,80);hoeken(b,37,42,20,82,32,86);hoeken(c,38,46,56,64,100,70,100,100,40,100);hoeken(b,41,54,56,68,100,74,100,100,46,100);}
+  if(p===3){hoeken(b,100,20,70,16,46,18,34,32,30,56,48,66,72,72,100,74,100,100,0,100,0,66,24,68,24,34,38,13,70,10,100,14);for(const[r,k]of[[14,c],[12.4,a],[11.2,b]])vlak(k,()=>g.arc(17,45,r,0,TAU));vlak(c,()=>{for(let i=0;i<10;i++){const t=-Math.PI/2+i*Math.PI/5,r=i%2?3.8:9;g.lineTo(17+Math.cos(t)*r,45+Math.sin(t)*r);}});}
   if(!licht){let v=g.createRadialGradient(42,24,4,50,50,54);v.addColorStop(0,'rgba(255,255,255,.65)');v.addColorStop(.35,'rgba(255,255,255,.08)');v.addColorStop(.7,'rgba(0,0,0,.06)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,100,100);}
+  g.strokeStyle='#0a0c12';g.lineWidth=5;g.beginPath();g.moveTo(8,75);g.quadraticCurveTo(48,87,92,91);g.stroke();
+  // vizier van het draaipunt tot vooraan, met een strook bovenaan
+  const glas=()=>{g.beginPath();g.moveTo(34,38);g.lineTo(90,39.5);g.lineTo(93.5,61);g.quadraticCurveTo(66,65,54,56);g.quadraticCurveTo(46,49,34,47);g.closePath();};
+  glas();g.fillStyle=verloop(g,55,38,80,64,['#5f7fa3','#1b2434','#0a0e18']);g.fill();g.save();g.clip();hoeken(c,30,36,100,36,100,45.5,30,44);g.restore();glas();g.strokeStyle='#0a0c12';g.lineWidth=2.4;g.stroke();
+  if(!licht){g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(62,48);g.lineTo(76,48.5);g.lineTo(74,53);g.lineTo(61,52);g.fill();}
   g.restore();
-  // vizier
-  g.beginPath();g.moveTo(56,34);g.quadraticCurveTo(78,30,91,40);g.lineTo(93,58);g.quadraticCurveTo(76,64,55,58);g.quadraticCurveTo(50,46,56,34);g.closePath();g.fillStyle=verloop(g,55,32,80,62,['#8fb4d9','#1b2434','#0a0e18']);g.fill();g.strokeStyle='#0a0c12';g.lineWidth=3;g.stroke();
-  if(!licht){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(60,38);g.quadraticCurveTo(72,35,82,38);g.lineTo(78,42);g.quadraticCurveTo(68,40,61,43);g.fill();}
-  g.fillStyle='#0a0c12';for(let i=0;i<3;i++)g.fillRect(70+i*7,71,4.5,4);
+  vlak('#0a0c12',()=>g.arc(36,42.5,6,0,TAU));vlak('#b9c0cc',()=>g.arc(36,42.5,2.6,0,TAU));   // draaipunt
+  hoeken('#0a0c12',74,69,87,70,87,73,75,72);hoeken('#0a0c12',60,14,67,17.5,66,19.5,59,16);   // luchtgaten
   g.restore();
 }
 
