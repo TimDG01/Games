@@ -122,7 +122,15 @@ function tekenSafety(g){
   g.fillStyle='#14171f';blok(g,-43,-13,3,26,1);g.fill();for(const z of[-1,1]){blok(g,9,z*17-1,3,2,.7);g.fill();}
 }
 
-function tekenHelm(g,m,h){   // een helm van opzij, kijkt naar rechts; m = maat van het vak
+// In de mooie modus komen de helmen uit helmen.webp: foto's van het 3D-model in helm.js, in de volgorde van RIJDERS. Klassiek houdt de lichte tekening.
+const HELMMAAT=168,HELMRIJ=8;let helmBlad=null,helmWacht=[];
+if(!licht){const f=new Image();f.onload=()=>{helmBlad=f;helmWacht.forEach(q=>q());helmWacht=[];};f.onerror=()=>{helmBlad=0;helmWacht.forEach(q=>q());helmWacht=[];};f.src='helmen.webp?v='+(typeof SITE_VERSION==='undefined'?'':SITE_VERSION);}
+function tekenHelm(g,m,h){   // een helm die naar rechts kijkt; m = maat van het vak, h = de kleuren van een rijder
+  const i=licht||helmBlad===0?-1:RIJDERS.findIndex(x=>x.h===h);if(i<0){helmTekening(g,m,h);return;}
+  if(!helmBlad){const t=g.getTransform();helmWacht.push(()=>{g.save();g.setTransform(t);tekenHelm(g,m,h);g.restore();});return;}
+  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(helmBlad,i%HELMRIJ*HELMMAAT,Math.floor(i/HELMRIJ)*HELMMAAT,HELMMAAT,HELMMAAT,0,0,m,m);g.restore();
+}
+function helmTekening(g,m,h){   // de tekening van opzij; m = maat van het vak
   g.save();g.scale(m/100,m/100);
   if(!licht){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(50,90,34,6,0,0,TAU);g.fill();}
   const vorm=()=>{g.beginPath();g.moveTo(14,60);g.bezierCurveTo(8,22,36,8,56,9);g.bezierCurveTo(80,10,93,30,92,52);g.lineTo(93,70);g.quadraticCurveTo(92,83,80,85);g.lineTo(62,87);g.lineTo(52,80);g.lineTo(28,84);g.quadraticCurveTo(17,80,14,60);g.closePath();};

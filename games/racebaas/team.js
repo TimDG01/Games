@@ -6,6 +6,10 @@ const KORT={tempo:'Tempo',inhalen:'Inhalen',verdedigen:'Verdedigen',banden:'Band
 const mini=(k,max)=>'<div class="mini">'+RIJDSTATS.map(s=>'<div><span>'+KORT[s]+'</span><i><b style="width:'+Math.min(100,k[s]/max*100)+'%"></b></i><em>'+Math.round(k[s])+'</em></div>').join('')+'</div>';
 const sterk=x=>RIJDSTATS.slice().sort((a,b)=>x.k[b]-x.k[a]).slice(0,2).map(s=>STATS[s][0].toLowerCase()).join(' en ');
 const helmDoek=(x,m)=>{const c=doek(m*2,m*2);c.className='helm';c.style.width=c.style.height=m+'px';tekenHelm(c.getContext('2d'),m*2,x.h);return c;};
+function groteHelm(d,x){   // de helm groot: in 3D en met je vinger te draaien, of anders als tekening. De foto staat er meteen, tot het 3D-beeld klaar is.
+  const c=doek(340,340);tekenHelm(c.getContext('2d'),340,x.h);d.style.background=licht?'#1a2240':'radial-gradient(circle at 50% 43%,'+tint(GRAAD[x.graad].c,-.45)+',#0a0e1a 75%)';d.appendChild(c);
+  if(!licht&&window.Helm3&&Helm3.toon(d,x)){const p=el('<span>Draai de helm met je vinger</span>');d.appendChild(p);}
+}
 const stipHtml=n=>n?'<span class="stip los">'+n+'</span>':'';
 
 /* ---------- je twee auto's bekijken ---------- */
@@ -126,7 +130,7 @@ function rijderKaart(x,j){   // een rijder die in de auto zit, met zijn specs
 let trainTik=0;
 function trainScherm(x){
   kijkWeg();state='hub';const r=$('hubrol');r.innerHTML='';r.scrollTop=0;$('hubkop').textContent='Training';$('hubteam').textContent=x.naam;toonGeld();
-  const t=knop('Terug',()=>{KLANK.tik();toonHub('rijders');},'zacht');t.style.cssText='width:100%;margin-bottom:12px';r.appendChild(t);const d=el('<div></div>');r.appendChild(d);
+  const t=knop('Terug',()=>{KLANK.tik();toonHub('rijders');},'zacht');t.style.cssText='width:100%;margin-bottom:12px';r.appendChild(t);const hd=el('<div class="helmdoos"></div>');r.appendChild(hd);groteHelm(hd,x);const d=el('<div></div>');r.appendChild(d);
   const teken=()=>{
     stippen();d.innerHTML='';const p=training(x).p,k=punten(x),n=niv(x),vol=n>=GRAAD[x.graad].max,max=Math.max(rijderMax(),som(k)/6*1.6),op=trainSom(x)>=trainMax(x),g=GRAAD[x.graad].maal;
     const v=el('<div class="vak"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · niveau '+n+'</small><small>Totaal '+som(k)+'</small></div><div class="totaal punten"><b>'+p+'</b><small>'+(p===1?'punt':'punten')+' te<br>verdelen</small></div></div><div class="vakjes"></div><p class="klein">'+(op?'Alle trainingen van niveau '+n+' zijn gebruikt.'+(vol?'':' Breng hem een niveau hoger voor 4 nieuwe.'):trainSom(x)+' van '+trainMax(x)+' trainingen gebruikt op niveau '+n+'. Kies dus goed.')+'</p></div>');

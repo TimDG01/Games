@@ -182,7 +182,7 @@ const bandWoord=b=>{const n=Math.round(rondenExtra(b)*2)/2;return n>0?'Banden sp
 function detail(x){
   const n=niv(x),k=punten(x,n||1),r=x.soort==='rijder',nu=r?null:punten(ALLES[B.zit[x.slot]]),st=r?RIJDSTATS:AUTOSTATS.filter(s=>x.k[s]||nu[s]),vol=n>=GRAAD[x.graad].max,kn=[],ku=kostUp(x);
   const na=n&&!vol?punten(x,n+1):null,zit=gebruikt(x);
-  let h='<canvas width="640" height="400" style="width:170px;height:106px;display:block;margin:8px auto;border-radius:10px"></canvas><div style="text-align:center;font-weight:600;font-size:15px" class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n+' van '+GRAAD[x.graad].max:'')+'</div>';
+  let h=(r?'<div class="helmdoos"></div>':'<canvas width="640" height="400" style="width:170px;height:106px;display:block;margin:8px auto;border-radius:10px"></canvas>')+'<div style="text-align:center;font-weight:600;font-size:15px" class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · niveau '+n+' van '+GRAAD[x.graad].max:'')+'</div>';
   if(x.f)h+='<p class="functievak"><b>'+BATTERIJFUNCTIES[x.f].naam+'</b><br>'+BATTERIJFUNCTIES[x.f].tekst+(zit?'':'<br><small>Nu op je auto: '+eigenF().naam.toLowerCase()+'.</small>')+'</p>';
   h+=st.map(s=>ststaaf(s,k[s]||0,r?Math.max(rijderMax(),som(k)/6*1.6):MAXS[s]/(s==='modus'?1:2.6),zit||r?undefined:nu[s]||0)).join('');
   if(!zit&&!r)h+='<p style="font-size:13px;margin-top:4px">Groen en rood: vergeleken met wat er nu op je auto zit.</p>';
@@ -195,7 +195,7 @@ function detail(x){
     vel('Wie maakt plaats?','<p>Kies wie '+x.naam+' vervangt.</p>',B.stoel.map((id,j)=>knop(ALLES[id].naam.split(' ')[0],()=>{B.stoel[j]=x.id;KLANK.koop();toonHub(null,1);},'zacht')));},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
   if(magUp(x)&&!r)kn.push(knop('▲ '+munt+ku,()=>{if(!koopt(ku))return;B.kaart[x.id]-=nodigK[n-1];B.heeft[x.id]++;doel('up',1);toonHub(null,1);detail(x);}));
-  const v=vel(x.naam,h,kn);v.querySelector('canvas').getContext('2d').drawImage(plaat(x,640),0,0);
+  const v=vel(x.naam,h,kn);if(r)groteHelm(v.querySelector('.helmdoos'),x);else v.querySelector('canvas').getContext('2d').drawImage(plaat(x,640),0,0);
 }
 const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[x.slot];
 

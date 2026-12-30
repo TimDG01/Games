@@ -71,6 +71,6 @@ function sloop(){if(!S)return;S.autos.forEach(D.ruim);S.vlek.dispose();S.env.dis
 function weg(){houder=null;cancelAnimationFrame(loopt);loopt=0;if(D.cv&&D.cv.parentNode&&D.r.eigenaar!=='race')D.cv.parentNode.removeChild(D.cv);}
 return{
   toon(h,o){if(!D.kan())return false;nu=o&&o.auto?1:0;houder=h;if(getComputedStyle(h).position==='static')h.style.position='relative';vingers(h);D.laad(start);setTimeout(()=>{if(D.kapot&&houder===h&&!h.firstChild)plat('laden');},4000);return true;},
-  weg,sloop,zicht,verf,flits(){flitsT=0;},get S(){return S;},teken:teken3,
+  weg,sloop,zicht,verf,studio,flits(){flitsT=0;},get S(){return S;},teken:teken3,
 };
 })();

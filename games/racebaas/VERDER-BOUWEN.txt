@@ -25,6 +25,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   race.js           racescherm: knoppen, toren, versnellen, 2D-beeld
   baan.js, tekenen.js  2D-tekeningen van baan, auto's, helmen, onderdelen
   drie.js           3D-racebeeld (three.js in lib/). showroom.js: auto in de garage
+  helm.js           3D-helmen; helmen.webp maak je met tools/racebaas-helmen.js
   handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
 Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
 in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
@@ -57,6 +58,7 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      twijfel: ongeveer de helft wordt echt regen. De andere tekens kloppen altijd.
  [x] 17.57: kwalificatie in Q1, Q2 en Q3 (DOOR, startDeel, eindeDeel in regels.js); de band
      van elke rijder als ringetje in de toren, op de naamplaatjes en in de uitslag (bandRing)
+ [x] 17.60: helmen in 3D (helm.js), met foto's voor de lijsten in helmen.webp
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
