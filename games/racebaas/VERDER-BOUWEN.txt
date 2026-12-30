@@ -1,0 +1,66 @@
+RACEBAAS: VERDER BOUWEN
+Voor wie (mens of agent) dit spel oppikt. Bijgewerkt op 30-12-2026.
+Lees ook: CLAUDE.md, SPELREGELS-BOUWEN.md en "Racebaas" in README.md.
+
+1. WAT IS HET
+Een racemanager in de stijl van F1 Clash. Je hebt een eigen team met twee auto's
+en rijdt tegen de 11 teams en 22 rijders van 2027. Enkel namen: geen logo's,
+foto's of echte beschilderingen. De game wordt getest en staat daarom onderaan de
+landingspagina (test:true in GAMES in index.html; weghalen als ze goedgekeurd is).
+
+2. HOE HET IN ELKAAR ZIT (map games/racebaas, laadvolgorde in index.html)
+Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen.
+  circuitlijnen.js  vorm van de circuits, gemaakt met tools/racebaas-circuits.js
+  circuits.js       per circuit klasse, regen, sfeer; MATEN bovenaan (AUTO, BREED,
+                    LANE, BOX, boxPlek ...). Wie een maat wijzigt, wijzigt ook het beeld.
+  regels.js         de race: TEAMS, maakRace, stap, banden, weer, kwalificatie,
+                    inhalen, wat de tegenstand beslist. Tekent niets.
+                    TRAAG = hoe snel de race in echte tijd loopt (duur van een race).
+  spullen.js        onderdelen, batterijen, RIJDERS, prijzen, koffers, training,
+                    kleuren (lak()), opslag. Het spel zit in B, bewaar() slaat het op.
+                    leesSpel zet oude spellen om: NOOIT aankopen laten verdwijnen.
+  team.js           nieuw team in 4 stappen, auto's bekijken, rijders trainen
+  paddock.js        schermen tussen de races (garage, rijders, stand, winkel), openVerf
+  verf.js           kleurenscherm; resultaat in B.lak={a,b,c,p,g} en B.kleur='eigen'
+  race.js           racescherm: knoppen, toren, versnellen, 2D-beeld
+  baan.js, tekenen.js  2D-tekeningen van baan, auto's, helmen, onderdelen
+  drie.js           3D-racebeeld (three.js in lib/). showroom.js: auto in de garage
+  handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
+Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
+in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
+
+3. WAT DE EIGENAAR BELANGRIJK VINDT
+- Een race kost nooit munten. Ook de laatste verdient iets. Je mag nooit vastzitten.
+- Iets makkelijker dan F1 Clash, maar niet meteen aan de top.
+- Visueel zo mooi mogelijk, dicht bij F1 Clash, en toch vlot op een iPhone.
+- Een race duurt 3 a 4 minuten, hoogstens 5.
+- Auto's zigzaggen niet, passen naast elkaar en hebben een echte verhouding tot de baan.
+- Gekochte rijders rijden niet meer bij hun oude team.
+
+4. TESTEN
+- Balans: node tools/racebaas-balans.js (zwakke, gewone en goede speler).
+- Doe elke wijziging na in Playwright: 390x780, 375x667, 320x568, 844x390, 667x375,
+  568x320 en 1280x800, mooi en classic, zonder fouten in de console.
+- Zet SITE_UITLEG.uit=true in testscripts, anders wachten ze op een uitlegkaartje.
+- 3D in Playwright heeft --use-gl=angle --use-angle=swiftshader nodig en is traag.
+- Daarna tools/bump-version.sh <versie> en push naar main.
+
+5. TAKEN
+Stand: 17.53 is live. De volgende versie (alles bij A) staat op de branch
+claude/project-thread-bqhsx2 tot ze volledig nagekeken is.
+
+A. Gebouwd, nog samen na te kijken en live te zetten
+ [ ] 11 echte teams, 22 rijders te koop, invallers, 24 auto's
+ [ ] kwalificatie rijden, tweede poging, overslaan
+ [ ] races van 3,5 a 4 minuten, 1x/2x/4x, Automatisch, Naar het einde
+ [ ] ontwikkelingsgeld en wildcard zodat je nooit vastzit; top 4 van 12 stijgt
+ [ ] kleurenscherm, ook in stap 1 van een nieuw team
+ [ ] smallere auto's, 12 pitboxen, nieuwe camera's, nieuw startscherm
+B. Bekende punten
+ [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
+ [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
+ [ ] liggend liggen "Hele baan" en "Alle namen" over het beeld
+ [ ] start in Singapore: 323.000 driehoeken, boven het doel van 250.000
+ [ ] vlotheid met 24 auto's op een echte iPhone nog niet bekend
+C. Later
+ [ ] test:true weghalen als de eigenaar het spel goedkeurt
