@@ -1,7 +1,7 @@
 // Racebaas: je team. Een nieuw team maken (naam, auto, rijders), je twee auto's bekijken en je rijders trainen.
 
 /* ---------- kleine stukken die op meer schermen staan ---------- */
-const rijderMax=()=>Math.min(60,13+B.klasse*3.4);   // de staven groeien mee met je klasse, anders zie je in het begin geen verschil
+const rijderMax=()=>Math.max.apply(null,[Math.min(60,13+B.klasse*3.4)].concat(inTop()?B.stoel.map(id=>Math.max.apply(null,Object.values(punten(ALLES[id])))*1.05):[]));   // de staven groeien mee met je klasse, anders zie je in het begin geen verschil
 const KORT={tempo:'Tempo',inhalen:'Inhalen',verdedigen:'Verdedigen',banden:'Banden',start:'Start',regen:'Regen'};
 const mini=(k,max)=>'<div class="mini">'+RIJDSTATS.map(s=>'<div><span>'+KORT[s]+'</span><i><b style="width:'+Math.min(100,k[s]/max*100)+'%"></b></i><em>'+Math.round(k[s])+'</em></div>').join('')+'</div>';
 const sterk=x=>RIJDSTATS.slice().sort((a,b)=>x.k[b]-x.k[a]).slice(0,2).map(s=>STATS[s][0].toLowerCase()).join(' en ');
@@ -54,7 +54,7 @@ const NAMEN=['Turbotijgers','Racevossen','Vollegas','De Snelkoppen','Team Vonk',
 let N=null;   // wat je al gekozen hebt. Je oude spel wordt pas gewist als je nieuwe team klaar is.
 const kostN=()=>(N.auto?STARTAUTOS.find(a=>a.id===N.auto).prijs:0)+N.r.reduce((a,c)=>a+STARTRIJDERS.find(q=>q[0]===c)[1],0),restN=()=>STARTBUDGET-kostN();
 const veiligN=prijs=>{const l=STARTRIJDERS.map(q=>q[1]).sort((a,b)=>a-b);return prijs+l[0]+l[1]<=STARTBUDGET;};   // zo kun je nooit vastlopen
-function maakTeam(){N={stap:0,naam:'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null};{const l=B.lak,e=B.eigen,c=B.schets;B=leegSpel();B.lak=l;B.eigen=e||[];B.schets=c||null;}tab='race';toonStap(0);}
+function maakTeam(prest){N={stap:0,naam:prest?teamNaam():'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null,prest:!!prest};B=meeNemen(B,prest);tab='race';toonStap(0);}
 function stopTeam(){if(N&&N.oud){B=N.oud;N=null;zetTeam();}$('voet').hidden=true;$('tabs').hidden=false;}
 function toonStap(n){
   N.stap=n;state='hub';R=null;vrij=null;$('start').hidden=true;$('hub').hidden=false;$('tabs').hidden=true;$('voet').hidden=false;$('vel').hidden=true;
@@ -64,7 +64,7 @@ function toonStap(n){
   const v=$('voet');v.innerHTML='';
   if(n||N.oud)v.appendChild(knop(n?'Terug':'Toch niet',()=>{KLANK.tik();if(n)toonStap(n-1);else{stopTeam();toonHub('stand');}},'zacht'));
   const ga=knop(n===3?'Naar de eerste race':'Verder',()=>{if(ga.disabled)return;if(n<3){KLANK.tik();toonStap(n+1);return;}
-    maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r});N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.fin();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
+    {const m={};if(N.prest)for(const k of['races','winst','podia','titels','topTitels','besteReeks'])m[k]=B[k];maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r,mee:N.prest?m:null});}N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.fin();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
   [stapNaam,stapAuto,stapRijders,stapKlaar][n](r);bijStap();
 }
 function bijStap(){   // budget en de knop Verder
@@ -101,9 +101,9 @@ function autoPrent(a){   // de startauto's van bovenaf, elk op een plek die bij 
   tekenAuto(g,lak(),{helm:['#fff','#222','#c00',0],fijn:true,band:SOORT[a.id==='spaarvarken'?'H':a.id==='kompas'?'M':'Z'].kleur,a:h});return c;
 }
 function stapAuto(r){
-  r.appendChild(el('<p>Je hebt '+munt+'<b>'+STARTBUDGET+'</b> voor een auto en twee rijders. Later maak je elk onderdeel beter.</p>'));
+  r.appendChild(el('<p>Je hebt '+munt+'<b>'+STARTBUDGET+'</b> voor een auto en twee rijders. Later maak je elk onderdeel beter.'+(B.prestige?' Je basispakket is gratis: alle onderdelen beginnen op <b>niveau '+pakket()+'</b>.':'')+'</p>'));
   const g=el('<div class="startautos"></div>');r.appendChild(g);
-  STARTAUTOS.forEach(a=>{const k=startStats(a),b=el('<button class="ding"><div class="kopje"><b>'+a.naam+'</b><span class="prijs">'+munt+a.prijs+'</span></div><small>'+a.tekst+'</small><div class="stats">'+['snel','bocht','kracht','pit'].map(s=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+kl((k[s]-{snel:9,bocht:12,kracht:4,pit:6}[s])/{snel:16,bocht:18,kracht:9,pit:15}[s]*100,8,100)+'%"></i></div><b>'+Math.round(k[s])+'</b></div>').join('')+'</div></button>');
+  STARTAUTOS.forEach(a=>{const k=startStats(a),b=el('<button class="ding"><div class="kopje"><b>'+a.naam+'</b><span class="prijs">'+munt+a.prijs+'</span></div><small>'+a.tekst+'</small><div class="stats">'+['snel','bocht','kracht','pit'].map(s=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+kl((k[s]/(1+.13*(pakket()-1))-{snel:9,bocht:12,kracht:4,pit:6}[s])/{snel:16,bocht:18,kracht:9,pit:15}[s]*100,8,100)+'%"></i></div><b>'+Math.round(k[s])+'</b></div>').join('')+'</div></button>');
     b.insertBefore(autoPrent(a),b.firstChild);b.dataset.id=a.id;b.classList.toggle('aan',N.auto===a.id);
     b.onclick=()=>{N.auto=a.id;while(restN()<0)N.r.pop();KLANK.tik();for(const q of g.children)q.classList.toggle('aan',q===b);bijStap();};g.appendChild(b);});
 }
@@ -119,19 +119,30 @@ function stapRijders(r){
 function stapKlaar(r){
   const a=STARTAUTOS.find(q=>q.id===N.auto);B.stoel=N.r.slice();
   const b=el('<div class="teamkop"><b></b></div>');b.firstChild.textContent=schoneNaam(N.naam)||'Jouw team';r.appendChild(b);kijkplek(r);
-  r.appendChild(el('<div class="vak"><div class="tabel"><div><span>Auto: '+a.naam+'</span><b>'+munt+a.prijs+'</b></div>'+N.r.map(c=>'<div><span>'+ALLES[c].naam+'</span><b>'+munt+STARTRIJDERS.find(q=>q[0]===c)[1]+'</b></div>').join('')+'<div class="mij"><span>Hou je over</span><b>'+munt+restN()+'</b></div></div></div>'));
+  r.appendChild(el('<div class="vak"><div class="tabel"><div><span>Auto: '+a.naam+'</span><b>'+munt+a.prijs+'</b></div>'+N.r.map(c=>'<div><span>'+ALLES[c].naam+'</span><b>'+munt+STARTRIJDERS.find(q=>q[0]===c)[1]+'</b></div>').join('')+(B.prestige?'<div><span>Basispakket: onderdelen op niveau '+pakket()+'</span><b>gratis</b></div>':'')+'<div class="mij"><span>Hou je over</span><b>'+munt+restN()+'</b></div></div></div>'));
   r.appendChild(el('<p>Met wat overblijft, verbeter je straks je auto en je rijders.</p>'));
 }
 function hernoem(){
   let t=teamNaam();const v=vel('Naam van je team','<input class="naamveld" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Naam van je team"><p>Hoogstens 14 tekens.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Bewaren',()=>{zetTeam(t);KLANK.tik();toonHub(null,1);})]);naamVeld(v.querySelector('input'),t,q=>{t=q;});
 }
+// prestige: twee keer bevestigen. De gevaarlijke knop staat de tweede keer aan de andere kant, zodat een dubbele tik niets doet.
+const maalTekst=p=>String(Math.round((1+.2*p)*10)/10).replace('.',',')+' keer';
+function prestigeVak(){
+  const p=B.prestige+1,v=el('<div class="vak"><b>Prestige</b><p style="margin:4px 0 10px">Begin opnieuw met een nieuw team. Je verdient dan voor altijd <b>'+maalTekst(p)+'</b> zoveel munten en je auto krijgt een basispakket: alle onderdelen op niveau '+pakket(p)+'.'+(B.prestige?' Nu heb je prestige '+B.prestige+' ('+maalTekst(B.prestige)+').':'')+(magPrestige()?'':' Dat kan vanaf <b>klasse '+PRESTIGEVAN+'</b>.')+'</p></div>');
+  if(magPrestige()){const b=knop('Naar prestige '+p,()=>{KLANK.tik();vraagPrestige();});b.style.width='100%';v.appendChild(b);}return v;
+}
+function vraagPrestige(){
+  const p=B.prestige+1;
+  vel('Naar prestige '+p+'?','<p><b>Je raakt kwijt:</b> je klasse, je munten, je rijders, je onderdelen, je boosts en je koffers. Je begint weer in klasse 1.</p><p><b>Je houdt:</b> je kleuren en ontwerpen, je titels en je gewonnen races.</p><p><b>Je krijgt:</b> voor altijd '+maalTekst(p)+' zoveel munten, en alle onderdelen op niveau '+pakket(p)+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Verder',()=>{KLANK.tik();
+    vel('Ben je heel zeker?','<p>Je team <b>'+esc(teamNaam())+'</b> in '+(inTop()?'de topklasse':'klasse '+B.klasse)+' stopt dan. <b>Dat kun je niet terugdraaien.</b></p><p>Je maakt nu eerst je nieuwe team. Pas als dat klaar is, verdwijnt het oude.</p>',[knop('Ja, begin opnieuw',()=>{dicht_();maakTeam(1);},'groot gevaar'),knop('Toch niet',dicht_,'zacht')]);})]);
+}
 function vraagNieuw(){
-  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders en al je munten worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
+  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders en al je munten worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan'+(B.prestige?', en je houdt prestige '+B.prestige:'')+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
 }
 
 /* ---------- rijders ---------- */
 function rijderKaart(x,j){   // een rijder die in de auto zit, met zijn specs
-  const t=training(x),kan=kanTrain(x)||(magUp(x)&&B.munten>=kostUp(x)),v=el('<div class="vak rijder"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small>Auto '+(j+1)+' · nummer '+nummer(x.id)+'</small><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · niveau '+niv(x)+'</small></div><div class="totaal"><b>'+som(punten(x))+'</b><small>totaal</small></div></div>'+mini(punten(x),rijderMax())+'</div>');
+  const t=training(x),kan=kanTrain(x)||wijsUp(x),v=el('<div class="vak rijder"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small>Auto '+(j+1)+' · nummer '+nummer(x.id)+'</small><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · '+nivNaam(x)+'</small></div><div class="totaal"><b>'+som(punten(x))+'</b><small>totaal</small></div></div>'+mini(punten(x),rijderMax())+'</div>');
   v.firstChild.insertBefore(helmDoek(x,56),v.firstChild.firstChild);const k=el('<div class="rij knopjes"></div>');
   k.appendChild(knop('Wisselen',()=>{KLANK.tik();wisselRijder(j);},'zacht g'));k.appendChild(knop((t.p?'Trainen ('+t.p+')':'Trainen')+(kan?'<span class="stip hoek">▲</span>':''),()=>{KLANK.tik();trainScherm(x);},kan?'groot g':'zacht g'));v.appendChild(k);return v;
 }
@@ -140,16 +151,16 @@ function trainScherm(x){
   kijkWeg();state='hub';const r=$('hubrol');r.innerHTML='';r.scrollTop=0;$('hubkop').textContent='Training';$('hubteam').textContent=x.naam;toonGeld();
   const t=knop('Terug',()=>{KLANK.tik();toonHub('rijders');},'zacht');t.style.cssText='width:100%;margin-bottom:12px';r.appendChild(t);const hd=el('<div class="helmdoos"></div>');r.appendChild(hd);groteHelm(hd,x);const d=el('<div></div>');r.appendChild(d);
   const teken=()=>{
-    stippen();d.innerHTML='';const p=training(x).p,k=punten(x),n=niv(x),vol=n>=GRAAD[x.graad].max,max=Math.max(rijderMax(),som(k)/6*1.6),op=trainSom(x)>=trainMax(x),g=GRAAD[x.graad].maal;
-    const v=el('<div class="vak"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · niveau '+n+'</small><small>Totaal '+som(k)+'</small></div><div class="totaal punten"><b>'+p+'</b><small>'+(p===1?'punt':'punten')+' te<br>verdelen</small></div></div><div class="vakjes"></div><p class="klein">'+(op?'Alle trainingen van niveau '+n+' zijn gebruikt.'+(vol?'':' Breng hem een niveau hoger voor 4 nieuwe.'):trainSom(x)+' van '+trainMax(x)+' trainingen gebruikt op niveau '+n+'. Kies dus goed.')+'</p></div>');
+    stippen();d.innerHTML='';const p=training(x).p,k=punten(x),n=niv(x),vol=isTop(x),max=Math.max(rijderMax(),som(k)/6*1.6),op=trainSom(x)>=trainMax(x),g=GRAAD[x.graad].maal;
+    const v=el('<div class="vak"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · '+nivNaam(x)+'</small><small>Totaal '+som(k)+'</small></div><div class="totaal punten"><b>'+p+'</b><small>'+(p===1?'punt':'punten')+' te<br>verdelen</small></div></div><div class="vakjes"></div><p class="klein">'+(op?'Alle trainingen van '+nivNaam(x)+' zijn gebruikt. '+(vol?'Een meesterniveau geeft er weer 1.':'Breng hem een niveau hoger voor 4 nieuwe.'):trainSom(x)+' van '+trainMax(x)+' trainingen gebruikt op '+nivNaam(x)+'. Kies dus goed.')+'</p></div>');
     v.firstChild.insertBefore(helmDoek(x,60),v.firstChild.firstChild);for(let i=0;i<trainMax(x);i++)v.querySelector('.vakjes').appendChild(el('<i class="'+(i<trainSom(x)?'aan':'')+'"></i>'));d.appendChild(v);
     const w=el('<div class="vak trainlijst"></div>');
     for(const s of RIJDSTATS){const kost=trainKost(x,s),mag=magTrain(x,s),dicht=trainNu(x,s)>=specMax(x),e=el('<div class="trainrij"><div class="g"><div class="kopje"><b>'+STATS[s][0]+'</b><em>'+Math.round(k[s])+'</em></div><div class="lang"><i style="width:'+Math.min(100,k[s]/max*100)+'%"></i><u style="left:'+Math.min(100,(k[s]-trainNu(x,s)*g)/max*100)+'%;width:'+Math.min(100,trainNu(x,s)*g/max*100)+'%"></u></div><small>'+(s==='banden'?bandWoord(k.banden).replace('Banden sparen: d','D').replace('Banden sparen: n','N'):STATS[s][1].charAt(0).toUpperCase()+STATS[s][1].slice(1))+'</small></div></div>');
       const b=knop(dicht?'Vol':'<b>+'+(g%1?g.toFixed(1).replace('.',','):g)+'</b><small>'+kost+' punten</small>',()=>{const q=performance.now();if(!mag||q-trainTik<250)return;trainTik=q;train(x,s);doel('train',1);KLANK.koop();bewaar();teken();},'trainknop'+(mag?' kan':''));b.disabled=!mag;b.setAttribute('aria-label',STATS[s][0]+' trainen');e.appendChild(b);w.appendChild(e);}
     d.appendChild(w);
     const mt=magTest(x)&&!op,tp=testPrijs(),z=el('<div class="vak rij"><div class="g"><b>Testdag</b><small>'+(op?'Eerst een niveau hoger.':mt?'2 trainingspunten extra. Eén keer tussen twee races.':'Al geweest. Na de volgende race mag het weer.')+'</small></div></div>'),zb=knop(munt+tp,()=>{if(!mt||!koopt(tp))return;testdag(x);bewaar();teken();},mt?'groot':'zacht');if(!mt)zb.style.opacity=.55;zb.style.fontSize='16px';z.appendChild(zb);d.appendChild(z);
-    const ku=kostUp(x),mu=magUp(x),u=el('<div class="vak"><div class="rij"><div class="g"><b>'+(vol?'Hoogste niveau':'Naar niveau '+(n+1))+'</b><small>'+(vol?'Beter dan dit wordt hij niet, trainen kan nog wel.':'Alle specs omhoog en 4 trainingen erbij. Kaarten vind je in koffers en in de winkel.')+'</small></div></div>'+(vol?'':'<div class="kbalk'+(mu?' vol':'')+'"><i style="width:'+Math.min(100,kaarten(x)/nodigK[n-1]*100)+'%"></i><span>'+kaarten(x)+'/'+nodigK[n-1]+' kaarten</span></div>')+'</div>');
-    if(!vol){const b=knop('▲ '+munt+ku,()=>{if(!mu||!koopt(ku))return;B.kaart[x.id]-=nodigK[n-1];B.heeft[x.id]++;doel('up',1);bewaar();teken();},mu?'groot':'zacht');if(!mu)b.style.opacity=.55;b.style.fontSize='16px';u.firstChild.appendChild(b);}d.appendChild(u);
+    const ku=kostUp(x),mu=magUp(x),u=el('<div class="vak"><div class="rij"><div class="g"><b>'+'Naar '+nivNaam(x,n+1)+'</b><small>'+(vol?'Alle specs een klein beetje omhoog en 1 training erbij. Dit kan altijd verder. Kaarten vind je in koffers en in de winkel.':'Alle specs omhoog en 4 trainingen erbij. Kaarten vind je in koffers en in de winkel.')+'</small></div></div>'+'<div class="kbalk'+(mu?' vol':'')+'"><i style="width:'+Math.min(100,kaarten(x)/nodig(x)*100)+'%"></i><span>'+kaarten(x)+'/'+nodig(x)+' kaarten</span></div>'+'</div>');
+    {const b=knop('▲ '+munt+ku,()=>{if(!mu||!koopt(ku))return;verbeter(x);doel('up',1);bewaar();teken();},mu?'groot':'zacht');if(!mu)b.style.opacity=.55;b.style.fontSize='16px';u.firstChild.appendChild(b);}d.appendChild(u);
   };
-  teken();SITE_UITLEG(['trainen']);
+  teken();SITE_UITLEG(isTop(x)?['trainen','meester']:['trainen']);
 }

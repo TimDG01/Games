@@ -286,6 +286,10 @@ module.exports={
     await p.evaluate(()=>{const v=B.klasse;B.klasse=10;for(const x of DELEN)if(x.f)B.heeft[x.id]=2;slot='batterij';toonHub('garage');$('hubrol').scrollTop=$('hubrol').querySelector('.rooster').offsetTop-60;B.klasse=v;for(const d of $('hubrol').querySelector('.rooster').children)d.querySelectorAll('.kbalk').forEach(k=>k.remove());slot='motor';});await wacht(200);
     const ac=await p.evaluate(()=>{const s=document.querySelector('.rooster').getBoundingClientRect(),d=document.querySelectorAll('.rooster .ding')[3].getBoundingClientRect();return[s.top,d.bottom]});await knip('batterij',6,ac[0]-4,378,ac[1]-ac[0]+8,840);
     await p.evaluate(()=>toonHub('rijders'));await wacht(200);const r=await p.evaluate(()=>{const s=document.querySelector('.rijders2').getBoundingClientRect();return[s.top,s.height]});await knip('rijders',6,r[0]-4,378,r[1]+8,700);
+    await p.evaluate(()=>{B.heeft.ALB=11;B.kaart.ALB=22;B.munten=2400;const m=RIJDSTATS;for(let i=0;i<30;i++){geefTraining('ALB',12);train(ALLES.ALB,m[i%6]);}B.tr.ALB.p=5;trainScherm(ALLES.ALB);});await wacht(200);
+    const ms=await p.evaluate(()=>{const q=$('hubrol'),e=q.lastChild.lastChild;q.scrollTop=9999;const s=e.getBoundingClientRect();return[s.top,s.height]});await knip('meester',6,ms[0]-4,378,ms[1]+8,700);
+    await p.evaluate(()=>{B.klasse=TOPKLASSE;B.seizoen=null;nieuwSeizoen();B.seizoen.race=3;const u=['#0','1-0','3-0','4-0','#1','2-0','2-1','1-1'];telPunten(u.map(sl=>({sl})),PUNTEN);telPunten(['1-0','#0','2-1','4-0','#1','3-0','4-1'].map(sl=>({sl})),PUNTEN);toonHub('stand');});await wacht(200);
+    const tp=await p.evaluate(()=>{const s=$('hubrol').firstChild.getBoundingClientRect(),d=$('hubrol').querySelectorAll('.tabel>div')[4].getBoundingClientRect();return[s.top,d.bottom]});await knip('topklasse',6,tp[0]-2,378,tp[1]-tp[0]+4,700);
     await teken('koffer',()=>{const c=doek(216,216),h=doek(208,160);const g=c.getContext('2d');g.fillStyle='#27325c';g.fillRect(0,0,216,216);tekenKoffer(h.getContext('2d'),208,160,'goud',0);g.drawImage(h,4,24);return c.toDataURL('image/webp',.85);});
   },
 
