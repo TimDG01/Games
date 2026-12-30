@@ -91,7 +91,14 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      wanneer je ze gebruikt, en te koop in de winkel (boostPrijs in spullen.js, op vraag van de eigenaar). Bij de keuze voor de race
      (kiesBoost in paddock.js) staat wat elke boost die rijder daar oplevert: boostWinst in regels.js rekent met dezelfde getallen
      als de race. Nameten: node tools/racebaas-balans.js boosts. De race zelf is niet veranderd.
- [x] 17.69: euro's in plaats van munten (vraag van de eigenaar). Enkel de weergave: toon elk bedrag met euro(n) in spullen.js.
+ [x] 17.69: lang leuk houden (keuze van de eigenaar). Het begin is gelijk gebleven.
+     Meesterniveaus: voorbij het hoogste niveau gaat alles traag en zonder einde verder (MEESTER, nodig, kostUp, isTop en
+     nivNaam in spullen.js; B.heeft telt gewoon door). Topklasse: klasse 20 (TOPKLASSE) is de laatste, daar rijd je voor
+     de titel en past de tegenstand zich aan (B.top, zie sluitSeizoen). Prestige (idee van de eigenaar): vanaf klasse 12
+     opnieuw beginnen met een nieuw team, telkens 20% meer inkomsten (geldK) en een basispakket (pakket). Twee keer
+     bevestigen; het oude team verdwijnt pas als het nieuwe klaar is (vraagPrestige in team.js, meeNemen in spullen.js).
+     Nameten met prestige: PRESTIGE=1 node tools/racebaas-balans.js. Nieuwe inkomsten altijd maal geldK().
+ [x] 17.70: euro's in plaats van munten (vraag van de eigenaar). Enkel de weergave: toon elk bedrag met euro(n) in spullen.js.
      1 in B.munten of in een prijs is 10.000 euro, dus 660 is € 6,6 M.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)

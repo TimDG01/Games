@@ -50,6 +50,7 @@ const NIVEAU=[0,.001,.0115,.021,.031,.039,.046,.054,.0635,.073,.082];
 // Vangrail: wie een seizoen niet stijgt, krijgt de volgende keer iets tragere tegenstanders, tot hij weer meedoet.
 const HULP=[0,.012,.034,.06];
 const hulpVan=v=>HULP[Math.min(v||0,HULP.length-1)];
+const TRAP=.0025;   // topklasse: verschil per stap van B.top (zie spullen.js)
 const niveau=k=>k<=10?NIVEAU[k]:k<=15?.082+(k-10)*.0098:.131+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
 const functieVan=(t,klasse)=>TEAMS[t].bat&&klasse>=TEAMS[t].bat[1]?TEAMS[t].bat[0]:'gewoon';
 const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een sprint is iets meer dan de helft
@@ -66,7 +67,7 @@ function boostWinst(T,k,b){
 }
 function maakRace(o){
   const T=o.baan,c=T.c,sprint=!!o.sprint,R={T,sprint,ronden:rondenVan(c,sprint),t:0,cars:[],sc:null,scGeweest:0,nat:0,regen:0,buien:[],nieuws:[],klaar:false,eersteFin:0,klasse:o.klasse,mist:0,verwacht:null,snelste:null};
-  const n=niveau(o.klasse)-hulpVan(o.hulp),ref=8+(o.klasse-1)*1.35;
+  const n=niveau(o.klasse)-hulpVan(o.hulp)+TRAP*(o.top||0),ref=8+(o.klasse-1)*1.35;
   // het weer
   const w=o.weer||zaad(Math.floor(rnd()*1e9)),Tr=T.T*R.ronden;
   // een bui: [begin, einde, hoe hard het regent]. Soort: een lichte bui, een stortbui, of een bui die onderweg harder of zachter wordt
