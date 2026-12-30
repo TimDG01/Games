@@ -214,3 +214,16 @@ Na elke 100 nieuwe levels ligt er een groot cadeau klaar (`GROOT`, `toonPakje`);
 
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
+
+## Racebaas
+
+Racemanager op de echte circuits van de Formule 1-kalender van 2027. Teams en rijders zijn verzonnen; gebruik geen echte logo's of namen van teams.
+De game wordt nog getest: `test: true` in `GAMES` (`index.html`) zet ze onderaan. Haal dat weg als ze goedgekeurd is.
+Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat veranderen:
+
+- `circuitlijnen.js`: de lijnen van de circuits, gemaakt met `tools/racebaas-circuits.js` uit https://github.com/bacinger/f1-circuits (MIT). Niet met de hand aanpassen.
+- `circuits.js`: per circuit de klasse waarin het opengaat, regen, slijtage, banden, sfeer en water. `regels.js`: de race zelf, zonder tekenwerk.
+- `spullen.js`: onderdelen, batterijfuncties, rijders, prijzen, koffers en bewaren (`racebaas-spel`, `racebaas-klasse`).
+- `tekenen.js`: auto, helmen, onderdelen. `baan.js`: het circuit en de omgeving. `race.js`: het racescherm. `paddock.js`: de schermen tussen de races.
+
+Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een gewone en een goede speler).

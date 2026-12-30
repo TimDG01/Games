@@ -1,0 +1,220 @@
+// Racebaas: de auto, helmen, onderdelen en koffers. In de klassieke modus (licht) zonder verlopen en schaduwen.
+const tint=(h,f)=>{const n=parseInt(h.slice(1),16),q=[n>>16,n>>8&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return'rgb('+q.join()+')';};
+const doek=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;};
+const verloop=(g,x1,y1,x2,y2,k)=>{if(licht)return k[Math.floor(k.length/2)];const v=g.createLinearGradient(x1,y1,x2,y2);k.forEach((c,i)=>v.addColorStop(i/(k.length-1),c));return v;};
+const blok=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r||0);};
+
+/* De auto van bovenaf, neus naar rechts, 100 lang en 38 breed rond het midden. Het licht zit apart (lichtAuto), want de auto draait. */
+// lak: a hoofdkleur, b tweede kleur, v kleur van de vleugels (anders a), p patroon. 0 tot 5 zijn voor de speler, 11 tot 15 voor de andere teams.
+const TEAMLAK=[null,{v:'#ffe14a',p:11},{v:'#7deade',p:12},{v:'#ffffff',p:13},{v:'#ffd93b',p:14},{v:'#d9f7c8',p:15}];
+const teamLak=i=>i?Object.assign({a:TEAMS[i].a,b:TEAMS[i].b},TEAMLAK[i]):lak();
+const NUMMER={};function nummer(code){if(!NUMMER[code]){let n=0;for(let i=0;i<code.length;i++)n=n*7+code.charCodeAt(i);NUMMER[code]=n%97+2;}return NUMMER[code];}
+function patroon(g,l){   // beschildering binnen de omtrek van de auto
+  const vlak=p=>{for(const z of[-1,1]){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]*z);g.closePath();g.fill();}};
+  g.fillStyle=l.b;
+  if(l.p===0){vlak([-46,0,50,0,50,1.2,16,1.6,-2,3,-46,2]);vlak([-4,15,-11,15,-26,3,-19,3]);}
+  if(l.p===1){g.beginPath();g.moveTo(-50,-20);g.lineTo(-6,-20);g.lineTo(-24,20);g.lineTo(-50,20);g.fill();g.fillRect(36,-6,14,12);}
+  if(l.p===2){vlak([-46,1.2,50,1,50,2.4,20,2.8,8,5,-46,3]);vlak([3,8.4,-24,8,-26,10,3,11]);}
+  if(l.p===3){const r=zaad(5);for(let i=0;i<30;i++){g.beginPath();g.ellipse(-44+r()*92,-14+r()*28,2.4+r()*4.6,1.6+r()*2.6,r()*3,0,TAU);g.fill();}}
+  if(l.p===4){g.fillStyle=licht?l.b:(()=>{const v=g.createLinearGradient(-40,0,30,0);v.addColorStop(0,l.b);v.addColorStop(1,l.a);return v;})();g.fillRect(-46,-16,licht?34:90,32);}
+  if(l.p===5)for(let i=0;i<10;i++){g.beginPath();g.moveTo(-46+i*9.8,-16);g.lineTo(-41.6+i*9.8,-16);g.quadraticCurveTo(-35+i*9.8,0,-42+i*9.8,16);g.lineTo(-47+i*9.8,16);g.quadraticCurveTo(-39+i*9.8,0,-46+i*9.8,-16);g.fill();}
+  if(l.p===11){vlak([6,15,-3,15,-20,5,-34,2.6,-22,3]);g.fillStyle='#5a0610';vlak([-9,15,-14,15,-27,5.4,-36,3,-26,4.6]);g.fillStyle=l.b;vlak([50,0,50,5,40,5,34,0]);}   // Falco: gele vleugels en een gele snavel
+  if(l.p===12){vlak([50,0,50,5,24,5,8,3.4,-6,5.2,-46,5.2,-46,0]);g.fillStyle='#f4fbfa';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?1.3:i%4?4.2:6;g.lineTo(-20+Math.cos(a)*r,Math.sin(a)*r);}g.fill();vlak([6,11.6,-14,11,-17,12,6,13]);}   // Noordster: donkere rug met een ster
+  if(l.p===13){for(const z of[-1,1]){g.beginPath();g.ellipse(-7,z*10,11,3.1,z*-.1,0,TAU);g.fill();}vlak([50,0,50,5,33,4.6,28,2,32,0]);g.fillStyle='#0c1f57';vlak([24,0,18,2.6,8,4,-10,4.6,-46,4,-46,0]);}   // Orka: donkere rug, witte buik en witte vlekken
+  if(l.p===14){vlak([8,14,-3,7.2,-3.2,10,-21,6,-6.4,13.4,-6.4,10.9]);vlak([-24,15,-46,15,-46,0,-27,0,-23,4]);vlak([50,0,50,5,42,5,38,2,40,0]);vlak([34,0,22,2.4,16,2,24,0]);}   // Bliksem: zwarte schicht over de flank
+  if(l.p===15){const k=[l.b,'#0e5f33','#5cc98a'];[[8,15,-3,15,2,8],[-3,15,2,8,-9,7],[-9,7,-3,15,-15,14],[-9,7,-15,14,-22,5],[50,0,50,5,43,3.6,40,0],[43,3.6,36,4.6,40,0]].forEach((q,i)=>{g.fillStyle=k[(i*2)%3];vlak(q);});g.fillStyle=l.b;vlak([-14,0,-46,0,-46,1.7,-26,2.4]);}   // Smaragd: geslepen vlakken
+}
+const rompPad=g=>{g.beginPath();g.moveTo(48.6,0);g.quadraticCurveTo(48.6,-2.9,45,-3.1);g.lineTo(25,-4.4);g.bezierCurveTo(18,-5,14,-5.4,10.5,-6.6);g.lineTo(8.4,-7.2);g.lineTo(8.2,-12);g.quadraticCurveTo(8,-13.8,5,-13.9);g.lineTo(-7,-13.5);g.bezierCurveTo(-18,-12.6,-24,-8,-31,-4.8);g.lineTo(-45,-3);
+  g.lineTo(-45,3);g.lineTo(-31,4.8);g.bezierCurveTo(-24,8,-18,12.6,-7,13.5);g.lineTo(5,13.9);g.quadraticCurveTo(8,13.8,8.2,12);g.lineTo(8.4,7.2);g.lineTo(10.5,6.6);g.bezierCurveTo(14,5.4,18,5,25,4.4);g.lineTo(45,3.1);g.quadraticCurveTo(48.6,2.9,48.6,0);g.closePath();};
+const vleugelPad=g=>{g.beginPath();g.moveTo(44.6,-17);g.quadraticCurveTo(49.6,-9,50,0);g.quadraticCurveTo(49.6,9,44.6,17);g.lineTo(37.6,17);g.quadraticCurveTo(41.4,8,41.4,3);g.lineTo(41.4,-3);g.quadraticCurveTo(41.4,-8,37.6,-17);g.closePath();};
+const WIELEN=[[-33.5,14.4,16.6,8.4],[31,15,14.4,6.8]];
+function tekenAuto(g,l,o){   // o: band (kleur), helm, fijn, nr, cam (kleur van de cameradoos), stuur (hoek van de voorwielen), a (rijrichting, dan komt het licht erbij)
+  o=o||{};const hard=o.band===SOORT.H.kleur,band=o.band||'#ffd21e',kool='#17191f',v0=l.v||l.a,fijn=!licht&&o.fijn;
+  const wiel=(x,y,w,h,a)=>{   // loopvlak, en de gekleurde ring op de schouders van de band
+    const m=h/2;g.save();g.translate(x,y);if(a)g.rotate(a);
+    g.fillStyle='#050608';blok(g,-w/2-.6,-m-.6,w+1.2,h+1.2,3);g.fill();
+    g.fillStyle=licht?'#24262c':verloop(g,-w/2,0,w/2,0,['#15161a','#34363d','#3f424a','#34363d','#15161a']);blok(g,-w/2,-m,w,h,2.6);g.fill();
+    g.fillStyle=hard?'#0b0c0f':band;for(const z of[-1,1]){const t=z*y>0?2.1:1.2;blok(g,-w/2+2,z>0?m-t:-m,w-4,t,.7);g.fill();}
+    if(hard){g.strokeStyle='#8d94a3';g.lineWidth=.55;blok(g,-w/2,-m,w,h,2.6);g.stroke();}   // hard is zwart: een dun lichtgrijs randje houdt hem leesbaar op het asfalt
+    if(fijn){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.35;g.beginPath();for(const z of[-.45,0,.45]){g.moveTo(-w/2+.8,z*m);g.lineTo(w/2-.8,z*m);}g.stroke();}
+    g.restore();
+  };
+  // ophanging: twee armen per wiel
+  g.strokeStyle='#3a3e49';g.lineWidth=1.25;g.beginPath();for(const z of[-1,1]){g.moveTo(22,z*3.6);g.lineTo(30,z*13);g.moveTo(37,z*3);g.lineTo(32,z*13);g.moveTo(-26,z*6);g.lineTo(-32,z*12);g.moveTo(-41,z*2.6);g.lineTo(-35,z*12);}g.stroke();
+  // vloer en diffusor
+  g.fillStyle=kool;g.beginPath();g.moveTo(17,-5);g.lineTo(11,-14.6);g.lineTo(-19,-15.4);g.lineTo(-25,-9.6);g.lineTo(-46,-9.4);g.lineTo(-46,9.4);g.lineTo(-25,9.6);g.lineTo(-19,15.4);g.lineTo(11,14.6);g.lineTo(17,5);g.closePath();g.fill();
+  g.strokeStyle='#5b606d';g.lineWidth=.6;g.beginPath();for(const z of[-1,1]){g.moveTo(11,z*14.4);g.lineTo(-19,z*15.1);g.lineTo(-24,z*10);}g.stroke();
+  if(fijn){g.strokeStyle='#3b3f4a';g.lineWidth=.5;g.beginPath();for(const y of[-7,-4.6,4.6,7]){g.moveTo(-30,y);g.lineTo(-46,y);}g.stroke();}
+  for(const[x,y,w,h]of WIELEN)for(const z of[-1,1])wiel(x,y*z,w,h,x>0&&o.stuur||0);
+  // voorvleugel: hoofdblad, twee kleppen en eindplaten
+  g.fillStyle='#0d0e12';g.save();g.translate(-.9,0);vleugelPad(g);g.fill();g.restore();vleugelPad(g);g.fillStyle=v0;g.fill();
+  if(!licht){const v=g.createLinearGradient(37,0,50,0);v.addColorStop(0,'rgba(0,0,0,.42)');v.addColorStop(.55,'rgba(0,0,0,.04)');v.addColorStop(1,'rgba(255,255,255,.3)');g.fillStyle=v;g.fill();}
+  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.75;g.beginPath();for(const z of[-1,1]){g.moveTo(46.4,z*3.6);g.quadraticCurveTo(45.6,z*11,41.6,z*16.6);if(fijn){g.moveTo(43.8,z*3.4);g.quadraticCurveTo(43.2,z*10,39.4,z*16.8);}}g.stroke();
+  g.fillStyle=l.v?l.a:l.b;for(const z of[-1,1]){blok(g,36.6,z*17-.9,9.4,1.8,.8);g.fill();}
+  // carrosserie
+  g.save();rompPad(g);g.fillStyle=l.a;g.fill();g.clip();patroon(g,l);
+  if(!licht){   // bolle vormen, links en rechts gelijk
+    let v=g.createLinearGradient(0,-14,0,14);const f=fijn?1:.6;for(const[p,k]of[[0,'0,0,0,.26'],[.1,'255,255,255,.1'],[.2,'255,255,255,.26'],[.33,'0,0,0,.05'],[.4,'0,0,0,.2'],[.5,'255,255,255,.34'],[.6,'0,0,0,.2'],[.67,'0,0,0,.05'],[.8,'255,255,255,.26'],[.9,'255,255,255,.1'],[1,'0,0,0,.26']])v.addColorStop(p,'rgba('+k+')');g.globalAlpha=f;g.fillStyle=v;g.fillRect(-46,-15,58,30);
+    v=g.createLinearGradient(0,-5,0,5);for(const[p,k]of[[0,'0,0,0,.32'],[.25,'0,0,0,.02'],[.5,'255,255,255,.42'],[.75,'0,0,0,.02'],[1,'0,0,0,.32']])v.addColorStop(p,'rgba('+k+')');g.fillStyle=v;g.fillRect(12,-7,38,14);g.globalAlpha=1;
+  }
+  g.restore();rompPad(g);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=.8;g.stroke();
+  // luchtinlaten en, van dichtbij, naden, koelsleuven en reclame
+  g.fillStyle='#07080b';for(const z of[-1,1]){blok(g,6.6,z*9.9-2.7,2.5,5.4,1.1);g.fill();}
+  if(fijn){
+    g.strokeStyle='rgba(0,0,0,.38)';g.lineWidth=.4;g.beginPath();for(const z of[-1,1]){for(let i=0;i<6;i++){g.moveTo(-12-i*2,z*(6.2-i*.1));g.lineTo(-13.6-i*2,z*(9.6-i*.75));}g.moveTo(24,z*4.4);g.lineTo(23,0);g.moveTo(1,z*13.6);g.lineTo(0,z*6.6);g.lineTo(-10,z*5.4);}g.stroke();
+    g.fillStyle=licht3(l.a);g.globalAlpha=.85;for(const z of[-1,1]){g.fillRect(-7.5,z*11.4-.55,8,1.1);g.fillRect(-7.5,z*9.6-.35,5,.7);g.fillRect(29,z*2.4-.35,6,.7);}g.globalAlpha=1;
+    g.fillStyle='rgba(255,255,255,.55)';for(const[x,y]of[[27,3],[14,4.6],[-2,12.4],[-14,11]])for(const z of[-1,1]){g.beginPath();g.arc(x,y*z,.35,0,TAU);g.fill();}
+  }
+  if(o.nr){   // startnummer op de neus, leesbaar van voor de auto
+    g.save();g.translate(38.5,0);g.rotate(Math.PI/2);g.font='700 6.2px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=1.3;g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(o.nr,0,.3);g.fillStyle='#fff';g.fillText(o.nr,0,.3);g.restore();}
+  // cockpit, helm en halo
+  g.fillStyle='#08090c';g.beginPath();g.moveTo(14,0);g.bezierCurveTo(13,-5,6,-5.2,-3,-4.4);g.lineTo(-3,4.4);g.bezierCurveTo(6,5.2,13,5,14,0);g.fill();
+  if(fijn){g.fillStyle='#2b2f3a';blok(g,8.4,-1.9,1.8,3.8,.6);g.fill();g.fillStyle='#e7eaf0';for(const z of[-1,1]){g.beginPath();g.arc(8.6,z*2.2,.8,0,TAU);g.fill();}}
+  const h=o.helm||['#fff','#333','#c00',0];g.fillStyle='#000';g.beginPath();g.arc(2.8,0,3.9,0,TAU);g.fill();g.save();g.beginPath();g.arc(2.8,0,3.5,0,TAU);g.fillStyle=h[0];g.fill();g.clip();g.fillStyle=h[1];g.fillRect(-1,-1.05,8,2.1);if(fijn){g.fillStyle=h[2];g.fillRect(-1,-1.7,8,.6);g.fillRect(-1,1.1,8,.6);}
+  g.fillStyle='#11141d';g.beginPath();g.arc(3.9,0,3.6,-.75,.75);g.lineTo(5.1,1.7);g.lineTo(5.1,-1.7);g.fill();g.restore();
+  if(!licht){const v=g.createRadialGradient(2,0,.2,2.8,0,3.6);v.addColorStop(0,'rgba(255,255,255,.6)');v.addColorStop(.5,'rgba(255,255,255,0)');v.addColorStop(1,'rgba(0,0,0,.4)');g.fillStyle=v;g.beginPath();g.arc(2.8,0,3.5,0,TAU);g.fill();}
+  g.lineCap='round';g.strokeStyle='#050608';g.lineWidth=2.1;const halo=()=>{g.beginPath();g.moveTo(-3.4,-4.6);g.bezierCurveTo(6,-6.2,11.4,-4.4,12.6,0);g.bezierCurveTo(11.4,4.4,6,6.2,-3.4,4.6);g.moveTo(12.6,0);g.lineTo(17.4,0);g.stroke();};halo();g.strokeStyle=fijn?'#5e6472':'#4c515e';g.lineWidth=1;halo();g.lineCap='butt';
+  // luchthapper en cameradoos
+  g.fillStyle='#07080b';blok(g,-7,-2,2.6,4,1);g.fill();g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();if(fijn){g.fillStyle='#07080b';g.fillRect(-9,-2.8,1.4,5.6);g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();}
+  // spiegels en achtervleugel
+  g.fillStyle=v0;for(const z of[-1,1]){blok(g,10.8,z*9-1.7,2,3.4,.8);g.fill();}
+  if(!licht){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-42,-12.6,3.4,25.2);}
+  g.fillStyle='#0d0e12';blok(g,-50.4,-14.6,10,29.2,1.2);g.fill();
+  g.fillStyle=licht?v0:verloop(g,-50,0,-41,0,[tint(v0,-.3),v0,tint(v0,.3)]);g.fillRect(-49.8,-13.4,5,26.8);g.fillStyle=licht?v0:verloop(g,-44,0,-41,0,[tint(v0,-.25),v0]);g.fillRect(-44.2,-13.4,3.2,26.8);
+  g.fillStyle=l.v?l.a:l.b;for(const z of[-1,1]){blok(g,-50.8,z*14-1,10.8,2,.8);g.fill();}
+  if(fijn){g.fillStyle=l.v?l.a:l.b;g.fillRect(-48.4,-7,2.2,14);g.fillStyle='#0d0e12';g.fillRect(-46,-.7,4,1.4);}
+  g.fillStyle='#7a0d0d';blok(g,-51.4,-1.7,1.8,3.4,.6);g.fill();
+  if(o.a!==undefined&&!licht)lichtAuto(g,o.a);
+}
+const licht3=k=>{const n=parseInt(k.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>120?'#14161c':'#ffffff';};   // reclame die altijd leesbaar is
+function lichtLaag(g){   // de kant van min y in het licht, de andere in de schaduw; op de auto gelegd met de sterkte die bij de rijrichting past
+  const zij=(h,a,b)=>{const v=g.createLinearGradient(0,-h,0,h);v.addColorStop(0,'rgba(255,255,255,'+a+')');v.addColorStop(.45,'rgba(255,255,255,0)');v.addColorStop(.55,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+b+')');return v;};
+  g.save();rompPad(g);g.clip();g.fillStyle=zij(13,.42,.34);g.fillRect(-46,-15,58,30);g.fillStyle=zij(4.6,.5,.38);g.fillRect(12,-7,39,14);g.restore();
+  for(const[x,y,w,h]of WIELEN)for(const z of[-1,1]){g.save();g.translate(x,y*z);g.fillStyle=zij(h/2,.3,.5);blok(g,-w/2,-h/2,w,h,2.6);g.fill();g.restore();}
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.9;g.beginPath();g.moveTo(-50,-14.7);g.lineTo(-41,-14.7);g.moveTo(37,-17.6);g.lineTo(45,-17.6);g.moveTo(-3,-5.2);g.bezierCurveTo(6,-6.6,11.2,-4.8,12.6,-.8);g.stroke();
+}
+const lichtKracht=a=>Math.cos(a+Math.PI/4);   // het licht komt van linksboven in beeld
+function lichtAuto(g,a){const k=lichtKracht(a);g.save();g.globalAlpha=Math.abs(k);if(k<0)g.scale(1,-1);lichtLaag(g);g.restore();}
+function schaduwAuto(g){g.beginPath();blokBij(g,-50.5,-15,11,30,1);for(const z of[-1,1])for(const[x,y,w,h]of WIELEN)blokBij(g,x-w/2,y*z-h/2,w,h,3);blokBij(g,-46,-9,24,18,1);blokBij(g,-24,-15,36,30,4);blokBij(g,5,-5,44,10,4);blokBij(g,37,-17.5,12,35,4);g.fill();}
+const blokBij=(g,x,y,w,h,r)=>{g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();};
+/* De safety car: een lage zilveren coupé met een lichtbalk, op dezelfde maat als de auto's. */
+function safetyPad(g){g.beginPath();g.moveTo(43,0);g.bezierCurveTo(43,-9,40,-14,33,-15.4);g.bezierCurveTo(20,-16.6,6,-15,-8,-15.4);g.bezierCurveTo(-24,-17,-36,-16.6,-41,-14);g.quadraticCurveTo(-44,-8,-44,0);g.quadraticCurveTo(-44,8,-41,14);g.bezierCurveTo(-36,16.6,-24,17,-8,15.4);g.bezierCurveTo(6,15,20,16.6,33,15.4);g.bezierCurveTo(40,14,43,9,43,0);g.closePath();}
+function tekenSafety(g){
+  g.fillStyle='#0a0b0f';for(const x of[-27,25])for(const z of[-1,1]){blok(g,x-7,z*14.6-2.6,14,5.2,2);g.fill();}
+  safetyPad(g);g.fillStyle=licht?'#d5dbe6':verloop(g,0,-16,0,16,['#8e97a8','#dfe5ee','#f7f9fc','#dfe5ee','#8e97a8']);g.fill();g.save();g.clip();
+  g.fillStyle='#ff8a00';g.fillRect(-46,-13.6,92,2);g.fillRect(-46,11.6,92,2);g.fillStyle='#1c2029';g.beginPath();g.moveTo(40,-5);g.lineTo(18,-3.4);g.lineTo(18,3.4);g.lineTo(40,5);g.lineTo(44,0);g.fill();   // zwarte motorkap
+  g.fillStyle='rgba(0,0,0,.35)';for(const z of[-1,1])for(let i=0;i<3;i++)g.fillRect(28-i*3,z*8.4-1.6,1.4,3.2);g.restore();
+  safetyPad(g);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.9;g.stroke();
+  g.fillStyle='#10131b';g.beginPath();g.moveTo(16,-11);g.quadraticCurveTo(19,0,16,11);g.lineTo(6,9.4);g.lineTo(6,-9.4);g.fill();g.beginPath();g.moveTo(-30,-10.6);g.lineTo(-19,-9);g.lineTo(-19,9);g.lineTo(-30,10.6);g.quadraticCurveTo(-32,0,-30,-10.6);g.fill();for(const z of[-1,1]){g.beginPath();g.moveTo(12,z*12.6);g.lineTo(5,z*10.6);g.lineTo(-18,z*10.4);g.lineTo(-24,z*12.8);g.fill();}
+  g.fillStyle=licht?'#c3cad8':verloop(g,0,-10,0,10,['#9aa3b4','#e9eef5','#9aa3b4']);blok(g,-19.4,-9.6,25.6,19.2,3);g.fill();
+  if(!licht){g.fillStyle='rgba(190,215,245,.5)';g.beginPath();g.moveTo(15.4,-9);g.lineTo(16.6,-3);g.lineTo(7,-3);g.lineTo(7,-8.4);g.fill();}
+  g.fillStyle='#14171f';blok(g,-9.4,-10,6.4,20,1.6);g.fill();g.fillStyle='#ffb000';blok(g,-8.6,-9.2,4.8,8,1);g.fill();blok(g,-8.6,1.2,4.8,8,1);g.fill();
+  g.fillStyle='#fff7d6';for(const z of[-1,1]){g.beginPath();g.ellipse(38,z*10.4,2.6,1.5,z*.5,0,TAU);g.fill();}g.fillStyle='#e0231c';for(const z of[-1,1])blok(g,-43.6,z*9-3,1.8,6,.7),g.fill();
+  g.fillStyle='#14171f';blok(g,-43,-13,3,26,1);g.fill();for(const z of[-1,1]){blok(g,9,z*17-1,3,2,.7);g.fill();}
+}
+
+function tekenHelm(g,m,h){   // een helm van opzij, kijkt naar rechts; m = maat van het vak
+  g.save();g.scale(m/100,m/100);
+  if(!licht){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(50,90,34,6,0,0,TAU);g.fill();}
+  const vorm=()=>{g.beginPath();g.moveTo(14,60);g.bezierCurveTo(8,22,36,8,56,9);g.bezierCurveTo(80,10,93,30,92,52);g.lineTo(93,70);g.quadraticCurveTo(92,83,80,85);g.lineTo(62,87);g.lineTo(52,80);g.lineTo(28,84);g.quadraticCurveTo(17,80,14,60);g.closePath();};
+  g.save();vorm();g.fillStyle=h[0];g.fill();g.clip();g.fillStyle=h[1];
+  if(h[3]===0){g.beginPath();g.moveTo(8,62);g.quadraticCurveTo(40,44,96,70);g.lineTo(96,95);g.lineTo(8,95);g.fill();g.fillStyle=h[2];g.beginPath();g.moveTo(8,62);g.quadraticCurveTo(40,44,96,70);g.lineTo(96,76);g.quadraticCurveTo(40,52,8,69);g.fill();}
+  if(h[3]===1){g.beginPath();g.moveTo(30,0);g.lineTo(50,0);g.lineTo(26,50);g.lineTo(10,96);g.lineTo(-4,60);g.fill();g.fillStyle=h[2];g.beginPath();g.moveTo(54,0);g.lineTo(62,0);g.lineTo(34,50);g.lineTo(20,96);g.lineTo(14,96);g.lineTo(29,50);g.fill();}
+  if(h[3]===2){g.fillRect(0,0,100,24);g.fillStyle=h[2];for(let i=0;i<3;i++){g.beginPath();g.moveTo(12+i*13,56);g.lineTo(24+i*11,30);g.lineTo(31+i*11,30);g.lineTo(20+i*13,56);g.fill();}}
+  if(h[3]===3){g.beginPath();g.arc(36,54,21,0,TAU);g.fill();g.fillStyle=h[2];g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?6:14;g.lineTo(36+Math.cos(a)*r,54+Math.sin(a)*r);}g.fill();}
+  if(!licht){let v=g.createRadialGradient(42,24,4,50,50,54);v.addColorStop(0,'rgba(255,255,255,.65)');v.addColorStop(.35,'rgba(255,255,255,.08)');v.addColorStop(.7,'rgba(0,0,0,.06)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,100,100);}
+  g.restore();
+  // vizier
+  g.beginPath();g.moveTo(56,34);g.quadraticCurveTo(78,30,91,40);g.lineTo(93,58);g.quadraticCurveTo(76,64,55,58);g.quadraticCurveTo(50,46,56,34);g.closePath();g.fillStyle=verloop(g,55,32,80,62,['#8fb4d9','#1b2434','#0a0e18']);g.fill();g.strokeStyle='#0a0c12';g.lineWidth=3;g.stroke();
+  if(!licht){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(60,38);g.quadraticCurveTo(72,35,82,38);g.lineTo(78,42);g.quadraticCurveTo(68,40,61,43);g.fill();}
+  g.fillStyle='#0a0c12';for(let i=0;i<3;i++)g.fillRect(70+i*7,71,4.5,4);
+  g.restore();
+}
+
+/* Onderdelen in een vak van 160 bij 100. v: welke uitvoering (0 tot 3), k: kleur van de graad */
+function tekenDeel(g,slot,v,k){
+  const m=licht?['#9aa3b5']:['#f5f8fc','#9aa5b8','#4e586b','#a9b4c6'],zw=licht?['#2a2d36']:['#5b6070','#22242c','#0d0e12'];
+  const met=(x1,y1,x2,y2)=>verloop(g,x1,y1,x2,y2,m),kool=(x1,y1,x2,y2)=>verloop(g,x1,y1,x2,y2,zw);
+  if(!licht){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(80,88,56,7,0,0,TAU);g.fill();}
+  const bout=(x,y)=>{g.fillStyle=met(x-3,y-3,x+3,y+3);g.beginPath();g.arc(x,y,2.6,0,TAU);g.fill();g.strokeStyle='#222';g.lineWidth=.7;g.stroke();};
+  if(slot==='motor'){
+    for(let i=0;i<4;i++){g.strokeStyle=met(36+i*22,8,50+i*22,30);g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(46+i*22,40);g.quadraticCurveTo(44+i*22,16,58+i*18,14);g.stroke();}
+    g.lineCap='butt';g.fillStyle=met(0,36,0,84);blok(g,28,36,104,46,7);g.fill();g.fillStyle=k;blok(g,34,33,92,14,4);g.fill();
+    if(!licht){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(36,34,88,4);}
+    g.fillStyle='#1a1c23';for(let i=0;i<6;i++){blok(g,38+i*15,53,9,20,2);g.fill();}for(let i=0;i<4;i++)bout(41+i*26,78);
+    g.fillStyle=kool(120,50,150,80);g.beginPath();g.arc(134,64,15,0,TAU);g.fill();g.fillStyle=met(124,54,144,74);g.beginPath();g.arc(134,64,8,0,TAU);g.fill();
+    if(v>1){g.fillStyle=k;g.beginPath();g.arc(134,64,4,0,TAU);g.fill();}
+  }
+  if(slot==='batterij'){
+    g.fillStyle=kool(0,24,0,86);blok(g,24,26,112,58,8);g.fill();
+    for(let i=0;i<5;i++){g.fillStyle=verloop(g,32+i*20,0,48+i*20,0,[tint(k,-.5),tint(k,.35),tint(k,-.45)]);blok(g,32+i*20,36,16,40,3);g.fill();g.fillStyle='rgba(0,0,0,.35)';g.fillRect(32+i*20,48,16,2);g.fillRect(32+i*20,62,16,2);}
+    g.fillStyle='#e8762b';blok(g,34,15,14,13,3);g.fill();blok(g,112,15,14,13,3);g.fill();g.strokeStyle='#e8762b';g.lineWidth=5;g.beginPath();g.moveTo(41,16);g.quadraticCurveTo(80,-6,119,16);g.stroke();
+    g.fillStyle='#ffe14a';g.beginPath();g.moveTo(84,36);g.lineTo(68,60);g.lineTo(79,60);g.lineTo(74,78);g.lineTo(94,52);g.lineTo(82,52);g.closePath();g.fill();g.strokeStyle='#1a1408';g.lineWidth=1.6;g.stroke();
+  }
+  if(slot==='voor'){
+    for(let i=0;i<3;i++){g.fillStyle=i===1?k:kool(0,46+i*10,0,62+i*10);g.beginPath();g.moveTo(10,58+i*8);g.quadraticCurveTo(80,34+i*11,150,58+i*8);g.lineTo(150,64+i*8);g.quadraticCurveTo(80,43+i*11,10,64+i*8);g.fill();}
+    g.fillStyle=verloop(g,64,0,96,0,[tint(k,-.4),tint(k,.4),tint(k,-.4)]);g.beginPath();g.moveTo(66,12);g.lineTo(94,12);g.lineTo(90,58);g.quadraticCurveTo(80,68,70,58);g.fill();
+    g.fillStyle=met(0,40,0,86);blok(g,6,46,7,36,3);g.fill();blok(g,147,46,7,36,3);g.fill();
+    if(v>0){g.strokeStyle='#e9eef7';g.lineWidth=1.4;g.beginPath();g.moveTo(24,63);g.quadraticCurveTo(80,45,136,63);g.stroke();}if(v>1){g.fillStyle='#fff';g.fillRect(77,16,6,34);}
+  }
+  if(slot==='achter'){
+    g.fillStyle=met(74,40,86,90);blok(g,72,42,5,44,1);g.fill();blok(g,84,42,5,44,1);g.fill();
+    g.fillStyle=verloop(g,0,20,0,42,[tint(k,.45),k,tint(k,-.5)]);blok(g,18,22,124,16,4);g.fill();g.fillStyle=kool(0,40,0,56);blok(g,18,42,124,10,3);g.fill();
+    g.fillStyle=kool(0,10,0,80);blok(g,11,14,8,60,3);g.fill();blok(g,141,14,8,60,3);g.fill();g.fillStyle=kool(0,72,0,82);blok(g,34,72,92,8,3);g.fill();
+    if(!licht){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(20,23,120,2.5);}if(v>0){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<v+1;i++)g.fillRect(30+i*7,24,4,12);}
+  }
+  if(slot==='bak'){
+    const tand=(x,y,r,n,kl2)=>{g.beginPath();for(let i=0;i<n*4;i++){const a=i/(n*4)*TAU,q=i%4<2?r:r*.82;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.fillStyle=kl2;g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.stroke();g.fillStyle='#1a1c23';g.beginPath();g.arc(x,y,r*.3,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.beginPath();g.arc(x,y,r*.6,0,TAU);g.stroke();};
+    tand(58,50,34,16,met(30,20,88,80));tand(106,36,22,11,verloop(g,86,16,126,58,[tint(k,.5),k,tint(k,-.45)]));tand(112,74,15,9,met(98,60,126,88));if(v>1){g.fillStyle=k;g.beginPath();g.arc(58,50,7,0,TAU);g.fill();}
+  }
+  if(slot==='rem'){
+    g.fillStyle=met(40,10,110,90);g.beginPath();g.arc(74,50,39,0,TAU);g.fill();g.fillStyle='#1a1c23';for(let i=0;i<18;i++){const a=i/18*TAU;for(const r of[33,26]){g.beginPath();g.arc(74+Math.cos(a+r)*r,50+Math.sin(a+r)*r,1.7,0,TAU);g.fill();}}
+    g.fillStyle=kool(56,34,92,68);g.beginPath();g.arc(74,50,17,0,TAU);g.fill();for(let i=0;i<5;i++){const a=i/5*TAU;bout(74+Math.cos(a)*11,50+Math.sin(a)*11);}
+    g.fillStyle=verloop(g,96,14,124,80,[tint(k,.5),k,tint(k,-.4)]);g.beginPath();g.arc(74,50,46,-.75,.75);g.arc(74,50,24,.7,-.7,true);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.4;g.stroke();bout(108,36);bout(108,64);
+  }
+  if(slot==='veer'){
+    g.save();g.translate(80,50);g.rotate(-.5);g.fillStyle=met(0,-6,0,6);blok(g,-62,-5,124,10,4);g.fill();g.fillStyle=kool(0,-13,0,13);blok(g,-52,-13,34,26,4);g.fill();
+    for(let i=0;i<8;i++){g.strokeStyle=verloop(g,0,-18,0,18,[tint(k,.5),k,tint(k,-.5)]);g.lineWidth=5;g.beginPath();g.moveTo(-18+i*8.4,-16);g.lineTo(-12+i*8.4,16);g.stroke();}
+    g.fillStyle=met(-70,-8,-54,8);g.beginPath();g.arc(-62,0,9,0,TAU);g.arc(62,0,9,0,TAU);g.fill();g.fillStyle='#14161c';g.beginPath();g.arc(-62,0,4,0,TAU);g.fill();g.beginPath();g.arc(62,0,4,0,TAU);g.fill();g.restore();
+  }
+}
+/* Een band van opzij, in een vak van 64: rubber, gekleurde ring (hard is helemaal zwart), velg en de letter. */
+const BAND={};
+function bandPlaat(b){   // één keer getekend, daarna is het gewoon een plaatje
+  if(BAND[b])return BAND[b];const c=doek(96,96),g=c.getContext('2d'),k=SOORT[b].kleur,hard=b==='H';g.scale(1.5,1.5);
+  const cirkel=r=>{g.beginPath();g.arc(32,32,r,0,TAU);};
+  cirkel(31);g.fillStyle=hard?'#8f97a8':'#3c4150';g.fill();   // lichte rand, zodat zwart ook op een donker scherm te zien is
+  cirkel(29.4);if(licht)g.fillStyle='#121317';else{const v=g.createRadialGradient(24,20,4,32,32,31);v.addColorStop(0,'#4a4d57');v.addColorStop(.6,'#1d1f25');v.addColorStop(1,'#08090b');g.fillStyle=v;}g.fill();
+  if(!licht){g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=.8;for(let i=0;i<36;i++){const a=i/36*TAU;g.beginPath();g.moveTo(32+Math.cos(a)*27.4,32+Math.sin(a)*27.4);g.lineTo(32+Math.cos(a+.05)*29.3,32+Math.sin(a+.05)*29.3);g.stroke();}}
+  g.strokeStyle=hard?'#2c2f38':k;g.lineWidth=5;for(const a of[-2.62,.52]){g.beginPath();g.arc(32,32,23.6,a,a+2.1);g.stroke();}   // twee bogen, zoals op een echte band
+  g.lineWidth=1.6;cirkel(19.6);g.stroke();
+  if(!licht){g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.6;g.beginPath();g.arc(32,32,26.8,-2.5,-1.1);g.stroke();}
+  cirkel(17.4);if(licht)g.fillStyle='#c3cad8';else{const v=g.createLinearGradient(20,16,44,48);v.addColorStop(0,'#fbfcfe');v.addColorStop(.5,'#aab3c4');v.addColorStop(1,'#5d6679');g.fillStyle=v;}g.fill();
+  g.strokeStyle='rgba(20,24,36,.4)';g.lineWidth=1.5;for(let i=0;i<10;i++){const a=i/10*TAU;g.beginPath();g.moveTo(32+Math.cos(a)*12.6,32+Math.sin(a)*12.6);g.lineTo(32+Math.cos(a)*17,32+Math.sin(a)*17);g.stroke();}
+  cirkel(12.6);g.fillStyle=hard?'#121317':b==='M'?'#ffd21e':k;g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.stroke();
+  g.fillStyle=b==='M'?'#1a1503':'#fff';g.font='700 18px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(b,32,33.2);
+  return BAND[b]='url('+c.toDataURL()+')';
+}
+const bandHtml=b=>'<div class="band" style="background-image:'+bandPlaat(b)+'" role="img" aria-label="'+SOORT[b].naam+'"></div>';
+const PLAAT={};
+function plaat(x,w){   // kaartplaatje van een onderdeel of rijder, bewaard per maat
+  const s=x.id+'|'+w;if(PLAAT[s])return PLAAT[s];const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);const k=GRAAD[x.graad].c;
+  if(licht){g.fillStyle='#1a2240';g.fillRect(0,0,160,100);g.fillStyle=k;g.fillRect(0,96,160,4);}
+  else{let v=g.createRadialGradient(80,42,8,80,50,105);v.addColorStop(0,tint(k,-.35));v.addColorStop(1,'#0d1224');g.fillStyle=v;g.fillRect(0,0,160,100);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=7;for(let i=-3;i<8;i++){g.beginPath();g.moveTo(i*26,100);g.lineTo(i*26+50,0);g.stroke();}}
+  if(x.soort==='rijder'){g.translate(32,4);tekenHelm(g,96,x.h);}else tekenDeel(g,x.slot,+x.id.slice(-1),k);
+  return PLAAT[s]=c;
+}
+function tekenKoffer(g,w,h,soort,o){   // o: 0 dicht, 1 open
+  const K=KOFFERS[soort],[a,b]=K.c;g.clearRect(0,0,w,h);g.save();g.scale(w/260,h/200);
+  if(!licht){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(130,180,104,12,0,0,TAU);g.fill();}
+  if(o>0){const v=g.createRadialGradient(130,100,5,130,90,120);v.addColorStop(0,'rgba(255,244,190,'+.95*o+')');v.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=v;g.fillRect(0,0,260,190);}
+  g.save();g.translate(0,-58*o);g.translate(130,92);g.rotate(-.12*o);g.translate(-130,-92);
+  g.strokeStyle='#22242c';g.lineWidth=9;g.beginPath();g.moveTo(100,46);g.lineTo(100,32);g.quadraticCurveTo(100,26,106,26);g.lineTo(154,26);g.quadraticCurveTo(160,26,160,32);g.lineTo(160,46);g.stroke();
+  g.fillStyle=verloop(g,0,44,0,96,[tint(a,.4),a,b]);blok(g,30,44,200,50,[16,16,3,3]);g.fill();g.restore();
+  g.fillStyle=verloop(g,0,94,0,180,[a,b,tint(b,-.3)]);blok(g,30,96,200,82,[3,3,14,14]);g.fill();
+  if(!licht){g.fillStyle='rgba(0,0,0,.14)';for(let i=0;i<9;i++)g.fillRect(44+i*20,98,3,78);}
+  g.fillStyle=verloop(g,0,80,0,120,['#f4f7fb','#8b95a8','#4a5263']);for(const x of[66,172]){blok(g,x,84+10*o,22,34-10*o,4);g.fill();}
+  for(const q of[[30,96],[210,96],[30,160],[210,160]]){blok(g,q[0],q[1],20,18,4);g.fill();}
+  g.fillStyle='#14161c';g.beginPath();g.arc(130,140,20,0,TAU);g.fill();for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2){g.fillStyle='#fff';g.fillRect(118+i*6,128+j*6,6,6);}
+  g.restore();
+}

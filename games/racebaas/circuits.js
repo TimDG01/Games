@@ -1,0 +1,71 @@
+// Racebaas: de circuits. De lijnen zelf staan in circuitlijnen.js; hier staat hoe elk circuit rijdt en eruitziet.
+const TAU=Math.PI*2,kl=(v,a,b)=>v<a?a:v>b?b:v,rnd=Math.random;
+// toeval met een vast begin: een circuit en het weer van een race liggen vast
+const zaad=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+
+/* ---------- circuits ---------- */
+// De 24 echte circuits van de kalender van 2027, in die volgorde. van: vanaf welke klasse het in een seizoen zit. sprint: dit weekend is er in het echt een sprint.
+// regen: kans op regen, slijt: hoe hard de banden slijten, banden: welke drie van de zes soorten droge banden er zijn (hard, medium, zacht).
+// deel en rijder: de eigenschap van de auto en van de rijder die hier extra telt. sfeer: zie baan.js.
+// water: [breedte, x,y, x,y, ...] is een rivier of vijver, zee: x,y, x,y, ... een vlak water; in dezelfde maat als de lijn (het noorden boven).
+// iets: bijzonder gebouw [soort, x, y, maat]. haven: aanlegsteigers met jachten [x, y, richting, lengte].
+const CIRCUITS=[
+  {id:'sakhir',naam:'Sakhir',land:'Bahrein',van:3,sprint:1,regen:0,slijt:1.2,banden:[0,1,2],deel:'kracht',rijder:'banden',sfeer:'woestijnnacht'},
+  {id:'jeddah',naam:'Djedda',land:'Saoedi-Arabië',van:8,regen:0,slijt:.85,banden:[2,3,4],deel:'snel',rijder:'verdedigen',sfeer:'kustnacht',zee:[[-3000,-900,20,-900,22,120,40,330,-45,470,-62,600,-40,760,-8,960,40,1120,82,1300,84,1500,78,1750,84,1930,130,2110,200,2300,230,3600,-3000,3600]]},
+  {id:'melbourne',naam:'Melbourne',land:'Australië',van:4,sprint:1,regen:.25,slijt:.9,banden:[2,3,4],deel:'bocht',rijder:'start',sfeer:'park',water:[[150,430,520,500,760,640,980,820,1190,1010,1330]]},
+  {id:'suzuka',naam:'Suzuka',land:'Japan',van:5,sprint:1,regen:.35,slijt:1.15,banden:[0,1,2],deel:'bocht',rijder:'tempo',sfeer:'bos',iets:[['rad',1560,330,60]],water:[[60,1010,560,1090,600]]},
+  {id:'shanghai',naam:'Shanghai',land:'China',van:4,regen:.3,slijt:1.05,banden:[1,2,3],deel:'kracht',rijder:'banden',sfeer:'park',water:[[60,760,250,860,430],[48,200,240,262,320]]},
+  {id:'miami',naam:'Miami',land:'Verenigde Staten',van:7,regen:.25,slijt:.95,banden:[2,3,4],deel:'snel',rijder:'inhalen',sfeer:'palmen',iets:[['stadion',1010,330,95]]},
+  {id:'montreal',naam:'Montréal',land:'Canada',van:2,sprint:1,regen:.4,slijt:.85,banden:[3,4,5],deel:'kracht',rijder:'inhalen',sfeer:'park',zee:[[330,-900,340,300,520,900,600,1500,720,1800,760,2900,3000,2900,3000,-900],[-3000,-900,60,-900,60,300,-90,700,-90,1350,60,1700,330,2060,420,2900,-3000,2900]]},
+  {id:'monaco',naam:'Monaco',land:'Monaco',van:6,sprint:1,regen:.2,slijt:.7,banden:[3,4,5],deel:'pit',rijder:'verdedigen',sfeer:'stad',zee:[[225,765,480,690,720,560,900,380,1010,120,1040,-900,3000,-900,3000,3000,360,3000,330,1230,285,1090,240,930]],haven:[[238,838,.04,170],[250,924,.04,190],[276,1010,.04,165],[560,672,.85,120],[700,600,.75,95]]},
+  {id:'portimao',naam:'Portimão',land:'Portugal',van:7,regen:.2,slijt:1.05,banden:[1,2,3],deel:'bocht',rijder:'tempo',sfeer:'droog'},
+  {id:'silverstone',naam:'Silverstone',land:'Groot-Brittannië',van:1,sprint:1,regen:.4,slijt:1.15,banden:[0,1,2],deel:'bocht',rijder:'tempo',sfeer:'veld'},
+  {id:'spielberg',naam:'Spielberg',land:'Oostenrijk',van:1,regen:.3,slijt:.9,banden:[2,3,4],deel:'kracht',rijder:'inhalen',sfeer:'bos'},
+  {id:'spa',naam:'Spa-Francorchamps',land:'België',van:1,regen:.5,slijt:1.1,banden:[1,2,3],deel:'snel',rijder:'regen',sfeer:'bos',water:[[16,-200,420,200,470,420,300,700,250,1200,90]]},
+  {id:'budapest',naam:'Boedapest',land:'Hongarije',van:2,regen:.2,slijt:1,banden:[2,3,4],deel:'bocht',rijder:'verdedigen',sfeer:'droog'},
+  {id:'monza',naam:'Monza',land:'Italië',van:1,sprint:1,regen:.2,slijt:.85,banden:[2,3,4],deel:'snel',rijder:'start',sfeer:'bos'},
+  {id:'madrid',naam:'Madrid',land:'Spanje',van:9,regen:.1,slijt:1.05,banden:[1,2,3],deel:'kracht',rijder:'verdedigen',sfeer:'stadzand'},
+  {id:'bakoe',naam:'Bakoe',land:'Azerbeidzjan',van:9,regen:.1,slijt:.8,banden:[3,4,5],deel:'snel',rijder:'inhalen',sfeer:'stadzand',zee:[[380,1700,560,1130,900,890,1300,690,1780,470,2100,330,3500,330,3500,3000,380,3000]]},
+  {id:'istanbul',naam:'Istanbul',land:'Turkije',van:8,regen:.3,slijt:1.15,banden:[0,1,2],deel:'bocht',rijder:'banden',sfeer:'droog'},
+  {id:'singapore',naam:'Singapore',land:'Singapore',van:10,regen:.4,slijt:.95,banden:[2,3,4],deel:'pit',rijder:'verdedigen',sfeer:'stadnacht',iets:[['rad',1270,250,62]],zee:[[330,900,460,600,560,640,800,660,830,740,1400,760,1500,3000,330,3000]]},
+  {id:'austin',naam:'Austin',land:'Verenigde Staten',van:5,regen:.25,slijt:1.1,banden:[1,2,3],deel:'bocht',rijder:'inhalen',sfeer:'droog',water:[[60,1130,560,1230,520]]},
+  {id:'mexico',naam:'Mexico-Stad',land:'Mexico',van:6,regen:.2,slijt:.9,banden:[2,3,4],deel:'snel',rijder:'start',sfeer:'veld',iets:[['stadion',330,560,110]]},
+  {id:'interlagos',naam:'São Paulo',land:'Brazilië',van:3,sprint:1,regen:.45,slijt:1,banden:[1,2,3],deel:'kracht',rijder:'regen',sfeer:'park',water:[[90,300,860,380,800]]},
+  {id:'vegas',naam:'Las Vegas',land:'Verenigde Staten',van:10,regen:0,slijt:.8,banden:[2,3,4],deel:'snel',rijder:'inhalen',sfeer:'neon',iets:[['bol',810,700,75],['rad',300,700,60]]},
+  {id:'lusail',naam:'Lusail',land:'Qatar',van:11,sprint:1,regen:0,slijt:1.2,banden:[0,1,2],deel:'bocht',rijder:'banden',sfeer:'woestijnnacht'},
+  {id:'yas',naam:'Yas Marina',land:'Abu Dhabi',van:11,sprint:1,regen:0,slijt:.95,banden:[2,3,4],deel:'kracht',rijder:'tempo',sfeer:'palmnacht',zee:[[-1500,500,-90,650,-80,1050,90,1300,300,1530,560,1680,560,3000,-1500,3000]]},
+];
+const baanLengte=c=>Math.round(4400+(LIJNEN[c.id].km*1000-4300)*.35);   // lange circuits zijn ook in het spel langer
+for(const c of CIRCUITS)c.ronden=Math.round(36000/baanLengte(c));   // overal ongeveer even lang racen
+// maten van de baan, in de eenheden van het spel (een auto is 36 lang). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
+const PITIN=330,PITUIT=130,BREED=36,STARTGAT=24,LANE=42,BOX=56,BOXGAT=44;
+const boxPlek=team=>-232+team*BOXGAT;   // hoever de box van een team van de streep ligt
+function maakBaan(c){
+  const ruw=LIJNEN[c.id].p,q=[];for(let i=0;i<ruw.length;i+=2)q.push([ruw[i],ruw[i+1]]);
+  // gelijke stapjes van 2
+  let len=0;const cum=[0];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];len+=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(len);}
+  const N=Math.round(len/2),X=new Float32Array(N),Y=new Float32Array(N);
+  for(let i=0,j=0;i<N;i++){const s=i*len/N;while(cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1),a=q[j],b=q[(j+1)%q.length];X[i]=a[0]+(b[0]-a[0])*f;Y[i]=a[1]+(b[1]-a[1])*f;}
+  const glad=(A,w,keer)=>{for(let k=0;k<keer;k++){const B=new Float32Array(N);let som=0;for(let i=-w;i<=w;i++)som+=A[(i+N)%N];for(let i=0;i<N;i++){B[i]=som/(2*w+1);som+=A[(i+w+1)%N]-A[(i-w+N)%N];}A=B;}return A;};
+  const x=glad(X,6,2),y=glad(Y,6,2),HX=new Float32Array(N),HY=new Float32Array(N),K=new Float32Array(N);
+  len=0;for(let i=0;i<N;i++)len+=Math.hypot(x[(i+1)%N]-x[i],y[(i+1)%N]-y[i]);const ds=len/N;
+  for(let i=0;i<N;i++){const a=(i+N-2)%N,b=(i+2)%N,dx=x[b]-x[a],dy=y[b]-y[a],l=Math.hypot(dx,dy);HX[i]=dx/l;HY[i]=dy/l;}
+  for(let i=0;i<N;i++){const a=(i+N-3)%N,b=(i+3)%N;K[i]=(HX[a]*HY[b]-HY[a]*HX[b])/(6*ds);}
+  const G=glad(K,8,2),V=new Float32Array(N),VMAX=420;
+  for(let i=0;i<N;i++)V[i]=kl(Math.sqrt(720/Math.max(Math.abs(G[i]),1e-5)),140,VMAX);
+  for(let r=0;r<2;r++){for(let i=N-1;i>=0;i--){const b=V[(i+1)%N];V[i]=Math.min(V[i],Math.sqrt(b*b+2*780*ds));}for(let i=0;i<N;i++){const a=V[(i+N-1)%N];V[i]=Math.min(V[i],Math.sqrt(a*a+2*330*ds));}}
+  const R=new Float32Array(N);let T=0;for(let i=0;i<N;i++){R[i]=kl((V[i]-235)/90,0,1);T+=ds/V[i];}
+  // ideale lijn: in de bocht aan de binnenkant, ervoor en erna aan de buitenkant. Links van de rijrichting is positief.
+  let L=new Float32Array(N);for(let i=0;i<N;i++)L[i]=kl(-G[i]*2600,-1,1);
+  const breed=glad(L,50,2),smal=glad(L,12,2);for(let i=0;i<N;i++)L[i]=kl(smal[i]*17-breed[i]*13,-10.5,10.5);
+  // waar de baan zichzelf kruist (Suzuka): [plaats eronder, plaats erboven]
+  let kruis=null;for(let i=0;i<N&&!kruis;i+=4)for(let j=i+60;j<N-60+Math.min(i,0);j+=4)if(Math.abs(x[i]-x[j])<6&&Math.abs(y[i]-y[j])<6&&Math.abs(HX[i]*HY[j]-HY[i]*HX[j])>.4){let m=1e9;for(let a=i-8;a<i+9;a++)for(let b=j-8;b<j+9;b++){const A=(a+N)%N,B=b%N,d=Math.hypot(x[A]-x[B],y[A]-y[B]);if(d<m){m=d;kruis=[A*ds,B*ds];}}break;}
+  const k=LIJNEN[c.id];
+  return{c,N,ds,LEN:len,x,y,HX,HY,K:G,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
+    i(s){return((Math.floor(s/ds)%N)+N)%N;},
+    plek(s,lat){const f=((s/ds)%N+N)%N,i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
+      return{x:px+hy*lat,y:py-hx*lat,a:Math.atan2(hy,hx)};}};
+}
+// hoe ver de pitstraat opzij ligt op plaats s (met teken: links positief)
+const pitDeel=(T,s)=>{const m=((s%T.LEN)+T.LEN)%T.LEN,q=m>T.LEN/2?m-T.LEN:m,a=kl((q+PITIN)/65,0,1),b=kl((PITUIT-q)/65,0,1),f=Math.min(a,b);return f*f*(3-2*f);};
+const pitLat=(T,s)=>LANE*T.zij*pitDeel(T,s);

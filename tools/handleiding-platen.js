@@ -9,7 +9,7 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
 (async()=>{
   const server=http.createServer((q,r)=>{
     let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith(path.sep))f+='index.html';
-    fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d||'');});
+    fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d||'');});
   }).listen(0,'127.0.0.1');
   await new Promise(k=>server.once('listening',k));
   const basis=`http://127.0.0.1:${server.address().port}/games/`,browser=await chromium.launch(),klassiek=process.argv.includes('--klassiek'),namen=process.argv.slice(2).filter(a=>a!=='--klassiek');

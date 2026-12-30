@@ -25,6 +25,7 @@ Leer je iets nieuws, zet het er dan bij: één regel, bij het juiste onderdeel.
 - [ ] Verschijnt er tijdens het spelen voor het eerst iets nieuws (een vijand, een capsule, een bijzonder vakje), leg het dan uit met `SITE_UITLEG`. Het spel staat stil en de uitleg blijft staan tot de speler op **Oké** tikt. Dit geldt voor elk spel, mooi en klassiek.
 - [ ] Laat uitleg over iets nieuws nooit vanzelf verdwijnen. Meldingen over het spel zelf ("Combo ×2", een tip) wel: een tip van twee zinnen blijft 6 seconden staan en gaat ook weg bij een tik (wens van de eigenaar).
 - [ ] Beweegt alles meteen weer, geef dan `tel:true` mee: na Oké telt het spel af van 3.
+- [ ] Een uitleg-kaartje schuift niet: hou de tekst op twee of drie zinnen, anders valt Oké op 320×568 van het scherm. Een lange lijst hoort in een eigen stuk van de handleiding, zonder plaatje.
 - [ ] Een testscript zet `SITE_UITLEG.uit=true`, anders blijft het op een kaartje wachten.
 
 ## Snelheid
