@@ -62,7 +62,7 @@ const isHelm=x=>x.soort==='rijder',model=x=>isHelm(x)?maak(x):Deel3.maak(x),rust
 // een onderdeel krijgt een zachte lamp van voren bij, anders is de onderkant van een vleugel zwart
 function vulLicht(sc){const l=new THREE.DirectionalLight(0xdfe8ff,1.1);l.position.set(-2.5,.6,6);sc.add(l);const q=new THREE.DirectionalLight(0xffe9d0,.7);q.position.set(5,1,2);sc.add(q);}
 function bouw(x){
-  const sc=new THREE.Scene(),env=Showroom.studio(),k=x.soort==='koffer'?KOFFERS[x.k].c[1]:GRAAD[x.graad||0].c;sc.environment=env.texture;
+  const sc=new THREE.Scene(),env=Showroom.studio(),k=x.soort==='koffer'?KOFFERS[x.k].c[1]:x.c||GRAAD[x.graad||0].c;sc.environment=env.texture;
   const bg=D.doekje(D.canvasje(256,256,(g,w)=>{g.fillStyle='#0a0e1a';g.fillRect(0,0,w,w);const v=g.createRadialGradient(128,110,4,128,110,150);v.addColorStop(0,tint(k,-.45));v.addColorStop(1,'#0a0e1a');g.fillStyle=v;g.fillRect(0,0,w,w);}));bg.flipY=true;sc.background=bg;
   const zon=licht3(sc);if(!isHelm(x))vulLicht(sc);const vl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.ShadowMaterial({opacity:.5}));vl.rotation.x=-Math.PI/2;vl.receiveShadow=true;sc.add(vl);
   const helm=model(x);vl.position.y=isHelm(x)?-1.02:helm.grond-.01;sc.add(helm);S={sc,env,bg,zon,helm,x,id:x.id,cam:new THREE.PerspectiveCamera(24,1,.1,40)};

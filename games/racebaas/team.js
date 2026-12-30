@@ -7,8 +7,8 @@ const mini=(k,max)=>'<div class="mini">'+RIJDSTATS.map(s=>'<div><span>'+KORT[s]+
 const sterk=x=>RIJDSTATS.slice().sort((a,b)=>x.k[b]-x.k[a]).slice(0,2).map(s=>STATS[s][0].toLowerCase()).join(' en ');
 const helmDoek=(x,m)=>{const c=doek(m*2,m*2);c.className='helm';c.style.width=c.style.height=m+'px';tekenHelm(c.getContext('2d'),m*2,x.h);return c;};
 function groteHelm(d,x){   // de helm van een rijder, of een onderdeel, groot: in 3D en met je vinger te draaien, of anders als tekening. De foto staat er meteen, tot het 3D-beeld klaar is.
-  const deel=x.soort!=='rijder',c=deel?doek(544,340):doek(340,340);if(deel){c.className='deel';metFoto(x,()=>{const g=c.getContext('2d');g.clearRect(0,0,544,340);g.save();g.scale(3.4,3.4);tekenDeel(g,x.slot,+x.id.slice(-1),GRAAD[x.graad].c);g.restore();});}else tekenHelm(c.getContext('2d'),340,x.h);d.style.background=licht?'#1a2240':'radial-gradient(circle at 50% 43%,'+tint(GRAAD[x.graad].c,-.45)+',#0a0e1a 75%)';d.appendChild(c);
-  if(!licht&&window.Helm3&&Helm3.toon(d,x)){const p=el('<span>Draai '+(deel?'het onderdeel':'de helm')+' met je vinger</span>');d.appendChild(p);}
+  const deel=x.soort!=='rijder',b=isBoost(x),kleur=x.c||GRAAD[x.graad].c,c=deel?doek(544,340):doek(340,340);if(deel){c.className='deel';metFoto(x,()=>{const g=c.getContext('2d');g.clearRect(0,0,544,340);g.save();g.scale(3.4,3.4);if(b)tekenBoost(g,x.b);else tekenDeel(g,x.slot,+x.id.slice(-1),kleur);g.restore();});}else tekenHelm(c.getContext('2d'),340,x.h);d.style.background=licht?'#1a2240':'radial-gradient(circle at 50% 43%,'+tint(kleur,-.45)+',#0a0e1a 75%)';d.appendChild(c);
+  if(!licht&&window.Helm3&&Helm3.toon(d,x)){const p=el('<span>Draai '+(b?'hem':deel?'het onderdeel':'de helm')+' met je vinger</span>');d.appendChild(p);}
 }
 const stipHtml=n=>n?'<span class="stip los">'+n+'</span>':'';
 

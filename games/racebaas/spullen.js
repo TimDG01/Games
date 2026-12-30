@@ -85,8 +85,21 @@ const VROEGER=[
 ];
 const RIJDERS=ECHT.map(d=>d.concat(0)).concat(VROEGER.map(d=>d.concat(0,1))).map(d=>({id:d[0],soort:'rijder',code:d[0],naam:d[1],graad:d[2],van:d[3],h:d[5],prijs:d[6],oud:d[7],k:{tempo:d[4][0],inhalen:d[4][1],verdedigen:d[4][2],banden:d[4][3],start:d[4][4],regen:d[4][5]}}));
 const ALLES={};DELEN.concat(RIJDERS).forEach(x=>ALLES[x.id]=x);
-// een boost geldt één race lang voor één rijder
-const BOOSTS={snel:'Rechtuitraket',bocht:'Bochtenkoning',tempo:'Turbokoffie',inhalen:'Haaientand',verdedigen:'Muurtje',banden:'Bandenbalsem',pit:'Snelle handen',modus:'Extra volt'};
+/* Een boost geldt één race lang voor één rijder: +6 en +25% op één eigenschap (maakRace in regels.js). Alleen het plaatje, de tekst en de raad staan hier.
+   c: kleur, prijs: in de eerste klasse, doet: wat hij doet, goed en niet: wanneer wel en wanneer niet. Nagemeten met node tools/racebaas-balans.js boosts:
+   Turbokoffie, Rechtuitraket en Bochtenkoning leveren het meest op en kosten daarom meer. */
+const BOOSTS={
+  tempo:{naam:'Turbokoffie',c:'#ff7a1a',prijs:90,doet:'De hele ronde sneller',goed:'Altijd. Hij werkt op elk circuit, droog en nat. Weet je niet wat te kiezen, neem dan deze.',niet:'Nooit echt, maar op een circuit met veel rechte stukken kan de Rechtuitraket meer opleveren.'},
+  snel:{naam:'Rechtuitraket',c:'#e23a2e',prijs:90,doet:'Sneller op rechte stukken',goed:'Circuits met lange rechte stukken, zoals Monza, Spielberg en Las Vegas.',niet:'Circuits met veel bochten, zoals Monaco en Austin.'},
+  bocht:{naam:'Bochtenkoning',c:'#e9a91c',prijs:90,doet:'Sneller in de bochten',goed:'Circuits met veel bochten, zoals Monaco, Austin en Singapore.',niet:'Circuits met lange rechte stukken, zoals Monza en Spielberg.'},
+  banden:{naam:'Bandenbalsem',c:'#2fae6b',prijs:50,doet:'Banden slijten trager',goed:'Een gewone race, zeker als je langer wilt doorrijden voor je stopt of vaak Vol gas kiest.',niet:'Een sprint: die is te kort om je banden op te rijden.'},
+  inhalen:{naam:'Haaientand',c:'#2b8cff',prijs:50,doet:'Haalt vlotter in',goed:'Je start in het midden of achteraan, met een auto die sneller is dan die voor je.',niet:'Je start helemaal vooraan: dan valt er weinig in te halen.'},
+  verdedigen:{naam:'Muurtje',c:'#c8442c',prijs:50,doet:'Anderen raken moeilijker voorbij',goed:'Je start hoger dan je auto eigenlijk aankan en wilt je plaats houden.',niet:'Je start achteraan: dan is er bijna niemand om tegen te houden.'},
+  pit:{naam:'Snelle handen',c:'#19b8b0',prijs:50,doet:'Kortere pitstops',goed:'Een race waarin je minstens één keer stopt, bijvoorbeeld als er regen op komst is.',niet:'Een sprint: daar hoef je niet te stoppen.'},
+  modus:{naam:'Extra volt',c:'#7a5cff',prijs:50,doet:'Sterkere inhaalmodus',goed:'Je gebruikt de inhaalmodus zo vaak je kunt. De stoot is sterker, duurt langer en laadt sneller op.',niet:'Je vergeet de knop weleens, of je rijdt op kop. Dan doet hij niets.'},
+};
+const boostPrijs=b=>Math.round(BOOSTS[b].prijs*maalK()/5)*5;
+for(const b in BOOSTS)Object.assign(BOOSTS[b],{id:'boost-'+b,soort:'boost',b,slot:'b_'+b});
 const KLEUREN=[   // a: hoofdkleur, b: tweede kleur, p: patroon
   {id:'oranje',naam:'Vlammend oranje',prijs:0,a:'#ff7a1a',b:'#14213d',p:0},{id:'nacht',naam:'Nachtblauw',prijs:200,a:'#1b2a6b',b:'#ff5da2',p:0},{id:'munt',naam:'Muntfris',prijs:200,a:'#7ff0c8',b:'#20304f',p:1},
   {id:'rood',naam:'Bessenrood',prijs:300,a:'#a30f3a',b:'#ffffff',p:2},{id:'camo',naam:'Bosloper',prijs:500,a:'#4d6b3c',b:'#c9d6a3',p:3},{id:'paars',naam:'Paarse nevel',prijs:500,a:'#6d28d9',b:'#22d3ee',p:4},

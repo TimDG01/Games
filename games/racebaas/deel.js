@@ -1,7 +1,7 @@
 // Racebaas: alles wat je kunt kopen in 3D: motoren, batterijen, vleugels, versnellingsbakken, remmen, ophanging, banden en koffers.
 // Gemaakt naar foto's van echte F1-onderdelen, maar elk ontwerp is van ons: geen merken of logo's.
 // Deel3.maak(x) geeft een model van hoogstens 1 hoog en 1,5 breed naar elke kant. helm.js zet het neer, laat het draaien en maakt er foto's van.
-// De kleine plaatjes komen uit delen.webp en banden.webp. Verander je hier iets, maak ze dan opnieuw: node tools/racebaas-delen.js
+// De kleine plaatjes komen uit delen.webp, banden.webp en boosts.webp. Verander je hier iets, maak ze dan opnieuw: node tools/racebaas-delen.js
 window.Deel3=(()=>{
 'use strict';
 if(typeof DRIE==='undefined')return null;
@@ -40,7 +40,7 @@ class Werk{
     const G=new THREE.Group();this.per.forEach((L,mat)=>{let n=0;L.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
       for(const g of L){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose();}
       if(!mat.eigenUV){const z=mat.maat||9;for(let i=0;i<n;i++){const x=Math.abs(N[i*3]),y=Math.abs(N[i*3+1]),q=Math.abs(N[i*3+2]);U[i*2]=(x>y&&x>q?P[i*3+2]:P[i*3])*z;U[i*2+1]=(y>=x&&y>=q?P[i*3+2]:P[i*3+1])*z;}}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));const b=new THREE.Mesh(g,mat);b.castShadow=b.receiveShadow=true;G.add(b);});
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));const b=new THREE.Mesh(g,mat);b.castShadow=!mat.geenSchaduw;b.receiveShadow=true;G.add(b);});
     return G;
   }
 }
@@ -342,15 +342,99 @@ function koffer(w,P,o,deksel){   // deksel: enkel het deksel, met het scharnier 
   });
 }
 
+/* ---------- boosts: bij elke naam een ding dat je meteen herkent ---------- */
+const SCHICHT=[[.12,.5],[-.3,-.08],[-.04,-.08],[-.14,-.5],[.3,.1],[.04,.1]],schicht=(z,d,b)=>dik(pad(SCHICHT.map(q=>[q[0]*z,q[1]*z]),.02*z),d,b===undefined?.02:b);
+const BOOST={
+  snel(w,P){   // raket die schuin wegschiet
+    w.binnen(0,[0,0,-1.02],1,()=>{
+      w.zet(draaiG([[0,-.62],[.2,-.62],[.27,-.4],[.31,-.1],[.3,.22],[.24,.52]],56),P.wit);w.zet(draaiG([[.243,.51],[.19,.7],[.11,.88],[.04,.98],[0,1]],56),P.lak);w.zet(ringG(.246,.018,50),P.chroom,[0,.51,0],[PI/2,0,0]);w.zet(draaiG([[.2801,-.36],[.303,-.2],[.31,-.12]].map(q=>[q[0]+.006,q[1]]),56),P.lak);
+      for(let i=0;i<4;i++)w.binnen(0,[0,PI/4+i*PI/2,0],1,()=>w.zet(dik(pad([[.24,-.12],[.58,-.56],[.6,-.86],[.46,-.74],[.22,-.6]],.03),.05,.018),P.lak));
+      for(const a of[.35,PI+.35])w.binnen(0,[0,a,0],1,()=>{w.zet(cil(.125,.05,36),P.chroom,[0,.2,.295],[PI/2,0,0]);w.zet(cil(.092,.06,36),P.blauw,[0,.2,.297],[PI/2,0,0]);for(let i=0;i<8;i++)w.zet(bol(.012,10),P.donker,[cos(i/8*TAU)*.109,.2+sin(i/8*TAU)*.109,.322]);});
+      w.zet(draaiG([[.12,-.6],[.15,-.68],[.21,-.78],[.19,-.78],[.1,-.62]],44),P.donker);w.zet(draaiG([[0,-.7],[.16,-.76],[.19,-.92],[.12,-1.14],[.05,-1.32],[0,-1.42]],36),P.vuur);w.zet(draaiG([[0,-.68],[.08,-.8],[.1,-.92],[.05,-1.1],[0,-1.2]],30),P.gloeigeel);
+    });
+  },
+  bocht(w,P){   // kroon op een stuk kerbstone dat de bocht om gaat
+    const n=9;for(let i=0;i<n;i++){const a0=.42+i*(PI-.84)/n,a1=a0+(PI-.84)/n,s=[];for(const[r,a]of[[1.05,a0],[1.05,(a0+a1)/2],[1.05,a1],[1.55,a1],[1.55,(a0+a1)/2],[1.55,a0]])s.push([cos(a)*r,sin(a)*r,0]);w.zet(dik(pad(s),.13,.015),P[i%2?'wit':'rood'],[0,-.6,-1.25],[PI/2,0,0]);}
+    w.binnen([0,-.5,.08],0,1,()=>{
+      const R=.58,z=t=>1+.14*t;w.zet(draaiG([[R-.05,0],[R,0],[R+.015,.03],[R+.015,.2],[R+.03,.24],[R-.04,.24],[R-.05,0]],80),P.kroon);for(const y of[.03,.215])w.zet(ringG(R+.02,.022,80),P.kroon,[0,y,0],[PI/2,0,0]);
+      const T=8,S=128,top=i=>{const f=i/S*T%1,q=Math.abs(f-.5)*2;return .34+.5*Math.pow(1-q,1.25);},P1=[];for(let j=0;j<=5;j++){const r=[];for(let i=0;i<=S;i++){const a=i/S*TAU,y=.22+(top(i)-.22)*j/5,k=R*z(y);r.push([sin(a)*k,y,cos(a)*k]);}P1.push(r);}w.zet(loft(P1),P.kroon);w.zet(loft(P1.map(r=>r.map(q=>[q[0]*.95,q[1],q[2]*.95]))),P.kroon);w.zet(loft([P1[5],P1[5].map(q=>[q[0]*.95,q[1],q[2]*.95])]),P.kroon);
+      for(let i=0;i<T;i++){const a=(i+.5)/T*TAU,k=R*z(.86);w.zet(bol(.062,20),P[i%2?'alu':'kroon'],[sin(a)*k,.885,cos(a)*k]);w.zet(bol(.06,18),P[i%2?'blauw':'rood'],[sin(a)*(R+.005),.125,cos(a)*(R+.005)],0,1);const b=i/T*TAU;w.zet(bol(.03,14),P.alu,[sin(b)*(R+.01),.125,cos(b)*(R+.01)]);w.binnen([sin(a)*R*1.075,.5,cos(a)*R*1.075],[0,a,0],[.6,1,.3],()=>w.zet(bol(.08,16),P[i%2?'rood':'blauw']));}
+      w.zet(draaiG([[R-.06,.1],[R-.05,.34],[.42,.52],[.24,.56],[0,.5]],56),P.fluweel);
+    });
+  },
+  tempo(w,P){   // mok koffie op een remschijf, met stoom
+    w.zet(dik(gat(new THREE.Shape().absarc(0,0,.86,0,TAU),0,0,.2),.1,.02,64),P.giet,[0,-.62,0],[PI/2,0,0]);for(let r=0;r<3;r++)for(let i=0;i<26;i++){const a=(i+r/3)/26*TAU,k=.56+r*.11;w.zet(cil(.026,.115,12),P.zwart,[cos(a)*k,-.62,sin(a)*k]);}w.zet(cil(.42,.13,48),P.lak,[0,-.61,0]);
+    w.zet(draaiG([[0,-.54],[.4,-.54],[.45,-.5],[.47,-.4],[.49,.3],[.505,.36],[.495,.375],[.465,.36],[.45,.28],[.43,-.4],[0,-.44]],64),P.lak);w.zet(cil(.452,.02,56),P.koffie,[0,.24,0]);w.zet(ringG(.43,.024,56),P.schuimpje,[0,.252,0],[PI/2,0,0]);for(const[x,z,r]of[[.2,.1,.05],[.27,-.02,.03],[-.24,-.16,.04],[.1,.22,.028]])w.zet(cil(r,.012,18),P.schuimpje,[x,.252,z]);
+    w.zet(buis([[.46,.2,0],[.68,.24,0],[.82,.06,0],[.78,-.18,0],[.62,-.32,0],[.45,-.32,0]],.062,50,16),P.lak);
+    w.zet(new THREE.CylinderGeometry(.494,.482,.5,48,1,true,-.62,1.24),P.mokprent,[0,-.06,0]);
+    for(const[x,z,h,f]of[[-.2,.05,.66,0],[.02,-.08,.8,1.4],[.22,.06,.62,2.6]]){const L=[];for(let i=0;i<=14;i++){const t=i/14,r=.055*Math.sqrt(sin(PI*smal(.06,.97,t))),cx=x+sin(t*5.4+f)*.075;L.push(rondje(r*2.1,r*1.3,2,14).map(q=>[cx+q[0],.34+t*h,z+q[1]]));}w.zet(loft(L,true),P.stoom);}
+  },
+  inhalen(w,P){   // haaientand aan een koord
+    const kant=s=>{const L=[];for(let i=0;i<=16;i++){const t=i/16,x=s*(.62*Math.pow(1-t,.8)+.0)+.16*Math.pow(t,1.6),y=.3-t*1.32;L.push([x+(i%2&&i<16?s*.018:0),y]);}return L;},vm=kant(-1).concat(kant(1).reverse().slice(1)),hart=[.05,-.12];
+    // de tand: een kussenvorm, dik in het midden en scherp aan de rand
+    for(const s of[1,-1]){const R=[];for(let k=0;k<=12;k++){const f=k/12;R.push(vm.concat([vm[0]]).map(q=>[hart[0]+(q[0]-hart[0])*f,hart[1]+(q[1]-hart[1])*f,s*.2*Math.sqrt(1-f*f*.98)*(1-.35*Math.max(0,-(hart[1]+(q[1]-hart[1])*f)))-s*.02]));}w.zet(loft(R),P.tand);}
+    w.zet(dik(pad([[-.7,.3],[-.76,.56],[-.5,.72],[-.22,.58],[0,.52],[.22,.58],[.5,.72],[.76,.56],[.7,.3],[.3,.22],[0,.12],[-.3,.22]],.1),.34,.09),P.wortel);
+    w.zet(draaiG([[.1,-.1],[.14,-.06],[.14,.06],[.1,.1]],30),P.goud,[0,.42,.13],[PI/2,0,0]);w.zet(cil(.1,.4,24),P.zwart,[0,.42,0],[PI/2,0,0]);w.zet(ringG(.17,.03,40),P.goud,[0,.62,.0],[0,PI/2,0]);
+    for(const s of[1,-1]){w.zet(buis([[0,.76,0],[s*.16,.9,.02],[s*.5,1.02,-.02],[s*.95,.92,-.08],[s*1.2,.6,-.12],[s*1.24,.2,-.12]],.036,60,12),P.leer);w.zet(bol(.075,18),P.lak,[s*.33,.965,0]);w.zet(bol(.055,18),P.goud,[s*.47,1.012,-.015]);}
+  },
+  verdedigen(w,P){   // bakstenen muurtje, met een gestreepte rand
+    const r=zaad(11),bw=.42,bh=.2,d=.36;w.zet(kist(2.1,.88,d-.05,.01,.01),P.voeg,[0,-.02,0]);
+    for(let y=0;y<4;y++){const half=y%2;for(let i=0;i<(half?6:5);i++){const rand=half&&(i===0||i===5),b=rand?bw/2:bw,x=half?(i===0?-1.05+bw/4:i===5?1.05-bw/4:-1.05+bw/2+(i-1)*bw+bw/2):-1.05+bw/2+i*bw;w.zet(kist(b-.03,bh-.028,d+r()*.02,.018,.014),P['steen'+Math.floor(r()*3)],[x,-.34+y*(bh+.012),r()*.012],[0,(r()-.5)*.02,0]);}}
+    w.zet(kist(2.24,.1,.5,.03,.02),P.beton,[0,-.5,0]);for(let i=0;i<8;i++)w.zet(kist(2.2/8-.004,.12,.46,.012,.012),P[i%2?'wit':'lak'],[-1.1+(i+.5)*2.2/8,.455,0]);
+    for(const s of[1,-1]){w.zet(vlakje(.62,.62),P.schild,[0,0,s*(d/2+.045)],[0,s>0?0:PI,0]);}
+  },
+  banden(w,P){   // pot balsem voor een band
+    w.binnen([.42,.18,-.42],[0,-.18,0],.78,()=>band(w,P,'M'));
+    w.binnen([-.42,-.6,.42],0,1,()=>{w.zet(draaiG([[0,0],[.4,0],[.45,.03],[.46,.08],[.46,.46],[.44,.5],[.4,.51],[.4,.58],[.37,.58],[.36,.44],[0,.44]],60),P.pot);w.zet(new THREE.CylinderGeometry(.466,.466,.34,60,1,true,0,TAU),P.potprent,[0,.27,0],[0,-.72,0]);
+      w.zet(draaiG([[.365,.5],[.33,.565],[.27,.6],[.22,.605],[.19,.625],[.16,.665],[.12,.69],[.08,.7],[.05,.73],[.02,.785],[0,.79]],50),P.balsem);for(let i=0;i<3;i++)w.zet(ringG(.405,.012,50),P.alu,[0,.525+i*.022,0],[PI/2,0,0]);});
+    w.binnen([.34,-.36,.62],[1.12,0,.12],1,()=>{w.zet(draaiG([[0,.09],[.4,.09],[.44,.07],[.45,.04],[.45,-.08],[.42,-.08],[.42,.05],[0,.05]],56),P.lak);for(let i=0;i<40;i++)w.zet(kist(.012,.11,.02,.004,.003),P.lak,[sin(i/40*TAU)*.452,-.01,cos(i/40*TAU)*.452],[0,i/40*TAU,0]);w.zet(cil(.3,.02,44),P.wit,[0,.095,0]);});
+  },
+  pit(w,P){   // handschoen met een wielsleutel, zoals in de pits
+    w.binnen([.1,.3,0],0,1,()=>{   // de slagsleutel, langs x
+      w.zet(cil(.25,.72,44),P.lak,[0,0,0],[0,0,PI/2]);w.zet(draaiG([[.25,0],[.24,.08],[.16,.2],[.13,.22],[.13,.34]],40),P.alu,[.36,0,0],[0,0,-PI/2]);w.zet(ringG(.252,.022,44),P.donker,[.34,0,0],[0,PI/2,0]);w.zet(ringG(.252,.022,44),P.donker,[-.34,0,0],[0,PI/2,0]);w.zet(draaiG([[.25,0],[.24,.08],[.18,.14],[0,.15]],40),P.zwart,[-.36,0,0],[0,0,PI/2]);
+      w.zet(draaiG([[.13,.3],[.2,.32],[.21,.36],[.21,.66],[.19,.68],[.15,.68],[.14,.5],[0,.5]],36),P.chroom,[.36,0,0],[0,0,-PI/2]);for(let i=0;i<10;i++){const a=i/10*TAU;w.zet(kist(.2,.02,.03,.006,.004),P.donker,[.88,cos(a)*.212,sin(a)*.212],[a,0,0]);}
+      for(let i=0;i<4;i++)w.zet(kist(.02,.03,.5,.006,.004),P.donker,[-.2+i*.07,.24,0]);for(const s of[1,-1])w.zet(vlakje(.56,.14),P.gunprent,[0,.02,s*.2535],[0,s>0?0:PI,0]);
+      w.binnen([-.08,-.24,0],[0,0,-.12],1,()=>{w.zet(kist(.22,.86,.2,.07,.04),P.zwart,[0,-.3,0]);w.zet(kist(.27,.1,.25,.05,.03),P.lak,[0,-.72,0]);w.zet(buis([[0,-.76,0],[0,-.9,.02],[-.16,-1.0,.05],[-.5,-1.0,.0],[-.95,-.92,-.12]],.05,40,14),P.geel);
+        // vingers rond het handvat, en de duim erover
+        for(let i=0;i<4;i++){const y=-.12-i*.135,l=[.98,1,.97,.88][i];w.zet(buis([[-.24,y+.015,-.12],[-.1,y+.01,-.215],[.1,y,-.215],[.215*l,y,-.1],[.225*l,y,.06],[.14*l,y,.185],[.0,y,.2]],.072,40,16),P.handschoen);w.zet(bol(.073,16),P.handschoen,[.0,y,.2]);w.zet(bol(.05,14),P.grijp,[.21*l,y,-.02],0,[.7,1,1.5]);}
+        w.zet(buis([[-.26,-.2,.05],[-.22,-.1,.17],[-.1,-.03,.225],[.04,-.02,.225]],.08,30,16),P.handschoen);w.zet(bol(.08,16),P.handschoen,[.04,-.02,.225]);
+        const H=[];for(let i=0;i<=12;i++){const t=i/12;H.push(rondje(smal(.62,.4,Math.pow(t,.7)),smal(.3,.33,t),2.8,30).map(q=>[-.2-t*.62,-.33+q[0]*(t>.86?1.05:1)-t*.12,q[1]-.01]));}w.zet(loft(H,true),P.handschoen);
+        w.zet(loft([0,1].map(t=>rondje(.45,.38,2.8,30).map(q=>[-.72-t*.24,-.44+q[0]-t*.05,q[1]-.01])),true),P.lak);w.zet(loft([0,1].map(t=>rondje(.47,.4,2.8,30).map(q=>[-.8-t*.08,-.457+q[0]-t*.016,q[1]-.01])),true),P.zwart);
+        for(let i=0;i<4;i++)w.zet(bol(.065,14),P.grijp,[-.27,-.12-i*.135,-.135],0,[1.2,.8,.7]);
+      });
+    });
+  },
+  modus(w,P){   // batterijcel onder stroom
+    w.zet(draaiG([[0,-.86],[.4,-.86],[.44,-.83],[.44,-.62]],60),P.chroom);w.zet(draaiG([[.44,-.62],[.452,-.6],[.452,.34],[.44,.36]],60),P.lak);w.zet(draaiG([[.44,.36],[.452,.38],[.452,.68],[.44,.72],[.38,.75],[0,.75]],60),P.goud);w.zet(draaiG([[.17,.74],[.17,.86],[.15,.89],[0,.89]],40),P.chroom);for(const y of[-.6,.36])w.zet(ringG(.45,.016,60),P.zwart,[0,y,0],[PI/2,0,0]);
+    for(const a of[0,PI])w.binnen(0,[0,a,0],1,()=>{w.zet(schicht(.92,.1,.03),P.gloeigeel,[0,-.13,.46]);w.zet(kist(.17,.05,.03,.01,.008),P.zwart,[0,.54,.452]);w.zet(kist(.05,.17,.03,.01,.008),P.zwart,[0,.54,.452]);});
+    const r=zaad(5);for(let k=0;k<5;k++){const a=k/5*TAU+.5,L=[],h=k%2?-.5:.1;for(let i=0;i<=8;i++){const t=i/8,q=.5+.34*sin(PI*t)+(r()-.5)*.13;L.push([cos(a+t*.9)*q,h+(t-.4)*.9+(r()-.5)*.12,sin(a+t*.9)*q]);}const c=new THREE.CurvePath();for(let i=0;i<8;i++)c.add(new THREE.LineCurve3(V(...L[i]),V(...L[i+1])));w.zet(new THREE.TubeGeometry(c,48,.02,8,false),P.vonk);for(const q of[L[0],L[8]])w.zet(bol(.035,12),P.vonk,q);}
+  },
+};
+/* Materialen die alleen de boosts gebruiken. */
+function boostPalet(k){
+  const P=palet(k),F=(n,o,eigen)=>{const m=o.isMaterial?o:new THREE.MeshPhysicalMaterial(Object.assign({side:THREE.DoubleSide},o));if(eigen)m.eigenUV=true;m.geenSchaduw=!!m.transparent;Object.defineProperty(P,n,{configurable:true,value:m});},T=stof();
+  F('gloeigeel',{color:0xffd21e,emissive:0xffb800,emissiveIntensity:.75,roughness:.35});F('vonk',{color:0x8fe4ff,emissive:0x49c8ff,emissiveIntensity:1.6,roughness:.4});F('fluweel',{color:0x7a0c22,roughness:.9});
+  F('koffie',{color:0x3a1a0c,roughness:.45,envMapIntensity:.35});F('kroon',{color:0xf2b035,metalness:.82,roughness:.34,emissive:0x5a3600,emissiveIntensity:.5});F('schuimpje',{color:0xb98352,roughness:.7});F('stoom',{color:0xffffff,transparent:true,opacity:.34,roughness:1,depthWrite:false});
+  F('tand',{color:0xd8cfb8,roughness:.2,clearcoat:1,clearcoatRoughness:.08});F('wortel',{color:0x9a7a58,roughness:.75,bumpMap:T.giet,bumpScale:.006});F('leer',{color:0x3a2012,roughness:.8});
+  F('voeg',{color:0xa8a297,roughness:1,bumpMap:T.giet,bumpScale:.006});F('beton',{color:0x8d9097,roughness:.95,bumpMap:T.giet,bumpScale:.006});['#a5402a','#8e3422','#b65238'].forEach((c,i)=>F('steen'+i,{color:vol(c,.85),roughness:.88,bumpMap:T.giet,bumpScale:.01}));
+  F('pot',{color:0x1d2230,roughness:.25,clearcoat:1});F('balsem',{color:0xa6f0c4,roughness:.3,clearcoat:1,clearcoatRoughness:.15});F('handschoen',{color:0x1d1f26,roughness:.8,bumpMap:T.weef,bumpScale:.004});F('grijp',{color:new THREE.Color(k),roughness:.6});
+  const blik=(g,x,y,z,c)=>{g.fillStyle=c;g.beginPath();SCHICHT.forEach(q=>g.lineTo(x+q[0]*z,y-q[1]*z));g.closePath();g.fill();};
+  F('mokprent',verfje(512,256,(g,W,H)=>{g.clearRect(0,0,W,H);g.translate(0,H);g.scale(1,-1);blik(g,W/2,H/2,H*.86,'#ffffff');},{transparent:true}),1);F('gunprent',plaatje('Pitstop','#ffffff',null),1);
+  F('potprent',verfje(1536,256,(g,W,H)=>{g.translate(0,H);g.scale(1,-1);g.fillStyle='#2fae6b';g.fillRect(0,0,W,H);g.fillStyle='#ffffff';g.fillRect(0,14,W,8);g.fillRect(0,H-22,W,8);for(let i=0;i<3;i++){const x=(i+.5)*W/3;schrijf(g,'BANDEN',x,H*.36,78,'#ffffff',400,'800');schrijf(g,'BALSEM',x,H*.68,78,'#ffe14a',400,'800');}}),1);
+  F('schild',verfje(256,256,(g,W)=>{g.clearRect(0,0,W,W);const v=(z,c)=>{g.save();g.translate(W/2,W/2);g.scale(z,z);g.fillStyle=c;g.beginPath();g.moveTo(0,-112);g.quadraticCurveTo(50,-80,96,-80);g.quadraticCurveTo(100,50,0,116);g.quadraticCurveTo(-100,50,-96,-80);g.quadraticCurveTo(-50,-80,0,-112);g.fill();g.restore();};v(1,'#f4f6fa');v(.86,k);g.fillStyle='#f4f6fa';g.fillRect(W/2-12,54,24,136);g.fillRect(62,100,132,24);},{transparent:true}),1);
+  return P;
+}
+
 /* ---------- alles samen ---------- */
 const SOORTEN={motor:MOTOR,batterij:BATTERIJ,voor:VOOR,achter:ACHTER,bak:BAK,rem:REM,veer:VEER},DOE={motor,batterij,voor,achter,bak,rem,veer};
 // hoe het onderdeel staat als je het opent, en op de foto: [hoek, kanteling]
-const STAND={motor:[-.62,.2],batterij:[-.42,.5],voor:[-.46,.36],achter:[-.55,.16],bak:[.3,.2],rem:[.5,.12],veer:[-.38,.22],band:[-.42,.06],koffer:[-.4,.3]};
-function maak(x){   // x: een onderdeel, of {soort:'band',b} of {soort:'koffer',k}
+const STAND={motor:[-.62,.2],batterij:[-.42,.5],voor:[-.46,.36],achter:[-.55,.16],bak:[.3,.2],rem:[.5,.12],veer:[-.38,.22],band:[-.42,.06],koffer:[-.4,.3],
+  b_snel:[-.3,.12],b_bocht:[.3,.34],b_tempo:[-.45,.34],b_inhalen:[-.35,.08],b_verdedigen:[-.5,.22],b_banden:[-.2,.24],b_pit:[-.35,.14],b_modus:[-.4,.16]};
+function maak(x){   // x: een onderdeel, of {soort:'band',b} of {soort:'koffer',k}, of een boost uit BOOSTS
   let G,lid=null;
   if(x.soort==='koffer'){const o=KOF[x.k],P=palet(o.k),a=new Werk(),b=new Werk();koffer(a,P,o,false);koffer(b,P,o,true);G=new THREE.Group();const d=b.klaar();d.position.set(0,.36,-.51);const c=a.klaar();c.position.set(0,.36,-.51);G.add(c,d);lid=d;
     const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.86),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,map:D.doekje(D.canvasje(128,128,g=>{const v=g.createRadialGradient(64,64,4,64,64,64);v.addColorStop(0,'rgba(255,240,180,1)');v.addColorStop(.5,'rgba(255,200,80,.55)');v.addColorStop(1,'rgba(255,180,40,0)');g.fillStyle=v;g.fillRect(0,0,128,128);}))}));gl.rotation.x=-PI/2;gl.position.y=.24;G.add(gl);lid.gloed=gl;}
-  else{const w=new Werk();if(x.soort==='band')band(w,palet('#ffffff'),x.b);else{const v=+x.id.slice(-1),o=SOORTEN[x.slot][v];if(x.slot==='batterij')batterij(w,palet(o.k),v,x.naam,o.k);else DOE[x.slot](w,palet(o.k),o,x.naam);}G=w.klaar();}
+  else{const w=new Werk();if(x.soort==='band')band(w,palet('#ffffff'),x.b);else if(x.soort==='boost')BOOST[x.b](w,boostPalet(x.c));else{const v=+x.id.slice(-1),o=SOORTEN[x.slot][v];if(x.slot==='batterij')batterij(w,palet(o.k),v,x.naam,o.k);else DOE[x.slot](w,palet(o.k),o,x.naam);}G=w.klaar();}
   // in het midden zetten en op maat brengen
   const d=new THREE.Box3().setFromObject(G),m=d.getCenter(V()),s=d.getSize(V()),r=Math.hypot(s.x,s.z)/2,z=Math.min(1/(s.y/2+(x.soort==='koffer'?.12:.0)),1.42/r)*(x.soort==='band'?.98:.93);
   G.children.forEach(q=>q.position.sub(m));const U=new THREE.Group();G.scale.setScalar(z);U.add(G);U.grond=-s.y/2*z;U.stand=STAND[x.slot||x.soort];

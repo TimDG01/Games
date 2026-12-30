@@ -87,6 +87,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Eigen ontwerpen kosten EIGENPRIJS munten, krijgen een naam en een eigen vakje (B.eigen; B.schets = nog niet gekocht;
      B.lak = gratis kleuren van bij de start). Aanpassen maakt altijd een nieuw ontwerp, het oude blijft.
      Het ene 3D-beeld verhuist met het schuiven mee tussen de auto bovenaan en de kleuren (kijkPlaats in team.js).
+ [x] 17.68: boosts als 3D-dingen (BOOST in deel.js, foto's in boosts.webp, licht getekend in tekenBoost in tekenen.js), met uitleg
+     wanneer je ze gebruikt, en te koop in de winkel (boostPrijs in spullen.js, op vraag van de eigenaar). Bij de keuze voor de race
+     (kiesBoost in paddock.js) staat wat elke boost die rijder daar oplevert: boostWinst in regels.js rekent met dezelfde getallen
+     als de race. Nameten: node tools/racebaas-balans.js boosts. De race zelf is niet veranderd.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

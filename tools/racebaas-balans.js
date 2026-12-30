@@ -3,6 +3,7 @@
 //   met SPELER=zwak, gewoon, goed of team enkel die ene. team: het spel regelt alles zelf (versnellen of Automatisch)
 //   node tools/racebaas-balans.js banden [races]                             hoeveel ronden een set langer meegaat met de spec Banden
 //   node tools/racebaas-balans.js batterijen [races per circuit] [klasse]   dezelfde auto met elke batterijfunctie, op alle circuits
+//   node tools/racebaas-balans.js boosts [races per circuit] [klasse]       wat elke boost oplevert, vooraan, midden en achteraan gestart
 //   node tools/racebaas-balans.js circuits [races per circuit]              rijdt alle circuits na en meldt wie vastzit of niet kan pitten
 // Per klasse: hoeveel seizoenen ze duurt, de gemiddelde plaats en hoe vaak er een race gewonnen wordt.
 // De nagebootste speler ziet alleen wat ook op het scherm staat.
@@ -50,6 +51,14 @@ if(WAT==='batterijen'){const u={};
   const beste={};banen.forEach((T,q)=>{const b=Object.keys(u).sort((x,y)=>u[x].per[q][0]-u[y].per[q][0])[0];beste[b]=(beste[b]||0)+1;});
   for(const f in u)console.log(f.padEnd(12)+' plaats '+(u[f].pl/u[f].n).toFixed(2)+'  stoten per rijder '+(u[f].st/u[f].n/2).toFixed(1)+'  inhalen '+(u[f].inh/u[f].n/2).toFixed(1)+'  beste op '+(beste[f]||0)+' circuits');
 }
+if(WAT==='boosts'){const L=[null].concat(Object.keys(BOOSTS)),VAK=[['P1-6',1,6],['P7-15',7,15],['P16-24',16,24]],u={},per={};L.forEach(b=>{u[b]={v:VAK.map(()=>[0,0]),s:[0,0],n:[0,0],d:[0,0]};per[b]=banen.map(()=>[0,0]);});
+  for(let r=0;r<P;r++)banen.forEach((T,q)=>VAK.forEach(([,a,z],v)=>{const w=Math.floor(rnd()*1e9),plek=a+Math.floor(rnd()*(z-a+1)),sprint=r%4===3;
+    for(const b of L){const g=maakRace({baan:T,klasse:KL,weer:zaad(w),mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k:EIGEN(KL),bat:'gewoon'}))}).volg.map(a=>a.sl).filter(s=>s!=='#0');g.splice(plek-1,0,'#0');
+      const m=[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k:EIGEN(KL),bat:'gewoon',boost:j?null:b})),R=rijd(T,EIGEN(KL),'gewoon',{sprint,weer:zaad(w),grid:g,mijn:m},true),e=R.cars[0].eind,x=u[b];
+      for(const t of[x.v[v],per[b][q],sprint?x.s:null,R.isRegen||R.natStart?x.n:x.d])if(t){t[0]+=e;t[1]++;}}}));
+  const g=t=>t[0]/t[1],w=(b,f)=>(g(f(u[null]))-g(f(u[b]))).toFixed(1).padStart(5);console.log('plaatsen gewonnen tegenover geen boost, klasse '+KL);
+  for(const b of L.slice(1))console.log(BOOSTS[b].naam.padEnd(15)+VAK.map((q,v)=>q[0]+w(b,x=>x.v[v])).join('  ')+'  sprint'+w(b,x=>x.s)+'  nat'+w(b,x=>x.n)+'  droog'+w(b,x=>x.d));
+  if(process.env.PER)for(const b of L.slice(1))console.log(BOOSTS[b].naam.padEnd(15)+banen.map((T,q)=>[T.c.naam,g(per[null][q])-g(per[b][q])]).sort((x,y)=>y[1]-x[1]).map(q=>q[0].split(' ')[0]+' '+q[1].toFixed(1)).join(', '));}
 if(WAT==='circuits')for(const T of banen){let d=0,inh=0,ai=0,st=0,fout=0,vast=0,uitv=0,sc=0,pits=0;
   for(let n=0;n<P;n++){const R=rijd(T,EIGEN(KL),'gewoon',{sprint:n%4===3,sc:n%2},false,R=>{for(const a of R.cars){a.stil=R.t>5&&!a.uit&&!a.stop&&a.v<5?(a.stil||0)+1/30:0;if(a.stil>12&&!a.hing){a.hing=1;vast++;}}});
     if(!R.klaar)fout++;d+=R.t;sc+=R.scGeweest;for(const a of R.cars){uitv+=a.uit;if(a.pit&&!a.fin&&!a.uit)pits++;if(a.mij)inh+=a.ingehaald/2;else{ai+=a.ingehaald/22;st+=a.stops/22;}}}

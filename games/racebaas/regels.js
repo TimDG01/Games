@@ -55,6 +55,15 @@ const functieVan=(t,klasse)=>TEAMS[t].bat&&klasse>=TEAMS[t].bat[1]?TEAMS[t].bat[
 const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een sprint is iets meer dan de helft
 /* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat}   bat: de functie van de batterij
    k.* zijn punten zoals in de garage; 8 is een beginner */
+const PERPUNT={snel:.00102,bocht:.00078,tempo:.00085};   // hoeveel sneller een auto rijdt per punt: snel op rechte stukken, bocht in de bochten, tempo overal
+const pitTijd=p=>kl(3.5-.055*p,1.8,3.6),boostPlus=v=>6+v*.25;   // wat een boost bij een eigenschap optelt
+/* Wat een boost deze rijder op dit circuit oplevert, met dezelfde getallen als in de race. k: de punten van auto en rijder.
+   Bij snel, bocht en tempo: seconden per ronde, zoals op de klok. Bij pit: seconden per stop. Bij banden: ronden langer met een set. */
+function boostWinst(T,k,b){
+  const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)-pitTijd(k.pit+p);if(b==='banden')return rondenExtra(k.banden+p)-rondenExtra(k.banden);if(!PERPUNT[b])return 0;
+  if(T.recht===undefined){let a=0,t=0;for(let i=0;i<T.N;i++){a+=T.R[i]/T.V[i];t+=1/T.V[i];}T.recht=a/t;}   // deel van de ronde op rechte stukken
+  return PERPUNT[b]*p*(b==='snel'?T.recht:b==='bocht'?1-T.recht:1)*T.T*5.4;
+}
 function maakRace(o){
   const T=o.baan,c=T.c,sprint=!!o.sprint,R={T,sprint,ronden:rondenVan(c,sprint),t:0,cars:[],sc:null,scGeweest:0,nat:0,regen:0,buien:[],nieuws:[],klaar:false,eersteFin:0,klasse:o.klasse,mist:0,verwacht:null,snelste:null};
   const n=niveau(o.klasse)-hulpVan(o.hulp),ref=8+(o.klasse-1)*1.35;
@@ -70,13 +79,13 @@ function maakRace(o){
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
-    if(b&&x[b]!==undefined)x[b]+=6+x[b]*.25;
+    if(b&&x[b]!==undefined)x[b]+=boostPlus(x[b]);
     a.x=x;
-    a.ps=.00102*(x.snel-17)+.00085*(x.tempo-8);a.pb=.00078*(x.bocht-23)+.00085*(x.tempo-8);
+    a.ps=PERPUNT.snel*(x.snel-17)+PERPUNT.tempo*(x.tempo-8);a.pb=PERPUNT.bocht*(x.bocht-23)+PERPUNT.tempo*(x.tempo-8);
     const f=.0005*(k[c.rijder]-ref);a.ps+=f;a.pb+=f;   // de rijdersstat die op dit circuit telt
     if(c.deel==='snel')a.ps+=.0005*(k.snel-ref*2);if(c.deel==='bocht')a.pb+=.0004*(k.bocht-ref*2.7);if(c.deel==='kracht')x.kracht*=1.2;if(c.deel==='pit')x.pit*=1.2;
     a.inh=x.inhalen;a.ver=x.verdedigen;a.regenk=x.regen;a.startk=x.start+a.bf.start;
-    a.slijtf=slijtVan(x.banden);a.laad=.75+.02*x.kracht;a.pitt=kl(3.5-.055*x.pit,1.8,3.6);
+    a.slijtf=slijtVan(x.banden);a.laad=.75+.02*x.kracht;a.pitt=pitTijd(x.pit);
     a.mk=(.022+.0008*x.modus)*a.bf.kracht;a.md=(2.6+.07*x.modus)*a.bf.duur;a.ml=(.75+.02*x.modus)*a.bf.laad;
     a.band=m.band||'M';
     R.cars.push(a);

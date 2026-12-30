@@ -154,11 +154,13 @@ function helmTekening(g,m,h){   // de tekening van opzij; m = maat van het vak
 }
 
 /* In de mooie modus zijn onderdelen, koffers en banden foto's van de 3D-modellen in deel.js, gemaakt met tools/racebaas-delen.js.
-   delen.webp: eerst DELEN op volgorde, dan elke koffer dicht en open. banden.webp: de banden op volgorde van BANDBLAD. Klassiek houdt de lichte tekeningen. */
-const DEELB=320,DEELH=200,DEELRIJ=8,BANDBLAD=['Z','M','H','I','W'],KOFFERBLAD=['brons','zilver','goud','kampioen'];let deelBlad=licht?0:null,deelWacht=[];   // null: nog aan het laden, 0: tekenen
+   delen.webp: eerst DELEN op volgorde, dan elke koffer dicht en open. banden.webp: de banden op volgorde van BANDBLAD. boosts.webp: de boosts op volgorde van BOOSTS. Klassiek houdt de lichte tekeningen. */
+const DEELB=320,DEELH=200,DEELRIJ=8,BANDBLAD=['Z','M','H','I','W'],KOFFERBLAD=['brons','zilver','goud','kampioen'];let deelBlad=licht?0:null,deelWacht=[],boostBlad=licht?0:null,boostWacht=[];   // null: nog aan het laden, 0: tekenen
 const fotoAdres=f=>f+'?v='+(typeof SITE_VERSION==='undefined'?'':SITE_VERSION);
-if(!licht){const f=new Image(),af=q=>{deelBlad=q;const w=deelWacht;deelWacht=[];w.forEach(z=>z());};f.onload=()=>af(f);f.onerror=()=>af(0);f.src=fotoAdres('delen.webp');new Image().src=fotoAdres('banden.webp');}
-function metFoto(x,fn){fn();if(x&&x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null)(x&&x.soort==='rijder'?helmWacht:deelWacht).push(fn);}   // tekent nu, en nog eens als de foto's er zijn
+if(!licht){const f=new Image(),af=q=>{deelBlad=q;const w=deelWacht;deelWacht=[];w.forEach(z=>z());};f.onload=()=>af(f);f.onerror=()=>af(0);f.src=fotoAdres('delen.webp');
+  const q=new Image(),ok=z=>{boostBlad=z;const w=boostWacht;boostWacht=[];w.forEach(z=>z());};q.onload=()=>ok(q);q.onerror=()=>ok(0);q.src=fotoAdres('boosts.webp');new Image().src=fotoAdres('banden.webp');}
+const isBoost=x=>!!x&&x.soort==='boost';
+function metFoto(x,fn){fn();if(isBoost(x)){if(boostBlad===null)boostWacht.push(fn);return;}if(x&&x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null)(x&&x.soort==='rijder'?helmWacht:deelWacht).push(fn);}   // tekent nu, en nog eens als de foto's er zijn
 function deelFoto(g,i,x,y,w,h,sx,sb){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(deelBlad,i%DEELRIJ*DEELB+(sx||0),Math.floor(i/DEELRIJ)*DEELH,sb||DEELB,DEELH,x,y,w,h);}
 /* Onderdelen in een vak van 160 bij 100. v: welke uitvoering, k: kleur van de graad. Mooi: de foto. Klassiek: een lichte tekening van hetzelfde ontwerp (kleuren en vorm uit deel.js). */
 function tekenDeel(g,slot,v,k){
@@ -218,6 +220,26 @@ function tekenDeel(g,slot,v,k){
     if(o.lang)schok(60,48,-1.2,66);else{if(o.twee)schok(80,14,.06,46);schok(68,20,.06,46);}
   }
 }
+/* Een boost in een vak van 160 bij 100. Mooi: de foto van het 3D-model. Klassiek: een lichte tekening van hetzelfde ding. */
+function tekenBoost(g,b){
+  if(boostBlad!==0){if(boostBlad){const i=Object.keys(BOOSTS).indexOf(b);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(boostBlad,i%4*DEELB,(i>>2)*DEELH,DEELB,DEELH,0,0,160,100);}return;}
+  const K=BOOSTS[b].c,wit='#f4f6fa',dk='#14161c',gr='#9aa3b5',lm='#c9d0dd',gd='#f0b02c',rood='#d8382c',blauw='#2f7bff';
+  const vak=(k,x,y,w,h,r)=>{g.fillStyle=k;blok(g,x,y,w,h,r||0);g.fill();},rond=(k,x,y,r)=>{g.fillStyle=k;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();},vorm=(k,...p)=>{g.fillStyle=k;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill();},ei=(k,x,y,a,c)=>{g.fillStyle=k;g.beginPath();g.ellipse(x,y,a,c,0,0,TAU);g.fill();};
+  const lijn=(k,d,...p)=>{g.strokeStyle=k;g.lineWidth=d;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(p[0],p[1]);if(p.length===8)g.bezierCurveTo(...p.slice(2));else for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke();},bliksem=(k,x,y,z)=>vorm(k,x+2*z,y-9*z,x-6*z,y+2*z,x-1*z,y+2*z,x-3*z,y+9*z,x+6*z,y-2*z,x+1*z,y-2*z);
+  g.save();
+  if(b==='snel'){g.translate(80,50);g.rotate(1.02);g.scale(1.05,1.05);vorm('#ff8a1f',-8,30,8,30,0,56);vorm('#ffe14a',-4,30,4,30,0,44);vorm(K,-11,2,-28,24,-28,36,-10,28);vorm(K,11,2,28,24,28,36,10,28);vak(gr,-8,26,16,6,1);g.fillStyle=wit;g.beginPath();g.moveTo(-11,28);g.quadraticCurveTo(-19,-8,0,-46);g.quadraticCurveTo(19,-8,11,28);g.fill();g.fillStyle=K;g.beginPath();g.moveTo(-9.4,-24);g.quadraticCurveTo(-5,-38,0,-46);g.quadraticCurveTo(5,-38,9.4,-24);g.fill();vak(K,-13,14,26,7);rond(gr,0,-6,7.5);rond(blauw,0,-6,5);}
+  if(b==='bocht'){for(let i=0;i<8;i++){const p=a=>[80-Math.cos(a)*72,64+Math.sin(a)*20],q=a=>[80-Math.cos(a)*58,60+Math.sin(a)*14];const a=.1+i*.368,c=a+.368;vorm(i%2?wit:rood,...p(a),...p(c),...q(c),...q(a));}
+    ei('#9c1030',80,36,31,13);vorm(gd,46,72,40,24,56,46,66,16,80,44,94,16,104,46,120,24,114,72);vak('#c98a14',45,62,70,12,3);for(const[x,y]of[[40,22],[66,13],[94,13],[120,22]])rond(lm,x,y,4.6);for(let i=0;i<5;i++)rond(i%2?blauw:rood,54+i*13,68,3.6);ei(rood,80,55,4,6);}
+  if(b==='tempo'){ei(gr,76,84,50,11);ei(dk,76,82,33,6);g.strokeStyle=K;g.lineWidth=8;g.beginPath();g.arc(108,54,14,-1.4,1.5);g.stroke();g.fillStyle=K;g.beginPath();g.moveTo(44,32);g.lineTo(108,32);g.lineTo(103,80);g.quadraticCurveTo(76,90,49,80);g.closePath();g.fill();ei('#c95d0c',76,32,32,7);ei('#3a1a0c',76,33,27,5);bliksem(wit,76,60,1.7);for(const x of[62,78,94])lijn('#dfe5f0',3.5,x,22,x-8,15,x+8,10,x,3);}
+  if(b==='inhalen'){lijn('#7a4a2c',4,80,16,50,-2,22,4,18,46);lijn('#7a4a2c',4,80,16,110,-2,138,4,142,46);rond(K,54,8,5);rond(K,106,8,5);vorm(wit,46,40,114,40,107,52,104,53,98,66,95,67,84,96,80,97,65,72,62,71,55,56,52,55);vorm('#d5cdb8',84,40,114,40,107,52,104,53,98,66,95,67,84,96);g.fillStyle='#b08a60';g.beginPath();g.moveTo(42,38);g.quadraticCurveTo(44,18,62,20);g.quadraticCurveTo(80,30,98,20);g.quadraticCurveTo(116,18,118,38);g.quadraticCurveTo(98,46,80,42);g.quadraticCurveTo(62,46,42,38);g.fill();rond(gd,80,27,6);rond(dk,80,27,3);}
+  if(b==='verdedigen'){vak(gr,14,84,132,9,2);vak('#b9b3a6',18,20,124,65);for(let y=0;y<4;y++)for(let i=0;i<6;i++){const x=20+i*25-(y%2?12.5:0),a=Math.max(20,x),c=Math.min(140,x+23);if(c-a>3)vak(['#a5402a','#8e3422','#b65238'][(i*2+y)%3],a,22+y*15.5,c-a,13.5,1.5);}for(let i=0;i<8;i++)vak(i%2?wit:rood,14+i*16.5,10,16.5,10);
+    for(const[z,k]of[[1,wit],[.82,K]]){g.save();g.translate(80,53);g.scale(z,z);g.fillStyle=k;g.beginPath();g.moveTo(0,-27);g.quadraticCurveTo(12,-20,23,-20);g.quadraticCurveTo(24,12,0,28);g.quadraticCurveTo(-24,12,-23,-20);g.quadraticCurveTo(-12,-20,0,-27);g.fill();g.restore();}vak(wit,77,37,6,30);vak(wit,68,46,24,6);}
+  if(b==='banden'){rond('#6a7182',100,44,41);rond('#17181b',100,44,39.5);g.strokeStyle='#ffd21e';g.lineWidth=6;for(const a of[-2.5,.64]){g.beginPath();g.arc(100,44,31,a,a+2.1);g.stroke();}rond('#3b404e',100,44,23);rond('#ffd21e',100,44,15);g.fillStyle='#1a1503';g.font='800 21px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('M',100,45.5);
+    g.fillStyle='#d9ffe8';g.beginPath();g.moveTo(26,52);g.quadraticCurveTo(34,40,44,40);g.quadraticCurveTo(50,38,51,30);g.quadraticCurveTo(58,40,64,42);g.quadraticCurveTo(74,44,78,52);g.fill();vak(lm,22,50,60,8,2);vak(dk,18,56,68,38,7);vak(K,18,62,68,25);vak(wit,18,64,68,2);vak(wit,18,83,68,2);g.fillStyle=wit;g.font='800 13px Outfit,Arial,sans-serif';g.fillText('BALSEM',52,75.5);}
+  if(b==='pit'){vak(dk,30,12,14,34,6);vak(K,40,10,58,38,8);vorm(lm,98,12,112,20,112,38,98,46);vak(gr,110,22,12,14);vak('#5b6476',120,14,24,30,4);for(let i=0;i<3;i++)vak(dk,123,18+i*9,18,2.5);vak(wit,50,26,36,5,2);lijn('#ffc814',6,72,90,66,102,40,98,20,88);vak(dk,62,46,22,44,5);vak(K,60,84,26,7,3);vorm('#2b2e38',18,52,58,46,64,80,18,78);vak(K,10,50,10,30,2);for(let i=0;i<4;i++)vak('#3a3e4b',56,49+i*8.6,34,8,4);vak('#3a3e4b',50,44,30,8,4);}
+  if(b==='modus'){vak(lm,68,3,24,10,3);vak(gd,52,10,56,22,6);vak(K,52,28,56,56);vak(dk,52,80,56,14,5);vak(dk,76,14,8,14);vak(dk,73,17,14,8);vak(dk,52,28,56,3);bliksem('#ffe14a',80,56,2.5);lijn('#8fe4ff',3.5,44,18,30,30,38,42,22,54,32,68,24,80);lijn('#8fe4ff',3.5,116,22,130,32,122,46,138,56,126,70,134,82);}
+  g.restore();
+}
 /* Een band van opzij, in een vak van 64: rubber, gekleurde ring (hard is helemaal zwart), velg en de letter. */
 const BAND={};
 function bandPlaat(b){   // één keer getekend, daarna is het gewoon een plaatje
@@ -239,10 +261,15 @@ function bandPlaat(b){   // één keer getekend, daarna is het gewoon een plaatj
 const bandStijl=b=>licht?'background-image:'+bandPlaat(b):'background-image:url('+fotoAdres('banden.webp')+');background-size:500% 100%;background-position:'+BANDBLAD.indexOf(b)*25+'% 0';
 const bandHtml=b=>'<div class="band" style="'+bandStijl(b)+'" role="img" aria-label="'+SOORT[b].naam+'"></div>';
 const PLAAT={};
-function plaat(x,w){   // kaartplaatje van een onderdeel of rijder, bewaard per maat
+function kaartGrond(g,k){   // achtergrond van een kaartplaatje van 160 bij 100
+  if(licht){g.fillStyle='#1a2240';g.fillRect(0,0,160,100);g.fillStyle=k;g.fillRect(0,96,160,4);return;}
+  const v=g.createRadialGradient(80,42,8,80,50,105);v.addColorStop(0,tint(k,-.35));v.addColorStop(1,'#0d1224');g.fillStyle=v;g.fillRect(0,0,160,100);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=7;for(let i=-3;i<8;i++){g.beginPath();g.moveTo(i*26,100);g.lineTo(i*26+50,0);g.stroke();}
+}
+function boostPlaat(x,w){const s=x.id+'|'+w;if(PLAAT[s])return PLAAT[s];const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);kaartGrond(g,x.c);g.translate(6.4,4);g.scale(.92,.9);tekenBoost(g,x.b);if(boostBlad!==null)PLAAT[s]=c;return c;}
+function plaat(x,w){
+  if(isBoost(x))return boostPlaat(x,w);   // kaartplaatje van een onderdeel of rijder, bewaard per maat
   const s=x.id+'|'+w;if(PLAAT[s])return PLAAT[s];const wacht=x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null;const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);const k=GRAAD[x.graad].c;
-  if(licht){g.fillStyle='#1a2240';g.fillRect(0,0,160,100);g.fillStyle=k;g.fillRect(0,96,160,4);}
-  else{let v=g.createRadialGradient(80,42,8,80,50,105);v.addColorStop(0,tint(k,-.35));v.addColorStop(1,'#0d1224');g.fillStyle=v;g.fillRect(0,0,160,100);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=7;for(let i=-3;i<8;i++){g.beginPath();g.moveTo(i*26,100);g.lineTo(i*26+50,0);g.stroke();}}
+  kaartGrond(g,k);
   if(x.soort==='rijder'){g.translate(32,4);tekenHelm(g,96,x.h);}else tekenDeel(g,x.slot,+x.id.slice(-1),k);
   if(!wacht)PLAAT[s]=c;return c;
 }
