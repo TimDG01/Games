@@ -228,3 +228,18 @@ function tekenKoffer(g,w,h,soort,o){   // o: 0 dicht, 1 open
   g.fillStyle='#14161c';g.beginPath();g.arc(130,140,20,0,TAU);g.fill();for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2){g.fillStyle='#fff';g.fillRect(118+i*6,128+j*6,6,6);}
   g.restore();
 }
+
+/* ---------- weertekens ---------- */
+// zon (of maan bij een nachtrace), wolk, druppel (misschien regen), regen, stort
+function weerTeken(q,nacht){
+  const wolk=(k,y)=>'<path fill="'+k+'" d="M9 '+(19+y)+'a5 5 0 0 1 .5-10 7 7 0 0 1 13.2-1.2A5.7 5.7 0 0 1 23.5 '+(19+y)+'z"/>',str=(x,y,l,b)=>'<path stroke="#4fb4ff" stroke-width="'+b+'" stroke-linecap="round" d="M'+x+' '+y+'l'+(-l*.35).toFixed(1)+' '+l+'"/>';let t;
+  if(q==='zon')t=nacht?'<path fill="#ffe9a8" d="M20.5 20.5A10 10 0 0 1 13 5.5a11 11 0 1 0 13.5 13.5 10 10 0 0 1-6 1.5z"/>':'<g stroke="#ffc928" stroke-width="2.6" stroke-linecap="round">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return'<path d="M'+(16+c*10.5).toFixed(1)+' '+(16+s*10.5).toFixed(1)+'L'+(16+c*13.5).toFixed(1)+' '+(16+s*13.5).toFixed(1)+'"/>';}).join('')+'</g><circle cx="16" cy="16" r="7.2" fill="#ffc928"/>';
+  else if(q==='wolk')t='<g transform="translate(0 4)">'+(nacht?'':'<circle cx="22" cy="6" r="5.5" fill="#ffc928"/>')+wolk('#e8edf8',0)+'</g>';
+  else if(q==='druppel')t=wolk('#dfe5f3',0)+'<path fill="#4fb4ff" d="M16 21.5c2.2 2.9 3.4 4.4 3.4 6a3.4 3.4 0 0 1-6.8 0c0-1.6 1.2-3.1 3.4-6z"/>';
+  else if(q==='regen')t=wolk('#c3ccdf',-1)+str(11,22,5,2.2)+str(17,22,5,2.2)+str(23,22,5,2.2);
+  else t=wolk('#8794b3',-2)+str(9,20.5,9,2.6)+str(14,20.5,9,2.6)+str(19,20.5,9,2.6)+str(24,20.5,9,2.6);
+  return'<svg class="weer" viewBox="0 0 32 32" fill="none" aria-hidden="true">'+t+'</svg>';
+}
+const weerNaam=(q,nacht)=>({zon:nacht?'Helder':'Zon',wolk:'Wolken',druppel:'Misschien',regen:'Regen',stort:'Stortregen'}[q]);
+let weerNu='';
+function zetWeer(tekst,q){const s=q+tekst,e=document.getElementById('weer');if(weerNu===s)return;weerNu=s;e.innerHTML=weerTeken(q,R&&R.T.c.sfeer.indexOf('nacht')>=0)+'<span>'+tekst+'</span>';}   // het vak bovenaan tijdens het rijden

@@ -196,7 +196,7 @@ function kwaliBij(){   // de kaarten tijdens de kwalificatie: tijd, sectoren en 
     e.t.forEach((b,j)=>b.classList.toggle('aan',a.mode===j));
     const mag=magNogEens(R,a);e.nog.disabled=!mag;zet(e.nog,'textContent',mag?'Nog een ronde':a.ks?'Klaar voor vertrek':a.fase<3?(a.run>1?'Tweede poging':'Eerste poging'):a.run>1?'Klaar':'Geen tijd meer');if(!mag&&!e.kies.hidden)e.kies.hidden=true;
   });
-  const over=Math.max(0,K.duur-R.t)/(TRAAG_K);zet($('ronde'),'textContent',over>0?'Nog '+Math.ceil(over)+' s':'Vlag gezwaaid');zet($('weer'),'textContent',R.nat>.18?'Baan '+natWoord(R.nat):'Droog');kijkBij();$('vlag').hidden=true;
+  const over=Math.max(0,K.duur-R.t)/(TRAAG_K);zet($('ronde'),'textContent',over>0?'Nog '+Math.ceil(over)+' s':'Vlag gezwaaid');zetWeer(R.nat>.18?'Baan '+natWoord(R.nat):'Droog',R.nat>.65?'stort':R.nat>.18?'regen':'zon');kijkBij();$('vlag').hidden=true;
   // het tijdenbord: de eerste drie en jouw rijders
   const l=R.volg.filter(a=>a.kbest&&(a.pos<4||a.mij)),t=$('tijden');let h='';l.forEach((a,n)=>{h+='<div class="'+(a.mij?'mij':'')+(n&&l[n-1].pos<a.pos-1?' sprong':'')+'"><i style="background:'+(a.mij?lak().a:TEAMS[a.team].a)+'"></i><em>'+a.pos+'</em><span>'+a.code+'</span><b>'+(n?'+'+((a.kbest-l[0].kbest)*5.4).toFixed(3).replace('.',','):kwTijd(a.kbest))+'</b></div>';});if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}t.hidden=!l.length;
 }
@@ -222,7 +222,7 @@ function kaartBij(){
     e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'textContent',a.inpit?(a.stop>0?(a.stop/TRAAG).toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕':'Pitstop');if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
   });
   const r=Math.min(R.ronden,Math.max(1,R.volg[0].ronde));zet($('ronde'),'textContent','Ronde '+r+'/'+R.ronden);
-  const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);zet($('weer'),'textContent',R.regen>.65?'Stortbui':R.regen>.12?'Motregen':R.nat>.18?'Baan '+natWoord(R.nat):k?'Regen komt':'Droog');kijkBij();
+  const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);if(R.regen>.65)zetWeer('Stortbui','stort');else if(R.regen>.12)zetWeer('Motregen','regen');else if(R.nat>.18)zetWeer('Baan '+natWoord(R.nat),'wolk');else if(k)zetWeer('Regen komt','druppel');else zetWeer('Droog','zon');kijkBij();
   $('vlag').hidden=!R.sc;
 }
 function kijkBij(){   // de knoppen naast het kaartje

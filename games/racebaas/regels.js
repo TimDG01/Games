@@ -9,6 +9,17 @@ const NATBAND={I:1,W:1},DROOGBANDEN=['Z','M','H'],BANDEN=['Z','M','H','I','W'];
 const NATVERLIES={I:[[0,.042],[.3,.02],[.55,.032],[1,.13]],W:[[0,.08],[.5,.048],[.75,.041],[1,.044]]};
 const uitTabel=(t,x)=>{for(let i=1;i<t.length;i++)if(x<=t[i][0]||i===t.length-1){const a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*kl((x-a[0])/(b[0]-a[0]),0,1);}};
 const natWoord=n=>n>.65?'nat':n>.18?'vochtig':'droog';   // zo heet de baan op het scherm
+/* Het weerbericht: per derde van de race een teken. w is een eigen toevalsreeks, zodat het bericht bij dezelfde race altijd hetzelfde is.
+   Zon, wolken en regen kloppen altijd. Eén druppel is twijfel: in ongeveer de helft van die gevallen regent het echt. Het begin is altijd zeker. */
+const TWIJFEL=.45;
+function weerbericht(R,w){
+  const Tr=R.T.T*R.ronden,c=R.T.c,p=c.regen*.75,u=[];
+  for(let i=0;i<3;i++){const a=Tr*i/3,b=Tr*(i+1)/3;let h=0;for(const q of R.buien)if(Math.min(b,q[1])-Math.max(a,q[0])>Tr*.01)h=Math.max(h,q[2]);u.push(h);}
+  return u.map((h,i)=>{const x=w(),y=w();
+    if(h)return i&&x<TWIJFEL?'druppel':h>.65?'stort':'regen';
+    if(i&&x<TWIJFEL*p/(1-p))return'druppel';
+    return u[i-1]||u[i+1]||y<c.regen?'wolk':'zon';});
+}
 const buiWoord=k=>k>.65?'stortbui':'lichte bui';
 const bandNr=(c,b)=>c.banden['HMZ'.indexOf(b)];
 

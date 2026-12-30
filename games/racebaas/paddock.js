@@ -27,13 +27,15 @@ const MAXS={snel:60,bocht:95,kracht:55,pit:60,modus:38};
 
 /* ---------- race ---------- */
 function weerVan(){const S=B.seizoen,v=vrij;return()=>zaad(v?v.zaad:S.zaad+S.race*977);}
-function kans(c){return Math.round(c.regen*100);}
+const bericht=n=>weerbericht(maakRace(raceOpties(n,['M','M'],[null,null])),zaad((vrij?vrij.zaad:B.seizoen.zaad+B.seizoen.race*977)+31));   // drie tekens: begin, midden en einde van de race
+const isNacht=c=>c.sfeer.indexOf('nacht')>=0;
+const weerStrook=(c,l,kop)=>'<div class="weerstrook">'+l.map((q,i)=>'<div>'+weerTeken(q,isNacht(c))+'<b>'+weerNaam(q,isNacht(c))+'</b><span>'+(kop||['Begin','Midden','Einde'])[i]+'</span></div>').join('')+'</div>';
 function tabRace(r){
   const S=B.seizoen,c=CIRCUITS[S.k[S.race]],T0=baanVan(S.k[S.race]),sprint=S.race===S.sprint;
   if(B.koffers.length)r.appendChild(kofferKaart());
   const v=el('<div class="vak"><div class="rij"><div class="g"><h3 style="margin:0 0 2px">Race '+(S.race+1)+' van 4'+(sprint?' · Sprint':'')+'</h3><div class="baannaam'+(c.naam.split(/[ -]/).some(w=>w.length>9)?' lang':'')+'">'+c.naam+'</div><p style="margin:0 0 8px">'+c.land+'</p>'+
-    '<span class="chip">'+rondenVan(c,sprint)+' ronden</span><span class="chip">Regen '+kans(c)+'%</span><span class="chip">C'+(c.banden[0]+1)+' C'+(c.banden[1]+1)+' C'+(c.banden[2]+1)+'</span></div><canvas width="260" height="240" style="width:130px;height:120px;flex:none"></canvas></div>'+
-    '<p style="margin:4px 0 0">Hier telt extra: <b>'+{snel:'Snelheid',bocht:'Bochten',kracht:'Krachtbron',pit:'Pitstop'}[c.deel]+'</b> van je auto en <b>'+STATS[c.rijder][0]+'</b> van je rijders.'+(sprint?' Een sprint is kort: geen verplichte pitstop en minder punten. De kwalificatie wordt berekend.':'')+'</p></div>');
+    '<span class="chip">'+rondenVan(c,sprint)+' ronden</span><span class="chip">C'+(c.banden[0]+1)+' C'+(c.banden[1]+1)+' C'+(c.banden[2]+1)+'</span></div><canvas width="260" height="240" style="width:130px;height:120px;flex:none"></canvas></div>'+
+    '<p style="margin:4px 0 0">Hier telt extra: <b>'+{snel:'Snelheid',bocht:'Bochten',kracht:'Krachtbron',pit:'Pitstop'}[c.deel]+'</b> van je auto en <b>'+STATS[c.rijder][0]+'</b> van je rijders.'+(sprint?' Een sprint is kort: geen verplichte pitstop en minder punten. De kwalificatie wordt berekend.':'')+'</p>'+weerStrook(c,bericht(raceNu()))+'</div>');
   plattegrond(v.querySelector('canvas'),T0);r.appendChild(v);
   kijkplek(r,{klein:1});
   const b=knop(sprint||S.kw&&S.kw.race===S.race?'Naar de race':'Naar de kwalificatie',()=>voorbereiden());b.style.width='100%';b.style.marginBottom='13px';r.appendChild(b);
@@ -94,7 +96,7 @@ function voorbereiden(){   // eerst de kwalificatie, dan de banden en de start
 const DUW=[['Rustig','trager, maar bijna nooit een fout'],['Gewoon','snel, kleine kans op een fout'],['Alles geven','het snelst, maar vaak een fout']];
 function kwaliScherm(n){   // hoe pakken je rijders de kwalificatie aan?
   kijkWeg();const r=$('hubrol'),c=n.c,nat=maakRace(raceOpties(n,['M','M'],[null,null])).nat,rb=regenBand(nat);r.innerHTML='';r.scrollTop=0;$('hubkop').textContent='Kwalificatie';kwBand=[rb||'Z',rb||'Z'];kwDuw=[1,1];
-  r.appendChild(el('<div class="vak"><div class="baannaam">'+c.naam+'</div><p style="margin:0">De baan is <b>'+natWoord(nat)+'</b>. '+(rb?'Neem <b>'+(rb==='I'?'intermediairs':'wets')+'</b>.':'Zachte banden zijn het snelst.')+' Iedereen rijdt alleen, zo snel mogelijk. De snelste start vooraan. Is er tijd over, dan mag je het nog één keer proberen.</p></div>'));
+  r.appendChild(el('<div class="vak"><div class="baannaam">'+c.naam+'</div><p style="margin:0">De baan is <b>'+natWoord(nat)+'</b>. '+(rb?'Neem <b>'+(rb==='I'?'intermediairs':'wets')+'</b>.':'Zachte banden zijn het snelst.')+' Iedereen rijdt alleen, zo snel mogelijk. De snelste start vooraan. Is er tijd over, dan mag je het nog één keer proberen.</p>'+weerStrook(c,[nat>.65?'stort':nat>.18?'regen':'zon'].concat(bericht(n)),['Kwalificatie','Begin race','Midden','Einde'])+'</div>'));
   B.stoel.forEach((id,j)=>{const x=ALLES[id],v=el('<div class="vak"><div class="rij"><div class="g"><div style="font-size:18px;font-weight:700">'+x.naam+'</div></div></div></div>');v.firstChild.insertBefore(helmDoek(x,44),v.firstChild.firstChild);v.appendChild(bandKeuze(c,()=>kwBand[j],b=>{kwBand[j]=b;},1));
     const d=el('<div class="duw">'+DUW.map(q=>'<button>'+q[0]+'</button>').join('')+'</div>'),u=el('<p class="klein"></p>'),bij=()=>{u.textContent=DUW[kwDuw[j]][0]+': '+DUW[kwDuw[j]][1]+'.';for(let i=0;i<3;i++)d.children[i].className='t'+i+(kwDuw[j]===i?' aan':'');};
     for(let i=0;i<3;i++)d.children[i].onclick=()=>{kwDuw[j]=i;KLANK.tik();bij();};bij();v.appendChild(d);v.appendChild(u);r.appendChild(v);});
@@ -113,10 +115,10 @@ function bandKeuze(c,nu,zet,kw){   // de vijf banden als knoppen
   return k;
 }
 function startScherm(n){
-  kijkWeg();const c=n.c,sprint=n.sprint;{const b=regenBand(prep.nat)||'M';keusBand=[b,b];}keusBoost=[null,null];
+  kijkWeg();const c=n.c,sprint=n.sprint,wb=bericht(n),later=wb.slice(1),komt=later.some(q=>q==='regen'||q==='stort');{const b=regenBand(prep.nat)||'M';keusBand=[b,b];}keusBoost=[null,null];
   const r=$('hubrol');r.innerHTML='';r.scrollTop=0;$('hubkop').textContent=c.naam;
   const beste=Math.min.apply(null,Object.keys(prep.tijd).map(k=>prep.tijd[k]));
-  r.appendChild(el('<div class="vak"><h3 style="margin:0 0 4px">'+'De baan is '+natWoord(prep.nat)+'</h3><p style="margin:0">'+(prep.nat>.65?'Het giet. Start op <b>wets</b> (W). Droogt de baan op, dan moet je wisselen.':prep.nat>.18?'Het regent zacht. Start op <b>intermediairs</b> (I). Let op of het harder gaat regenen of opdroogt.':c.regen?'Kans op regen: '+kans(c)+'%. Als het regent, wordt het '+{licht:'een lichte bui',stort:'een stortbui',wissel:'wisselvallig: nu eens zacht, dan weer hard'}[prep.bui]+'.':'Hier regent het nooit.')+(sprint?' Sprint van '+rondenVan(c,1)+' ronden, een pitstop hoeft niet.':prep.nat>.18?'':' In een droge race moet elke rijder minstens één keer een andere soort band nemen.')+'</p><p style="margin:8px 0 0">Je batterij: <b>'+eigenF().naam+'</b>. '+eigenF().kort+'.</p></div>'));
+  r.appendChild(el('<div class="vak"><h3 style="margin:0 0 4px">'+'De baan is '+natWoord(prep.nat)+'</h3>'+weerStrook(c,wb)+'<p style="margin:0">'+(prep.nat>.65?'Het giet. Start op <b>wets</b> (W). Droogt de baan op, dan moet je wisselen.':prep.nat>.18?'Het regent zacht. Start op <b>intermediairs</b> (I). Let op of het harder gaat regenen of opdroogt.':komt?'Er komt regen. Hou een pitstop over voor regenbanden.':later.indexOf('druppel')>=0?'Eén druppel: misschien regent het, misschien ook niet.':'Het blijft de hele race droog.')+(sprint?' Sprint van '+rondenVan(c,1)+' ronden, een pitstop hoeft niet.':prep.nat>.18?'':' In een droge race moet elke rijder minstens één keer een andere soort band nemen.')+'</p><p style="margin:8px 0 0">Je batterij: <b>'+eigenF().naam+'</b>. '+eigenF().kort+'.</p></div>'));
   B.stoel.forEach((id,j)=>{
     const x=ALLES[id],p=prep.grid.indexOf('#'+j)+1,v=el('<div class="vak"><div class="rij"><canvas width="96" height="96" style="width:48px;height:48px;flex:none"></canvas><div class="g"><div style="font-size:18px;font-weight:700">'+x.naam+'</div><div style="font-size:14px;color:#cfd6ee">Kwalificatie: '+(prep.tijd['#'+j]>999?'geen tijd':rondetijd(prep.tijd['#'+j]))+(prep.tijd['#'+j]===beste?', de snelste!':'')+'</div></div><b style="font:400 26px var(--display)">P'+p+'</b></div></div>');
     tekenHelm(v.querySelector('canvas').getContext('2d'),96,x.h);
