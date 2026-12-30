@@ -107,10 +107,10 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="bg"></canvas><div id="dag"></div><canvas id="c"></canvas>
   <div class="top" id="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
-    <button class="rond" id="pauze" aria-label="Pauze"><i></i></button>
+    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
     <div class="pil" id="lvl">Level 1</div>
     <div class="pil" id="beurs"><span class="munt"></span><span class="geld">0</span></div>
-    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
+    <button class="rond" id="pauze" aria-label="Pauze"><i></i></button>
   </div>
 
   <div class="overlay" id="start">
@@ -165,7 +165,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=17.58"></script>
+<script src="../../version.js?v=17.60"></script>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),bgcv=$('bg');

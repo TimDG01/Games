@@ -25,7 +25,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 #wrap{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none}
 #c{position:absolute;top:0;right:0;bottom:0;left:0;display:block;width:100%;height:100%}
 .top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12px);margin:0 auto;padding:0 12px;max-width:520px;height:44px;
-  display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px 44px;align-items:center;gap:6px;pointer-events:none}
+  display:grid;grid-template-columns:44px 44px 1fr 1fr 1fr 44px;align-items:center;gap:6px;pointer-events:none}
 .stat{text-align:center;line-height:1}
 .stat b{display:block;font-family:var(--display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 <style id="mooi">
 :root{--bg:#0a0f1c}
 #bg{position:absolute;top:0;left:0;display:block;width:100%;height:100%}
-.top{grid-template-columns:44px minmax(max-content,1fr) minmax(max-content,1fr) minmax(0,1fr) 44px 44px}
+.top{grid-template-columns:44px 44px minmax(max-content,1fr) minmax(max-content,1fr) minmax(0,1fr) 44px}
 .stat{min-width:0;text-shadow:0 1px 3px #05070e,0 0 8px #05070e}
 .stat span{color:#b3bbd6}
 #lives{letter-spacing:normal;height:24px;display:flex;justify-content:center;align-items:center;gap:3px}
@@ -72,9 +72,10 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
     grid-template-columns:44px 60px 1fr 44px 44px;grid-auto-rows:44px;row-gap:12px}
   .stat{grid-column:1/3}
   .home{grid-area:1/1}
-  .pause{grid-area:1/4}
-  .top .sndbtn{grid-area:1/5}
+  .pause{grid-area:1/5}
+  .top .sndbtn{grid-area:1/2}
 }
+@media (max-width:345px){.top{grid-template-columns:40px 40px minmax(max-content,1.3fr) minmax(max-content,1fr) minmax(0,1.3fr) 40px;gap:5px}.stat b{font-size:17px}.stat span{font-size:10px;letter-spacing:.02em}}   /* score van vijf cijfers */
 </style>
 <style id="licht">
 #bg,#hero{display:none}
@@ -87,11 +88,11 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   <canvas id="c"></canvas>
   <div class="top" id="top">
     <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
+    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
     <div class="stat"><b id="score">0</b><span>Score</span></div>
     <div class="stat"><b id="wave">1</b><span>Golf</span></div>
     <div class="stat"><b id="lives"></b><span>Levens</span></div>
     <button class="pause" id="pausebtn" aria-label="Pauze">&#10074;&#10074;</button>
-    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
   </div>
 
   <div class="overlay" id="start">
@@ -122,7 +123,7 @@ button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
   </div>
 </div>
 
-<script src="../../version.js?v=17.58"></script>
+<script src="../../version.js?v=17.60"></script>
 <script>
 const cv=document.getElementById('c'), ctx=cv.getContext('2d',{alpha:!licht});
 const $=id=>document.getElementById(id);

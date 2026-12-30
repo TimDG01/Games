@@ -10,16 +10,16 @@
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 document.documentElement.className=licht?'licht':'mooi';
 </script>
-<link rel="stylesheet" href="stijl.css?v=17.58">
+<link rel="stylesheet" href="stijl.css?v=17.60">
 </head><body>
 <div id="wrap">
   <div id="spel">
     <div class="top">
       <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
-      <button class="rond" id="pauze" aria-label="Pauze"><i></i></button>
+      <button class="sndbtn" aria-label="Geluid aan of uit"></button>
       <div class="pil" id="ronde">Ronde 1/10</div>
       <div class="pil" id="weer">Droog</div>
-      <button class="sndbtn" aria-label="Geluid aan of uit"></button>
+      <button class="rond" id="pauze" aria-label="Pauze"><i></i></button>
     </div>
     <div id="toren"></div>
     <div id="veld"><canvas id="c"></canvas><div id="hoek"><button id="cam" aria-label="Kaartje: wissel tussen dichtbij en de hele baan"><canvas width="184" height="184"></canvas></button>
@@ -60,21 +60,21 @@ document.documentElement.className=licht?'licht':'mooi';
   <div id="vel" hidden><div></div></div>
   <div id="koffer" hidden><h2></h2><canvas width="520" height="400"></canvas><div id="buit"></div><button class="groot">Openen</button></div>
 </div>
-<script src="../../version.js?v=17.58"></script>
+<script src="../../version.js?v=17.60"></script>
 <script>const $=id=>document.getElementById(id);try{$('ver').textContent=SITE_VERSION}catch(e){}</script>
-<script src="geluid.js?v=17.58"></script>
-<script src="circuitlijnen.js?v=17.58"></script>
-<script src="circuits.js?v=17.58"></script>
-<script src="regels.js?v=17.58"></script>
-<script src="spullen.js?v=17.58"></script>
-<script src="tekenen.js?v=17.58"></script>
-<script src="baan.js?v=17.58"></script>
-<script src="race.js?v=17.58"></script>
-<script src="drie.js?v=17.58"></script>
-<script src="showroom.js?v=17.58"></script>
-<script src="helm.js?v=17.58"></script>
-<script src="verf.js?v=17.58"></script>
-<script src="paddock.js?v=17.58"></script>
-<script src="team.js?v=17.58"></script>
-<script src="handleiding.js?v=17.58"></script>
+<script src="geluid.js?v=17.60"></script>
+<script src="circuitlijnen.js?v=17.60"></script>
+<script src="circuits.js?v=17.60"></script>
+<script src="regels.js?v=17.60"></script>
+<script src="spullen.js?v=17.60"></script>
+<script src="tekenen.js?v=17.60"></script>
+<script src="baan.js?v=17.60"></script>
+<script src="race.js?v=17.60"></script>
+<script src="drie.js?v=17.60"></script>
+<script src="showroom.js?v=17.60"></script>
+<script src="helm.js?v=17.60"></script>
+<script src="verf.js?v=17.60"></script>
+<script src="paddock.js?v=17.60"></script>
+<script src="team.js?v=17.60"></script>
+<script src="handleiding.js?v=17.60"></script>
 </body></html>
