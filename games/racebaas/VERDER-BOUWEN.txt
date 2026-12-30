@@ -83,6 +83,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Er is maar een 3D-beeld: na een onderdeel geeft kijkTerug (team.js) het terug aan de auto in de garage.
      Klassiek krijgt bewust GEEN 3D (wens van de eigenaar) maar lichte tekeningen in dezelfde kleuren en vormen
      (tekenDeel in tekenen.js, met Deel3.ontwerp). Vergeet klassiek nooit bij iets nieuws.
+ [x] 17.67: kleuren kiezen op één draaibare auto onderaan de garage (kleurKiezer in paddock.js), betalen met de koopknop.
+     Eigen ontwerpen kosten EIGENPRIJS munten, krijgen een naam en een eigen vakje (B.eigen; B.schets = nog niet gekocht;
+     B.lak = gratis kleuren van bij de start). Aanpassen maakt altijd een nieuw ontwerp, het oude blijft.
+     Het ene 3D-beeld verhuist met het schuiven mee tussen de auto bovenaan en de kleuren (kijkPlaats in team.js).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

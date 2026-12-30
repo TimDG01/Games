@@ -16,11 +16,11 @@ for(const[id,naam]of TABS){const b=el('<button><canvas width="52" height="52"></
 function stippen(){const n={garage:DELEN.filter(magUp).filter(x=>B.munten>=kostUp(x)).length,rijders:RIJDERS.filter(x=>magUp(x)&&B.munten>=kostUp(x)||B.stoel.indexOf(x.id)>=0&&kanTrain(x)).length,winkel:B.koffers.length};
   for(const b of $('tabs').children){const s=b.lastChild,k=n[b.dataset.id]||0;s.hidden=!k;s.textContent=k;b.classList.toggle('aan',b.dataset.id===tab);}}
 function toonHub(id,houd){
-  const vers=id&&id!==tab;tab=id||tab;state='hub';R=null;vrij=null;$('start').hidden=true;$('klaar').hidden=true;$('hub').hidden=false;$('vel').hidden=true;
+  const vers=id&&id!==tab;if(vers)kleurNu=null;tab=id||tab;state='hub';R=null;vrij=null;$('start').hidden=true;$('klaar').hidden=true;$('hub').hidden=false;$('vel').hidden=true;
   if(!B.seizoen)nieuwSeizoen();if(!B.aanbod)maakAanbod();vulDoelen();bewaar();toonGeld();
   if(tab!=='race'&&tab!=='garage')kijkWeg();$('hubteam').textContent=teamNaam();
   const r=$('hubrol'),y=r.scrollTop;r.innerHTML='';$('hubkop').textContent={race:'Klasse '+B.klasse,garage:'Garage',rijders:'Rijders',winkel:'Winkel',stand:'Kampioenschap'}[tab];
-  ({race:tabRace,garage:tabGarage,rijders:tabRijders,winkel:tabWinkel,stand:tabStand})[tab](r);r.scrollTop=vers?0:houd||!id?y:0;stippen();
+  ({race:tabRace,garage:tabGarage,rijders:tabRijders,winkel:tabWinkel,stand:tabStand})[tab](r);r.scrollTop=vers?0:houd||!id?y:0;kijkPlaats();stippen();
 }
 const ststaaf=(s,v,max,oud)=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+Math.min(100,v/max*100)+'%"></i></div><b>'+Math.round(v)+(oud!==undefined&&Math.round(v)!==Math.round(oud)?' <span class="'+(v>oud?'op':'neer')+'" style="width:auto">'+(v>oud?'+':'−')+Math.abs(Math.round(v)-Math.round(oud))+'</span>':'')+'</b></div>';
 const MAXS={snel:60,bocht:95,kracht:55,pit:60,modus:38};
@@ -163,15 +163,43 @@ function tabGarage(r){
   const a=autoStats(),v=el('<div class="vak"><div class="rij"><h3 class="g" style="margin:0">Auto</h3><b>'+som(a)+' punten</b></div>'+AUTOSTATS.map(s=>ststaaf(s,a[s],MAXS[s])).join('')+'<p class="klein">Je twee auto’s rijden met dezelfde onderdelen.</p></div>');r.appendChild(v);
   const s=el('<div class="slots"></div>');for(const q of SLOTS){const x=ALLES[B.zit[q.id]],b=kaartje(x,1);b.className='ding'+(slot===q.id?' aan':'');while(b.children.length>1)b.removeChild(b.lastChild);b.lastChild.textContent=q.kort||q.naam;if(DELEN.some(d=>d.slot===q.id&&magUp(d)&&B.munten>=kostUp(d)))b.appendChild(el('<span class="stip" style="right:4px">▲</span>'));b.onclick=()=>{slot=q.id;KLANK.tik();toonHub('garage',1);if(slot==='batterij')SITE_UITLEG(['batterij']);};s.appendChild(b);}r.appendChild(s);
   r.appendChild(el('<h3>'+SLOTS.find(q=>q.id===slot).naam+'</h3>'));const g=el('<div class="rooster"></div>');DELEN.filter(d=>d.slot===slot).sort((a,b)=>a.van-b.van||a.graad-b.graad).forEach(d=>g.appendChild(kaartje(d)));if(slot==='batterij')r.appendChild(el('<p>Elke batterij werkt anders in de race. Tik erop om te lezen wat ze doet.</p>'));r.appendChild(g);
-  r.appendChild(el('<h3 id="kleuren">Kleuren</h3>'));{const b=knop('Kleur je auto',()=>{KLANK.tik();openVerf(()=>toonHub('garage',1));});b.style.cssText='width:100%;margin-bottom:12px';r.appendChild(b);r.appendChild(el('<p>Kies zelf je kleuren en je patroon. Dat is gratis.</p>'));}const k=el('<div class="rooster"></div>');
-  for(const q of KLEUREN.concat(B.lak?Object.assign({},B.lak,{id:'eigen',naam:'Eigen kleuren'}):[])){const heb=q.id==='eigen'||B.kleuren.indexOf(q.id)>=0,b=el('<button class="ding'+(B.kleur===q.id?' aan':'')+'"><canvas width="320" height="150"></canvas>'+q.naam+(heb?'<small>'+(B.kleur===q.id?'In gebruik':'Van jou')+'</small>':'<span class="prijs">'+munt+q.prijs+'</span>')+'</button>'),c=b.firstChild.getContext('2d');c.translate(160,75);c.scale(2.8,2.8);tekenAuto(c,q,{band:'#f2f2f2',helm:['#fff','#222','#c00',0]});
-    b.onclick=()=>{if(heb){B.kleur=q.id;KLANK.tik();toonHub('garage',1);return;}if(B.munten<q.prijs)return tekort(q.prijs);vel(q.naam,'<p>Wil je deze kleuren kopen voor '+munt+q.prijs+'?</p>',[knop('Nee',dicht_,'zacht'),knop('Kopen',()=>{if(!koopt(q.prijs))return;B.kleuren.push(q.id);B.kleur=q.id;dicht_();toonHub('garage',1);})]);};k.appendChild(b);}
-  r.appendChild(k);
+  r.appendChild(el('<h3 id="kleuren">Kleuren</h3>'));{const b=knop('Kleur je auto',()=>{KLANK.tik();openVerf((ja,l)=>{if(ja){B.schets=l;kleurNu='schets';bewaar();}toonHub('garage',1);if(ja)koopOntwerp();},kleurKijk.lak());});b.style.cssText='width:100%;margin-bottom:12px';r.appendChild(b);r.appendChild(el('<p>Maak je eigen ontwerp, vanaf de kleur die je hieronder ziet. Proberen is gratis, kopen kost '+munt+EIGENPRIJS+'. Je geeft het een naam en het krijgt een eigen vakje.</p>'));}kleurKiezer(r);
 }
-/* Het verfscherm van verf.js: vult het hele scherm. Je eigen kleuren staan in B.lak. */
-function openVerf(na){
+/* Eén auto waarop je door de kleuren bladert. Je ziet elke kleur meteen op de auto, en betaalt pas als je op de koopknop tikt.
+   Er is maar één 3D-beeld: kijkPlaats (team.js) zet het hier neer zodra je naar beneden schuift, en weer bovenaan als je teruggaat. Klassiek krijgt een lichte tekening. */
+let kleurNu=null,kleurKijk=null;   // kleurNu: de kleur die je bekijkt
+function kleurKiezer(r){
+  const L=KLEUREN.concat(ontwerpen(),goedeLak(B.schets,'schets','Nieuw ontwerp')||[]),pijl=z=>'<button class="pijl p'+z+'" aria-label="'+(z?'Volgende':'Vorige')+' kleur"><svg viewBox="0 0 24 24"><path d="'+(z?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'"/></svg></button>';
+  let n=L.findIndex(q=>q.id===kleurNu);if(n<0)n=Math.max(0,L.findIndex(q=>q.id===B.kleur));
+  const v=el('<div class="kijk kleurkijk"><div class="kijkdoos"></div>'+pijl(0)+pijl(1)+'<div class="kijknaam"><div><b></b><small></small></div></div></div>'),st=el('<div class="kleurstippen"></div>'),doos=v.firstChild,kn=knop('',()=>kies());kn.style.cssText='width:100%;margin-bottom:12px';
+  const heb=q=>q.id!=='schets'&&(!KLEUREN.includes(q)||B.kleuren.indexOf(q.id)>=0),nm=knop('Naam wijzigen',()=>{KLANK.tik();noemOntwerp(L[n]);},'zacht');nm.style.cssText='width:100%;margin-bottom:12px';
+  const plat=()=>{doos.innerHTML='';const c=doek(720,400),g=c.getContext('2d');g.fillStyle='#1a2240';g.fillRect(0,0,720,400);g.fillStyle=L[n].a;g.fillRect(0,0,720,8);g.translate(360,180);g.scale(5.4,5.4);tekenAuto(g,L[n],{fijn:true,band:SOORT.Z.kleur,helm:ALLES[B.stoel[kijkAuto]].h,nr:nummer(B.stoel[kijkAuto])});doos.appendChild(c);};
+  const bij=()=>{const q=L[n],h=heb(q),aan=B.kleur===q.id;kleurNu=q.id;v.querySelector('b').textContent=q.naam;v.querySelector('small').textContent='Kleur '+(n+1)+' van '+L.length+(aan?' · op je auto':h?' · van jou':q.id==='schets'?' · nog niet gekocht':'');
+    kn.innerHTML=aan?'Op je auto':h?'Zet op mijn auto':'Kopen '+munt+(q.prijs||EIGENPRIJS);nm.hidden=!h||KLEUREN.includes(q);kn.className=aan||h?'zacht':'groot';kn.disabled=aan;kn.style.opacity=aan?.6:1;
+    for(let i=0;i<L.length;i++){st.children[i].className=(i===n?'aan ':'')+(L[i].id==='schets'?'schets':'');st.children[i].setAttribute('aria-pressed',i===n);}};
+  const naar=i=>{n=(i+L.length)%L.length;KLANK.tik();bij();if(kleurKijk.drie())Showroom.verf(L[n]);else if(licht||DRIE.kapot)plat();};
+  const kies=()=>{const q=L[n];if(B.kleur===q.id)return;if(q.id==='schets')return koopOntwerp();if(!heb(q)){if(!koopt(q.prijs))return;B.kleuren.push(q.id);}else KLANK.tik();B.kleur=q.id;bewaar();stippen();bij();if(licht||DRIE.kapot){const t=r.querySelector('.kijk');if(t&&t.toon)t.toon();}else Showroom.eigen();};
+  L.forEach((q,i)=>{const b=el('<button aria-label="'+q.naam+'"><i style="background:linear-gradient(135deg,'+q.a+' 50%,'+q.b+' 50%)"></i></button>');b.onclick=()=>naar(i);st.appendChild(b);});
+  [0,1].forEach(z=>{v.children[1+z].onclick=()=>naar(n+(z?1:-1));});
+  kleurKijk={doos,lak:()=>L[n],drie:()=>!licht&&!!DRIE.cv&&DRIE.cv.parentNode===doos};doos.plat_=plat;if(licht||DRIE.kapot)plat();bij();r.appendChild(v);r.appendChild(st);r.appendChild(kn);r.appendChild(nm);
+}
+/* Een eigen ontwerp kopen: naam kiezen en betalen. Wie te weinig munten heeft, houdt het ontwerp als schets bij de kleuren. */
+function ontwerpVel(kop,q,naam,onder,knoppen){
+  const v=vel(kop,'<canvas width="640" height="260" style="width:100%;max-width:320px;display:block;margin:0 auto 10px"></canvas>'+(knoppen.length>1?'<input class="naamveld" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Naam van je ontwerp">':'')+'<p>'+onder+'</p>',knoppen),g=v.querySelector('canvas').getContext('2d'),i=v.querySelector('input');
+  g.translate(320,130);g.scale(5.4,5.4);tekenAuto(g,q,{fijn:true,band:SOORT.Z.kleur,helm:ALLES[B.stoel[0]].h,nr:nummer(B.stoel[0])});if(i)naamVeld(i,naam.t,t=>{naam.t=t;});
+}
+function koopOntwerp(){
+  const q=goedeLak(B.schets,'schets','');if(!q)return;const kort=EIGENPRIJS-B.munten,naam={t:'Ontwerp '+(B.eigen.length+1)};
+  if(kort>0)return ontwerpVel('Je nieuwe ontwerp',q,naam,'Je hebt nog '+munt+kort+' nodig om dit te kopen. Het blijft bij je kleuren staan tot je genoeg hebt, of tot je een ander ontwerp maakt.',[knop('Oké',dicht_)]);
+  ontwerpVel('Geef het een naam',q,naam,'Hoogstens 14 tekens. Het komt meteen op je auto.',[knop('Later',dicht_,'zacht'),knop('Kopen '+munt+EIGENPRIJS,()=>{if(!B.schets||!koopt(EIGENPRIJS))return;B.eigen.push(Object.assign({},B.schets,{naam:schoneNaam(naam.t)||'Ontwerp '+(B.eigen.length+1)}));B.schets=null;B.kleur=kleurNu='e'+B.eigen.length;bewaar();dicht_();toonHub('garage',1);})]);
+}
+function noemOntwerp(q){
+  const naam={t:q.naam};ontwerpVel('Naam wijzigen',q,naam,'Hoogstens 14 tekens.',[knop('Toch niet',dicht_,'zacht'),knop('Bewaren',()=>{const l=q.id==='eigen'?B.lak:B.eigen[+q.id.slice(1)-1];l.naam=schoneNaam(naam.t)||q.naam;bewaar();KLANK.tik();dicht_();toonHub('garage',1);})]);
+}
+/* Het verfscherm van verf.js: vult het hele scherm. Bij een nieuw team komen je kleuren in B.lak; met begin erbij krijgt na() enkel het ontwerp. */
+function openVerf(na,begin){
   const h=$('verf');if(!window.Verf||!Verf.open)return;kijkWeg();h.innerHTML='';h.hidden=false;
-  Verf.open(h,()=>{h.hidden=true;h.innerHTML='';na();});   // verf.js bewaart zelf
+  Verf.open(h,(ja,l)=>{h.hidden=true;h.innerHTML='';na(ja,l);},begin);
 }
 function tabRijders(r){
   const g=el('<div class="rijders2"></div>');B.stoel.forEach((id,j)=>g.appendChild(rijderKaart(ALLES[id],j)));r.appendChild(g);
@@ -288,7 +316,7 @@ function schuif(rol){
   rollers.push({rol,beweeg,af});
   rol.addEventListener('wheel',e=>{rol.scrollTop+=e.deltaY;});
 }
-schuif($('hubrol'));
+schuif($('hubrol'));$('hubrol').addEventListener('scroll',()=>kijkPlaats());
 
 /* ---------- de kop: een pijltje dat één scherm teruggaat, en een titel die altijd past ---------- */
 const terugIn=()=>[].slice.call(document.querySelectorAll('#hub .groot,#hub .zacht')).filter(b=>b.textContent==='Terug'||b.textContent==='Toch niet')[0];   // op de vijf tabbladen is er geen

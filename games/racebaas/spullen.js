@@ -92,6 +92,7 @@ const KLEUREN=[   // a: hoofdkleur, b: tweede kleur, p: patroon
   {id:'rood',naam:'Bessenrood',prijs:300,a:'#a30f3a',b:'#ffffff',p:2},{id:'camo',naam:'Bosloper',prijs:500,a:'#4d6b3c',b:'#c9d6a3',p:3},{id:'paars',naam:'Paarse nevel',prijs:500,a:'#6d28d9',b:'#22d3ee',p:4},
   {id:'zebra',naam:'Zebra',prijs:800,a:'#f5f5f5',b:'#17171c',p:5},{id:'lava',naam:'Lava',prijs:1000,a:'#1b1113',b:'#ff4d1c',p:3},{id:'zilver',naam:'Zilverpegel',prijs:1200,a:'#cfd8e3',b:'#0ea5e9',p:4},{id:'goud',naam:'Kampioensgoud',prijs:2500,a:'#f0b429',b:'#1a1408',p:2},
 ];
+const EIGENPRIJS=1500;   // een zelfgemaakt ontwerp kopen: meer dan de vaste kleuren, op Kampioensgoud na
 const KOFFERS={   // aantal kaarten, hoeveel soorten, kans op een boost, minstens zoveel van een hogere graad
   brons:{naam:'Bronzen koffer',n:6,s:2,boost:.5,prijs:120,c:['#c98a55','#7b4a25']},zilver:{naam:'Zilveren koffer',n:11,s:3,boost:.7,prijs:260,c:['#dfe7f2','#7f8ba0']},
   goud:{naam:'Gouden koffer',n:18,s:4,boost:1,hoog:1,prijs:480,c:['#ffd45a','#a86a10']},kampioen:{naam:'Kampioenskoffer',n:34,s:5,boost:2,hoog:2,c:['#d7a6ff','#5a22b8']},
@@ -117,7 +118,7 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 /* ---------- bewaren ---------- */
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
-  stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,vast:0,echt:1});
+  stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,vast:0,echt:1});
 let B=leegSpel();
 /* Een spel van voor de echte rijders (tot 17.53): Lindahl en Storm krijgen een andere code, want LIN en STR zijn nu Lindblad en Stroll.
    De punten van de vijf teams van toen gaan naar de vijf sterkste teams van nu. */
@@ -135,7 +136,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');   // een
 function zetTeam(naam){if(naam!==undefined)B.team={naam:schoneNaam(naam)||'Jouw team'};TEAMS[0].naam=teamNaam();}
 zetTeam();
 // de kleuren die de speler zelf mengde (verf.js); enkel echte kleurcodes, want ze gaan ook de pagina in
-const isKleur=c=>/^#[0-9a-f]{6}$/i.test(c),eigenLak=()=>{const l=B.lak;return l&&isKleur(l.a)&&isKleur(l.b)?Object.assign({},l,{id:'eigen',naam:'Eigen kleuren',c:isKleur(l.c)?l.c:l.b,p:+l.p||0}):null;};
+const isKleur=c=>/^#[0-9a-f]{6}$/i.test(c),goedeLak=(l,id,naam)=>l&&isKleur(l.a)&&isKleur(l.b)?{id,naam:schoneNaam(l.naam)||naam,a:l.a,b:l.b,c:isKleur(l.c)?l.c:l.b,p:+l.p||0,g:l.g}:null;
+// B.lak: de gratis kleuren van bij de start (id 'eigen'), B.eigen: gekochte ontwerpen met een naam ('e1', 'e2', ...), B.schets: gemaakt maar nog niet gekocht
+const ontwerpen=()=>[goedeLak(B.lak,'eigen','Eigen kleuren')].concat((Array.isArray(B.eigen)?B.eigen:[]).map((l,i)=>goedeLak(l,'e'+(i+1),'Ontwerp '+(i+1)))).filter(Boolean);
 function bewaar(){
   if(typeof N!=='undefined'&&N)return;   // terwijl je een nieuw team maakt, blijft je oude spel staan
   try{localStorage.setItem(OPSLAG,JSON.stringify(B));localStorage.setItem('racebaas-klasse',Math.max(B.klasse,+localStorage.getItem('racebaas-klasse')||1))}catch(e){}}
@@ -148,7 +151,7 @@ const magUp=x=>niv(x)&&niv(x)<GRAAD[x.graad].max&&kaarten(x)>=nodigK[niv(x)-1];
 const open=x=>niv(x)>0||!x.oud&&x.van<=B.klasse;   // zit het in koffers?
 const teKoop=x=>!niv(x)&&!x.oud&&(x.soort==='rijder'||open(x));
 const alleX=()=>DELEN.concat(RIJDERS);
-const lak=()=>B.kleur==='eigen'&&eigenLak()||KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
+const lak=()=>ontwerpen().find(k=>k.id===B.kleur)||KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
 function geld(n){B.munten+=n;toonGeld();}
 function toonGeld(){document.querySelectorAll('.geld').forEach(e=>e.textContent=B.munten);}
 function geefKaart(x,n){
@@ -190,7 +193,7 @@ const STARTRIJDERS=RIJDERS.filter(x=>!x.oud&&!x.graad).sort((a,b)=>a.prijs-b.pri
 const startZit=a=>Object.assign({},STARTZIT,a.zit);
 function startStats(a){const z=startZit(a),r={snel:0,bocht:0,kracht:0,pit:0,modus:0};for(const s in z){const k=punten(ALLES[z[s]],a.op[z[s]]||1);for(const q in k)r[q]+=k[q];}return r;}
 function maakSpel(o){   // o: {naam, kleur, auto: id, rijders: [code, code]}
-  const a=STARTAUTOS.find(q=>q.id===o.auto),prijs=c=>STARTRIJDERS.find(q=>q[0]===c)[1];const l=B.lak;B=leegSpel();B.lak=l;B.zit=startZit(a);B.heeft={};
+  const a=STARTAUTOS.find(q=>q.id===o.auto),prijs=c=>STARTRIJDERS.find(q=>q[0]===c)[1];const l=B.lak,e=B.eigen,c=B.schets;B=leegSpel();B.lak=l;B.eigen=e||[];B.schets=c||null;B.zit=startZit(a);B.heeft={};
   for(const s in B.zit)B.heeft[B.zit[s]]=a.op[B.zit[s]]||1;for(const c of o.rijders)B.heeft[c]=1;
   B.stoel=o.rijders.slice();B.kleur=o.kleur;B.kleuren=o.kleur==='eigen'?['oranje']:[o.kleur];B.munten=STARTBUDGET-a.prijs-prijs(o.rijders[0])-prijs(o.rijders[1]);zetTeam(o.naam);
 }

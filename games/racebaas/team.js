@@ -21,7 +21,7 @@ function kijkplek(r,o){   // o: {klein, wissel: wat er na een andere auto moet g
   const k=el('<div class="kijk'+(o.klein?' laag':'')+'"></div>');k.appendChild(kijkdoos);r.appendChild(k);let b=null;
   const naam=()=>{if(b)k.removeChild(b);const x=ALLES[B.stoel[kijkAuto]];b=el('<div class="kijknaam"><div><b></b><small>Auto '+(kijkAuto+1)+' · nummer '+nummer(x.id)+'</small></div></div>');b.insertBefore(helmDoek(x,40),b.firstChild);b.querySelector('b').textContent=x.naam;k.appendChild(b);};
   const toon=()=>{
-    const d=!licht&&window.Showroom&&Showroom.toon(kijkdoos,{auto:kijkAuto});kijkdoos.dataset.drie=d?1:'';
+    if(!licht&&window.Showroom)Showroom.eigen();const d=!licht&&window.Showroom&&Showroom.toon(kijkdoos,{auto:kijkAuto});kijkdoos.dataset.drie=d?1:'';
     if(!d){kijkdoos.innerHTML='';const q=kijkdoos.getBoundingClientRect(),c=doek(1200,1200*(q.height||200)/(q.width||360));held(c,kijkAuto,Math.min(9.4,(q.width-(o.zonder?40:128))/q.width*1200/103,(q.height-(o.zonder?70:104))/q.width*1200/38));kijkdoos.appendChild(c);}
     if(!o.zonder)naam();
   };
@@ -32,7 +32,14 @@ function kijkplek(r,o){   // o: {klein, wissel: wat er na een andere auto moet g
   }
   toon();k.toon=toon;return k;
 }
-const kijkTerug=()=>{if(!licht&&window.Showroom&&kijkdoos.dataset.drie&&kijkdoos.isConnected&&!$('hub').hidden&&DRIE.klaar&&DRIE.cv.parentNode!==kijkdoos)Showroom.toon(kijkdoos,{auto:kijkAuto});};   // er is maar één 3D-beeld: na een onderdeel gaat het terug naar de auto
+// Er is maar één 3D-beeld. In de garage hoort het bij de auto bovenaan of bij de kleuren onderaan: bij wat het meest in beeld staat.
+function kijkPlaats(){
+  if(licht||!window.Showroom||!DRIE.klaar||state!=='hub'||!kijkdoos.dataset.drie||!kijkdoos.isConnected||$('hub').hidden||!$('vel').hidden||!$('koffer').hidden||!$('verf').hidden)return;
+  const h=$('hubrol').getBoundingClientRect(),zicht=e=>{const q=e.getBoundingClientRect();return Math.min(q.bottom,h.bottom)-Math.max(q.top,h.top);},K=kleurKijk&&kleurKijk.doos.isConnected?kleurKijk:null,a=zicht(kijkdoos),b=K?zicht(K.doos):-1,nu=DRIE.cv.parentNode;
+  const doel=K&&b>0&&b>a?K.doos:a>0||!nu?kijkdoos:null;if(!doel||doel===nu)return;
+  if(doel===kijkdoos){Showroom.eigen();Showroom.toon(kijkdoos,{auto:kijkAuto});}else{Showroom.toon(doel,{auto:kijkAuto});Showroom.verf(K.lak());}
+}
+const kijkTerug=()=>kijkPlaats();   // na het bekijken van een onderdeel
 const kijkWeg=()=>{if(window.Showroom)Showroom.weg();};
 function wisselRijder(j){   // een andere rijder in auto j zetten
   const v=vel('Wie rijdt in auto '+(j+1)+'?','<div class="wielijst"></div>',[knop('Sluiten',dicht_,'zacht')]),l=v.querySelector('.wielijst');
@@ -47,7 +54,7 @@ const NAMEN=['Turbotijgers','Racevossen','Vollegas','De Snelkoppen','Team Vonk',
 let N=null;   // wat je al gekozen hebt. Je oude spel wordt pas gewist als je nieuwe team klaar is.
 const kostN=()=>(N.auto?STARTAUTOS.find(a=>a.id===N.auto).prijs:0)+N.r.reduce((a,c)=>a+STARTRIJDERS.find(q=>q[0]===c)[1],0),restN=()=>STARTBUDGET-kostN();
 const veiligN=prijs=>{const l=STARTRIJDERS.map(q=>q[1]).sort((a,b)=>a-b);return prijs+l[0]+l[1]<=STARTBUDGET;};   // zo kun je nooit vastlopen
-function maakTeam(){N={stap:0,naam:'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null};{const l=B.lak;B=leegSpel();B.lak=l;}tab='race';toonStap(0);}
+function maakTeam(){N={stap:0,naam:'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null};{const l=B.lak,e=B.eigen,c=B.schets;B=leegSpel();B.lak=l;B.eigen=e||[];B.schets=c||null;}tab='race';toonStap(0);}
 function stopTeam(){if(N&&N.oud){B=N.oud;N=null;zetTeam();}$('voet').hidden=true;$('tabs').hidden=false;}
 function toonStap(n){
   N.stap=n;state='hub';R=null;vrij=null;$('start').hidden=true;$('hub').hidden=false;$('tabs').hidden=true;$('voet').hidden=false;$('vel').hidden=true;

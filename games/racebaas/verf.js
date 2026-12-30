@@ -113,13 +113,13 @@ function sluit(){
   if(!d)return;clearTimeout(grofT);grofT=0;cancelAnimationFrame(lus);lus=0;removeEventListener('resize',maatje);if(window.Showroom){Showroom.verf(null);Showroom.weg();}if(d.parentNode)d.parentNode.removeChild(d);if(houder_&&houder_.id==='verf')houder_.hidden=true;d=null;doek2=null;
 }
 let houder_=null;
-function open(houder,klaar){
+function open(houder,klaar,begin){   // begin: van deze lak vertrekken en niets op de auto zetten; klaar krijgt dan de nieuwe lak
   sluit();if(!document.getElementById('verfstijl')){const s=document.createElement('style');s.id='verfstijl';s.textContent=CSS;document.head.appendChild(s);}
-  const l=vulLak(lak());L={a:l.a,b:l.b,c:l.c,p:l.p,g:l.g};kleuren={};tab='a';hoek=-.35;houder_=houder||null;klaarFn=klaar||null;
+  const l=vulLak(begin||lak());L={a:l.a,b:l.b,c:l.c,p:l.p,g:l.g};kleuren={};tab='a';hoek=-.35;houder_=houder||null;klaarFn=klaar||null;
   d=maak('<div class="podium"><div class="titel">Jouw kleuren<small>Draai de auto met je vinger</small></div></div><div class="paneel"><div class="tabjes"></div><div class="kern"></div><div class="onder"><button class="terug">Terug</button><button class="gok">Verras me</button><button class="ok">Klaar</button></div></div>','verf');
   if(houder){houder.hidden=false;houder.appendChild(d);if(getComputedStyle(houder).position==='static')d.style.position='fixed';}else{d.style.position='fixed';document.body.appendChild(d);}
   if(!d.clientHeight||d.clientHeight<200)d.style.position='fixed';
-  const p=d.querySelector('.podium'),af=ja=>{const f=klaarFn;klaarFn=null;klik();if(ja){B.lak={a:L.a,b:L.b,c:L.c,p:L.p,g:L.g};B.kleur='eigen';bewaar();}sluit();if(f)f(ja);};
+  const p=d.querySelector('.podium'),af=ja=>{const f=klaarFn;klaarFn=null;klik();const nw={a:L.a,b:L.b,c:L.c,p:L.p,g:L.g};if(ja&&!begin){B.lak=nw;B.kleur='eigen';bewaar();}sluit();if(f)f(ja,nw);};
   d.querySelector('.terug').onclick=()=>af(false);d.querySelector('.ok').onclick=()=>af(true);d.querySelector('.gok').onclick=verras;for(const n of['pointerdown','touchstart','touchmove'])d.addEventListener(n,e=>e.stopPropagation(),{passive:true});
   doek2=null;const kan=!licht&&window.Showroom&&Showroom.verf&&Showroom.toon(p,{auto:0});
   if(!kan){doek2=document.createElement('canvas');doek2.className='doek2';p.insertBefore(doek2,p.firstChild);p.appendChild(maak('','glans'));draaien(p);}

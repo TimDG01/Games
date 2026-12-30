@@ -33,7 +33,7 @@ function bouw(){
     D.afwerking(m,mijnLak().g);
     const c=new THREE.Mesh(new THREE.PlaneGeometry(256/2.1*D.SCH,128/2.1*D.SCH),new THREE.MeshBasicMaterial({map:vlek,transparent:true,opacity:.85,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.02;c.renderOrder=3;G.add(c);G.wielen=[...echt.children.slice(1),...sp.children.slice(1)];return G;};
   const autos=[0,1].map(maakAuto);sc.add(autos[0],autos[1]);
-  return S={sc,cam,env,autos,wand,vlek,zon,sleutel:sleutel()};
+  return S={sc,cam,env,autos,wand,vlek,zon,sleutel:sleutel(),kleur:B.kleur+JSON.stringify(B.lak||0)};
 }
 function beeldje(t){
   loopt=0;if(!houder||!S)return;if(!houder.isConnected){weg();return;}
@@ -64,13 +64,17 @@ function vingers(h){
   for(const n of['touchstart','touchmove'])h.addEventListener(n,stop,{passive:true});
 }
 function start(){
-  if(!houder||!D.klaar)return;try{if(S&&S.sleutel!==sleutel())sloop();const nieuw=!S;if(!S)bouw();S.w=0;if(nieuw)zicht.schuif=nu;houder.appendChild(D.cv);D.r.eigenaar='';if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){plat(e);}
+  if(!houder||!D.klaar)return;try{if(S&&(S.oud||S.sleutel!==sleutel()))sloop();const nieuw=!S;if(!S)bouw();S.w=0;if(nieuw)zicht.schuif=nu;houder.appendChild(D.cv);D.r.eigenaar='';if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){plat(e);}
 }
-function plat(e){const h=houder;D.stuk(e);if(proef&&window.Verf){Verf.plat3();return;}if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
+function eigen(){   // terug naar de lak die echt op de auto zit
+  if(!proef)return;proef=null;flitsT=-1;D.flits.value=-99;if(!S)return;const k=B.kleur+JSON.stringify(B.lak||0);if(S.kleur!==k){S.oud=1;return;}   // andere kleur gekozen: de studio wordt opnieuw gebouwd zodra ze weer nodig is
+  const G=S.autos[nu],o=G.lakm.map;G.lakm.map=blad(nu);o.dispose();D.afwerking(G.lakm,mijnLak().g);
+}
+function plat(e){const h=houder;D.stuk(e);if(h&&h.plat_){h.plat_();return;}if(proef&&window.Verf){Verf.plat3();return;}if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
 function sloop(){if(!S)return;S.autos.forEach(D.ruim);S.vlek.dispose();S.env.dispose();S.zon.shadow.dispose();S.sc.environment=null;D.ruim(S.sc);S=null;}
 function weg(){houder=null;cancelAnimationFrame(loopt);loopt=0;if(D.cv&&D.cv.parentNode&&D.r.eigenaar!=='race')D.cv.parentNode.removeChild(D.cv);}
 return{
   toon(h,o){if(!D.kan())return false;nu=o&&o.auto?1:0;houder=h;if(getComputedStyle(h).position==='static')h.style.position='relative';vingers(h);D.laad(start);setTimeout(()=>{if(D.kapot&&houder===h&&!h.firstChild)plat('laden');},4000);return true;},
-  weg,sloop,zicht,verf,studio,flits(){flitsT=0;},get S(){return S;},teken:teken3,
+  weg,sloop,zicht,verf,eigen,studio,flits(){flitsT=0;},get S(){return S;},teken:teken3,
 };
 })();
