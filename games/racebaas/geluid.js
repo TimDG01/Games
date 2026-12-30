@@ -36,3 +36,12 @@ const KLANK={
   koop:()=>[660,880,1320].forEach((f,i)=>toon(f,.18,.06,'triangle',i*.07)),
   open:()=>{ruis(.4,.1,400,2600);[523,659,784,988,1318].forEach((f,i)=>toon(f,.3,.06,'sine',.15+i*.08));},
 };
+
+/* Muziek staat los van de geluidjes: SITE_SOUND.on is voor de geluidjes, MUZIEK.aan voor de muziek.
+   Er is nog geen muziek. Zet klaar op true zodra ze er is: dan verschijnt de knop in het menu, en vraagt de speler MUZIEK.aan voor hij iets afspeelt.
+   bij(aan) wordt opgeroepen als de speler de muziek aan- of uitzet. */
+const MUZIEK={klaar:false,aan:true,bij:null,
+  zet(v){MUZIEK.aan=v;try{localStorage.setItem('racebaas-muziek',v?'aan':'uit');}catch(e){}MUZIEK.knop();if(MUZIEK.bij)MUZIEK.bij(v);},
+  knop(){const b=document.getElementById('muziekknop');if(!b)return;b.hidden=!MUZIEK.klaar;b.textContent='\u266B Muziek '+(MUZIEK.aan?'aan':'uit');b.setAttribute('aria-pressed',MUZIEK.aan);b.onclick=()=>MUZIEK.zet(!MUZIEK.aan);}};
+try{MUZIEK.aan=localStorage.getItem('racebaas-muziek')!=='uit';}catch(e){}
+MUZIEK.knop();

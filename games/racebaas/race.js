@@ -302,8 +302,14 @@ $('einde').onclick=()=>{   // de rest uitrekenen, in stukjes zodat het scherm ni
     for(const a of R.cars.slice(0,2)){const n=(a.stootNr||0)-(a.stootTel||0);if(n>0)doel('modus',n);}
     $('reken').hidden=true;R.nieuws=[];state='over';kaartBij();torenBij();teken(0);naRace();})();
 };
-function pauzeer(){if(state==='race'||state==='lampen'){pauzeer.van=state;state='pauze';$('paused').hidden=false;}}
+function pauzeer(){   // het menu: tijdens het rijden staat de race stil, tussen de races is het een gewoon menu
+  if(state!=='race'&&state!=='lampen'&&state!=='hub')return;const hub=state==='hub',kw=!!(R&&R.kwali);pauzeer.van=state;state='pauze';
+  $('menukop').textContent=hub?'Menu':'Pauze';$('menutekst').textContent=hub?'Je spel wordt vanzelf bewaard.':'Ga je nu weg, dan telt deze '+(kw?'kwalificatie':'race')+' niet. Je rijdt ze later opnieuw.';
+  $('stoppen').hidden=hub;$('stoppen').textContent=kw?'Kwalificatie stoppen':'Race opgeven';$('paused').hidden=false;
+}
+$('menuknop').onclick=()=>{KLANK.tik();pauzeer();};
+$('racemenu').onclick=e=>{if(state==='start')return;e.preventDefault();pauzeer();};   // het pijltje gaat enkel op het startscherm meteen naar alle games
 $('pauze').onclick=pauzeer;$('verder').onclick=()=>{$('paused').hidden=true;state=pauzeer.van;vorig=performance.now();};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauzeer();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='hub')pauzeer();});
 addEventListener('resize',()=>{maten();if(R&&state!=='start'&&!veld.hidden)teken(0);if(window.hubMaat)hubMaat();});
-addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(state==='pauze')$('verder').onclick();else pauzeer();}});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(state==='pauze')$('verder').onclick();else if($('vel').hidden)pauzeer();}});

@@ -286,6 +286,15 @@ function schuif(rol){
 }
 schuif($('hubrol'));
 
+/* ---------- de kop: een pijltje dat één scherm teruggaat, en een titel die altijd past ---------- */
+const terugIn=()=>[].slice.call(document.querySelectorAll('#hub .groot,#hub .zacht')).filter(b=>b.textContent==='Terug'||b.textContent==='Toch niet')[0];   // op de vijf tabbladen is er geen
+function kopBij(){
+  const t=$('terugknop'),weg=!terugIn();if(t.hidden!==weg)t.hidden=weg;   // enkel bij een verandering, anders roept de waarnemer zichzelf eindeloos op
+  const h=$('hubkop'),w=h.parentNode;w.style.fontSize='';for(let f=parseFloat(getComputedStyle(w).fontSize);f>11&&h.scrollWidth>h.clientWidth;f--)w.style.fontSize=f-1+'px';
+}
+$('terugknop').onclick=()=>{const b=terugIn();if(b)b.onclick();};
+new MutationObserver(kopBij).observe($('hub'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',kopBij);
+
 /* ---------- begin ---------- */
 $('go').onclick=()=>{KLANK.tik();if(B.team)toonHub('race');else maakTeam();};
 $('stoppen').onclick=()=>{   // opgeven: de race telt niet, je mag ze opnieuw rijden

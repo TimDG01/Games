@@ -59,6 +59,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.57: kwalificatie in Q1, Q2 en Q3 (DOOR, startDeel, eindeDeel in regels.js); de band
      van elke rijder als ringetje in de toren, op de naamplaatjes en in de uitslag (bandRing)
  [x] 17.60: helmen in 3D (helm.js), met foto's voor de lijsten in helmen.webp
+ [x] 17.61: menu rechts bovenaan (pauzeer in race.js), geluid links, pijltje gaat één scherm terug
+     (terugIn in paddock.js zoekt de knop "Terug" op het scherm)
+ [ ] muziek en betere geluiden: de eigenaar kiest eerst uit voorbeelden. Muziek en geluidjes gaan apart
+     aan en uit. De muziekknop in het menu is klaar maar verborgen: zie MUZIEK in geluid.js
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

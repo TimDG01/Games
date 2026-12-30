@@ -324,3 +324,11 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .helmdoos{position:relative;height:210px;margin:8px 0 10px;border-radius:14px;overflow:hidden;text-align:center;cursor:grab}
 .helmdoos>canvas{height:100%;width:auto}.helmdoos>canvas.drie{width:100%!important}.helmdoos span{position:absolute;left:0;right:0;bottom:6px;z-index:2;font-size:12.5px;color:rgba(255,255,255,.72);pointer-events:none}
 @media (max-height:600px) and (orientation:portrait){.helmdoos{height:160px}}@media (orientation:landscape) and (max-height:480px){.helmdoos{height:150px}}
+.blad .sndbtn,.menuknop{flex:none;width:42px;height:42px;border-radius:10px;border:0;padding:0;background:#2a3350;color:var(--fg);font-size:17px;cursor:pointer;position:relative}
+.menuknop i{position:absolute;left:50%;top:50%;margin:-7px 0 0 -9px;width:18px;height:14px;box-sizing:border-box;border:solid var(--fg);border-width:3px 0}.menuknop i::after{content:'';position:absolute;left:0;right:0;top:2.5px;height:3px;background:var(--fg)}
+#terugknop{color:var(--fg);font:inherit;font-size:20px;cursor:pointer}#terugknop[hidden],#stoppen[hidden]{display:none}
+.blad h2 span{white-space:normal}.weggaan{display:block;box-sizing:border-box;width:100%;padding:12px;margin-bottom:10px;border-radius:6px;background:#2a3350;color:var(--fg);text-align:center;text-decoration:none;font:600 17px/1.2 var(--body)}
+@media (max-width:400px){.blad header>*{margin-right:6px}.blad header .pil{padding:0 9px;font-size:14px}}
+@media (max-width:345px){.blad .sndbtn,.menuknop{width:35px;height:40px}.blad header{padding-left:8px;padding-right:8px}.blad header>*{margin-right:4px}.blad header .pil{padding:0 6px;font-size:13px}#terugknop{width:33px}}
+#paused{z-index:30}
+.panel #muziekknop{display:block;width:auto;margin:0 auto 8px;padding:8px 12px;border:2px solid #2f3860;border-radius:4px;background:transparent;box-shadow:none;color:#9097b5;font:600 14px/1.2 var(--body)}.panel #muziekknop[hidden]{display:none}
