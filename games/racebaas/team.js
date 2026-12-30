@@ -64,7 +64,7 @@ function toonStap(n){
   const v=$('voet');v.innerHTML='';
   if(n||N.oud)v.appendChild(knop(n?'Terug':'Toch niet',()=>{KLANK.tik();if(n)toonStap(n-1);else{stopTeam();toonHub('stand');}},'zacht'));
   const ga=knop(n===3?'Naar de eerste race':'Verder',()=>{if(ga.disabled)return;if(n<3){KLANK.tik();toonStap(n+1);return;}
-    {const m={};if(N.prest)for(const k of['races','winst','podia','titels','topTitels','besteReeks'])m[k]=B[k];maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r,mee:N.prest?m:null});}N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.fin();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
+    {const m={};if(N.prest)for(const k of BLIJFT)m[k]=B[k];maakSpel({naam:N.naam,kleur:N.kleur,auto:N.auto,rijders:N.r,mee:N.prest?m:null});}N=null;stopTeam();prep=null;for(const k in PREP)delete PREP[k];slot='motor';KLANK.fin();toonHub('race');});ga.classList.add('g');v.appendChild(ga);
   [stapNaam,stapAuto,stapRijders,stapKlaar][n](r);bijStap();
 }
 function bijStap(){   // budget en de knop Verder
@@ -133,11 +133,11 @@ function prestigeVak(){
 }
 function vraagPrestige(){
   const p=B.prestige+1;
-  vel('Naar prestige '+p+'?','<p><b>Je raakt kwijt:</b> je klasse, je geld, je rijders, je onderdelen, je boosts en je koffers. Je begint weer in klasse 1.</p><p><b>Je houdt:</b> je kleuren en ontwerpen, je titels en je gewonnen races.</p><p><b>Je krijgt:</b> voor altijd '+maalTekst(p)+' zoveel geld, en alle onderdelen op niveau '+pakket(p)+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Verder',()=>{KLANK.tik();
+  vel('Naar prestige '+p+'?','<p><b>Je raakt kwijt:</b> je klasse, je geld, je rijders, je onderdelen, je boosts en je koffers. Je begint weer in klasse 1.</p><p><b>Je houdt:</b> je kleuren en ontwerpen, en alles op je teampagina: je titels, je zeges en je verdiende geld.</p><p><b>Je krijgt:</b> voor altijd '+maalTekst(p)+' zoveel geld, en alle onderdelen op niveau '+pakket(p)+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Verder',()=>{KLANK.tik();
     vel('Ben je heel zeker?','<p>Je team <b>'+esc(teamNaam())+'</b> in '+(inTop()?'de topklasse':'klasse '+B.klasse)+' stopt dan. <b>Dat kun je niet terugdraaien.</b></p><p>Je maakt nu eerst je nieuwe team. Pas als dat klaar is, verdwijnt het oude.</p>',[knop('Ja, begin opnieuw',()=>{dicht_();maakTeam(1);},'groot gevaar'),knop('Toch niet',dicht_,'zacht')]);})]);
 }
 function vraagNieuw(){
-  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders en al je geld worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan'+(B.prestige?', en je houdt prestige '+B.prestige:'')+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
+  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders, je titels en al je geld worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan'+(B.prestige?', en je houdt prestige '+B.prestige:'')+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
 }
 
 /* ---------- rijders ---------- */

@@ -220,6 +220,31 @@ function tekenDeel(g,slot,v,k){
     if(o.lang)schok(60,48,-1.2,66);else{if(o.twee)schok(80,14,.06,46);schok(68,20,.06,46);}
   }
 }
+/* De bekers in de prijzenkast (teampagina), in een vak van 100 bij 125. Mooi: prijzen.webp, foto's van beker() in deel.js. Klassiek: een lichte tekening van dezelfde beker. */
+const PRIJSB=240,PRIJSH=300,PRIJZEN=[
+  {id:'beker-r1',soort:'beker',k:'rijder',top:1,c:'#e2a21c',naam:'Wereldkampioen',waar:'Beste rijder in de topklasse',n:()=>B.topRtitels},{id:'beker-t1',soort:'beker',k:'team',top:1,c:'#e2a21c',naam:'Constructeurstitel',waar:'Beste team in de topklasse',n:()=>B.topTitels},
+  {id:'beker-r0',soort:'beker',k:'rijder',top:0,c:'#8fa3c8',naam:'Rijderstitel',waar:'Beste rijder in een lagere klasse',n:()=>B.rtitels-B.topRtitels},{id:'beker-t0',soort:'beker',k:'team',top:0,c:'#8fa3c8',naam:'Constructeurstitel',waar:'Beste team in een lagere klasse',n:()=>B.titels-B.topTitels}];
+let prijsBlad=licht?0:null,prijsWacht=[];
+if(!licht){const f=new Image(),ok=z=>{prijsBlad=z;const w=prijsWacht;prijsWacht=[];w.forEach(q=>q());};f.onload=()=>ok(f);f.onerror=()=>ok(0);f.src=fotoAdres('prijzen.webp');}
+function bekerDoek(x,b){   // een los plaatje van b breed
+  const c=doek(b*2,b*2.5),g=c.getContext('2d');c.className='beker';c.style.width=b+'px';c.style.height=b*1.25+'px';const t=()=>{g.setTransform(b/50,0,0,b/50,0,0);tekenBeker(g,x);};t();if(prijsBlad===null)prijsWacht.push(t);return c;
+}
+function tekenBeker(g,x){
+  if(prijsBlad!==0){if(prijsBlad){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(prijsBlad,PRIJZEN.indexOf(x)*PRIJSB,0,PRIJSB,PRIJSH,0,0,100,125);}return;}
+  const m=x.top?'#f0b02c':'#c3ccd9',d=x.top?'#b97d10':'#8791a5',e=x.top?'#fff0bd':'#f0b02c',dk='#14161c',vak=(k,a,b,w,h,r)=>{g.fillStyle=k;blok(g,a,b,w,h,r||0);g.fill();},vorm=(k,p)=>{g.fillStyle=k;g.beginPath();p();g.closePath();g.fill();};
+  vak(dk,24,108,52,14,3);vak('#2b2f3b',29,99,42,10,2);vak(m,24,112,52,2);vak(m,41,115,18,4,1);
+  if(x.k==='rijder'){
+    g.strokeStyle=d;g.lineWidth=5;for(const s of[-1,1]){g.beginPath();g.moveTo(50+s*24,20);g.bezierCurveTo(50+s*46,8,50+s*46,46,50+s*18,53);g.stroke();}
+    vorm(m,()=>{g.moveTo(32,99);g.quadraticCurveTo(46,94,46,80);g.lineTo(54,80);g.quadraticCurveTo(54,94,68,99);});vak(e,43,77,14,5,2);
+    vorm(m,()=>{g.moveTo(22,8);g.lineTo(78,8);g.bezierCurveTo(76,50,68,72,54,78);g.lineTo(46,78);g.bezierCurveTo(32,72,24,50,22,8);});vorm(d,()=>{g.moveTo(64,8);g.lineTo(78,8);g.bezierCurveTo(76,50,68,72,54,78);g.bezierCurveTo(62,64,65,40,64,8);});vak(e,20,5,60,5,2);
+    vorm(e,()=>{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:12;g.lineTo(48+Math.cos(a)*r,34+Math.sin(a)*r);}});
+  }else{
+    for(const s of[-1,1])for(let i=0;i<3;i++)vorm(i%2?e:i?d:m,()=>{g.moveTo(50+s*4,86);g.quadraticCurveTo(50+s*(30-i*4),80-i*3,50+s*(47-i*4),14+i*13);g.quadraticCurveTo(50+s*(26-i*3),56,50+s*4,72);});
+    vorm(m,()=>{g.moveTo(32,99);g.quadraticCurveTo(45,94,45,80);g.lineTo(55,80);g.quadraticCurveTo(55,94,68,99);});
+    g.strokeStyle=d;g.lineWidth=11;g.beginPath();g.arc(50,46,27,0,TAU);g.stroke();g.strokeStyle=m;g.lineWidth=7;g.beginPath();g.arc(50,46,27,0,TAU);g.stroke();g.strokeStyle=e;g.lineWidth=3.5;for(let i=0;i<7;i++){const a=i/7*TAU-Math.PI/2;g.beginPath();g.moveTo(50,46);g.lineTo(50+Math.cos(a)*22,46+Math.sin(a)*22);g.stroke();}
+    g.fillStyle=m;g.beginPath();g.arc(50,46,8,0,TAU);g.fill();g.fillStyle=e;g.beginPath();g.arc(50,46,4,0,TAU);g.fill();
+  }
+}
 /* Een boost in een vak van 160 bij 100. Mooi: de foto van het 3D-model. Klassiek: een lichte tekening van hetzelfde ding. */
 function tekenBoost(g,b){
   if(boostBlad!==0){if(boostBlad){const i=Object.keys(BOOSTS).indexOf(b);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(boostBlad,i%4*DEELB,(i>>2)*DEELH,DEELB,DEELH,0,0,160,100);}return;}

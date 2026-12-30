@@ -18,9 +18,10 @@ function toonHub(id,houd){
   const vers=id&&id!==tab;if(vers)kleurNu=null;tab=id||tab;state='hub';R=null;vrij=null;$('start').hidden=true;$('klaar').hidden=true;$('hub').hidden=false;$('vel').hidden=true;
   if(!B.seizoen)nieuwSeizoen();if(!B.aanbod)maakAanbod();vulDoelen();bewaar();toonGeld();
   if(tab!=='race'&&tab!=='garage')kijkWeg();$('hubteam').textContent=teamNaam();
-  const r=$('hubrol'),y=r.scrollTop;r.innerHTML='';$('hubkop').textContent={race:klasseNaam(B.klasse),garage:'Garage',rijders:'Rijders',winkel:'Winkel',stand:'Kampioenschap'}[tab];
+  const r=$('hubrol'),y=r.scrollTop;r.innerHTML='';$('hubkop').textContent={race:klasseNaam(B.klasse),garage:'Garage',rijders:'Rijders',winkel:'Winkel',stand:standBlad?'Teampagina':'Kampioenschap'}[tab];
   ({race:tabRace,garage:tabGarage,rijders:tabRijders,winkel:tabWinkel,stand:tabStand})[tab](r);r.scrollTop=vers?0:houd||!id?y:0;kijkPlaats();stippen();
   if(inTop()&&tab==='race'&&$('koffer').hidden&&$('vel').hidden)SITE_UITLEG(['topklasse']);
+  if(tab==='stand'&&$('vel').hidden)SITE_UITLEG(['teampagina']);
 }
 const ststaaf=(s,v,max,oud)=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+Math.min(100,v/max*100)+'%"></i></div><b>'+Math.round(v)+(oud!==undefined&&Math.round(v)!==Math.round(oud)?' <span class="'+(v>oud?'op':'neer')+'" style="width:auto">'+(v>oud?'+':'−')+Math.abs(Math.round(v)-Math.round(oud))+'</span>':'')+'</b></div>';
 const MAXS={snel:60,bocht:95,kracht:55,pit:60,modus:38};
@@ -276,15 +277,14 @@ function openKoffer(soort,klaar){
 
 /* ---------- kampioenschap ---------- */
 const topTekst=()=>'Dit is de hoogste klasse: hier rijd je voor de titel. Na een titel worden je tegenstanders iets sneller. Eindig je niet bij de beste '+TELWOORD[STIJGERS]+', dan worden ze iets trager.';
+let standBlad=0;   // 0: de stand van dit seizoen, 1: je teampagina
 function tabStand(r){
+  const w=el('<div class="wissel"><button>Stand</button><button>Teampagina</button></div>');[0,1].forEach(i=>{const b=w.children[i];b.className=standBlad===i?'aan':'';b.onclick=()=>{if(standBlad===i)return;standBlad=i;KLANK.tik();toonHub('stand');$('hubrol').scrollTop=0;};});r.appendChild(w);
+  if(standBlad)return teamPagina(r);
   const S=B.seizoen,t=el('<div class="vak"><h3 style="margin:0 0 6px">Teams, na '+S.race+' van 4 races</h3><div class="tabel"></div><p style="margin:8px 0 0">'+(inTop()?topTekst():'De beste '+TELWOORD[STIJGERS]+' teams gaan naar '+(B.klasse+1<TOPKLASSE?'klasse '+(B.klasse+1):'de topklasse')+'.')+(inTop()?'':B.vast>=WILDCARD?' Dit seizoen heb je een <b>wildcard</b>: je stijgt in elk geval.':B.vast?' Je kreeg extra geld en je tegenstanders rijden dit seizoen iets trager.':'')+'</p></div>');
   teamStand().forEach((q,n)=>{const d=el('<div class="'+(q.i?'':'mij')+(n===STIJGERS-1?' grens':'')+'"><i style="background:'+(q.i?TEAMS[q.i].a:lak().a)+'"></i><em>'+(n+1)+'</em><span>'+esc(q.naam)+'</span><b>'+q.p+'</b></div>');t.children[1].appendChild(d);});r.appendChild(t);
-  const l=[];TEAMS.forEach((q,i)=>[0,1].forEach(j=>{const sl=i?i+'-'+j:'#'+j,z=plekInfo(sl);l.push([z.naam,z.kleur,S.punt[sl]||0,z.mij,(S.rang||{})[sl]||0]);}));l.sort((a,b)=>b[2]-a[2]||a[4]-b[4]);
-  const v=el('<div class="vak"><h3 style="margin:0 0 6px">Rijders</h3><div class="tabel"></div></div>');l.forEach((q,n)=>v.lastChild.appendChild(el('<div class="'+(q[3]?'mij':'')+'"><i style="background:'+q[1]+'"></i><em>'+(n+1)+'</em><span>'+q[0]+'</span><b>'+q[2]+'</b></div>')));r.appendChild(v);
+  const v=el('<div class="vak"><h3 style="margin:0 0 6px">Rijders</h3><div class="tabel"></div></div>');rijderStand().forEach((q,n)=>v.lastChild.appendChild(el('<div class="'+(q.mij?'mij':'')+'"><i style="background:'+q.kleur+'"></i><em>'+(n+1)+'</em><span>'+q.naam+'</span><b>'+q.p+'</b></div>')));r.appendChild(v);
   const k=el('<div class="vak"><h3 style="margin:0 0 6px">Kalender</h3><div class="tabel"></div></div>');S.k.forEach((i,n)=>k.lastChild.appendChild(el('<div class="'+(n===S.race?'mij':'')+'"><i style="background:'+(n<S.race?'#35a853':'#44517f')+'"></i><em>'+(n+1)+'</em><span>'+CIRCUITS[i].naam+', '+CIRCUITS[i].land+(n===S.sprint?' (sprint)':'')+'</span><b>'+(n<S.race?'✓':'')+'</b></div>')));r.appendChild(k);
-  const tm=el('<div class="vak"><h3 style="margin:0 0 6px"></h3><div class="tabel"><div><span>Races gereden</span><b>'+B.races+'</b></div><div><span>Gewonnen</span><b>'+B.winst+'</b></div><div><span>Podiumplaatsen</span><b>'+B.podia+'</b></div><div><span>Titels</span><b>'+B.titels+'</b></div>'+(inTop()?'<div><span>Titels in de topklasse</span><b>'+B.topTitels+'</b></div><div><span>Meeste titels op rij</span><b>'+B.besteReeks+'</b></div>':'')+'</div><div class="rij knopjes"></div></div>');tm.firstChild.textContent=teamNaam();tm.lastChild.appendChild(knop('Naam wijzigen',()=>{KLANK.tik();hernoem();},'zacht g'));tm.lastChild.appendChild(knop('Kleur wijzigen',()=>{KLANK.tik();toonHub('garage');const h=$('kleuren'),q=$('hubrol');q.scrollTop+=h.getBoundingClientRect().top-q.getBoundingClientRect().top;},'zacht g'));r.appendChild(tm);
-  r.appendChild(prestigeVak());
-  const nw=el('<div class="vak"><b>Nieuw team beginnen</b><p style="margin:4px 0 10px">Helemaal opnieuw, met een andere naam, auto en rijders.</p></div>'),nk=knop('Nieuw team beginnen',()=>{KLANK.tik();vraagNieuw();},'zacht');nk.style.width='100%';nw.appendChild(nk);r.appendChild(nw);
 }
 
 /* ---------- na de race ---------- */
@@ -302,7 +302,7 @@ function naRace(){
   const S=B.seizoen,U=R.uitslag,ptn=R.sprint?SPRINT:PUNTEN,m=maalK()*geldK()*(R.sprint?.65:1);let mu=0,pt=0;const mij=R.cars.slice(0,2),best=Math.min(mij[0].eind,mij[1].eind);
   telPunten(U,ptn);mij.forEach(a=>{pt+=a.uit?0:ptn[a.eind-1]||0;mu+=Math.round(LOON[a.eind-1]*m);});
   const inh=mij[0].ingehaald+mij[1].ingehaald,inhM=Math.round(inh*4*geldK()),sr=R.snelste&&R.snelste.a.mij?Math.round(25*geldK()):0,pod=mij.filter(a=>a.eind<4).length,top=mij.filter(a=>a.eind<11).length;geld(mu+inhM+sr);
-  B.races++;if(best===1)B.winst++;B.podia+=pod;doel('race',1);doel('inhaal',inh);doel('podium',pod);doel('top',top);doel('punten',pt);if(sr)doel('ronde',1);if((R.isRegen||R.natStart)&&pt>0)doel('nat',1);
+  B.races++;if(best===1)B.winst++;B.podia+=pod;telRace(mij,ptn,inh,sr);doel('race',1);doel('inhaal',inh);doel('podium',pod);doel('top',top);doel('punten',pt);if(sr)doel('ronde',1);if((R.isRegen||R.natStart)&&pt>0)doel('nat',1);
   const tr=mij.map(a=>{const n=raceTraining(a);geefTraining(a.code,n);return ALLES[a.code].naam.split(' ')[0]+' <b>+'+n+'</b>';});
   const kof=kofferVoor(best);S.race++;S.kw=null;maakAanbod();
   let eind=null;
@@ -320,9 +320,10 @@ function nieuwIn(k){   // wat er in een klasse bijkomt
     (d.length>b.length?'<p>Ook te koop: '+reeks(d.filter(x=>!x.f).map(x=>x.naam))+'.</p>':'')+(r.length?'<p>Vanaf nu ook in koffers: '+reeks(r.map(x=>x.naam))+'.</p>':'');
 }
 function seizoenEinde(e){
-  toonHub('race');const op=e.op;KLANK[op||e.p===1?'win':'fin']();
-  vel(e.p===1?'Kampioen!':'Seizoen voorbij','<p>'+esc(teamNaam())+' eindigde als <b>'+e.p+'e van '+TEAMS.length+'</b>.'+(op?(e.wild?' Je krijgt een <b>wildcard</b> omdat je zo lang volhield.':'')+' Je gaat naar '+(inTop()?'de <b>topklasse</b>, de hoogste van allemaal.':'<b>klasse '+B.klasse+'</b>: snellere tegenstanders en betere prijzen.'):e.top?(e.p===1?(B.reeks>1?' Dat is je <b>'+B.reeks+'e titel op rij</b> in de topklasse!':' Je wint de titel in de <b>topklasse</b>!'):''):' De beste '+TELWOORD[STIJGERS]+' teams gaan naar '+(B.klasse+1<TOPKLASSE?'de volgende klasse':'de topklasse')+'.')+'</p>'+
+  toonHub('race');const op=e.op,rk=e.r===1,wat=(rk?[PRIJZEN[e.wk?0:2]]:[]).concat(e.p===1?[PRIJZEN[e.wk?1:3]]:[]);KLANK[op||e.p===1||rk?'win':'fin']();
+  const v=vel(rk&&e.p===1?'Dubbel kampioen!':rk&&e.wk?'Wereldkampioen!':rk||e.p===1?'Kampioen!':'Seizoen voorbij',(rk?'<p><b>'+ALLES[e.rc].naam+'</b> '+(e.wk?'is <b>wereldkampioen</b>!':'wint de <b>rijderstitel</b> van klasse '+(op?B.klasse-1:B.klasse)+'!')+'</p>':'')+(e.p===1?'<p>Je team wint de <b>constructeurstitel</b>'+(e.wk?' van de topklasse':'')+'!</p>':'')+'<p>'+esc(teamNaam())+' eindigde als <b>'+e.p+'e van '+TEAMS.length+'</b>.'+(op?(e.wild?' Je krijgt een <b>wildcard</b> omdat je zo lang volhield.':'')+' Je gaat naar '+(inTop()?'de <b>topklasse</b>, de hoogste van allemaal.':'<b>klasse '+B.klasse+'</b>: snellere tegenstanders en betere prijzen.'):e.top?(e.p===1?(B.reeks>1?' Dat is je <b>'+B.reeks+'e titel op rij</b> in de topklasse!':' Je wint de titel in de <b>topklasse</b>!'):''):' De beste '+TELWOORD[STIJGERS]+' teams gaan naar '+(B.klasse+1<TOPKLASSE?'de volgende klasse':'de topklasse')+'.')+'</p>'+
     (op?nieuwIn(B.klasse):e.top?'<p class="functievak">'+(e.dev?'Je krijgt <b>'+euro(e.dev)+' ontwikkelingsgeld</b>, en je tegenstanders rijden volgend seizoen iets trager.':e.p===1?'Je tegenstanders willen revanche: ze rijden volgend seizoen iets sneller.':'Volgend seizoen krijg je een nieuwe kans op de titel.')+'</p>':'<p class="functievak">Je krijgt <b>'+euro(e.dev)+' ontwikkelingsgeld</b> om je auto te verbeteren, en je tegenstanders rijden volgend seizoen iets trager.'+(B.vast>=WILDCARD?' Bovendien krijg je een <b>wildcard</b>: volgend seizoen stijg je in elk geval.':'')+'</p>')+'<div class="tabel" style="margin-top:10px">'+e.st.map((q,n)=>'<div class="'+(q.i?'':'mij')+(n===STIJGERS-1?' grens':'')+'"><i style="background:'+(q.i?TEAMS[q.i].a:lak().a)+'"></i><em>'+(n+1)+'</em><span>'+esc(q.naam)+'</span><b>'+q.p+'</b></div>').join('')+'</div><p>Prijs: '+euro(e.m)+' en een koffer.</p>',[knop('Verder',()=>{dicht_();if(B.koffers.length)openKoffer(B.koffers.pop());else toonHub('race');bewaar();})]);
+  if(wat.length){const d=el('<div class="gewonnen"></div>');wat.forEach(x=>d.appendChild(bekerDoek(x,84)));const q=v.querySelector('.inhoud');q.insertBefore(d,q.firstChild);}
 }
 
 /* ---------- schuiven met de vinger: version.js houdt gewoon scrollen tegen ---------- */

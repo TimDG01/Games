@@ -29,6 +29,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
                     toonbeeld (Helm3.toon) voor alles wat je groot bekijkt
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
+  teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
   handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
 Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
 in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
@@ -100,6 +101,11 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Nameten met prestige: PRESTIGE=1 node tools/racebaas-balans.js. Nieuwe inkomsten altijd maal geldK().
  [x] 17.70: euro's in plaats van munten (vraag van de eigenaar). Enkel de weergave: toon elk bedrag met euro(n) in spullen.js.
      1 in B.munten of in een prijs is 10.000 euro, dus 660 is € 6,6 M.
+ [x] 17.72: teampagina (idee van de eigenaar) op het tabblad Kampioen, ook via een tik op je teamnaam. Vier bekers in 3D
+     (beker in deel.js, PRIJZEN en tekenBeker in tekenen.js, foto's in prijzen.webp). Elke klasse geeft een constructeurstitel en
+     een rijderstitel, goud en 'Wereldkampioen' enkel in de topklasse. Titels geven geen extra geld. Alles in BLIJFT (spullen.js)
+     gaat mee na een prestige, niet naar een nieuw team. Elk bedrag dat erbij komt moet langs geld() of verdien().
+     Bij een ouder spel is het geld van vroeger geschat (schatVerdiend) en tellen de andere cijfers vanaf B.telt.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
