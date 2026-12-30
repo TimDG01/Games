@@ -83,7 +83,7 @@ D.helmPunt=(a,f)=>{   // graden naar [x,y,z]; de kruin zit rond 1,08 en de helm 
   const c=Math.cos(a*GR),s=Math.sin(a*GR),v=hvLees(HV[0],c>=0?f:180-f),z=hvLees(HV[1],f),q=Math.pow(Math.pow(Math.abs(c)/v,2.25)+Math.pow(Math.abs(s)/z,2.25),-1/2.25),d=(90-f)*GR,t=Math.min(1,d/.75),w=t*t*(3-2*t),r=q*w+(1.1+.045*d*c-.085*d*d)*(1-w),k=Math.cos(f*GR)*r;return[c*k,Math.sin(f*GR)*r,s*k];};
 D.helmHoek=(a,y)=>{let l=-60,h=90;for(let i=0;i<14;i++){const m=(l+h)/2;if(D.helmPunt(a,m)[1]<y)l=m;else h=m;}return(l+h)/2;};   // welke f hoort bij hoogte y
 D.helmVerf=(g,x,y,w,h,k,code)=>{   // de helm opengevouwen: van links naar rechts helemaal rond (voorkant in het midden), van boven naar onder van kruin naar kin
-  const[a,b,c,p]=k,X=q=>x+w*(180-q)/360,Y=f=>y+h*(90-f)/150,gr=w/360;
+  const[a,b,c,p]=k,r4=k[4]||c,X=q=>x+w*(180-q)/360,Y=f=>y+h*(90-f)/150,gr=w/360;
   const vlak=(kl_,pt,rond)=>{for(const s of[1,-1]){g.beginPath();if(rond){g.moveTo(X(s*pt[0][0]),Y(pt[0][1]));for(let i=1;i<rond-1;i++){const A=pt[i],B=pt[i+1],e=i===rond-2;g.quadraticCurveTo(X(s*A[0]),Y(A[1]),X(s*(e?B[0]:(A[0]+B[0])/2)),Y(e?B[1]:(A[1]+B[1])/2));}for(let i=rond;i<pt.length;i++)g.lineTo(X(s*pt[i][0]),Y(pt[i][1]));}else for(const q of pt)g.lineTo(X(s*q[0]),Y(q[1]));g.fillStyle=kl_;g.fill();}};
   const boven=(pt,d)=>pt.map(q=>[q[0],q[1]+d]),dicht=(pt,f)=>pt.concat([[180,f],[0,f]]);
   const streep=(kl_,van,tot,voor,achter)=>{   // een baan over de kruin, van het voorhoofd (hoogte voor) naar het achterhoofd (hoogte achter); van en tot: afstand tot het midden
@@ -103,6 +103,20 @@ D.helmVerf=(g,x,y,w,h,k,code)=>{   // de helm opengevouwen: van links naar recht
     const Z=[[0,34],[26,41],[52,31],[84,50],[112,36],[140,56],[160,42],[180,50]];vlak(c,Z.map(q=>[q[0],q[1]-3.4]).concat([[180,90],[0,90]]));vlak(b,Z.concat([[180,90],[0,90]]));
     [[[180,30],[180,19],c],[[180,12],[180,-4],b],[[178,-12],[164,-34],c],[[152,-42],[128,-56],b]].forEach(q=>vlak(q[2],[[114,14],q[0],q[1]]));
     vlak(c,[[0,-24],[24,-26],[58,-21],[86,-19],[112,4],[100,-60],[0,-60]]);vlak(b,[[0,-28],[24,-30],[58,-25],[84,-23],[104,-6],[92,-60],[0,-60]]);streep(c,0,.07,38,54);
+  }else if(p===4){   // twee helften: boven en onder een andere kleur
+    const G=[[0,-19],[60,-19],[100,-8],[118,9],[150,14],[180,12]];vlak(c,dicht(boven(G,3.4),-60),5);vlak(b,dicht(G,-60),5);streep(b,0,.12,17,30);streep(c,.17,.2,17,30);
+  }else if(p===5){   // effen, met een fijn lijntje en een donkerder kin
+    const G=[[0,-42],[50,-39],[95,-31],[135,-14],[180,-8]];vlak(c,dicht(boven(G,3),-60),5);vlak(b,dicht(G,-60),5);
+    vlak(r4,[[114,17],[150,23],[180,24],[180,20.5],[150,19.5],[114,13.5]]);vlak(c,[[114,11],[150,17],[180,18],[180,14.5],[150,13.5],[114,7.5]]);streep(b,.05,.16,24,40);
+  }else if(p===6){   // een gekleurde kroon met een ring eromheen, en een veeg achter het vizier
+    const G=[[0,40],[50,43],[90,46],[130,40],[180,34]];g.fillStyle=b;vlak(c,G.map(q=>[q[0],q[1]-6]).concat([[180,90],[0,90]]),5);vlak(a,G.map(q=>[q[0],q[1]-2]).concat([[180,90],[0,90]]),5);vlak(b,G.concat([[180,90],[0,90]]),5);
+    vlak(r4,[[112,4],[150,10],[180,6],[180,-14],[150,-10],[120,-24],[96,-60],[70,-60],[92,-26]]);vlak(b,[[120,-4],[150,0],[180,-3],[180,-10],[150,-7],[126,-14]]);
+  }else if(p===7){   // vleugels: veren die vanaf het vizier naar achteren waaieren
+    [[56,44,b],[36,25,c],[17,5,b],[-3,-15,c]].forEach((q,i)=>vlak(q[2],[[113,15-i*5],[146,(q[0]+15)/2+4],[180,q[0]],[180,q[1]],[146,(q[1]+10)/2],[114,11-i*5]]));
+    vlak(c,[[0,-29],[40,-30],[86,-22],[108,-8],[96,-60],[0,-60]]);vlak(b,[[0,-33],[40,-34],[82,-27],[101,-15],[88,-60],[0,-60]]);streep(b,0,.14,17,42);streep(c,.19,.23,17,42);
+  }else if(p===8){   // drie banden rondom, zoals op een vlag
+    const G=d=>[[0,44-d*.62],[60,45-d*.62],[112,36-d*.9],[150,29-d],[180,27-d]],V=[[0,r4],[10,b],[20,c],[30,a]];for(const[d,kl2]of V)vlak(kl2,dicht(G(d),-60),5);
+    vlak(c,dicht([[0,-38],[50,-36],[95,-30],[135,-26],[180,-28]],-60),5);vlak(b,dicht([[0,-42],[50,-40],[95,-34],[135,-31],[180,-33]],-60),5);
   }else{   // embleem achter het vizier, met grote vlakken eromheen
     vlak(b,[[0,46],[44,50],[84,44],[106,30],[122,-10],[84,-23],[40,-27],[0,-29],[0,-60],[180,-60],[180,-22],[150,-28],[126,-8],[116,34],[92,54],[48,62],[0,58]]);
     vlak(c,[[0,43],[44,47],[82,41],[102,28],[102,25],[82,37.6],[44,44],[0,40]]);streep(b,0,.16,58,20);streep(c,.2,.25,62,20);
@@ -296,7 +310,7 @@ D.lakBlad=(o,k)=>canvasje(AT*k,AT*k,(g)=>{   // o: {l lak, nr, helm, cam, team};
   vak(HE.x,HE.y,HE.w,HE.h,()=>{const h=o.helm||['#fff','#333','#c00',0],mx=HE.x+HE.w/2,X=q=>mx-q/360*HE.w,Y=f=>HE.y+(90-f)/150*HE.h;D.helmVerf(g,HE.x,HE.y,HE.w,HE.h,h);
     // vizier met een strook bovenaan, rubberen rand, draaipunt en luchtgaten
     const viz=(d,k)=>{g.beginPath();g.moveTo(X(-112),Y(18+d));g.quadraticCurveTo(X(0),Y(14.5+d),X(112),Y(18+d));g.lineTo(X(113+d),Y(6-d));g.quadraticCurveTo(X(88),Y(-15-d),X(50),Y(-15-d));g.quadraticCurveTo(X(0),Y(-12.5-d),X(-50),Y(-15-d));g.quadraticCurveTo(X(-88),Y(-15-d),X(-113-d),Y(6-d));g.closePath();g.fillStyle=k;g.fill();};
-    const v=g.createLinearGradient(0,Y(18),0,Y(-15));v.addColorStop(0,'#39506e');v.addColorStop(.4,'#141c28');v.addColorStop(1,'#07090d');viz(1.6,'#08090c');viz(0,v);g.save();g.clip();g.fillStyle=h[2];g.fillRect(X(125),Y(20),X(-125)-X(125),Y(8)-Y(20));g.restore();
+    const v=g.createLinearGradient(0,Y(18),0,Y(-15));v.addColorStop(0,'#39506e');v.addColorStop(.4,'#141c28');v.addColorStop(1,'#07090d');viz(1.6,'#08090c');viz(0,v);g.save();g.clip();g.fillStyle=h[4]||h[2];g.fillRect(X(125),Y(20),X(-125)-X(125),Y(8)-Y(20));g.restore();
     g.fillStyle='#0b0c10';for(const q of[-1,1]){g.beginPath();g.arc(X(q*109),Y(15),5,0,TAU);g.fill();g.fillRect(X(q*23)-8,Y(-18.5),16,3);}});
   // effen vakjes
   const eff=['#0c0d0f','#aab0bb','#040405','#5d6f86','#ff2a1c',o.cam||'#14161c',l.a,l.b,l.c,'#141519','#ffffff'];eff.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*ST.m,ST.y,ST.m,ST.m);});
@@ -790,7 +804,7 @@ function autoMeshes(w){
 const LAK={};   // beschilderingen blijven bewaard voor de volgende race
 function*zetAutos(w,R){
   for(const a of w.autos||[]){w.scene.remove(a.m,a.sp);a.mat.dispose();a.sp.material.dispose();}w.autos=[];w.R=R;const nodig={};
-  for(const a of R.cars){const o=D.lakVan(a),s=a.code+JSON.stringify(o.l)+o.cam;nodig[s]=1;if(!LAK[s]){LAK[s]=D.doekje(D.lakBlad(o,a.mij?1:.5));LAK[s].vast=true;D.r.initTexture(LAK[s]);yield;}
+  for(const a of R.cars){const o=D.lakVan(a),s=a.code+JSON.stringify(o.l)+o.cam+o.helm.join();nodig[s]=1;if(!LAK[s]){LAK[s]=D.doekje(D.lakBlad(o,a.mij?1:.5));LAK[s].vast=true;D.r.initTexture(LAK[s]);yield;}
     const mat=D.autoMat({map:LAK[s],envMap:w.env.texture,envMapIntensity:w.nacht?1.25:1.05},false,D.autoKaart),m=new THREE.Mesh(vast.auto[1],mat);D.afwerking(mat,o.l.g);m.renderOrder=8;m.matrixAutoUpdate=false;w.scene.add(m);
     const sp=new THREE.Mesh(vast.auto[0],new THREE.MeshBasicMaterial({map:LAK[s],vertexColors:true,blending:THREE.CustomBlending,opacity:0,depthWrite:false,depthFunc:THREE.GreaterDepth}));sp.renderOrder=7;sp.matrixAutoUpdate=false;sp.visible=false;w.scene.add(sp);w.autos.push({a,m,mat,sp});}
   for(const s in LAK)if(!nodig[s]){LAK[s].dispose();delete LAK[s];}

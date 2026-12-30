@@ -3,7 +3,7 @@
 window.Showroom=(()=>{
 'use strict';
 const D=DRIE;let S=null,houder=null,nu=0,vorm=null,loopt=0,vorig=0;
-const sleutel=()=>B.kleur+'|'+JSON.stringify(B.lak||0)+'|'+B.stoel.join();
+const sleutel=()=>B.kleur+'|'+JSON.stringify(B.lak||0)+'|'+B.stoel.join()+B.stoel.map(id=>ALLES[id].h.join()).join();
 let proef=null,flitsT=-1;   // proef: de lak die je in het kleurenscherm aan het kiezen bent
 const mijnLak=()=>vulLak(proef||lak()),blad=(i,k)=>D.doekje(D.lakBlad({l:mijnLak(),nr:nummer(B.stoel[i]),team:0,helm:(ALLES[B.stoel[i]]||RIJDERS[0]).h,cam:i?'#ffe14a':'#14161c'},k||(D.r.capabilities.maxTextureSize>=4096?1.75:1)));
 const zicht={hoek:.62,snel:.22,sleep:null,schuif:0,doel:0,kip:.2};

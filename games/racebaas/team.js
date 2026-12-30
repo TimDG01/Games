@@ -144,7 +144,7 @@ function vraagNieuw(){
 function rijderKaart(x,j){   // een rijder die in de auto zit, met zijn specs
   const t=training(x),kan=kanTrain(x)||wijsUp(x),v=el('<div class="vak rijder"><div class="rij"><div class="g"><b class="naam">'+x.naam+'</b><small>Auto '+(j+1)+' · nummer '+nummer(x.id)+'</small><small class="r'+x.graad+'">'+GRAAD[x.graad].naam+' · '+nivNaam(x)+'</small></div><div class="totaal"><b>'+som(punten(x))+'</b><small>totaal</small></div></div>'+mini(punten(x),rijderMax())+'</div>');
   v.firstChild.insertBefore(helmDoek(x,56),v.firstChild.firstChild);const k=el('<div class="rij knopjes"></div>');
-  k.appendChild(knop('Wisselen',()=>{KLANK.tik();wisselRijder(j);},'zacht g'));k.appendChild(knop((t.p?'Trainen ('+t.p+')':'Trainen')+(kan?'<span class="stip hoek">▲</span>':''),()=>{KLANK.tik();trainScherm(x);},kan?'groot g':'zacht g'));v.appendChild(k);return v;
+  k.appendChild(knop('Wisselen',()=>{KLANK.tik();wisselRijder(j);},'zacht g'));k.appendChild(knop('Helm',()=>{KLANK.tik();helmScherm(x);},'zacht'));k.appendChild(knop((t.p?'Trainen ('+t.p+')':'Trainen')+(kan?'<span class="stip hoek">▲</span>':''),()=>{KLANK.tik();trainScherm(x);},kan?'groot g':'zacht g'));v.appendChild(k);return v;
 }
 let trainTik=0;
 function trainScherm(x){

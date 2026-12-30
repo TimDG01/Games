@@ -365,3 +365,6 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .gewonnen{display:flex;justify-content:center;margin:10px 0 2px}.gewonnen .beker{margin:0 10px}
 #vel .bekerdoos .beker{width:150px;height:188px}
 @media (max-width:350px){.prijs_{padding-left:3px;padding-right:3px}.prijs_ b{font-size:13.5px}}
+/* ---- een helm kiezen (helmkeuze.js) ---- */
+.helmkijk{height:270px}.helmkijk .helmdoos{position:absolute;top:0;right:0;bottom:0;left:0;height:auto;margin:0;border-radius:0;background:#1a2240;touch-action:none}.mooi .helmkijk .helmdoos{background:radial-gradient(circle at 50% 43%,#39415c,#0a0e1a 75%)}
+.helmkijk .helmdoos>canvas:not(.drie){height:86%}

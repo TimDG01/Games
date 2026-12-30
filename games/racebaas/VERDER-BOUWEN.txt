@@ -30,6 +30,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
   teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
+  helmkeuze.js      eigen helm kiezen, kleuren en kopen
   handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
 Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
 in Chrome 70 moet werken: geen ?. of ??, geen inset, geen gap in flex.
@@ -106,6 +107,12 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      een rijderstitel, goud en 'Wereldkampioen' enkel in de topklasse. Titels geven geen extra geld. Alles in BLIJFT (spullen.js)
      gaat mee na een prestige, niet naar een nieuw team. Elk bedrag dat erbij komt moet langs geld() of verdien().
      Bij een ouder spel is het geld van vroeger geschat (schatVerdiend) en tellen de andere cijfers vanaf B.telt.
+ [x] 17.73: helmen in de kleuren van de echte helmen van 2026 (ECHT in spullen.js), afgelezen van foto's op Wikimedia Commons:
+     bestanden "2026 Chinese GP - <team> - <rijder> - Qualifying.jpg". Patronen zijn eigen ontwerpen, geen logo's. Vijf nieuwe
+     patronen (4 tot 8): in helmVerf (drie.js) EN helmTekening (tekenen.js, klassiek), namen in HELMPATRONEN.
+     Eigen helm: helmkeuze.js, prijs HELMPRIJS, gekleurd in verf.js (met een rijder erbij). B.helmen = gekochte ontwerpen met
+     van = wie hem draagt; B.helmSchets = nog niet gekocht. Het ontwerp blijft altijd van de speler, ook na een nieuw team of
+     prestige (meeNemen). x.h is de helm die een rijder nu draagt, x.h0 zijn gewone. Foto's voor de lijsten: Helm3.kiekje.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

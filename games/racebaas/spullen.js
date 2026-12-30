@@ -41,28 +41,28 @@ const DELEN=[
    Elk: code, naam, graad, vanaf welke klasse er kaarten van hem in koffers zitten, specs (tempo, inhalen, verdedigen, banden, start, regen), helm, prijs.
    Kopen mag altijd, als je genoeg gespaard hebt. Koop je iemand, dan rijdt er bij zijn oude team een invaller, ook als hij bij jou op de reservebank zit. */
 const ECHT=[
-  ['ANT','Kimi Antonelli',3,9,[11,9.5,8.5,9,9,9],['#1cc7b2','#ffffff','#e23b3b',1],4200],
-  ['RUS','George Russell',2,7,[10,8.5,9,8.5,11,8.5],['#1b3f8f','#1cc7b2','#ffffff',0],1700],
-  ['LEC','Charles Leclerc',2,6,[10.5,9,8.5,7,8.5,7.5],['#ffffff','#d4121f','#1b1b1f',2],1450],
-  ['HAM','Lewis Hamilton',2,7,[9.5,9.5,9.5,9.5,8,11],['#ffe14a','#7a2fd0','#1b1b1f',3],1800],
-  ['VER','Max Verstappen',3,9,[10.3,11.5,10.5,7.5,9,10.5],['#26348f','#ff8a1f','#ffffff',1],3900],
-  ['HAD','Isack Hadjar',1,5,[9.5,9,8,8,10,8],['#26348f','#e8edf6','#ff4d5e',2],760],
-  ['NOR','Lando Norris',2,6,[10,9,8,10,7,8.5],['#c8f23c','#1d3f8f','#ff7bd0',3],1600],
-  ['PIA','Oscar Piastri',2,5,[9.5,8.5,9.5,11,9,6.5],['#ffb52e','#17304f','#43a0ff',0],1350],
-  ['LAW','Liam Lawson',1,4,[9,9.5,11,7.5,8,8],['#f2f4f8','#c3202b','#1b1b1f',1],620],
-  ['LIN','Arvid Lindblad',1,3,[9,10.5,7,7,9.5,7.5],['#ffd21e','#2f6fe0','#ffffff',2],520],
-  ['GAS','Pierre Gasly',1,4,[9,8,8.5,9,8,10.5],['#ff6fb5','#1c3fc4','#ffffff',3],580],
-  ['COL','Franco Colapinto',1,3,[8.5,11,7.5,8,8,7],['#8fd3ff','#ffffff','#ffd21e',0],480],
-  ['BEA','Oliver Bearman',1,3,[9,9,9,7,8,8.5],['#aab1bf','#c3202b','#ffffff',1],460],
-  ['CAM','Rafael Câmara',0,2,[8.5,9,7,7,9.5,7],['#1b8f4d','#ffe14a','#1c3fc4',2],190],
-  ['HUL','Nico Hülkenberg',0,2,[9,7,9,8,7,11],['#c8f23c','#17171c','#ffffff',0],270],
-  ['BOR','Gabriel Bortoleto',0,2,[8.5,8.5,8,9,9.5,7.5],['#ffd21e','#1b8f4d','#17171c',1],280],
-  ['SAI','Carlos Sainz',0,3,[9.5,8,10,9.5,7,7],['#d4121f','#ffd21e','#1d3f8f',2],300],
-  ['ALB','Alexander Albon',0,1,[8.5,8,8.5,11.5,7.5,7],['#ffffff','#43a0ff','#d4121f',3],250],
-  ['ALO','Fernando Alonso',0,3,[8.5,9,12,8,10.5,8],['#43a0ff','#ffd21e','#d4121f',0],290],
-  ['STR','Lance Stroll',0,1,[7.5,8,8,8,8,11],['#0f7a4b','#d6f74a','#17171c',1],180],
-  ['PER','Sergio Pérez',0,1,[8,7.5,9,12,7,7],['#e6c36a','#17171c','#1b8f4d',2],200],
-  ['BOT','Valtteri Bottas',0,1,[8,6.5,8.5,9,11,7.5],['#9fd8ff','#ffffff','#1d3f8f',3],170],
+  ['ANT','Kimi Antonelli',3,9,[11,9.5,8.5,9,9,9],['#2a93e0','#ffffff','#d8232f',8,'#16934a'],4200],
+  ['RUS','George Russell',2,7,[10,8.5,9,8.5,11,8.5],['#74c5f3','#f6f9fc','#1b2440',1],1700],
+  ['LEC','Charles Leclerc',2,6,[10.5,9,8.5,7,8.5,7.5],['#d4121f','#ffffff','#1b1b1f',4],1450],
+  ['HAM','Lewis Hamilton',2,7,[9.5,9.5,9.5,9.5,8,11],['#ffd60a','#f2b400','#d4121f',5],1800],
+  ['VER','Max Verstappen',3,9,[10.3,11.5,10.5,7.5,9,10.5],['#f6f7fa','#d4121f','#1d3c8f',2],3900],
+  ['HAD','Isack Hadjar',1,5,[9.5,9,8,8,10,8],['#8fdc3a','#ff6a55','#1d3170',2],760],
+  ['NOR','Lando Norris',2,6,[10,9,8,10,7,8.5],['#d3f23a','#14161c','#e0b02c',0],1600],
+  ['PIA','Oscar Piastri',2,5,[9.5,8.5,9.5,11,9,6.5],['#2b7fd8','#ff9a1f','#c8f02e',8,'#e8402a'],1350],
+  ['LAW','Liam Lawson',1,4,[9,9.5,11,7.5,8,8],['#f8f5f8','#ff8fc0','#26397f',7],620],
+  ['LIN','Arvid Lindblad',1,3,[9,10.5,7,7,9.5,7.5],['#ffd62e','#45aee3','#ff7a1f',0],520],
+  ['GAS','Pierre Gasly',1,4,[9,8,8.5,9,8,10.5],['#a3dcf5','#ffffff','#d4121f',5,'#1f3fa8'],580],
+  ['COL','Franco Colapinto',1,3,[8.5,11,7.5,8,8,7],['#ffffff','#7cc8f2','#ff8fc0',6],480],
+  ['BEA','Oliver Bearman',1,3,[9,9,9,7,8,8.5],['#ece53a','#1f4fb0','#ffffff',4],460],
+  ['CAM','Rafael Câmara',0,2,[8.5,9,7,7,9.5,7],['#d4121f','#17803f','#ffd92e',7],190],
+  ['HUL','Nico Hülkenberg',0,2,[9,7,9,8,7,11],['#eef0f2','#a4abb5','#ff5a1f',1],270],
+  ['BOR','Gabriel Bortoleto',0,2,[8.5,8.5,8,9,9.5,7.5],['#ffffff','#ffd92e','#17924a',6],280],
+  ['SAI','Carlos Sainz',0,3,[9.5,8,10,9.5,7,7],['#2380dd','#d4121f','#ffd21e',7],300],
+  ['ALB','Alexander Albon',0,1,[8.5,8,8.5,11.5,7.5,7],['#f4f7fa','#2440c4','#aeb8c4',6],250],
+  ['ALO','Fernando Alonso',0,3,[8.5,9,12,8,10.5,8],['#3f9fe8','#ffd21e','#d4121f',0],290],
+  ['STR','Lance Stroll',0,1,[7.5,8,8,8,8,11],['#17191e','#4a505a','#0f7a5c',7],180],
+  ['PER','Sergio Pérez',0,1,[8,7.5,9,12,7,7],['#17191e','#c4ee2a','#17803f',6,'#c4ee2a'],200],
+  ['BOT','Valtteri Bottas',0,1,[8,6.5,8.5,9,11,7.5],['#14161c','#3b7fd0','#9aa3b0',2],170],
 ];
 // de verzonnen rijders van vroeger. Wie er een heeft, houdt hem, maar ze zijn niet meer te koop. De anderen zijn invallers.
 const VROEGER=[
@@ -83,7 +83,11 @@ const VROEGER=[
   ['IDR','Samir Idrissi',2,9,[8.5,8,8,12,8,11.5],['#e0f2fe','#0369a1','#f43f5e',0]],
   ['KAV','Priya Kaval',3,8,[10.5,9,8,9,9,8],['#701a75','#f0abfc','#fde047',3]],
 ];
-const RIJDERS=ECHT.map(d=>d.concat(0)).concat(VROEGER.map(d=>d.concat(0,1))).map(d=>({id:d[0],soort:'rijder',code:d[0],naam:d[1],graad:d[2],van:d[3],h:d[5],prijs:d[6],oud:d[7],k:{tempo:d[4][0],inhalen:d[4][1],verdedigen:d[4][2],banden:d[4][3],start:d[4][4],regen:d[4][5]}}));
+/* Een helm: hoofdkleur, tweede kleur, accent, patroon (HELMPATRONEN in tekenen.js) en desgewenst de kleur van de vizierrand (anders het accent).
+   De kleuren volgen de echte helmen van 2026, afgelezen van foto's (Wikimedia Commons, GP van China 2026). De patronen zijn van ons: geen logo's, geen kopieën. */
+const RIJDERS=ECHT.map(d=>d.concat(0)).concat(VROEGER.map(d=>d.concat(0,1))).map(d=>({id:d[0],soort:'rijder',code:d[0],naam:d[1],graad:d[2],van:d[3],h0:d[5],prijs:d[6],oud:d[7],k:{tempo:d[4][0],inhalen:d[4][1],verdedigen:d[4][2],banden:d[4][3],start:d[4][4],regen:d[4][5]}}));
+// x.h is de helm die een rijder nu draagt: zijn eigen helm als je er hem een gaf, anders zijn gewone helm (h0)
+RIJDERS.forEach(x=>{x.h0.code=x.code;Object.defineProperty(x,'h',{get(){return eigenHelm(x)||x.h0;}});});
 const ALLES={};DELEN.concat(RIJDERS).forEach(x=>ALLES[x.id]=x);
 /* Een boost geldt één race lang voor één rijder: +6 en +25% op één eigenschap (maakRace in regels.js). Alleen het plaatje, de tekst en de raad staan hier.
    c: kleur, prijs: in de eerste klasse, doet: wat hij doet, goed en niet: wanneer wel en wanneer niet. Nagemeten met node tools/racebaas-balans.js boosts:
@@ -106,6 +110,7 @@ const KLEUREN=[   // a: hoofdkleur, b: tweede kleur, p: patroon
   {id:'zebra',naam:'Zebra',prijs:800,a:'#f5f5f5',b:'#17171c',p:5},{id:'lava',naam:'Lava',prijs:1000,a:'#1b1113',b:'#ff4d1c',p:3},{id:'zilver',naam:'Zilverpegel',prijs:1200,a:'#cfd8e3',b:'#0ea5e9',p:4},{id:'goud',naam:'Kampioensgoud',prijs:2500,a:'#f0b429',b:'#1a1408',p:2},
 ];
 const EIGENPRIJS=1500;   // een zelfgemaakt ontwerp kopen: meer dan de vaste kleuren, op Kampioensgoud na
+const HELMPRIJS=750;   // een zelfgekleurde helm: de helft van een ontwerp voor de auto
 const KOFFERS={   // aantal kaarten, hoeveel soorten, kans op een boost, minstens zoveel van een hogere graad
   brons:{naam:'Bronzen koffer',n:6,s:2,boost:.5,prijs:120,c:['#c98a55','#7b4a25']},zilver:{naam:'Zilveren koffer',n:11,s:3,boost:.7,prijs:260,c:['#dfe7f2','#7f8ba0']},
   goud:{naam:'Gouden koffer',n:18,s:4,boost:1,hoog:1,prijs:480,c:['#ffd45a','#a86a10']},kampioen:{naam:'Kampioenskoffer',n:34,s:5,boost:2,hoog:2,c:['#d7a6ff','#5a22b8']},
@@ -137,7 +142,7 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 /* ---------- bewaren ---------- */
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
-  stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
+  stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,helmen:[],helmSchets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
   rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{}});   // de laatste twee regels: de teampagina
 // wat een team nooit kwijtraakt, ook niet na een prestige
 const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij'];
@@ -161,6 +166,16 @@ zetTeam();
 const isKleur=c=>/^#[0-9a-f]{6}$/i.test(c),goedeLak=(l,id,naam)=>l&&isKleur(l.a)&&isKleur(l.b)?{id,naam:schoneNaam(l.naam)||naam,a:l.a,b:l.b,c:isKleur(l.c)?l.c:l.b,p:+l.p||0,g:l.g}:null;
 // B.lak: de gratis kleuren van bij de start (id 'eigen'), B.eigen: gekochte ontwerpen met een naam ('e1', 'e2', ...), B.schets: gemaakt maar nog niet gekocht
 const ontwerpen=()=>[goedeLak(B.lak,'eigen','Eigen kleuren')].concat((Array.isArray(B.eigen)?B.eigen:[]).map((l,i)=>goedeLak(l,'e'+(i+1),'Ontwerp '+(i+1)))).filter(Boolean);
+/* Eigen helmen. B.helmen: gekochte ontwerpen {a,b,c,v,p,naam,van}, van = de rijder die hem draagt. Een helm zit op één hoofd tegelijk, maar het ontwerp blijft altijd van
+   de speler: vertrekt de rijder (nieuw team, prestige), dan ligt de helm klaar en mag hij gratis naar een ander. B.helmSchets: gemaakt maar nog niet gekocht. */
+const goedeHelm=l=>!!l&&isKleur(l.a)&&isKleur(l.b)&&isKleur(l.c)&&isKleur(l.v),HELMRIJTJE={};
+function helmVan(l,x){   // een ontwerp als rijtje kleuren; hetzelfde ontwerp geeft telkens hetzelfde rijtje, want de foto's worden daarop bewaard
+  const s=[l.a,l.b,l.c,l.v,+l.p||0,x.code].join();if(HELMRIJTJE[s])return HELMRIJTJE[s];const h=[l.a,l.b,l.c,+l.p||0,l.v];h.code=x.code;h.eigen=s;return HELMRIJTJE[s]=h;
+}
+const helmLijst=()=>(Array.isArray(B.helmen)?B.helmen:[]).filter(q=>q&&typeof q==='object');
+const draagt=l=>l.van&&ALLES[l.van]&&niv(ALLES[l.van])?ALLES[l.van]:null;   // wie draagt dit ontwerp nu?
+function eigenHelm(x){if(!niv(x))return null;const l=helmLijst().find(q=>q&&q.van===x.id&&goedeHelm(q));return l?helmVan(l,x):null;}
+function zetHelm(x,l){helmLijst().forEach(q=>{if(q.van===x.id)q.van=null;});if(l)l.van=x.id;bewaar();}   // l: een ontwerp uit B.helmen, of niets voor zijn gewone helm
 function bewaar(){
   if(typeof N!=='undefined'&&N)return;   // terwijl je een nieuw team maakt, blijft je oude spel staan
   try{localStorage.setItem(OPSLAG,JSON.stringify(B));localStorage.setItem('racebaas-klasse',Math.max(B.klasse,+localStorage.getItem('racebaas-klasse')||1))}catch(e){}}
@@ -213,7 +228,7 @@ const gebruikt=x=>B.zit[x.slot]===x.id||B.stoel.indexOf(x.id)>=0?1:0;
 const PRESTIGEVAN=12,geldK=()=>1+.2*(B.prestige||0),magPrestige=()=>B.klasse>=PRESTIGEVAN;
 const pakket=p=>{p=p===undefined?B.prestige:p;return p?Math.min(5,2+p):1;};
 function meeNemen(o,prest){   // een leeg spel met wat je nooit kwijtraakt
-  const n=leegSpel(),neem=['lak','eigen','schets','prestige'].concat(prest?['kleuren'].concat(BLIJFT):[]);
+  const n=leegSpel(),neem=['lak','eigen','schets','helmen','helmSchets','prestige'].concat(prest?['kleuren'].concat(BLIJFT):[]);
   for(const k of neem)if(o[k]!==undefined&&o[k]!==null)n[k]=Array.isArray(o[k])?o[k].slice():o[k];
   if(prest)n.prestige=(n.prestige||0)+1;return n;
 }

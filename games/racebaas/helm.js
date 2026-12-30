@@ -1,4 +1,4 @@
-// Racebaas: de helmen in 3D. Elke rijder heeft een eigen ontwerp: drie kleuren en een patroon (h in spullen.js). Het zijn geen kopieën van echte helmen.
+// Racebaas: de helmen in 3D. Elke rijder heeft de kleuren van zijn echte helm op een patroon van ons (h in spullen.js). Het zijn geen kopieën van echte helmen.
 // Helm3.toon(houder,x) zet iets groot neer dat je met je vinger draait: een rijder toont zijn helm, een onderdeel, band of koffer komt uit deel.js.
 // Het geeft false in klassiek of zonder WebGL. Helm3.weg() ruimt op, Helm3.open(t) doet een getoonde koffer open (0 dicht, 1 open).
 // De kleine helmen in de lijsten komen uit helmen.webp: foto's van ditzelfde model, gemaakt met tools/racebaas-helmen.js. Verander je hier iets, maak ze dan opnieuw.
@@ -31,7 +31,7 @@ const VB=116*GR,glas=(op,extra)=>vlies(72,14,(u,v)=>{const s=u*2-1,t=Math.abs(s)
 // een stuk dat op de helm ligt, met afgeronde hoeken en een rand die naar de helm loopt. am, ym: midden; ab, yh: halve breedte en hoogte; op: dikte
 const lap=(am,ym,ab,yh,op,rond,nu,nv,scheef)=>vlies(nu||20,nv||8,(u,v)=>{const s=u*2-1,t=v*2-1,e=Math.pow(Math.max(0,1-Math.pow(Math.abs(s),rond||5)),1/(rond||5)),r=Math.max(Math.abs(s),Math.abs(t)),q=punt(am+s*ab,ym-t*yh*e+(scheef?scheef(s):0),(typeof op==='function'?op(s,t):op)*(1-Math.pow(r,14))-.004);return[q[0],q[1],q[2],1-u,v];});
 /* ---------- beschildering ---------- */
-const verf=(h,code)=>D.canvasje(2048,1024,g=>D.helmVerf(g,0,0,2048,1024,h,code));   // de ontwerpen staan in drie.js, want de rijder in de auto draagt dezelfde helm
+const verf=(h,code,k)=>D.canvasje(2048*(k||1),1024*(k||1),g=>D.helmVerf(g,0,0,2048*(k||1),1024*(k||1),h,code));   // de ontwerpen staan in drie.js, want de rijder in de auto draagt dezelfde helm
 const vizierBlad=(k,code,b)=>D.canvasje(1024,256,g=>{   // het vizier met een strook bovenaan waar de code van de rijder op staat
   g.fillStyle=k;g.fillRect(0,0,1024,256);g.fillStyle=b;g.fillRect(0,0,1024,62);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,62,1024,4);
   g.fillStyle=licht_(b)?'#14161c':'#ffffff';g.font='800 46px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';for(const x of[512,250,774]){g.save();g.translate(x,38);g.scale(.58,1);g.fillText(code,0,0);g.restore();}});
@@ -51,7 +51,8 @@ function maak(x){
   const V=vormen(),G=new THREE.Group(),h=x.h,nr=x.id.charCodeAt(0)+x.id.charCodeAt(1)*3+x.id.charCodeAt(2),z=VIZIER[nr%VIZIER.length],F=o=>new THREE.MeshPhysicalMaterial(Object.assign({side:THREE.DoubleSide},o)),doe=(g,m)=>[].concat(g).forEach(q=>{const b=new THREE.Mesh(q,m);b.castShadow=true;G.add(b);});
   const lak=F({map:D.doekje(verf(h,x.code)),roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.85});doe(V.schaal,lak);doe(V.vleugel,lak);
   const zw=F({color:0x0b0c10,roughness:.62});doe(V.rand,zw);doe(V.rubber,zw);doe(V.zwart,zw);doe(V.lip,zw);doe(V.draai,zw);doe(V.kraag,F({color:0x14161d,roughness:1}));
-  doe(V.vizier,F({map:D.doekje(vizierBlad(z[0],x.code,h[2])),metalness:z[1],roughness:.07,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.25}));
+  const vz=F({map:D.doekje(vizierBlad(z[0],x.code,h[4]||h[2])),metalness:z[1],roughness:.07,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.25});doe(V.vizier,vz);
+  G.lakken=(k,grof)=>{for(const[m,c]of[[lak,verf(k,x.code,grof?.5:1)],[vz,vizierBlad(z[0],x.code,k[4]||k[2])]]){const o=m.map;m.map=D.doekje(c);o.dispose();}};
   const st=F({color:0xb9c0cc,metalness:1,roughness:.25});doe(V.knop,st);doe(V.anker,st);
   G.scale.setScalar(.92);return G;
 }
@@ -72,7 +73,7 @@ function camera(c,v,kip,ruim){const af=1.23/Math.tan(12*Math.PI/180)*(ruim||1.06
 function cameraDeel(c,v,kip,x){c.zoom=1;const af=1.1/Math.tan(12*Math.PI/180)/Math.min(1,v/1.42)+.75,y=x.soort==='koffer'?.12:-.09;c.aspect=v;c.position.set(0,y+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,y,0);c.updateProjectionMatrix();}   // een onderdeel is hoogstens 1 hoog en 1,42 breed naar elke kant
 function teken(w,h){
   const r=D.r,pr=Math.min(devicePixelRatio||1,2);if(S.w!==w||S.h!==h||r.eigenaar!=='helm'){S.w=w;S.h=h;r.eigenaar='helm';r.setPixelRatio(pr);r.setSize(w,h,false);}
-  r.toneMappingExposure=1.15;r.shadowMap.enabled=true;if(isHelm(S.x)){camera(S.cam,w/h,zicht.kip,1.07);S.helm.position.y=.05;}else{cameraDeel(S.cam,w/h,zicht.kip,S.x);if(S.helm.open)S.helm.open(open);}S.helm.rotation.y=zicht.hoek;r.info.reset();r.render(S.sc,S.cam);
+  r.toneMappingExposure=1.15;r.shadowMap.enabled=true;if(isHelm(S.x)){const k=S.x.kop||0,ruim=1.07*Math.min(w,h)/Math.min(w,h-k);camera(S.cam,w/h,zicht.kip,ruim);S.helm.position.y=.05-k/2/h*2.46*ruim/Math.min(1,w/h);}else{cameraDeel(S.cam,w/h,zicht.kip,S.x);if(S.helm.open)S.helm.open(open);}S.helm.rotation.y=zicht.hoek;r.info.reset();r.render(S.sc,S.cam);
 }
 function beeldje(t){
   loopt=0;if(!houder||!S)return;const b=houder.getBoundingClientRect();if(!houder.isConnected||b.width<2){weg();return;}
@@ -81,7 +82,7 @@ function beeldje(t){
   teken(b.width,b.height);
 }
 function start(){
-  if(!houder||!D.klaar)return;try{if(S&&S.id!==wie.id)sloop();if(!S)bouw(wie);S.w=0;teken(houder.clientWidth||300,houder.clientHeight||190);houder.appendChild(D.cv);if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){houder=null;D.stuk(e);}
+  if(!houder||!D.klaar)return;try{if(S&&S.id!==wie.id)sloop();if(!S)bouw(wie);S.w=0;teken(houder.clientWidth||300,houder.clientHeight||190);houder.appendChild(D.cv);if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){houder=null;D.stuk(e);if(window.Verf)Verf.plat3();}
 }
 function vingers(h){
   h.style.touchAction='none';const stop=e=>e.stopPropagation();
@@ -91,6 +92,16 @@ function vingers(h){
   for(const n of['touchstart','touchmove'])h.addEventListener(n,stop,{passive:true});
 }
 function weg(){const h=houder;houder=null;zicht.sleep=null;cancelAnimationFrame(loopt);loopt=0;if(D.cv&&D.cv.parentNode&&D.cv.parentNode===h)h.removeChild(D.cv);if(D.klaar)sloop();}
+function verfHelm(h,grof){if(wie)wie=Object.assign({},wie,{h});if(S&&S.helm.lakken){S.helm.lakken(h,grof);S.x=wie;}}   // andere kleuren op de getoonde helm. grof: vlug, terwijl je aan een balk schuift
+/* Een foto van een zelfgekleurde helm voor de lijsten, met het beeld dat er al is: één keer op zwart en één keer op wit, het verschil geeft de doorzichtigheid.
+   Alles gebeurt in één beurt. Wie het beeld in gebruik had, tekent daarna zelf opnieuw (eigenaar is dan leeg). */
+function kiekje(h,n){
+  const r=D.r,sc=new THREE.Scene(),env=Showroom.studio(),cam=new THREE.PerspectiveCamera(24,1,.1,40),x=RIJDERS.find(q=>q.code===h.code),q=maak({id:x.id,code:x.code,h}),P=[];sc.environment=env.texture;licht3(sc);q.rotation.y=-.62;q.position.set(-.08*Math.cos(.62),-.035,0);sc.add(q);camera(cam,1,.1,1.0);
+  r.eigenaar='';if(S)S.w=0;r.setPixelRatio(1);r.setSize(n,n,false);r.toneMappingExposure=1.15;r.shadowMap.enabled=true;
+  for(const k of[0,0xffffff]){sc.background=new THREE.Color(k);r.info.reset();r.render(sc,cam);const c=doek(n,n),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(D.cv,0,0);P.push(c,g.getImageData(0,0,n,n));}
+  const z=P[1].data,w=P[3].data;for(let i=0;i<z.length;i+=4){const a=255-Math.max(0,((w[i]-z[i])+(w[i+1]-z[i+1])+(w[i+2]-z[i+2]))/3),f=a>2?255/a:0;for(let k=0;k<3;k++)z[i+k]=Math.min(255,z[i+k]*f);z[i+3]=a;}
+  P[0].getContext('2d').putImageData(P[1],0,0);sc.background=null;D.ruim(sc);env.dispose();return P[0];
+}
 function vul(cam,q){   // schuift en vergroot het beeld tot het onderdeel de foto vult
   let a=9,b=-9,c=9,d=-9;cam.zoom=1;cam.updateProjectionMatrix();const v=new THREE.Vector3();cam.updateMatrixWorld();q.updateMatrixWorld(true);q.traverse(m=>{if(!m.geometry)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).project(cam);a=Math.min(a,v.x);b=Math.max(b,v.x);c=Math.min(c,v.y);d=Math.max(d,v.y);}});
   const z=1.86/Math.max(b-a,d-c);cam.zoom=z;cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]+=(a+b)/2*z;cam.projectionMatrix.elements[9]+=(c+d)/2*z;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
@@ -104,7 +115,7 @@ function foto(w,h){   // maakt foto's met doorzichtige achtergrond, twee keer zo
 }
 return{
   toon(h,x){if(!D.kan())return false;if(window.Showroom)Showroom.weg();weg();houder=h;wie=x;open=0;[zicht.hoek,zicht.rust]=rust(x);zicht.kip=zicht.rust;zicht.snel=0;vingers(h);D.laad(start);return true;},
-  weg,zicht,open(t){open=t;},
+  weg,zicht,open(t){open=t;},verf:verfHelm,kiekje,
   // enkel voor tools/racebaas-helmen.js en tools/racebaas-delen.js: alles op één blad met doorzichtige achtergrond. lijst: rijders, onderdelen, of [iets, hoek, kip, open]
   blad(lijst,w,h,per){
     const uit=doek(w*per,h*Math.ceil(lijst.length/per)),g=uit.getContext('2d'),f=foto(w,h);g.imageSmoothingQuality='high';lijst.forEach((x,i)=>g.drawImage(Array.isArray(x)?f(...x):f(x),i%per*w,Math.floor(i/per)*h,w,h));return uit;

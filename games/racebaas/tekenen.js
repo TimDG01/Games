@@ -125,8 +125,19 @@ function tekenSafety(g){
 // In de mooie modus komen de helmen uit helmen.webp: foto's van het 3D-model in helm.js, in de volgorde van RIJDERS. Klassiek houdt de lichte tekening.
 const HELMMAAT=168,HELMRIJ=8;let helmBlad=null,helmWacht=[];
 if(!licht){const f=new Image();f.onload=()=>{helmBlad=f;helmWacht.forEach(q=>q());helmWacht=[];};f.onerror=()=>{helmBlad=0;helmWacht.forEach(q=>q());helmWacht=[];};f.src='helmen.webp?v='+(typeof SITE_VERSION==='undefined'?'':SITE_VERSION);}
+const HELMPATRONEN=['Golven','Strepen','Scherven','Ster','Helften','Effen','Kroon','Vleugels','Banden'];
+/* Van een zelfgekleurde helm bestaat geen foto in helmen.webp. Die maakt Helm3.kiekje hier, zodra het 3D-beeld geladen is; tot dan staat de tekening er. */
+const EIGENFOTO={};let kiekWacht=[],kiekt=0;
+const helmMist=h=>!!h.eigen&&!licht&&!EIGENFOTO[h.eigen]&&!!window.Helm3&&DRIE.kan();
+function naKiekje(h,fn){
+  kiekWacht.push([h,fn]);if(kiekt)return;kiekt=1;
+  DRIE.laad(()=>setTimeout(()=>{kiekt=0;if(DRIE.r.eigenaar==='race'&&state!=='hub')return;const w=kiekWacht;kiekWacht=[];for(const[q]of w)if(!EIGENFOTO[q.eigen])EIGENFOTO[q.eigen]=Helm3.kiekje(q,HELMMAAT*2);w.forEach(q=>q[1]());},0));
+}
 function tekenHelm(g,m,h){   // een helm die naar rechts kijkt; m = maat van het vak, h = de kleuren van een rijder
-  const i=licht||helmBlad===0?-1:RIJDERS.findIndex(x=>x.h===h);if(i<0){helmTekening(g,m,h);return;}
+  if(h.eigen&&!licht){
+    if(EIGENFOTO[h.eigen]){g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(EIGENFOTO[h.eigen],0,0,m,m);g.restore();return;}
+    helmTekening(g,m,h);if(helmMist(h)){const t=g.getTransform();naKiekje(h,()=>{if(!EIGENFOTO[h.eigen])return;g.save();g.setTransform(t);g.clearRect(0,0,m,m);tekenHelm(g,m,h);g.restore();});}return;}
+  const i=licht||helmBlad===0?-1:RIJDERS.findIndex(x=>x.h0===h);if(i<0){helmTekening(g,m,h);return;}
   if(!helmBlad){const t=g.getTransform();helmWacht.push(()=>{g.save();g.setTransform(t);tekenHelm(g,m,h);g.restore();});return;}
   g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(helmBlad,i%HELMRIJ*HELMMAAT,Math.floor(i/HELMRIJ)*HELMMAAT,HELMMAAT,HELMMAAT,0,0,m,m);g.restore();
 }
@@ -140,12 +151,18 @@ function helmTekening(g,m,h){   // de tekening van opzij; m = maat van het vak
   if(p===0){const golf=d=>()=>{g.moveTo(100,69+d);g.bezierCurveTo(60,72+d,40,46+d,0,22+d);g.lineTo(0,100);g.lineTo(100,100);};vlak(c,golf(-5));vlak(a,golf(-3));vlak(b,golf(-1.5));vlak(c,()=>{g.moveTo(100,86);g.quadraticCurveTo(40,80,0,54);g.lineTo(0,100);g.lineTo(100,100);});vlak(b,()=>{g.moveTo(14,24);g.quadraticCurveTo(50,-2,86,32);g.lineTo(90,0);g.lineTo(10,0);});}
   if(p===1){hoeken(b,24,30,36,30,38,48,56,66,100,74,100,100,24,100,14,56);hoeken(c,100,71,56,63,38,45,38,49,56,67,100,75);hoeken(c,18,28,22,29,12,56,21,100,14,100,6,56);vlak(b,()=>{g.moveTo(10,28);g.quadraticCurveTo(48,-4,88,34);g.lineTo(90,0);g.lineTo(0,0);});vlak(c,()=>{g.moveTo(10,28);g.quadraticCurveTo(48,-4,88,34);g.lineTo(88,38);g.quadraticCurveTo(48,1,10,32);});}
   if(p===2){hoeken(c,0,28,20,24,34,33,50,20,66,32,78,24,100,32,100,0,0,0);hoeken(b,0,25,20,21,34,30,50,17,66,29,78,21,100,29,100,0,0,0);hoeken(c,37,42,0,32,0,40);hoeken(b,37,42,0,47,0,57);hoeken(c,37,42,2,64,12,80);hoeken(b,37,42,20,82,32,86);hoeken(c,38,46,56,64,100,70,100,100,40,100);hoeken(b,41,54,56,68,100,74,100,100,46,100);}
+  const r4=h[4]||c;
+  if(p===4){const lijn=d=>()=>{g.moveTo(100,66+d);g.bezierCurveTo(66,70+d,50,46+d,34,43+d);g.quadraticCurveTo(16,37+d,0,40+d);g.lineTo(0,100);g.lineTo(100,100);};vlak(c,lijn(0));vlak(b,lijn(3.4));}
+  if(p===5){const kin=d=>()=>{g.moveTo(100,78+d);g.quadraticCurveTo(44,80+d,0,56+d);g.lineTo(0,100);g.lineTo(100,100);};vlak(c,kin(0));vlak(b,kin(3.2));hoeken(r4,36,37,0,29,0,33,36,41);hoeken(c,36,43,0,35.5,0,39.5,36,47);}
+  if(p===6){const kap=d=>()=>{g.moveTo(100,26+d);g.quadraticCurveTo(50,16+d,0,32+d);g.lineTo(0,0);g.lineTo(100,0);};vlak(c,kap(5.5));vlak(a,kap(2));vlak(b,kap(0));hoeken(r4,36,46,18,45,0,48,0,62,18,60,34,72,42,100,56,100,48,66);hoeken(b,30,52,18,51,0,54,0,58,18,56,32,60);}
+  if(p===7){[[10,18,b],[24,32,c],[38,47,b],[53,62,c]].forEach((q,i)=>hoeken(q[2],36,38+i*3,18,(q[0]+30)/2-3+i*3,0,q[0],0,q[1],18,(q[1]+34)/2+i*3,36,41+i*3));hoeken(c,40,54,54,66,100,72,100,100,42,100);hoeken(b,44,60,55,69,100,75,100,100,48,100);}
+  if(p===8){for(const[d,k]of[[0,r4],[6,b],[12,c],[18,a]])vlak(k,()=>{g.moveTo(100,24+d*.9);g.bezierCurveTo(60,16+d*.9,40,22+d,0,32+d);g.lineTo(0,100);g.lineTo(100,100);});for(const[d,k]of[[0,c],[3,b]])vlak(k,()=>{g.moveTo(100,78+d);g.quadraticCurveTo(44,82+d,0,68+d);g.lineTo(0,100);g.lineTo(100,100);});}
   if(p===3){hoeken(b,100,20,70,16,46,18,34,32,30,56,48,66,72,72,100,74,100,100,0,100,0,66,24,68,24,34,38,13,70,10,100,14);for(const[r,k]of[[14,c],[12.4,a],[11.2,b]])vlak(k,()=>g.arc(17,45,r,0,TAU));vlak(c,()=>{for(let i=0;i<10;i++){const t=-Math.PI/2+i*Math.PI/5,r=i%2?3.8:9;g.lineTo(17+Math.cos(t)*r,45+Math.sin(t)*r);}});}
   if(!licht){let v=g.createRadialGradient(42,24,4,50,50,54);v.addColorStop(0,'rgba(255,255,255,.65)');v.addColorStop(.35,'rgba(255,255,255,.08)');v.addColorStop(.7,'rgba(0,0,0,.06)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,100,100);}
   g.strokeStyle='#0a0c12';g.lineWidth=5;g.beginPath();g.moveTo(8,75);g.quadraticCurveTo(48,87,92,91);g.stroke();
   // vizier van het draaipunt tot vooraan, met een strook bovenaan
   const glas=()=>{g.beginPath();g.moveTo(34,38);g.lineTo(90,39.5);g.lineTo(93.5,61);g.quadraticCurveTo(66,65,54,56);g.quadraticCurveTo(46,49,34,47);g.closePath();};
-  glas();g.fillStyle=verloop(g,55,38,80,64,['#5f7fa3','#1b2434','#0a0e18']);g.fill();g.save();g.clip();hoeken(c,30,36,100,36,100,45.5,30,44);g.restore();glas();g.strokeStyle='#0a0c12';g.lineWidth=2.4;g.stroke();
+  glas();g.fillStyle=verloop(g,55,38,80,64,['#5f7fa3','#1b2434','#0a0e18']);g.fill();g.save();g.clip();hoeken(r4,30,36,100,36,100,45.5,30,44);g.restore();glas();g.strokeStyle='#0a0c12';g.lineWidth=2.4;g.stroke();
   if(!licht){g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(62,48);g.lineTo(76,48.5);g.lineTo(74,53);g.lineTo(61,52);g.fill();}
   g.restore();
   vlak('#0a0c12',()=>g.arc(36,42.5,6,0,TAU));vlak('#b9c0cc',()=>g.arc(36,42.5,2.6,0,TAU));   // draaipunt
@@ -160,7 +177,7 @@ const fotoAdres=f=>f+'?v='+(typeof SITE_VERSION==='undefined'?'':SITE_VERSION);
 if(!licht){const f=new Image(),af=q=>{deelBlad=q;const w=deelWacht;deelWacht=[];w.forEach(z=>z());};f.onload=()=>af(f);f.onerror=()=>af(0);f.src=fotoAdres('delen.webp');
   const q=new Image(),ok=z=>{boostBlad=z;const w=boostWacht;boostWacht=[];w.forEach(z=>z());};q.onload=()=>ok(q);q.onerror=()=>ok(0);q.src=fotoAdres('boosts.webp');new Image().src=fotoAdres('banden.webp');}
 const isBoost=x=>!!x&&x.soort==='boost';
-function metFoto(x,fn){fn();if(isBoost(x)){if(boostBlad===null)boostWacht.push(fn);return;}if(x&&x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null)(x&&x.soort==='rijder'?helmWacht:deelWacht).push(fn);}   // tekent nu, en nog eens als de foto's er zijn
+function metFoto(x,fn){fn();if(isBoost(x)){if(boostBlad===null)boostWacht.push(fn);return;}if(x&&x.soort==='rijder'&&x.h.eigen){if(helmMist(x.h))naKiekje(x.h,fn);return;}if(x&&x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null)(x&&x.soort==='rijder'?helmWacht:deelWacht).push(fn);}   // tekent nu, en nog eens als de foto's er zijn
 function deelFoto(g,i,x,y,w,h,sx,sb){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(deelBlad,i%DEELRIJ*DEELB+(sx||0),Math.floor(i/DEELRIJ)*DEELH,sb||DEELB,DEELH,x,y,w,h);}
 /* Onderdelen in een vak van 160 bij 100. v: welke uitvoering, k: kleur van de graad. Mooi: de foto. Klassiek: een lichte tekening van hetzelfde ontwerp (kleuren en vorm uit deel.js). */
 function tekenDeel(g,slot,v,k){
@@ -293,7 +310,7 @@ function kaartGrond(g,k){   // achtergrond van een kaartplaatje van 160 bij 100
 function boostPlaat(x,w){const s=x.id+'|'+w;if(PLAAT[s])return PLAAT[s];const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);kaartGrond(g,x.c);g.translate(6.4,4);g.scale(.92,.9);tekenBoost(g,x.b);if(boostBlad!==null)PLAAT[s]=c;return c;}
 function plaat(x,w){
   if(isBoost(x))return boostPlaat(x,w);   // kaartplaatje van een onderdeel of rijder, bewaard per maat
-  const s=x.id+'|'+w;if(PLAAT[s])return PLAAT[s];const wacht=x.soort==='rijder'?!licht&&helmBlad===null:deelBlad===null;const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);const k=GRAAD[x.graad].c;
+  const s=x.id+'|'+w+(x.h&&x.h.eigen||'');if(PLAAT[s])return PLAAT[s];const wacht=x.soort==='rijder'?!licht&&(x.h.eigen?helmMist(x.h):helmBlad===null):deelBlad===null;const c=doek(w,w*.625),g=c.getContext('2d');g.scale(w/160,w/160);const k=GRAAD[x.graad].c;
   kaartGrond(g,k);
   if(x.soort==='rijder'){g.translate(32,4);tekenHelm(g,96,x.h);}else tekenDeel(g,x.slot,+x.id.slice(-1),k);
   if(!wacht)PLAAT[s]=c;return c;

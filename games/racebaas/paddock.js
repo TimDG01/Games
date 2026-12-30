@@ -215,9 +215,9 @@ function noemOntwerp(q){
   const naam={t:q.naam};ontwerpVel('Naam wijzigen',q,naam,'Hoogstens 14 tekens.',[knop('Toch niet',dicht_,'zacht'),knop('Bewaren',()=>{const l=q.id==='eigen'?B.lak:B.eigen[+q.id.slice(1)-1];l.naam=schoneNaam(naam.t)||q.naam;bewaar();KLANK.tik();dicht_();toonHub('garage',1);})]);
 }
 /* Het verfscherm van verf.js: vult het hele scherm. Bij een nieuw team komen je kleuren in B.lak; met begin erbij krijgt na() enkel het ontwerp. */
-function openVerf(na,begin){
+function openVerf(na,begin,rijder){
   const h=$('verf');if(!window.Verf||!Verf.open)return;kijkWeg();h.innerHTML='';h.hidden=false;
-  Verf.open(h,(ja,l)=>{h.hidden=true;h.innerHTML='';na(ja,l);},begin);
+  Verf.open(h,(ja,l)=>{h.hidden=true;h.innerHTML='';na(ja,l);},begin,rijder);
 }
 function tabRijders(r){
   const g=el('<div class="rijders2"></div>');B.stoel.forEach((id,j)=>g.appendChild(rijderKaart(ALLES[id],j)));r.appendChild(g);
@@ -242,6 +242,7 @@ function detail(x){
   if(teKoop(x))kn.push(knop(euro(koopPrijs(x)),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
   if(n&&!zit)kn.push(knop(r?'In de auto':'Monteren',()=>{if(!r){B.zit[x.slot]=x.id;KLANK.pit();toonHub(null,1);return;}
     vel('Wie maakt plaats?','<p>Kies wie '+x.naam+' vervangt.</p>',B.stoel.map((id,j)=>knop(ALLES[id].naam.split(' ')[0],()=>{B.stoel[j]=x.id;KLANK.koop();toonHub(null,1);},'zacht')));},'zacht'));
+  if(n&&r)kn.push(knop('Helm',()=>{KLANK.tik();dicht_();helmScherm(x);},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
   if(magUp(x)&&!r)kn.push(knop('▲ '+euro(ku),()=>{if(!koopt(ku))return;verbeter(x);doel('up',1);toonHub(null,1);detail(x);}));
   const v=vel(x.naam,h,kn);if(r||!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
