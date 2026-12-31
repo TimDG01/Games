@@ -119,23 +119,19 @@ function teken(dt){
   const labels=[],vakken=[];wolk(true);
   // waar de baan zichzelf kruist, rijden de auto's op het onderste stuk onder de brug door
   const onder=a=>{if(!T.kruis||a.uit)return false;const d=((a.s-T.kruis[0])%T.LEN+T.LEN*1.5)%T.LEN-T.LEN/2;return Math.abs(d)<60;};
-  const brug=()=>{const s=T.kruis[1],b=T.breed/2+4,p=[T.plek(s-44,b),T.plek(s+44,b),T.plek(s+44,-b),T.plek(s-44,-b)];g.save();g.beginPath();p.forEach(q=>g.lineTo(sx(q.x,q.y),sy(q.x,q.y)));g.clip();
+  const brug=()=>{const s=T.kruis[1],b=BREED/2+4,p=[T.plek(s-44,b),T.plek(s+44,b),T.plek(s+44,-b),T.plek(s-44,-b)];g.save();g.beginPath();p.forEach(q=>g.lineTo(sx(q.x,q.y),sy(q.x,q.y)));g.clip();
     if(D)grond(g,ox,oy);else g.drawImage(ver,0,0);g.restore();};
   let brugNodig=false;if(T.kruis){lijst.sort((a,b)=>onder(b)-onder(a));brugNodig=onder(lijst[0]);}
   for(const a of lijst){
     if(brugNodig&&!onder(a)){brug();brugNodig=false;}
-<<<<<<< HEAD
-    const i=T.i(a.s),weg=zwenkt(T,a),p=plekVan(T,a,weg);   // een fout: even wijd de bocht uit, enkel voor het oog
-=======
     const ong=a.breuk&&R.t>=a.breuk.t?a.breuk:null;if(ong&&ong.weg&&R.t>=ong.weg)continue;   // het wrak is weggehaald
     const i=T.i(a.s),weg=a.spin>0&&!a.inpit&&pitDeel(T,a.s)<=0?Math.sin(kl(a.spin/.75,0,1)*Math.PI)*(T.K[i]>0?13:-13):0,p=plekVan(T,a,weg);   // een fout: even wijd de bocht uit, enkel voor het oog
->>>>>>> origin/main
     if(a.hoek===undefined)a.hoek=0;const st=kl((a.lat-(a.vlat===undefined?a.lat:a.vlat))*60*(dt?.016/dt:0)*.006,a.inpit?-.5:-.22,a.inpit?.5:.22);a.vlat=a.lat;a.hoek+=(st-a.hoek)*Math.min(1,dt*8);
     if(dt){const r=((a.vv===undefined?a.v:a.vv)-a.v)/dt;a.remt=(a.remt||0)+((r>120&&!a.uit?1:0)-(a.remt||0))*Math.min(1,dt*12);a.vv=a.v;}
     p.a-=a.hoek;if(a.spin>0)p.a+=Math.sin(a.spin*8.4)*.9;if(a.uit)p.a+=ong&&ong.uit?wrakHoek(ong,R.t):2.2;
     if(rijdt&&dt){const c=Math.cos(p.a),s=Math.sin(p.a),ax=p.x-c*11,ay=p.y-s*11,w=()=>(rnd()-.5)*22;
       if(R.nat>.25&&a.v>120&&!a.uit&&rnd()<(licht?.25:.8))pof(ax-c*4+w()*.2,ay-s*4+w()*.2,-c*22+w(),-s*22+w(),.6,6+rnd()*6,'222,233,247',.34*R.nat,1);
-      if(a.spin>0){const gr=F.grind&&Math.abs(a.lat+weg)>T.breed/2-3;if(rnd()<(licht?.35:.85))pof(p.x+w()*.3,p.y+w()*.3,w(),w(),gr?1.1:.9,gr?10:8,gr?'214,190,140':'232,232,236',gr?.7:.5);}
+      if(a.spin>0){const gr=F.grind&&Math.abs(a.lat+weg)>BREED/2-3;if(rnd()<(licht?.35:.85))pof(p.x+w()*.3,p.y+w()*.3,w(),w(),gr?1.1:.9,gr?10:8,gr?'214,190,140':'232,232,236',gr?.7:.5);}
       else if(R.t<1.5&&a.v>10&&a.v<190&&rnd()<.3)pof(ax+w()*.2,ay+w()*.2,w()*.6,w()*.6,.8,6,'232,232,236',.3,1);   // slippende wielen bij de start
       if(!licht&&F.nacht&&D&&a.v>360&&!R.nat&&!a.inpit&&rnd()<.07)for(let n=0;n<5;n++)effect.push({x:ax,y:ay,vx:c*a.v*.45-c*rnd()*90+w()*1.6,vy:s*a.v*.45-s*rnd()*90+w()*1.6,t:0,d:.2+rnd()*.25,m:2,vonk:1,onder:1});
       if(ong&&ong.uit&&a.v>25){const gr=F.grind&&Math.abs(a.lat)>BREED/2;pof(p.x+w()*.4,p.y+w()*.4,w(),w(),gr?1.5:1,gr?12:9,gr?'214,190,140':'232,232,236',gr?.7:.5);if(!licht)for(let n=0;n<3;n++)effect.push({x:p.x+c*8,y:p.y+s*8,vx:w()*7,vy:w()*7,t:0,d:.2+rnd()*.3,m:2,vonk:1});}
@@ -173,7 +169,7 @@ function natteBaan(g,sx,sy,z,D){   // een donkere glans over het asfalt, enkel o
   const stap=D?4:8,rand=40*z,w=cv.width,h=cv.height,stuk=[];let nu=null;
   for(let i=0;i<=T.N;i+=stap){const j=i%T.N,x=T.x[j],y=T.y[j],X=sx(x,y),Y=sy(x,y);if(X>-rand&&Y>-rand&&X<w+rand&&Y<h+rand){if(!nu)stuk.push(nu={s:i*T.ds,p:[]});nu.p.push(X,Y);}else nu=null;}
   if(!stuk.length)return;const pad=q=>{for(let i=0;i<q.p.length;i+=2)if(i)g.lineTo(q.p[i],q.p[i+1]);else g.moveTo(q.p[0],q.p[1]);};
-  g.lineJoin='round';g.lineCap='butt';g.strokeStyle='rgba(20,34,62,'+.42*R.nat+')';g.lineWidth=T.breed*z;g.beginPath();stuk.forEach(pad);g.stroke();if(licht)return;
+  g.lineJoin='round';g.lineCap='butt';g.strokeStyle='rgba(20,34,62,'+.42*R.nat+')';g.lineWidth=BREED*z;g.beginPath();stuk.forEach(pad);g.stroke();if(licht)return;
   for(const[b,a,d]of[[5,.15,[26,60,8,44]],[2.4,.2,[12,95,30,70]]]){g.strokeStyle='rgba(200,222,248,'+a*R.nat+')';g.lineWidth=b*z;g.setLineDash(d.map(v=>v*z));for(const q of stuk){g.lineDashOffset=q.s*z+b*9*z;g.beginPath();pad(q);g.stroke();}}
   g.setLineDash([]);g.lineDashOffset=0;
 }

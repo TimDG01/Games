@@ -5,7 +5,7 @@
    - Film.kies(R) maakt daar stukjes van, Film.speel(klaar) zet de auto's telkens terug zoals ze toen waren en tekent ze. Achteraf staat alles weer zoals het was.
    - Film.herhaal({a,t,...},klaar) toont één ongeluk midden in de race: de race staat stil en gaat na klaar() verder waar ze was. a is de auto, t de racetel van de klap; laat na de klap nog een tel of twee rijden voor je dit oproept, want verder dan nu gaat het beeld niet.
    Iets nieuws tonen? Zie MONTAGE hieronder. Heeft een auto er een nieuw veld voor nodig (een getal), zet de naam dan ook in FILMVELD. */
-const FILMVELD=['zk','gang','s','v','lat','spin','stop','modusAan','uit','inpit','gestopt','wacht','doel','vak','stopt','goed','haper','stops','pos','mf','rx','ry','bandnr','pitnr2'];   // de laatste vier staan bij de auto onder een andere naam (rest, band, pit)
+const FILMVELD=['s','v','lat','spin','stop','modusAan','uit','inpit','gestopt','wacht','doel','vak','stopt','goed','haper','stops','pos','mf','rx','ry','bandnr','pitnr2'];   // de laatste vier staan bij de auto onder een andere naam (rest, band, pit)
 const FILMAF={spin:1,stop:1,modusAan:1};   // tellers die aflopen
 const FILMSTAP=1/15,FILMBLOK=128;
 /* Per soort moment: hoe het een stukje wordt. van en tot in racetellen, mid is waar het vertraagt (of niets), a en b zijn nummers in R.cars.
@@ -59,10 +59,10 @@ function toepas(F,t){   // zet alle auto's zoals ze op tel t waren
   const i=Math.min(F.nr(t),F.n-2),t0=F.t[i],h=F.t[i+1]-t0,u=kl((t-t0)/h,0,1),dt=t-t0,L=F.lees,N=F.N;
   R.t=t;const g=F.g[i],g1=F.g[i+1];R.nat=g[0]+(g1[0]-g[0])*u;R.regen=g[1]+(g1[1]-g[1])*u;R.sc=g[2]===null?null:{s:g[2]+(g1[2]===null?g[3]*dt:(g1[2]-g[2])*u),v:g[3]};
   for(let c=0;c<N;c++){
-    const a=R.cars[c],s0=L(i,c,'s'),s1=L(i+1,c,'s'),v0=L(i,c,'gang')*h,v1=L(i+1,c,'gang')*h,u2=u*u,u3=u2*u,klaar=L(i,c,'stop')>0&&L(i,c,'stop')-dt<=0,j=klaar?i+1:i;   // klaar: net weg uit de box
+    const a=R.cars[c],s0=L(i,c,'s'),s1=L(i+1,c,'s'),v0=L(i,c,'v')*h,v1=L(i+1,c,'v')*h,u2=u*u,u3=u2*u,klaar=L(i,c,'stop')>0&&L(i,c,'stop')-dt<=0,j=klaar?i+1:i;   // klaar: net weg uit de box
     for(const k of FILMVELD){const x=L(j,c,k);if(k==='rx'||k==='ry'||k==='bandnr'||k==='pitnr2')continue;a[k]=x!==x?undefined:FILMAF[k]&&!klaar?Math.max(0,x-dt):x;}
     a.band=BANDEN[L(j,c,'bandnr')]||'M';a.pit=BANDEN[L(j,c,'pitnr2')]||null;
-    a.s=a.stop>0?s0:s1-s0>h*900||s1<s0?s0:(2*u3-3*u2+1)*s0+(u3-2*u2+u)*v0+(3*u2-2*u3)*s1+(u3-u2)*v1;a.v=L(i,c,'v')+(L(i+1,c,'v')-L(i,c,'v'))*u;
+    a.s=a.stop>0?s0:s1-s0>h*900||s1<s0?s0:(2*u3-3*u2+1)*s0+(u3-2*u2+u)*v0+(3*u2-2*u3)*s1+(u3-u2)*v1;a.v=(v0+(v1-v0)*u)/h;
     const lijn=L(i,c,'inpit')===L(i+1,c,'inpit'),x0=L(i,c,'rx'),y0=L(i,c,'ry'),x1=L(i+1,c,'rx'),y1=L(i+1,c,'ry');
     if(lijn){const p0=i>0&&L(i-1,c,'inpit')===a.inpit?L(i-1,c,'lat'):L(i,c,'lat'),p1=L(i,c,'lat'),p2=L(i+1,c,'lat'),p3=i+2<F.n&&L(i+2,c,'inpit')===a.inpit?L(i+2,c,'lat'):p2;a.lat=p1+.5*u*(p2-p0+u*(2*p0-5*p1+4*p2-p3+u*(3*(p1-p2)+p3-p0)));}
     a.rest=x0!==x0?null:lijn?[x0+((x1!==x1?0:x1)-x0)*u,y0+((y1!==y1?0:y1)-y0)*u]:[x0,y0];
@@ -117,7 +117,7 @@ function camera(K,f,staand,hoogte){   // past K aan: [oog x,y,z, kijkpunt x,y,z,
       P.oog=T.plek(e+v*n,kn*l);P.oogh=hoogte(T,e+v)+24;}
     const af=Math.hypot(pf.x-P.oog.x,pf.y-P.oog.y);zet(P.oog,P.oogh,pf.x,hm+1,pf.y,kl(Math.atan(34/Math.max(30,af))*2*57.3*(staand?1.15:.8),16,staand?66:50));}
   else{   // een vaste camera naast de baan, die meedraait en inzoomt
-    if(P.vast!==s){P.vast=s;const F=P.F,e=F.lees(F.nr(nul),s.a,'s')+44,i=T.i(e);P.oog=T.plek(e,(T.K[i]>0?-1:1)*(T.breed/2+2));P.oogh=hoogte(T,e)+8.5;}
+    if(P.vast!==s){P.vast=s;const F=P.F,e=F.lees(F.nr(nul),s.a,'s')+44,i=T.i(e);P.oog=T.plek(e,(T.K[i]>0?-1:1)*(BREED/2+2));P.oogh=hoogte(T,e)+8.5;}
     const d=Math.hypot(mx-P.oog.x,mz-P.oog.y);zet(P.oog,P.oogh,mx,hm+2,mz,kl(Math.atan((20+ruim*.35)/Math.max(18,d))*2*57.3*(staand?1.25:.9),14,staand?72:58));}
 }
 return{begin,kies,speel,herhaal,toepas,beeld,dicht,camera,get P(){return P;},
