@@ -37,9 +37,12 @@ const CIRCUITS=[
 ];
 const baanLengte=c=>Math.round(4400+(LIJNEN[c.id].km*1000-4300)*.35);   // lange circuits zijn ook in het spel langer
 for(const c of CIRCUITS)c.ronden=Math.round(36000/baanLengte(c));   // overal ongeveer even lang racen
-// maten van de baan, in de eenheden van het spel: een auto is AUTO lang en ongeveer 10 breed, dus er passen er drie naast elkaar op de baan (BREED). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
-const AUTO=26,PITIN=385,PITUIT=130,BREED=38,STARTGAT=19,LANE=43,BOX=57,BOXGAT=30,PITRAND=10;
+// maten van de baan, in de eenheden van het spel: een auto is AUTO lang en ongeveer 10 breed, dus er passen er drie naast elkaar op de baan. Hoe breed een baan is, staat in BREEDTE (T.breed). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
+const AUTO=26,PITIN=385,PITUIT=130,STARTGAT=19,LANE=43,BOX=57,BOXGAT=30,PITRAND=10;
 const boxPlek=team=>-292+team*BOXGAT;   // hoever de box van een team van de streep ligt
+// Breedte per circuit, naar het voorbeeld van de echte banen: Monaco is het smalst en daar haal je moeilijk in, moderne circuits zijn breed. Het zijn verhoudingen, geen opgemeten meters.
+// Breder dan 44 kan niet: dan raakt de baan in een haarspeld zichzelf. Een circuit dat er niet bij staat, is 42 breed.
+const BREEDTE={monaco:38,singapore:40,bakoe:40,budapest:40,montreal:40,suzuka:40,interlagos:42,sakhir:44,austin:44,silverstone:44,shanghai:44,istanbul:44,miami:44,vegas:44,yas:44,mexico:44,lusail:44};
 function maakBaan(c){
   const ruw=LIJNEN[c.id].p,q=[];for(let i=0;i<ruw.length;i+=2)q.push([ruw[i],ruw[i+1]]);
   // gelijke stapjes van 2
@@ -62,14 +65,17 @@ function maakBaan(c){
   L=glad(L,40,2);
   // waar de baan zichzelf kruist (Suzuka): [plaats eronder, plaats erboven]
   let kruis=null;for(let i=0;i<N&&!kruis;i+=4)for(let j=i+60;j<N-60+Math.min(i,0);j+=4)if(Math.abs(x[i]-x[j])<6&&Math.abs(y[i]-y[j])<6&&Math.abs(HX[i]*HY[j]-HY[i]*HX[j])>.4){let m=1e9;for(let a=i-8;a<i+9;a++)for(let b=j-8;b<j+9;b++){const A=(a+N)%N,B=b%N,d=Math.hypot(x[A]-x[B],y[A]-y[B]);if(d<m){m=d;kruis=[A*ds,B*ds];}}break;}
+  const KM=new Float32Array(N);for(let i=0;i<N;i++){let m=0;for(let j=-8;j<=32;j+=2)m=Math.max(m,Math.abs(G[(i+j+N)%N]));KM[i]=m;}   // de krapste bocht van net achter tot een eindje voor deze plaats
   const k=LIJNEN[c.id];
-  const T_={c,N,ds,LEN:len,x,y,HX,HY,K:G,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
-    max:BREED/2-7,   // hoe ver het midden van een auto opzij mag
+  const T_={c,N,ds,LEN:len,x,y,HX,HY,K:G,KM,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
+    breed:BREEDTE[c.id]||42,max:(BREEDTE[c.id]||42)/2-7,zijmax:(BREEDTE[c.id]||42)/2-5.4,   // hoe ver het midden van een auto opzij mag, en zijmax: als er iemand naast hem rijdt
     i(s){return((Math.floor(s/ds)%N)+N)%N;},
     plek(s,lat){const f=((s/ds)%N+N)%N,i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
       return{x:px+hy*lat,y:py-hx*lat,a:Math.atan2(hy,hx)};}};
   T_.P=maakPit(T_);return T_;
 }
+// startplek i: 8 opzij van het midden, om de beurt links en rechts. Staat de rij in een bocht (Austin, Spa), dan schuift de binnenkant naar het midden, anders staan de auto's daar in elkaar
+const startLat=(T,i)=>{const l=i%2?-8:8,k=T.K[T.i(-11-i*STARTGAT)]*Math.sign(l);return l+Math.sign(l)*kl(-k*130,0,4.5)*-1;};
 /* De pitstraat is een eigen weg met twee stroken: de rijstrook op LANE en de vakken op BOX. Een vaste afstand tot de baan volstaat niet: aan de binnenkant van
    een krappe bocht zou een auto dan achteruit rijden. Daarom een vloeiende lijn die minstens LANE van de baan blijft, en even lange stappen.
    T.P gedraagt zich als een baan (plek, x, HX, i ...), met dezelfde s als T en dezelfde afstanden opzij: LANE is overal de rijstrook, ook op de in- en uitrit.

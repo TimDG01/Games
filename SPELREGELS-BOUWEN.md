@@ -86,6 +86,7 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.
 - Racebaas: een weg op een vaste afstand naast de baan loopt in een krappe bocht terug op zichzelf (auto's reden er achteruit). Geef zo'n weg een eigen vloeiende lijn, zoals `maakPit` in `circuits.js`, en teken alles wat erbij hoort met diezelfde lijn.
 - Racebaas: laat auto's in de pits nooit op elkaar wachten zonder na te rekenen dat er geen kring ontstaat. Speel honderden races na zonder beeld en tel wie blijft staan.
+- Racebaas: laat voorwerpen die om de beurt bewegen, elkaar vergelijken op hetzelfde moment (`s0`, `p0` aan het begin van de stap). Anders is de ene al verder dan de andere en rijden ze op elkaar. Meet botsingen op het echte beeld (gedraaide rechthoeken), want in een bocht zegt de afstand langs de baan te weinig.
 - Racebaas: beweegt een auto naar links en rechts op een recht stuk, zoek dan eerst in de ideale lijn (`T.L`): ruis in de bochten van de kaart maakt daar kleine zwenkingen. Laat een inhaalpoging altijd aan één kant tot ze voorbij is.
 - Telt een handeling van de speler niet mee voor een regel, zeg dat dan vóór de keuze en meteen erna. In Racebaas telde een pitstop met dezelfde soort band niet als verplichte stop, en dat leek een fout.
 - Een MutationObserver op `hidden`: zet het kenmerk enkel als het verandert. Ook dezelfde waarde zetten telt als wijziging, en dan blijft hij zichzelf oproepen tot de pagina vastloopt.
