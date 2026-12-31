@@ -292,7 +292,10 @@ function tabStand(r){
 function naVrij(){   // een vrije race: enkel een klein loon
   const mij=R.cars.slice(0,2),best=Math.min(mij[0].eind,mij[1].eind),mu=mij.reduce((s,a)=>s+Math.round(LOON[a.eind-1]*maalK()*geldK()*VRIJLOON),0);geld(mu);bewaar();
   toonUitslag(best);$('loon').innerHTML='<span>Vrije race <b>+'+euro(mu)+'</b></span><span>Telt niet voor je seizoen</span>';
-  $('klaar').hidden=false;(best<=3?KLANK.win:KLANK.fin)();$('volgende').onclick=()=>{$('klaar').hidden=true;vrijLijst();};
+  naPodium(best);$('volgende').onclick=()=>{$('klaar').hidden=true;vrijLijst();};
+}
+function naPodium(best){   // bij de eerste drie eerst het feest op het podium, dan de uitslag
+  const uit=()=>{$('klaar').hidden=false;};if(best<=3&&window.Feest)Feest.podium(best,uit);else{uit();KLANK.fin();}
 }
 function toonUitslag(best){
   const U=R.uitslag,l=$('uitslag'),t0=U[0].totaal;$('klaarteam').textContent=teamNaam();$('klaarkop').textContent=best===1?'Gewonnen!':best<=3?'Podium!':'Finish: P'+best;l.innerHTML='';
@@ -311,7 +314,7 @@ function naRace(){
   B.koffers.push(kof);bewaar();toonGeld();   // blijft liggen als je nu stopt
   toonUitslag(best);
   $('loon').innerHTML='<span>Prijzengeld <b>+'+euro(mu)+'</b></span>'+(inhM?'<span>'+inh+' ingehaald <b>+'+euro(inhM)+'</b></span>':'')+(sr?'<span>Snelste ronde <b>+'+euro(sr)+'</b></span>':'')+'<span>Punten <b>'+pt+'</b></span><span>Training: '+tr.join(', ')+'</span>'+(mij.some(a=>a.straf)?'<span>10 seconden straf: maar één soort band gebruikt</span>':'');
-  $('klaar').hidden=false;(best<=3?KLANK.win:KLANK.fin)();
+  naPodium(best);
   $('volgende').onclick=()=>{$('klaar').hidden=true;tab='race';B.koffers.splice(B.koffers.lastIndexOf(kof),1);toonHub('race');openKoffer(kof,eind?()=>seizoenEinde(eind):()=>toonHub('race'));bewaar();};
 }
 const reeks=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];

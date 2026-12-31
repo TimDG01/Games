@@ -30,6 +30,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
   teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
+  feest.js          het podium na de race, en de rijder in 3D (Feest.rijder, houding)
   helmkeuze.js      eigen helm kiezen, kleuren en kopen
   handleiding.js    uitleg met beelden, gemaakt met tools/handleiding-platen.js
 Twee uitvoeringen: mooi (3D, of 2D als 3D niet kan) en classic (`licht`), die ook
@@ -120,6 +121,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      (voorplaat-klassiek.webp in klassiek); die wacht dus niet meer op de scripts. Nieuwe foto? Vervang ook het kleine beeld (480x225).
      Na Start staat er een foto van je eigen auto tot het 3D-beeld klaar is (wacht, neemOver en maakFoto in showroom.js, bewaard als
      racebaas-foto, niet in het reservebestand). Op het startscherm wordt de studio alvast gebouwd (klaar in showroom.js).
+ [x] 17.76: feest op het podium bij de eerste drie (feest.js, naPodium in paddock.js; wens van de eigenaar). Rijders met helm en pak,
+     bewust zonder gezichten. Het beeld loopt gelijk met win.mp3: KNAL zijn de slagen in dat nummer. Een zege krijgt ook vuurwerk.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

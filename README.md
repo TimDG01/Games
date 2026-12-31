@@ -231,6 +231,7 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 - `deel.js`: alle onderdelen, banden en koffers in 3D; `delen.webp` en `banden.webp` zijn foto's daarvan voor de lijsten. Draai `node tools/racebaas-delen.js` na een wijziging aan `deel.js` of `DELEN` (ook aan de volgorde). Klassiek tekent dezelfde ontwerpen licht na in `tekenDeel` (`tekenen.js`), zonder 3D. De boosts staan er ook in: `node tools/racebaas-delen.js boosts` maakt enkel `boosts.webp` (na een wijziging aan `BOOST` of aan `BOOSTS`, ook aan de volgorde).
 - `geluid.js`: geluiden (WebAudio) en muziek (één `Audio`-speler). De bestanden staan in `klank/`, met makers en licenties in `klank/LICENTIES.txt`. Kevin MacLeod en WebbFilmsUK moeten in het menu vermeld blijven (`toonMakers`).
 - `VERDER-BOUWEN.txt`: hoe alles samenhangt, wat de eigenaar wil en wat nog moet. Hou het bij.
+- `feest.js`: het podium na een race bij de eerste drie, met rijders in 3D (`Feest.rijder`, houdingen in `houding`). Tikken slaat over. Klassiek krijgt een lichte tekening (`plat`).
 - `teampagina.js`: de teampagina op het tabblad Kampioen. De bekers staan in `deel.js` (`beker`) en `PRIJZEN` in `tekenen.js`; `node tools/racebaas-delen.js prijzen` maakt `prijzen.webp`.
 
 Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een zwakke, een gewone en een goede speler).

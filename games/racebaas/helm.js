@@ -47,9 +47,9 @@ function vormen(){
     vleugel:vlies(40,16,(u,v)=>{const s=u*2-1,b=Math.sqrt(Math.max(0,1-s*s*s*s)),a=Math.PI+s*.95,f0=70-6*s*s,f=f0-v*(34*b+4),o=.085*b*(v<.8?zacht(0,.8,v):1-zacht(.8,1,v)*.98),q=buiten(a,f,o+.001),t=blad_(a>Math.PI?a-TAU:a,f);return[q[0],q[1],q[2],t[0],t[1]];})};
   for(const k in vorm)[].concat(vorm[k]).forEach(g=>{g.vast=true;});return vorm;
 }
-function maak(x){
+function maak(x,fijn){   // fijn: hoe scherp de beschildering is (1 = 2048 breed)
   const V=vormen(),G=new THREE.Group(),h=x.h,nr=x.id.charCodeAt(0)+x.id.charCodeAt(1)*3+x.id.charCodeAt(2),z=VIZIER[nr%VIZIER.length],F=o=>new THREE.MeshPhysicalMaterial(Object.assign({side:THREE.DoubleSide},o)),doe=(g,m)=>[].concat(g).forEach(q=>{const b=new THREE.Mesh(q,m);b.castShadow=true;G.add(b);});
-  const lak=F({map:D.doekje(verf(h,x.code)),roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.85});doe(V.schaal,lak);doe(V.vleugel,lak);
+  const lak=F({map:D.doekje(verf(h,x.code,fijn||1)),roughness:.3,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:.85});doe(V.schaal,lak);doe(V.vleugel,lak);
   const zw=F({color:0x0b0c10,roughness:.62});doe(V.rand,zw);doe(V.rubber,zw);doe(V.zwart,zw);doe(V.lip,zw);doe(V.draai,zw);doe(V.kraag,F({color:0x14161d,roughness:1}));
   const vz=F({map:D.doekje(vizierBlad(z[0],x.code,h[4]||h[2])),metalness:z[1],roughness:.07,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.25});doe(V.vizier,vz);
   G.lakken=(k,grof)=>{for(const[m,c]of[[lak,verf(k,x.code,grof?.5:1)],[vz,vizierBlad(z[0],x.code,k[4]||k[2])]]){const o=m.map;m.map=D.doekje(c);o.dispose();}};
@@ -115,7 +115,7 @@ function foto(w,h){   // maakt foto's met doorzichtige achtergrond, twee keer zo
 }
 return{
   toon(h,x){if(!D.kan())return false;if(window.Showroom)Showroom.weg();weg();houder=h;wie=x;open=0;[zicht.hoek,zicht.rust]=rust(x);zicht.kip=zicht.rust;zicht.snel=0;vingers(h);D.laad(start);return true;},
-  weg,zicht,open(t){open=t;},verf:verfHelm,kiekje,
+  weg,zicht,maak,vlies,open(t){open=t;},verf:verfHelm,kiekje,
   // enkel voor tools/racebaas-helmen.js en tools/racebaas-delen.js: alles op één blad met doorzichtige achtergrond. lijst: rijders, onderdelen, of [iets, hoek, kip, open]
   blad(lijst,w,h,per){
     const uit=doek(w*per,h*Math.ceil(lijst.length/per)),g=uit.getContext('2d'),f=foto(w,h);g.imageSmoothingQuality='high';lijst.forEach((x,i)=>g.drawImage(Array.isArray(x)?f(...x):f(x),i%per*w,Math.floor(i/per)*h,w,h));return uit;

@@ -411,9 +411,9 @@ const BOOST={
   },
 };
 /* ---------- bekers voor de prijzenkast: eigen ontwerpen, geen kopie van een echte beker ---------- */
-function beker(w,P,soort,top){   // top: goud voor de topklasse, anders zilver
+function beker(w,P,soort,top){   // top: 1 goud (topklasse), 0 zilver, 2 brons (derde op het podium)
   // iets minder spiegelend dan een onderdeel, anders kleurt een rechte wand zwart van de donkere studio
-  const F=(c,g,i)=>new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,color:c,metalness:.72,roughness:.27,emissive:g,emissiveIntensity:i,clearcoat:.6,clearcoatRoughness:.08}),goud=F(0xf0a81e,0x6a3c00,.5),zilver=F(0xc4ccd8,0x39404e,.5),m=top?goud:zilver,m2=top?zilver:goud;
+  const F=(c,g,i)=>new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,color:c,metalness:.72,roughness:.27,emissive:g,emissiveIntensity:i,clearcoat:.6,clearcoatRoughness:.08}),goud=F(0xf0a81e,0x6a3c00,.5),zilver=F(0xc4ccd8,0x39404e,.5),brons=F(0xc06a34,0x4a1c06,.5),m=top===2?brons:top?goud:zilver,m2=top===2?zilver:top?zilver:goud;
   w.zet(draaiG([[0,-1.2],[.52,-1.2],[.54,-1.18],[.54,-.98],[.5,-.94],[.46,-.92],[.46,-.78],[.42,-.74],[0,-.74]],72),P.zwart);w.zet(ringG(.542,.014,72),m,[0,-1.0,0],[PI/2,0,0]);w.zet(ringG(.462,.012,72),m,[0,-.79,0],[PI/2,0,0]);
   w.zet(kist(.34,.13,.02,.015,.005),m,[0,-1.09,.535]);
   if(soort==='rijder'){   // hoge kelk met twee oren, een lauwerkrans en een ster
@@ -464,5 +464,5 @@ function maak(x){   // x: een onderdeel, of {soort:'band',b} of {soort:'koffer',
   if(lid)U.open=t=>{lid.rotation.x=-1.75*t;lid.gloed.material.opacity=t;};
   return U;
 }
-return{maak,STAND,ontwerp:(slot,v)=>SOORTEN[slot][v]};   // ontwerp: ook voor de lichte tekening in klassiek
+return{maak,STAND,gereed:{Werk,palet,buis,cil,bol,kist,ringG,dik,pad},ontwerp:(slot,v)=>SOORTEN[slot][v]};   // ontwerp: ook voor de lichte tekening in klassiek
 })();
