@@ -237,6 +237,7 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 - `VERDER-BOUWEN.txt`: hoe alles samenhangt, wat de eigenaar wil en wat nog moet. Hou het bij.
 - `feest.js`: het podium na een race bij de eerste drie, met rijders in 3D (`Feest.rijder`, houdingen in `houding`). Tikken slaat over. Klassiek krijgt een lichte tekening (`plat`).
 - `pitteam.js`: het scherm om je pitteam te trainen (`B.pit`, regels in `spullen.js` en `PLOEGK` in `regels.js`).
+- `sponsor.js`: sponsors met een doel en een bonus (`SPONSORS`, `B.sponsor` en `telSponsor` in `spullen.js`), met hun logo's (`SPONSORBEELD`). Wat ze maken staat in 3D in `deel.js` (`SPON`); `node tools/racebaas-delen.js sponsors` maakt `sponsors.webp`. Enkel verzonnen merken.
 - `teampagina.js`: de teampagina op het tabblad Kampioen. De bekers staan in `deel.js` (`beker`) en `PRIJZEN` in `tekenen.js`; `node tools/racebaas-delen.js prijzen` maakt `prijzen.webp`.
 
 Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een zwakke, een gewone en een goede speler).

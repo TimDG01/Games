@@ -283,7 +283,7 @@ D.wielBlad=()=>canvasje(512,512,(g,w)=>{
 const STEUN=[['RACEBAAS','NIMBO','VOLTARO'],['KRAAK','ZONNIG','PIXO'],['NIMBO','IJSBEER','KWIK'],['GOLF 9','PIXO','NIMBO'],['VOLTARO','KWIK','BLITS'],['TWIJG','ZONNIG','KRAAK']];   // verzonnen reclame
 const lichtheid=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11;};
 D.lakBlad=(o,k)=>canvasje(AT*k,AT*k,(g)=>{   // o: {l lak, nr, helm, cam, team}; k schaal
-  const l=vulLak(o.l),v0=l.a,steun=STEUN[(o.team||0)%STEUN.length],op=licht3(l.a);g.scale(k,k);g.fillStyle=l.a;g.fillRect(0,0,AT,AT);
+  const l=vulLak(o.l),v0=l.a,steun=o.spons?[sponsorVan(o.spons).naam.toUpperCase(),sponsorVan(o.spons).naam.toUpperCase(),STEUN[0][1]]:STEUN[(o.team||0)%STEUN.length],op=licht3(l.a),pas=(t,h,n)=>Math.round(h*Math.min(1,n/t.length));g.scale(k,k);g.fillStyle=l.a;g.fillRect(0,0,AT,AT);
   const vak=(x,y,w,h,fn)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();fn();g.restore();};
   const tekst=(t,x,y,h,kl2,om,rand,vet)=>{g.save();g.translate(x,y);if(om)g.rotate(Math.PI);g.font=(vet||'italic 800')+' '+h+'px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';if(rand){g.strokeStyle=rand;g.lineWidth=h*.16;g.strokeText(t,0,0);}g.fillStyle=kl2;g.fillText(t,0,0);g.restore();};
   // romp
@@ -294,16 +294,17 @@ D.lakBlad=(o,k)=>canvasje(AT*k,AT*k,(g)=>{   // o: {l lak, nr, helm, cam, team};
     for(const s of[1,-1])for(let i=0;i<7;i++){g.fillStyle='rgba(0,0,0,.75)';g.save();g.translate((-19-i*2.1+52)*PX,200+s*(88-i*3));g.rotate(s*.35);g.fillRect(-3,-13,6,26);g.restore();}   // koelsleuven
     g.fillStyle='rgba(255,255,255,.5)';for(const s of[1,-1])for(let i=0;i<12;i++){g.beginPath();g.arc((29.6+52)*PX,200+s*(i*5+4),.9,0,TAU);g.arc((-9.4+52)*PX,200+s*(i*8+6),.9,0,TAU);g.fill();}
     for(const s of[1,-1]){const om=s<0;
-      tekst(steun[0],(23+52)*PX,200+s*66,25,op,om);tekst(steun[2],(-27+52)*PX,200+s*42,15,'#fff',om,'rgba(0,0,0,.55)');
+      tekst(steun[0],(23+52)*PX,200+s*66,pas(steun[0],25,9),op,om);tekst(steun[2],(-27+52)*PX,200+s*42,15,'#fff',om,'rgba(0,0,0,.55)');
       tekst(String(o.nr),(-33+52)*PX,200+s*22,33,'#fff',om,'rgba(0,0,0,.75)','800');}
-    g.save();g.translate((41.5+52)*PX,200);g.rotate(-Math.PI/2);g.font='800 36px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=7;g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(o.nr,0,0);g.fillStyle='#fff';g.fillText(o.nr,0,0);g.restore();
+    g.save();if(o.spons)for(const s of[1,-1]){g.save();g.translate((-18.5+52)*PX,200+s*44);if(s<0)g.rotate(Math.PI);g.scale(.42,.42);g.translate(-60,-60);sponsorLogo(g,o.spons);g.restore();}   // het logo op de motorkap
+    g.translate((41.5+52)*PX,200);g.rotate(-Math.PI/2);g.font='800 36px Outfit,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=7;g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(o.nr,0,0);g.fillStyle='#fff';g.fillText(o.nr,0,0);g.restore();
   });
   // zijkanten
   for(const s of[1,-1]){const y0=s>0?404:648;vak(0,y0,551,247,()=>{g.fillStyle=l.a;g.fillRect(0,y0,551,247);g.save();g.translate(44*PX,s>0?404:896);g.scale(PX,PX*2.15*s);g.translate(0,-4.4);patroon(g,l);g.restore();
     const Y=a=>s>0?404+a*PX:896-a*PX;g.fillStyle='#0e0f14';g.beginPath();g.moveTo(551,Y(18.5));g.quadraticCurveTo(300,Y(20.5),130,Y(12.5));g.lineTo(0,Y(9));g.lineTo(0,Y(26));g.lineTo(551,Y(26));g.fill();
     g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.4;g.beginPath();g.moveTo((-2+44)*PX,Y(0));g.lineTo((-4+44)*PX,Y(24));g.moveTo((-24+44)*PX,Y(0));g.lineTo((-25+44)*PX,Y(24));g.stroke();
     for(let i=0;i<9;i++){g.fillStyle='rgba(0,0,0,.72)';g.save();g.translate((-9-i*1.7+44)*PX,Y(5.4-i*.12));g.rotate(-s*.28);g.fillRect(-2.4,-19,4.8,38);g.restore();}
-    tekst(steun[1],(0.6+44)*PX,Y(13.2),33,op,s<0);});}
+    tekst(steun[1],(0.6+44)*PX,Y(13.2),pas(steun[1],33,6.4),op,s<0);});}
   // vleugels, eindplaten
   vak(VW.x,VW.y,VW.w,VW.h,()=>{g.fillStyle=v0;g.fillRect(VW.x,VW.y,VW.w,VW.h);g.fillStyle='#0a0b0e';g.fillRect(VW.x,VW.y,VW.w,VW.h*.45);g.fillStyle=l.c;g.fillRect(VW.x,VW.y+VW.h*.71,VW.w,VW.h*.06);for(const s of[-1,1])tekst(steun[2],VW.x+VW.w/2+s*142,VW.y+VW.h*.62,20,licht3(v0),1);});
   vak(AW.x,AW.y,AW.w,AW.h,()=>{g.fillStyle=v0;g.fillRect(AW.x,AW.y,AW.w,AW.h);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(AW.x,AW.y+AW.h*.8,AW.w,3);
@@ -337,7 +338,7 @@ D.autoMat=(o,fysisch,extra)=>{
     if(extra)extra(s);};
   return m;
 };
-D.lakVan=a=>({l:vulLak(teamLak(a.team)),nr:nummer(a.code),team:a.team,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],cam:a.j?'#ffe14a':'#14161c'});
+D.lakVan=a=>({spons:a.mij?sponsorOpAuto():null,l:vulLak(teamLak(a.team)),nr:nummer(a.code),team:a.team,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],cam:a.j?'#ffe14a':'#14161c'});
 // plaats van de vier wielen: [x, z, straal, breedte], in wereldmaten
 D.WIEL=[[31,1],[31,-1],[-33.5,1],[-33.5,-1]].map(([x,z])=>{const v=x>0;return[x*SCH,z*(v?15:14.3)*SCH,(v?6.75:6.95)*SCH,(v?6.4:8.2)*SCH];});
 D.SCH=SCH;D.kromme=kromme;D.opX=opX;D.staal=staal;D.plaat3=plaat3;D.ringKleur=b=>{const c=new H3.Color(b==='H'?'#6d7380':(SOORT[b]||SOORT.M).kleur);c.multiplyScalar(.72);if(b==='Z')c.g*=.4,c.b*=.4;return c;};
@@ -830,7 +831,7 @@ function autoMeshes(w){
 const LAK={};   // beschilderingen blijven bewaard voor de volgende race
 function*zetAutos(w,R){
   for(const a of w.autos||[]){w.scene.remove(a.m,a.sp);a.mat.dispose();a.sp.material.dispose();}w.autos=[];w.R=R;w.ploegk=TEAMS.map((t,i)=>ploegLak(i).map(h=>D.lin(h).map(v=>v*1.02+.012)));const nodig={};
-  for(const a of R.cars){const o=D.lakVan(a),s=a.code+JSON.stringify(o.l)+o.cam+o.helm.join();nodig[s]=1;if(!LAK[s]){LAK[s]=D.doekje(D.lakBlad(o,a.mij?1:.5));LAK[s].vast=true;D.r.initTexture(LAK[s]);yield;}
+  for(const a of R.cars){const o=D.lakVan(a),s=a.code+(o.spons||'')+JSON.stringify(o.l)+o.cam+o.helm.join();nodig[s]=1;if(!LAK[s]){LAK[s]=D.doekje(D.lakBlad(o,a.mij?1:.5));LAK[s].vast=true;D.r.initTexture(LAK[s]);yield;}
     const mat=D.autoMat({map:LAK[s],envMap:w.env.texture,envMapIntensity:w.nacht?1.25:1.05},false,D.autoKaart),m=new THREE.Mesh(vast.auto[1],mat);D.afwerking(mat,o.l.g);m.renderOrder=8;m.matrixAutoUpdate=false;w.scene.add(m);
     const sp=new THREE.Mesh(vast.auto[0],new THREE.MeshBasicMaterial({map:LAK[s],vertexColors:true,blending:THREE.CustomBlending,opacity:0,depthWrite:false,depthFunc:THREE.GreaterDepth}));sp.renderOrder=7;sp.matrixAutoUpdate=false;sp.visible=false;w.scene.add(sp);w.autos.push({a,m,mat,sp});}
   for(const s in LAK)if(!nodig[s]){LAK[s].dispose();delete LAK[s];}
@@ -866,6 +867,7 @@ const _M=()=>_M.m||(_M.m=new THREE.Matrix4()),basis=(e,o,x,y,z,yaw,pitch,rol,sx,
   const ux=ux0*cr-rx*sr,uy=uy0*cr-ry*sr,uz=uz0*cr-rz*sr;rx=rx*cr+ux0*sr;ry=ry*cr+uy0*sr;rz=rz*cr+uz0*sr;
   e[o]=fx*sx;e[o+1]=fy*sx;e[o+2]=fz*sx;e[o+3]=0;e[o+4]=ux*sy;e[o+5]=uy*sy;e[o+6]=uz*sy;e[o+7]=0;e[o+8]=rx*sz;e[o+9]=ry*sz;e[o+10]=rz*sz;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=z;e[o+15]=1;};
 
+D.sprong=()=>{C.w=null;C.pit=C.pits=0;poolN=0;};   // het beeld springt naar een andere plaats of tijd
 let bouw=null;
 D.wil=()=>D.kan();   // mag de race in 3D?
 D.actief=()=>!!(D.klaar&&!D.kapot&&!bouw&&D.w&&D.w.T===T&&R&&D.w.R===R);
@@ -921,6 +923,7 @@ function camDicht(w,dt,f){
     else{tv='';const u=1-zacht(.72,1,t);K[1]+=u*10;K[0]-=dx*u*18;K[2]-=dz*u*18;}}
   else if(state==='race'||state==='stil'||state==='over'){const m=((f.s%T.LEN)+T.LEN)%T.LEN,rest=T.LEN-m,einde=f.ronde>=R.ronden&&!f.fin&&rest<230||f.fin&&m<260;
     if(einde&&!f.inpit){tv='finish';const a=T.plek(34,-T.zij*(HB+4)),e=T.plek(f.s+(f.v||0)*.03,f.lat),d=Math.hypot(e.x-a.x,e.y-a.y);K[0]=a.x;K[1]=11;K[2]=a.y;K[3]=e.x;K[4]=smal(6,1.5,zacht(20,120,d));K[5]=e.y;K[6]=kl(Math.atan(27/Math.max(26,d))*2*57.3*(staand?1:.8),13,62);}}
+  else if(state==='film'){tv=f.inpit||f.pit?'':'film';Film.camera(K,f,staand,hoogte);}
   C.tv=tv;cam.fov=K[6];cam.aspect=v;cam.near=2.5;cam.far=8000;cam.clearViewOffset();cam.position.set(K[0],K[1],K[2]);cam.up.set(0,1,0);cam.lookAt(K[3],K[4],K[5]);cam.updateProjectionMatrix();cam.updateMatrixWorld();
 }
 const EL=50*Math.PI/180;
@@ -960,7 +963,7 @@ function deelLicht(w,k){
   w.scene.fog.color.copy(w.mistk).lerp(deel.uGrijsk.value,rg*.85);w.eind.material.color.setRGB(1-.5*rg,1-.47*rg,1-.42*rg);w.eind.material.opacity=1-.55*rg;r.toneMappingExposure=F3.licht*(kijk==='dicht'?1:w.nacht?1.25:1.12);r.shadowMap.enabled=true;w.zon.castShadow=D.niveau<1&&kijk==='dicht';
 }
 function beeld3(w,dt){
-  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
+  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race'||state==='film',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
   deelLicht(w);if(DI)camDicht(w,dt,f);else camVer(w);deel.uVaart.value=DI&&!C.tv&&rijdt?zacht(.1,.75,C.snel||0)*.85:0;w.scene.fog.density=DI?w.F3.mist*1e-4*(1+R.regen*1.1):.00006;
   w.lucht.position.copy(cam.position);w.eind.position.x=cam.position.x;w.eind.position.z=cam.position.z;w.eind.visible=w.lucht.visible=DI;if(w.bol)w.bol.rotation.y=klok*.12;
   bomenKiezen(w,cam,!DI);{const u=w.ver.material.uniforms,q=1/Math.PI;u.uZs.value.copy(w.zonr).transformDirection(cam.matrixWorldInverse);u.uLicht.value.copy(w.zon.color).multiplyScalar(w.zon.intensity*q*(w.nacht?.45:DI?1.05:1.75));u.uHem.value.copy(w.hemel.color).multiplyScalar(w.hemel.intensity*q*1.05);u.uGr.value.copy(w.hemel.groundColor).multiplyScalar(w.hemel.intensity*q);}

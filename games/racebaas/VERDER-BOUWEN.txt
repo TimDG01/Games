@@ -24,12 +24,14 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   verf.js           kleurenscherm; resultaat in B.lak={a,b,c,p,g} en B.kleur='eigen'
   race.js           racescherm: knoppen, toren, versnellen, 2D-beeld
   baan.js, tekenen.js  2D-tekeningen van baan, auto's, helmen, onderdelen
+  hoogtepunten.js   herhalingen: neemt de race op en speelt stukjes af, na de race en midden in de race
   drie.js           3D-racebeeld (three.js in lib/). showroom.js: auto in de garage
   helm.js           3D-helmen; helmen.webp maak je met tools/racebaas-helmen.js. Hier zit ook het draaibare
                     toonbeeld (Helm3.toon) voor alles wat je groot bekijkt
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
   pitteam.js        je pitteam trainen (in de garage)
+  sponsor.js        sponsors kiezen, hun logo's en wat ervan te zien is (de regels staan in spullen.js)
   teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
   feest.js          het podium na de race, en de rijder in 3D (Feest.rijder, houding)
   helmkeuze.js      eigen helm kiezen, kleuren en kopen
@@ -167,6 +169,17 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      kanten; oude wielen houden de kleur van de oude band. 2D en klassiek: ploeg2 toont een losgemaakt wiel plat, met kleur en velg.
  [x] 17.90: het totaal van de specs op het kaartje van een reserverijder (vraag van de eigenaar): totaalRij in paddock.js, hetzelfde getal
      als bij de twee vaste rijders, dus met niveau en training erbij.
+ [x] 17.91: hoogtepunten na de race (wens van de eigenaar): knop Hoogtepunten bij de uitslag, dus na het podium. hoogtepunten.js neemt de hele race op
+     (ongeveer 3,5 MB, ook bij Naar het einde) en zet de auto's bij het afspelen terug; het gewone beeld tekent ze, in 3D of in 2D voor klassiek.
+     Hoogstens 4 inhaalacties, 3 pitstops en 3 ongelukken. Film.kies kiest, MONTAGE zegt per soort hoe het stukje wordt, Film.camera zijn de camera's.
+     Film.herhaal({a,t,...},klaar) toont een ongeluk midden in de race; daarna staat alles weer zoals het was. state is dan 'film'.
+     Krijgt een auto een nieuw veld dat het beeld nodig heeft, zet het dan in FILMVELD (enkel getallen), anders klopt de herhaling niet.
+ [x] 17.92: sponsors met een doel (de eigenaar vond dit idee tof). Vanaf race 2 kies je op het tabblad Race een van drie sponsors: makkelijk, gewoon of
+     gedurfd. Doel gehaald binnen 2 tot 4 races = bonus, meteen na de race uitbetaald; niet gehaald kost niets. Een vrije race telt niet mee. De doelen
+     passen zich aan je laatste zes races aan (sponsorVorm, sponsorKans, SPONSORKANS), zodat er ook achteraan altijd een haalbaar bij is. Verzonnen merken.
+     Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
+     andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
+     te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

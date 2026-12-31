@@ -1,7 +1,7 @@
 // Racebaas: alles wat je kunt kopen in 3D: motoren, batterijen, vleugels, versnellingsbakken, remmen, ophanging, banden en koffers.
 // Gemaakt naar foto's van echte F1-onderdelen, maar elk ontwerp is van ons: geen merken of logo's.
 // Deel3.maak(x) geeft een model van hoogstens 1 hoog en 1,5 breed naar elke kant. helm.js zet het neer, laat het draaien en maakt er foto's van.
-// De kleine plaatjes komen uit delen.webp, banden.webp, boosts.webp en prijzen.webp (de bekers). Verander je hier iets, maak ze dan opnieuw: node tools/racebaas-delen.js
+// De kleine plaatjes komen uit delen.webp, banden.webp, boosts.webp, prijzen.webp (de bekers) en sponsors.webp. Verander je hier iets, maak ze dan opnieuw: node tools/racebaas-delen.js
 window.Deel3=(()=>{
 'use strict';
 if(typeof DRIE==='undefined')return null;
@@ -448,16 +448,86 @@ function boostPalet(k){
   return P;
 }
 
+/* ---------- wat elke sponsor maakt (sponsor.js): eigen ontwerpen, met het logo erop dat ook op de auto komt ---------- */
+function sponPalet(s){
+  const P=palet(s.a),F=(n,o,eigen)=>{const m=o.isMaterial?o:new THREE.MeshPhysicalMaterial(Object.assign({side:THREE.DoubleSide},o));if(eigen)m.eigenUV=true;Object.defineProperty(P,n,{configurable:true,value:m});},T=stof();
+  F('twee',{color:vol(s.b,.7),roughness:.35,clearcoat:.8,clearcoatRoughness:.08});F('karton',{color:vol('#c79a63',.78),roughness:.9,bumpMap:T.giet,bumpScale:.003});F('schub',{color:vol('#6fae4a',.62),roughness:.5,clearcoat:.4});
+  F('noot',{color:vol('#b8692a',.72),roughness:.28,clearcoat:1,clearcoatRoughness:.1});F('dop',{color:vol('#6d4322',.8),roughness:.85,bumpMap:T.giet,bumpScale:.012});F('chip',{color:vol('#f3b73a',.8),roughness:.55,bumpMap:T.giet,bumpScale:.006});F('boon',{color:vol('#5a2f18',.9),roughness:.35,clearcoat:.5});
+  F('drank',{color:vol('#7a3df0',.8),roughness:.06,clearcoat:1,emissive:new THREE.Color('#5a22b8'),emissiveIntensity:.22});F('gloei2',{color:0xffd21e,emissive:0xffb800,emissiveIntensity:.7,roughness:.35});F('leer',{color:0x2a2022,roughness:.75});F('glas',{color:0xffffff,transparent:true,opacity:.14,roughness:.03,clearcoat:1,depthWrite:false});P.glas.geenSchaduw=true;
+  F('logo',verfje(512,512,(g,W)=>{g.clearRect(0,0,W,W);g.scale(W/120,W/120);sponsorLogo(g,s.id);},{alphaTest:.5}),1);
+  F('logokaal',verfje(512,512,(g,W)=>{g.clearRect(0,0,W,W);g.scale(W/100,W/100);g.lineJoin=g.lineCap='round';SPONSORBEELD[s.id](g,s.a,s.b);},{alphaTest:.5}),1);
+  F('naam',plaatje(s.naam,'#ffffff',null,{transparent:false,alphaTest:.45}),1);return P;
+}
+const rolprent=(b,h,fn)=>verfje(b,h,(g,W,H)=>{g.clearRect(0,0,W,H);g.translate(0,H);g.scale(1,-1);fn(g,W,H);},{alphaTest:.45});   // een prent rond een beker of fles
+const SPON={
+  zwaluw(w,P){   // een pakje met vleugels
+    w.zet(kist(1.24,.82,.86,.03,.02),P.karton,[0,0,0]);w.zet(kist(.2,.835,.875,.01,.006),P.lak,[-.4,0,0]);w.zet(kist(1.25,.02,.12,.005,.004),P.twee,[0,.412,0]);
+    w.zet(vlakje(.62,.62),P.logo,[.16,.02,.434]);w.zet(vlakje(.62,.62),P.logo,[.16,.02,-.434],[0,PI,0]);w.zet(vlakje(.8,.2),P.naam,[.14,.424,.24],[-PI/2,0,0]);
+    for(const s of[1,-1])w.binnen([s*.6,.16,-.06],[0,s*.42,s*.26],1,()=>{for(let i=0;i<5;i++){const l=.98-i*.16,h=.2-i*.13;w.zet(dik(pad([[0,h-.09],[s*l*.55,h-.02],[s*l,h+.34-i*.05],[s*(l-.1),h+.1],[s*l*.5,h-.17],[0,h-.2]],.05),.05,.016),P[i%2?'wit':'twee'],[0,0,-i*.03]);}});
+  },
+  krakkel(w,P){   // een zak chips, bol in het midden, met chips ervoor
+    const B=.62,H=.86,R=[];for(let i=0;i<=34;i++){const v=i/34,y=-H+v*2*H,q=Math.min(v,1-v),d=.32*Math.pow(sin(PI*kl((v-.06)/.88,0,1)),.55),r=[];for(let j=0;j<=56;j++){const a=j/56*TAU,c=cos(a),s=sin(a),e=Math.sign(s)*Math.pow(Math.abs(s),1.1)*(d+.012),kr=q<.07?.006*(j%2?1:-1):.012*sin(a*9+v*21)*Math.min(1,d*4);r.push([c*(B+(q<.07?.02:-.035*sin(PI*v))),y,e+kr]);}R.push(r);}
+    w.zet(loft(R),P.lak);for(const s of[1,-1]){w.zet(kist(1.3,.075,.03,.01,.008),P.twee,[0,s*(H-.03),0]);}
+    for(const s of[1,-1]){w.binnen([0,.1,s*.352],[0,s>0?0:PI,0],1,()=>{w.zet(vlakje(.72,.72),P.logokaal);w.zet(vlakje(.92,.23),P.naam,[0,-.44,-.0]);});}
+    for(const[x,y,z,a,b]of[[-.62,-.74,.5,1.2,.3],[-.3,-.79,.66,1.45,.9],[.56,-.72,.55,1.1,-.5],[.8,-.6,.2,.5,-.3]]){const L=[];for(let i=0;i<=8;i++){const r=[];for(let j=0;j<=28;j++){const t=j/28*TAU,k=i/8*.23,X=cos(t)*k*1.2,Y=sin(t)*k;r.push([X,Y,X*X*1.7-Y*Y*1.1+.012*sin(X*70)]);}L.push(r);}w.zet(loft(L),P.chip,[x,y,z],[-a,b,0]);}
+  },
+  schild(w,P){   // een schildpad met een schild van zeshoeken
+    const h=(x,z)=>.52*Math.sqrt(Math.max(0,1-x*x/.72/.72-z*z/.6/.6));
+    const R=[];for(let i=0;i<=16;i++){const a=i/16*PI/2,r=[];for(let j=0;j<=56;j++){const t=j/56*TAU;r.push([sin(a)*.72*cos(t),cos(a)*.52,sin(a)*.6*sin(t)]);}R.push(r);}w.zet(loft(R),P.lak);
+    w.zet(buis(Array.from({length:33},(_,j)=>[cos(j/32*TAU)*.735,-.01,sin(j/32*TAU)*.615]),.055,120,12),P.twee);w.zet(cil(.62,.1,48),P.twee,[0,-.05,0],0,[1.1,1,.94]);
+    const zes=(cx,cz,r)=>{const p=[];for(let i=0;i<=6;i++){const a=i/6*TAU+PI/6,x=cx+cos(a)*r,z=cz+sin(a)*r;p.push([x,h(x,z)+.012,z]);}for(let i=0;i<6;i++)w.zet(buis([p[i],[(p[i][0]+p[i+1][0])/2,h((p[i][0]+p[i+1][0])/2,(p[i][2]+p[i+1][2])/2)+.014,(p[i][2]+p[i+1][2])/2],p[i+1]],.018,10,8),P.twee);};
+    zes(0,0,.2);for(let i=0;i<6;i++){const a=i/6*TAU;zes(cos(a)*.35,sin(a)*.35,.18);}
+    w.zet(bol(.21,28),P.schub,[.95,.14,0],0,[1.1,1,.95]);w.zet(buis([[.62,-.04,0],[.76,.0,0],[.9,.08,0]],.12,20,16),P.schub);for(const s of[1,-1]){w.zet(bol(.062,18),P.wit,[1.06,.22,s*.12]);w.zet(bol(.034,14),P.zwart,[1.105,.232,s*.14]);}w.zet(buis([[1.13,.07,-.1],[1.175,.045,0],[1.13,.07,.1]],.012,16,8),P.zwart);
+    for(const x of[.46,-.46])for(const s of[1,-1])w.zet(bol(.18,20),P.schub,[x,-.17,s*.44],0,[1.05,.95,.8]);w.zet(new THREE.ConeGeometry(.08,.26,16),P.schub,[-.84,-.06,0],[0,0,PI/2+.2]);
+  },
+  nachtuil(w,P){   // een beker koffie met deksel en bonen
+    w.zet(draaiG([[0,-.8],[.4,-.8],[.41,-.78],[.54,.52],[.52,.54]],72),P.lak);w.zet(new THREE.CylinderGeometry(.531,.455,.78,72,1,true,-1.0,2.0),rolprent(1024,768,(g,W,H)=>{const z=H*.72;g.save();g.translate((W-z)/2,10);g.scale(z/100,z/100);g.lineJoin=g.lineCap='round';SPONSORBEELD.nachtuil(g,'#3b2230','#ffb866');g.restore();schrijf(g,'NACHTUIL',W/2,H*.86,120,'#ffffff',W*.8);}),[0,-.1,0]);
+    w.zet(draaiG([[.56,.5],[.575,.52],[.575,.58],[.55,.6],[.53,.6],[.5,.7],[.48,.715],[.43,.715],[.41,.68],[0,.68]],72),P.twee);w.zet(kist(.16,.02,.05,.01,.006),P.zwart,[0,.685,.3]);w.zet(ringG(.578,.012,72),P.wit,[0,.55,0],[PI/2,0,0]);
+    for(const[x,z,a,k]of[[-.72,.3,.4,1],[-.5,.58,1.3,.95],[.66,.42,-.5,1],[.42,.66,.2,.9],[.84,.06,1.1,.95],[-.86,-.04,2,.9]])w.binnen([x,-.71,z],[0,a,.12],k,()=>{w.zet(bol(.12,22),P.boon,0,0,[1.35,.72,.95]);w.zet(buis([[-.13,.07,.01],[-.05,.092,-.02],[.05,.092,.02],[.13,.07,-.01]],.012,16,8),P.zwart);});
+  },
+  bliksem(w,P){   // een fles limonade met een schicht
+    w.zet(draaiG([[0,-.94],[.3,-.94],[.35,-.9],[.36,-.84],[.36,-.1],[.35,.02],[.28,.2],[.17,.4],[.135,.52],[.13,.62],[0,.62]],72),P.drank);w.zet(draaiG([[.31,-.96],[.375,-.91],[.38,-.84],[.38,-.09],[.37,.03],[.3,.21],[.19,.41],[.155,.53],[.155,.78]],72),P.glas);
+    w.zet(new THREE.CylinderGeometry(.386,.386,.62,72,1,true),rolprent(2048,512,(g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#5a22b8';g.fillRect(0,26,W,H-52);for(let i=0;i<3;i++){const x=(i+.5)*W/3;g.save();g.translate(x-150,40);g.scale(3,3);g.lineJoin=g.lineCap='round';SPONSORBEELD.bliksem(g,'#5a22b8','#ffe14a');g.restore();schrijf(g,'BLIKSEMFRIS',x,H*.83,92,'#ffe14a',W/3-70);}}),[0,-.47,0],[0,PI/3*0+PI,0]);
+    w.zet(draaiG([[.165,.74],[.175,.76],[.175,.93],[.16,.96],[0,.96]],48),P.twee);for(let i=0;i<24;i++)w.zet(kist(.012,.16,.02,.004,.003),P.twee,[sin(i/24*TAU)*.176,.845,cos(i/24*TAU)*.176],[0,i/24*TAU,0]);
+    for(const s of[1,-1])w.zet(schicht(.95,.12,.03),P.gloei2,[s*.72,-.32,-.1],[0,s*-.25,s*-.16]);
+  },
+  kwaak(w,P){   // een sportschoen met kikkerogen op de neus
+    const prof=t=>[smal(-.98,1.0,t),.27+.1*sin(PI*Math.min(1,t*1.35))+(t>.93?-.0:0),smal(.86,.2,Math.pow(kl((t-.22)/.62,0,1),.9))];   // x, halve breedte, hoogte
+    const rnd_=t=>Math.pow(sin(PI*smal(.035,.965,t)),.36),R=[],Z=[];for(let i=0;i<=40;i++){const t=i/40,[x,b,h]=prof(t),k=rnd_(t),o=[],z=[];for(let j=0;j<=36;j++){const a=j/36*PI,c=cos(a),s=sin(a),n=t<.34?.55:.75;o.push([x,-.48+h*Math.pow(s,n)*(t>.86?.55+.45*k:1),Math.sign(c)*Math.pow(Math.abs(c),.62)*b*k*(1-.28*s*(h>.6?1:.4))]);}R.push(o);for(const q of rondje(2,1,3.4,36))z.push([x*1.03,-.6+q[1]*.26+(t>.75?(t-.75)*.28:0),q[0]*(b+.035)*k]);Z.push(z);}
+    w.zet(loft(R),P.lak);w.zet(loft(Z,true),P.wit);w.zet(loft(Z.map(r=>r.map(q=>[q[0],(q[1]+.6)*.36-.72+(q[0]>.55?(q[0]-.55)*.14:0),q[2]*1.02])),true),P.twee);
+    const top=(x)=>{const t=(x+.98)/1.98;return-.48+prof(t)[2];};w.zet(bol(.3,28),P.zwart,[-.62,.385,0],0,[1.05,.13,.78]);w.zet(buis(Array.from({length:25},(_,i)=>{const a=i/24*TAU;return[-.62+cos(a)*.32,.39-cos(a)*.03,sin(a)*.235];}),.045,80,12),P.twee);
+    for(let i=0;i<5;i++){const x=-.2+i*.13,y=top(x)+.02;w.zet(buis([[x-.02,y-.11,-.2],[x,y,-.1],[x+.02,y+.02,0],[x,y,.1],[x-.02,y-.11,.2]],.026,30,10),P.wit);}
+    for(const s of[1,-1]){w.zet(bol(.155,26),P.twee,[.64,-.13,s*.16]);w.zet(bol(.115,24),P.wit,[.71,-.1,s*.175]);w.zet(bol(.056,18),P.zwart,[.805,-.085,s*.185]);w.binnen([-.46,-.13,s*.3],[s*-.16,s>0?0:PI,0],1,()=>w.zet(dik(pad([[-.2,-.2],[.2,-.2],[.2,.2],[-.2,.2]],.07),.06,.01),P.lak)&&w.zet(vlakje(.4,.4),P.logo,[0,0,.034]));}
+    w.zet(buis([[.93,-.36,-.17],[1.0,-.4,0],[.93,-.36,.17]],.018,24,8),P.zwart);
+  },
+  eekhoorn(w,P){   // een gouden munt met een eikel, op een stapel geld
+    for(const[x,z,n]of[[-.62,.12,3],[.64,.02,5],[.1,.52,2],[-.1,-.4,4]])for(let i=0;i<n;i++){const q=[x+sin(i*2.3)*.02,-.9+i*.085,z+cos(i*1.7)*.02];w.zet(cil(.3,.066,48),P.goud,q);w.zet(ringG(.27,.014,44),P.goud,[q[0],q[1]+.034,q[2]],[PI/2,0,0]);}
+    w.binnen([0,.02,.02],[0,0,-.14],1,()=>{w.zet(draaiG([[0,-.86],[.03,-.84],[.06,-.78],[.2,-.66],[.36,-.42],[.44,-.14],[.45,.08],[.42,.16]],72),P.noot);w.zet(draaiG([[.43,.06],[.52,.08],[.55,.16],[.53,.3],[.44,.44],[.28,.54],[.1,.585],[0,.59]],72),P.dop);
+      for(let r=0;r<6;r++){const a=.12+r*.21,n=30-r*4;for(let i=0;i<n;i++){const t=(i+(r%2)*.5)/n*TAU,k=.545*cos(a*.95),y=.13+.45*sin(a);w.zet(bol(.05,10),P.dop,[sin(t)*k,y,cos(t)*k],[0,t,0],[.95,.8,.45]);}}
+      w.zet(buis([[0,.56,0],[.02,.7,0],[.12,.84,0]],.045,20,12),P.dop);w.binnen([0,-.12,.45],[.12,0,0],1,()=>{w.zet(cil(.2,.045,48),P.goud,[0,0,.0],[PI/2,0,0]);w.zet(vlakje(.27,.27),plaatjeE(),[0,0,.026]);});});
+  },
+  tiktoren(w,P){   // een horloge met band
+    w.binnen([0,.0,0],0,1,()=>{for(const s of[1,-1]){const R=[];for(let i=0;i<=22;i++){const t=i/22,a=t*1.75;R.push(rondje(smal(.62,.44,t),.085,4,28).map(q=>[q[0],s*(.5+sin(a)*.42+q[1]*sin(a)*.5),.0-(1-cos(a))*.62+q[1]*cos(a)]));}w.zet(loft(R,true),P.leer);for(const x of[1,-1]){const L=[];for(let i=0;i<=16;i++){const t=.05+i/16*.9,a=t*1.75;L.push([x*(smal(.62,.44,t)/2-.045),s*(.5+sin(a)*.42+.02*sin(a)),-(1-cos(a))*.62+.046*cos(a)]);}w.zet(buis(L,.008,60,6),P.twee);}}
+      w.zet(draaiG([[0,-.13],[.5,-.13],[.565,-.09],[.58,0],[.57,.08],[.53,.12],[.5,.125],[.485,.1],[0,.1]],110),P.goud,0,[PI/2,0,0]);for(let i=0;i<60;i++){const a=i/60*TAU;w.zet(kist(.022,.03,.05,.005,.004),P.goud,[cos(a)*.578,sin(a)*.578,.02],[0,0,a]);}
+      w.zet(new THREE.CircleGeometry(.488,72),wijzerplaat(),[0,0,.104]);w.zet(cil(.055,.12,24),P.goud,[.65,0,0],[0,0,PI/2]);for(const s of[1,-1])w.zet(cil(.045,.1,20),P.chroom,[.61*cos(.5),s*.61*sin(.5)+0,0],[0,0,s*.5+PI/2]);
+      const wz=(l,b,a,m,z)=>w.binnen([0,0,z],[0,0,a],1,()=>w.zet(dik(pad([[-b,-.07],[b,-.07],[b*.5,l],[-b*.5,l]],.004),.016,.004),m));wz(.24,.026,.95,P.donker,.122);wz(.37,.02,-.62,P.donker,.137);wz(.4,.009,2.4,P.rood,.15);w.zet(cil(.032,.05,20),P.rood,[0,0,.145],[PI/2,0,0]);w.zet(bol(.5,40),P.glas,[0,0,.09],0,[1,1,.14]);});
+  },
+};
+const plaatjeE=()=>verfje(256,256,(g,W)=>{g.clearRect(0,0,W,W);schrijf(g,'€',W/2,W/2+8,210,'#7a4a05',0,'800');},{alphaTest:.45});
+const wijzerplaat=()=>verfje(1024,1024,(g,W)=>{const c=W/2;g.translate(0,W);g.scale(1,-1);g.fillStyle='#f6f3ea';g.beginPath();g.arc(c,c,c-4,0,TAU);g.fill();g.strokeStyle='#1b1e2a';for(let i=0;i<60;i++){const a=i/60*TAU,k=i%5?.93:.86;g.lineWidth=i%5?5:15;g.beginPath();g.moveTo(c+cos(a)*c*.97,c+sin(a)*c*.97);g.lineTo(c+cos(a)*c*k,c+sin(a)*c*k);g.stroke();}
+  for(let i=1;i<=12;i++){const a=i/12*TAU-PI/2;if(i!==6)schrijf(g,String(i),c+cos(a)*c*.72,c+sin(a)*c*.72+5,100,'#1b1e2a',0,'800');}schrijf(g,'TIKTOREN',c,c*.62,62,'#1b1e2a',0,'800');g.strokeStyle='#b98c2c';g.lineWidth=7;g.beginPath();g.arc(c,c*1.5,c*.2,0,TAU);g.stroke();for(let i=0;i<10;i++){const a=i/10*TAU;g.beginPath();g.moveTo(c+cos(a)*c*.19,c*1.5+sin(a)*c*.19);g.lineTo(c+cos(a)*c*.15,c*1.5+sin(a)*c*.15);g.stroke();}g.strokeStyle='#d8262b';g.beginPath();g.moveTo(c,c*1.5);g.lineTo(c+c*.1,c*1.38);g.stroke();});
+
 /* ---------- alles samen ---------- */
 const SOORTEN={motor:MOTOR,batterij:BATTERIJ,voor:VOOR,achter:ACHTER,bak:BAK,rem:REM,veer:VEER},DOE={motor,batterij,voor,achter,bak,rem,veer};
 // hoe het onderdeel staat als je het opent, en op de foto: [hoek, kanteling]
 const STAND={motor:[-.62,.2],batterij:[-.42,.5],voor:[-.46,.36],achter:[-.55,.16],bak:[.3,.2],rem:[.5,.12],veer:[-.38,.22],band:[-.42,.06],koffer:[-.4,.3],
-  beker:[-.28,.1],b_snel:[-.3,.12],b_bocht:[.3,.34],b_tempo:[-.45,.34],b_inhalen:[-.35,.08],b_verdedigen:[-.5,.22],b_banden:[-.2,.24],b_pit:[-.35,.14],b_modus:[-.4,.16]};
+  beker:[-.28,.1],b_snel:[-.3,.12],b_bocht:[.3,.34],b_tempo:[-.45,.34],b_inhalen:[-.35,.08],b_verdedigen:[-.5,.22],b_banden:[-.2,.24],b_pit:[-.35,.14],b_modus:[-.4,.16],
+  s_zwaluw:[-.4,.2],s_krakkel:[-.35,.1],s_schild:[-.75,.3],s_nachtuil:[-.2,.16],s_bliksem:[-.2,.08],s_kwaak:[-.55,.24],s_eekhoorn:[-.2,.16],s_tiktoren:[-.4,.12]};
 function maak(x){   // x: een onderdeel, of {soort:'band',b} of {soort:'koffer',k}, of een boost uit BOOSTS
   let G,lid=null;
   if(x.soort==='koffer'){const o=KOF[x.k],P=palet(o.k),a=new Werk(),b=new Werk();koffer(a,P,o,false);koffer(b,P,o,true);G=new THREE.Group();const d=b.klaar();d.position.set(0,.36,-.51);const c=a.klaar();c.position.set(0,.36,-.51);G.add(c,d);lid=d;
     const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.86),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,map:D.doekje(D.canvasje(128,128,g=>{const v=g.createRadialGradient(64,64,4,64,64,64);v.addColorStop(0,'rgba(255,240,180,1)');v.addColorStop(.5,'rgba(255,200,80,.55)');v.addColorStop(1,'rgba(255,180,40,0)');g.fillStyle=v;g.fillRect(0,0,128,128);}))}));gl.rotation.x=-PI/2;gl.position.y=.24;G.add(gl);lid.gloed=gl;}
-  else{const w=new Werk();if(x.soort==='band')band(w,palet('#ffffff'),x.b);else if(x.soort==='beker')beker(w,palet('#e2a21c'),x.k,x.top);else if(x.soort==='boost')BOOST[x.b](w,boostPalet(x.c));else{const v=+x.id.slice(-1),o=SOORTEN[x.slot][v];if(x.slot==='batterij')batterij(w,palet(o.k),v,x.naam,o.k);else DOE[x.slot](w,palet(o.k),o,x.naam);}G=w.klaar();}
+  else{const w=new Werk();if(x.soort==='band')band(w,palet('#ffffff'),x.b);else if(x.soort==='beker')beker(w,palet('#e2a21c'),x.k,x.top);else if(x.soort==='boost')BOOST[x.b](w,boostPalet(x.c));else if(x.soort==='sponsor')SPON[x.s](w,sponPalet(sponsorVan(x.s)));else{const v=+x.id.slice(-1),o=SOORTEN[x.slot][v];if(x.slot==='batterij')batterij(w,palet(o.k),v,x.naam,o.k);else DOE[x.slot](w,palet(o.k),o,x.naam);}G=w.klaar();}
   // in het midden zetten en op maat brengen
   const d=new THREE.Box3().setFromObject(G),m=d.getCenter(V()),s=d.getSize(V()),r=Math.hypot(s.x,s.z)/2,z=Math.min(1/(s.y/2+(x.soort==='koffer'?.12:.0)),1.42/r)*(x.soort==='band'?.98:.93);
   G.children.forEach(q=>q.position.sub(m));const U=new THREE.Group();G.scale.setScalar(z);U.add(G);U.grond=-s.y/2*z;U.stand=STAND[x.slot||x.soort];

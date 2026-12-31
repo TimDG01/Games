@@ -94,7 +94,7 @@ function teken(dt){
   }else{z=zV*dpr;g.drawImage(ver,0,0);ox=verVak[0];oy=verVak[1];}
   if(!R)return;
   if(dr){const e=(verVak[1]+verVak[3])*z;sx=(x,y)=>e-y*z;sy=(x)=>(x-ox)*z;}else{sx=x=>(x-ox)*z;sy=(x,y)=>(y-oy)*z;}
-  const m=autoMaat(),F=sfeer(T),rijdt=state==='race';
+  const m=autoMaat(),F=sfeer(T),rijdt=state==='race'||state==='film';
   if(R.nat>.03)natteBaan(g,sx,sy,z,D);
   // auto's, achterste eerst
   const lijst=R.volg.slice().reverse(),cw=cv.width,ch=cv.height;
@@ -308,7 +308,7 @@ function schermKlaar(){   // het racescherm klaarzetten voor R
 }
 function beginRace(o){   // o: zie maakRace
   if(window.Showroom)Showroom.weg();
-  T=o.baan;R=maakRace(o);schermKlaar();document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);$('hub').hidden=true;$('lampen').hidden=false;document.querySelectorAll('#lampen i').forEach(i=>i.className='');
+  T=o.baan;R=maakRace(o);Film.begin(R);schermKlaar();document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);$('hub').hidden=true;$('lampen').hidden=false;document.querySelectorAll('#lampen i').forEach(i=>i.className='');
   lagen();teken(0);state='lampen';
   if(SITE_UITLEG(['tempo','pitstop','inhaalmodus','versnellen'],()=>{state='lampen';}))state='uitleg';
 }
@@ -321,6 +321,7 @@ let vorig=0;
 function beeld(t){
   requestAnimationFrame(beeld);const dt=Math.min(.05,(t-vorig)/1000||0);vorig=t;
   if(state==='lampen'){lampen(dt);teken(dt);return;}
+  if(state==='film'){Film.beeld(dt);return;}
   if(state!=='race')return;
   klok+=dt;rest+=dt*vaart;const st=1/60;while(rest>=st){if(R.kwali)stapKwali(R,st);else stap(R,st);rest-=st;}
   for(const a of R.cars)if(a.mij){if(a.ingehaald>(a.geteld||0)){KLANK.inhaal();a.geteld=a.ingehaald;}if(a.stootNr!==a.stootTel)telStoot(a);}

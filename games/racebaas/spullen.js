@@ -143,9 +143,9 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
   stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,helmen:[],helmSchets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
-  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},verkocht:{},pit:{n:1,p:4,t:{},dag:-1}});   // de laatste twee regels: de teampagina
+  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},verkocht:{},pit:{n:1,p:4,t:{},dag:-1},sponsor:{nu:null,bod:null,vorig:null,vorm:[]},sponsorOk:0});   // de laatste twee regels: de teampagina
 // wat een team nooit kwijtraakt, ook niet na een prestige
-const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij'];
+const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij','sponsorOk'];
 let B=leegSpel();
 /* Een spel van voor de echte rijders (tot 17.53): Lindahl en Storm krijgen een andere code, want LIN en STR zijn nu Lindblad en Stroll.
    De punten van de vijf teams van toen gaan naar de vijf sterkste teams van nu. */
@@ -294,6 +294,66 @@ const DOELEN=[
 ];
 function vulDoelen(){while(B.doelen.length<3){const v=DOELEN.filter(d=>!(d.van>B.klasse)&&!B.doelen.some(q=>q.id===d.id)&&d.id!==B.laatsteDoel),d=v[Math.floor(rnd()*v.length)],i=Math.floor(rnd()*d.n.length);B.doelen.push({id:d.id,n:d.n[i],nu:0,loon:Math.round((50+35*i)*(1+.12*(B.klasse-1))*geldK()/5)*5});}}
 function doel(id,n){if(vrij)return;for(const d of B.doelen)if(d.id===id)d.nu=Math.min(d.n,d.nu+n);}
+
+/* ---------- sponsors ---------- */
+/* Je kiest een van drie sponsors. Haal je zijn doel binnen het aantal races, dan krijg je een bonus; haal je het niet, dan kost dat niets. Daarna kies je een nieuwe.
+   B.sponsor = {nu: het lopende contract, bod: de drie voorstellen, vorig: hoe het laatste afliep, vorm: wat je in je laatste races deed}.
+   De doelen passen zich aan je vorm aan: bij elke soort wordt geschat hoe groot de kans is (SPONSORKANS), zodat er altijd een haalbaar doel bij zit, ook voor wie achteraan rijdt.
+   De namen zijn verzonnen. De tekeningen staan in sponsor.js. */
+const SPONSORS=[   // soort: wat hij van je vraagt
+  {id:'zwaluw',naam:'Zwaluwpost',kort:'Pakjes, sneller dan de wind',soort:'top',a:'#123a8c',b:'#ffd21e'},{id:'krakkel',naam:'Krakkel Chips',kort:'Knapperig tot de finish',soort:'top',a:'#c8231f',b:'#ffe9a8'},
+  {id:'schild',naam:'Schildpolis',kort:'Verzekerd van a tot z',soort:'beide',a:'#0f6b4f',b:'#c8f2a0'},{id:'nachtuil',naam:'Nachtuil Koffie',kort:'Klaarwakker aan de start',soort:'start',a:'#3b2230',b:'#ffb866'},
+  {id:'bliksem',naam:'Bliksemfris',kort:'Limonade die knettert',soort:'inhaal',a:'#5a22b8',b:'#ffe14a'},{id:'kwaak',naam:'Kwaakschoen',kort:'Schoenen met sprongkracht',soort:'inhaal',a:'#e06a12',b:'#c9f26b'},
+  {id:'eekhoorn',naam:'Eekhoornbank',kort:'Elk puntje telt',soort:'punten',a:'#0b5563',b:'#ffc27a'},{id:'tiktoren',naam:'Tiktoren',kort:'Horloges op de duizendste',soort:'ronde',a:'#1b1e2a',b:'#e9c46a'},
+];
+const SPONSORKANS=[.8,.5,.27],SPONSORLOON=[50,100,180],SPONSORZWAAR=['Makkelijk','Gewoon','Gedurfd'],SPONSORRACES=[[2,3],[3],[3,4]];   // loon: voor een contract van 3 races in klasse 1
+const sponsorVan=id=>SPONSORS.find(s=>s.id===id),keerWoord=n=>n===1?'1 keer':n+' keer';
+function sponsorDoel(q){
+  if(q.soort==='top')return q.p===1?(q.n===1?'Win een race':'Win '+q.n+' races'):'Eindig '+keerWoord(q.n)+(q.p===3?' op het podium':' in de top\u00a0'+q.p);
+  if(q.soort==='beide')return'Eindig '+keerWoord(q.n)+' met allebei je auto’s in de top\u00a0'+q.p;
+  if(q.soort==='start')return q.p===1?'Start '+keerWoord(q.n)+' op de eerste plaats':'Start '+keerWoord(q.n)+' in de top\u00a0'+q.p;
+  if(q.soort==='inhaal')return'Haal '+q.n+' auto’s in';
+  if(q.soort==='punten')return'Haal '+q.n+(q.n===1?' punt':' punten');
+  return'Rijd '+keerWoord(q.n)+' de snelste ronde';
+}
+const klokKans=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-d:d;};   // normale verdeling
+function minstens(n,van,p){let s=0;for(let i=n;i<=van;i++){let c=1;for(let j=0;j<i;j++)c=c*(van-j)/(j+1);s+=c*Math.pow(p,i)*Math.pow(1-p,van-i);}return s;}
+function sponsorVorm(){   // gemiddelden van je laatste races, met een voorzichtige schatting erbij zolang het er weinig zijn
+  const l=B.sponsor.vorm,g=(f,begin,w)=>(l.reduce((a,q)=>a+f(q),0)+begin*w)/(l.length+w);
+  return{eind:g(q=>(q.e[0]+q.e[1])/2,13,1),start:g(q=>(q.s[0]+q.s[1])/2,13,1),inh:g(q=>q.i,6,1),pt:g(q=>q.p,4,1),ronde:g(q=>q.r,.06,5)};
+}
+function sponsorKans(q,v){   // hoe groot is de kans dat dit doel lukt?
+  const p=m=>klokKans((q.p+.5-m)/6),r=q.races;
+  if(q.soort==='top')return minstens(q.n,2*r,p(v.eind));if(q.soort==='start')return minstens(q.n,2*r,p(v.start));
+  if(q.soort==='beide')return minstens(q.n,r,Math.pow(p(v.eind),1.7));if(q.soort==='ronde')return minstens(q.n,r,Math.min(.9,v.ronde));
+  const m=q.soort==='inhaal'?v.inh:v.pt,s=q.soort==='inhaal'?1.5+.4*m:2+.9*m;return klokKans((m*r-q.n+.5)/(s*Math.sqrt(r)));
+}
+function sponsorBod(s,zwaar,v,ruim){   // een doel van de juiste moeilijkheid, of niets als deze sponsor daar nu niet bij past
+  const k=[];
+  for(const races of SPONSORRACES[zwaar]){
+    const P={top:[1,3,5,10,15,20],beide:[5,10,15,20],start:[1,3,5,10,15,20]}[s.soort]||[0],N=s.soort==='inhaal'||s.soort==='punten'?Array.from({length:60},(_,i)=>i+3):[1,2,3,4,5];
+    for(const p of P)for(const n of N){const q={id:s.id,soort:s.soort,p,n,nu:0,races,nog:races,zwaar},d=Math.abs(sponsorKans(q,v)-SPONSORKANS[zwaar]);if(d<(ruim||.12))k.push(q);}
+  }
+  if(!k.length)return null;const q=k[Math.floor(rnd()*k.length)];q.loon=Math.round(SPONSORLOON[zwaar]*q.races/3*maalK()*geldK()/5)*5;return q;
+}
+const sponsorOpAuto=()=>B.sponsor.nu?B.sponsor.nu.id:B.sponsor.vorig?B.sponsor.vorig.id:null;   // het logo blijft staan tot je een andere sponsor kiest
+const sponsorOpen=()=>B.races>0&&!B.sponsor.nu;   // na je eerste race melden ze zich
+function vulSponsors(){   // drie voorstellen: makkelijk, gewoon en gedurfd, elk van een andere sponsor en met een andere soort doel
+  const S=B.sponsor;if(!sponsorOpen()||S.bod)return;const v=sponsorVorm(),bod=[],mix=SPONSORS.map(s=>[rnd()+(S.vorig&&S.vorig.id===s.id?1:0),s]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+  for(const z of[2,1,0])zoek:for(const ruim of[.12,.25,.6])for(const s of mix){if(bod.some(q=>q.soort===s.soort))continue;const q=sponsorBod(s,z,v,ruim);if(q){bod.unshift(q);break zoek;}}   // past er niets precies, dan iets ruimer zoeken
+  S.bod=bod;
+}
+function tekenContract(i){const S=B.sponsor;if(S.nu||!S.bod||!S.bod[i])return false;S.nu=S.bod[i];S.bod=null;S.vorig=null;return true;}
+/* Na elke race van je seizoen. r: {e: [eindplaatsen, 99 bij uitvallen], s: [startplaatsen], i: ingehaald, p: punten, r: snelste ronde}.
+   Geeft terug wat er met je contract gebeurde: {q, af, ok}. De bonus zelf betaalt de aanroeper uit met geld(). */
+function telSponsor(r){
+  const S=B.sponsor,q=S.nu;S.vorm.push({e:r.e.map(n=>Math.min(24,n)),s:r.s,i:r.i,p:r.p,r:r.r?1:0});if(S.vorm.length>6)S.vorm.shift();
+  if(!q){S.bod=null;return null;}   // niets gekozen: na de race staan er andere klaar
+  const in_=l=>l.filter(n=>n<=q.p).length;
+  q.nu=Math.min(q.n,q.nu+({top:()=>in_(r.e),beide:()=>in_(r.e)===2?1:0,start:()=>in_(r.s),inhaal:()=>r.i,punten:()=>r.p,ronde:()=>r.r?1:0}[q.soort])());q.nog--;
+  const ok=q.nu>=q.n,af=ok||q.nog<=0;if(af){S.vorig={id:q.id,ok,loon:q.loon};S.nu=null;S.bod=null;if(ok)B.sponsorOk++;}
+  return{q,af,ok};
+}
 
 /* ---------- seizoen ---------- */
 // vier races, waarvan één sprint; de beste STIJGERS teams gaan naar de volgende klasse
