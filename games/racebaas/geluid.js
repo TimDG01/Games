@@ -91,7 +91,7 @@ function muziekBij(){   // zorgt dat het juiste nummer speelt, of niets
   if(speler.paused||speler.ended){const p=speler.play();if(p)p.catch(()=>{});}   // geweigerd? de volgende tik probeert opnieuw
 }
 function regenBij(){
-  const aan=window.SITE_SOUND?SITE_SOUND.on:true,rijdt=state==='race'||state==='uitleg'||state==='lampen';
+  const aan=window.SITE_SOUND?SITE_SOUND.on:true,rijdt=state==='race'||state==='uitleg'||state==='lampen'||state==='film';
   if(!aan)for(const n in spelend)stopOpname(n);
   else if(!rijdt)for(const n in spelend)if(n!=='win'&&(n!=='pit'||state==='pauze'))stopOpname(n);
   const h=aan&&rijdt&&R&&!document.hidden?R.regen||0:0,v=h>.65?1:h>.12?.55:0;let q=spelend.regen;
