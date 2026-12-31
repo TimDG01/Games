@@ -161,6 +161,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      wat de niveaus kostten; niveau, training en kaarten zijn weg, een eigen helm blijft. Enkel reserves, dus er blijven altijd twee rijders. Er is bewust
      geen maximum. Wie verkocht is (B.verkocht), komt niet meer uit koffers of uit het aanbod: anders kon je dezelfde rijder telkens opnieuw verkopen.
      Hij staat wel weer op de markt en rijdt weer bij zijn oude team. Verkoopgeld telt niet mee als verdiend geld op de teampagina.
+ [x] 17.89: velgen en bandenkleur in de pits (vraag van de eigenaar). De linkerwielen stonden gespiegeld (schaal -1), en three.js toont een
+     InstancedMesh dan binnenstebuiten: dat was het gat in de wielen. Nu een halve slag gedraaid (een in drie.js). De velg (D.wielVorm) is
+     blinkend metaal met tien spaken aan beide kanten, ook in de garage en op het podium. De bogen op de band zijn breder en staan aan beide
+     kanten; oude wielen houden de kleur van de oude band. 2D en klassiek: ploeg2 toont een losgemaakt wiel plat, met kleur en velg.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

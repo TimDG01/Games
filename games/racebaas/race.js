@@ -108,9 +108,10 @@ function teken(dt){
   const ploeg2=(q,a)=>{   // het pitteam van boven gezien: wie draagt welk wiel, zie pitFase
     const e=z*m*AUTO/100,f=pitFase(a),t=ploegLak(a.team);g.setTransform(q[2]*e,q[3]*e,-q[3]*e,q[2]*e,q[0],q[1]);
     const man=(x,y)=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+1.5,y+2,6,0,TAU);g.fill();g.fillStyle=t[0];g.strokeStyle='#10131c';g.lineWidth=2;g.beginPath();g.arc(x,y,5.4,0,TAU);g.fill();g.stroke();g.fillStyle=t[1];g.beginPath();g.arc(x,y,2.3,0,TAU);g.fill();},
-      wiel=(x,y,b)=>{g.fillStyle='#14161c';g.fillRect(x-7,y-4.2,14,8.4);g.fillStyle=(SOORT[b]||SOORT.M).kleur;g.fillRect(x-5,y-1.5,10,3);};
+      wiel=(x,y,b,t)=>{const k=b==='H'?'#a3a9b8':(SOORT[b]||SOORT.M).kleur;if(!t){g.fillStyle='#14161c';g.fillRect(x-7,y-4.2,14,8.4);g.fillStyle=k;g.fillRect(x-5,y-1.5,10,3);return;}   // t: hoe plat het wiel ligt, dan zie je de gekleurde band en de velg
+        const h=smal2(4.2,8,t),o=(r,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,8*r,h*r,0,0,TAU);g.fill();};o(1,'#14161c');o(.86,k);o(.62,'#14161c');o(.5,'#dfe3ea');o(.17,'#5b606c');},smal2=(a,b,t)=>a+(b-a)*t;
     for(let i=0;i<4;i++){const x=i<2?31:-33.5,s=i%2?-1:1,r=i<2?1:-1,l=f.los(i),n=f.aan(i),l1=kl(l*2,0,1),l2=kl(l*2-1,0,1),n1=kl(n*2,0,1),n2=kl(n*2-1,0,1),wx=x-r*19*l2,wy=s*(15+11*l1),nx=x+r*19*(1-n1),ny=s*(15+11*(1-n2));
-      if(l>0){if(n<1){g.fillStyle='#6b7080';g.fillRect(x-7,s*15-4.2,14,8.4);}wiel(wx,wy,a.band);}if(n<1||f.u<1)wiel(nx,ny,a.pit);man(wx-r*(1-l1)*9,wy+s*11);man(nx+r*n2*9,ny+s*11);man(x,s*(l>0&&n<1?41:29));}
+      if(l>0){if(n<1){g.fillStyle='#6b7080';g.fillRect(x-7,s*15-4.2,14,8.4);}wiel(wx,wy,a.band,l1);}if(n<1||f.u<1)wiel(nx,ny,a.pit,1-n2);man(wx-r*(1-l1)*9,wy+s*11);man(nx+r*n2*9,ny+s*11);man(x,s*(l>0&&n<1?41:29));}
     man(63,2);man(-63,-2);g.setTransform(1,0,0,1,0,0);};
   const wolk=onder=>{let vonk=0;for(const e of effect){if(!!e.onder!==onder)continue;const k=e.t/e.d,X=sx(e.x,e.y),Y=sy(e.x,e.y),r=e.m*(.5+k)*z*(D?1.25:1.5);if(X<-r||Y<-r||X>cw+r||Y>ch+r)continue;if(e.vonk){vonk=1;continue;}g.globalAlpha=e.a*(1-k);g.drawImage(eff(e.k),X-r,Y-r,r*2,r*2);}g.globalAlpha=1;
     if(vonk){g.strokeStyle='#ffd27a';g.lineWidth=1.2*dpr;g.lineCap='round';g.beginPath();for(const e of effect)if(e.vonk&&!e.onder!==onder){const X=sx(e.x,e.y),Y=sy(e.x,e.y),q=(1-e.t/e.d)*.05;g.moveTo(X,Y);g.lineTo(sx(e.x-e.vx*q,e.y-e.vy*q),sy(e.x-e.vx*q,e.y-e.vy*q));}g.stroke();g.lineCap='butt';}};

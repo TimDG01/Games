@@ -255,23 +255,27 @@ function plaat3(g,P,z,d,s,m,uv){   // een plat stuk met een dikte, recht op z. P
 const BANDP=[[.655,.4],[.67,.49],[.72,.515],[.85,.52],[.93,.485],[.975,.42],[.995,.33],[1,.2],[1,-.2],[.995,-.33],[.975,-.42],[.93,-.485],[.85,-.52],[.66,-.5]];
 D.wielVorm=fijn=>{
   const g=new Bouwer(),n=[12,20,56][fijn],BP=fijn>1?BANDP:[0,1,3,5,7,8,10,12,13].map(i=>BANDP[i]),ho=[.55,.02,0],uv=(x,y,r)=>[.25+x*.245,.25+y*.245];
-  g.rooster(n,BP.length-1,(u,v,i,j)=>{const a=u*TAU,[r,z]=BP[j],x=Math.cos(a)*r,y=Math.sin(a)*r;const q=r>.96?[u*6%1*.98,.55+(.45-z)*.44]:uv(x,y);return[x,y,z,q[0],q[1]];},{mat:[.82,0,0]},true);
-  // velg: een ondiepe schotel met de spaken erop getekend, en een moer
-  const V=[[.665,.42],[.64,.36],[.6,.34],[.3,.3],[.16,.33],[.14,.4],[0,.42]];g.rooster(n,V.length-1,(u,v,i,j)=>{const a=u*TAU,[r,z]=V[j],x=Math.cos(a)*r,y=Math.sin(a)*r,q=uv(x,y);return[x,y,z,q[0],q[1]];},{mat:[.32,.75,0]},false);
-  g.rooster(n,2,(u,v,i,j)=>{const a=u*TAU,r=[.66,.6,0][j],x=Math.cos(a)*r,y=Math.sin(a)*r;return[x,y,[-.5,-.2,-.2][j],.7,.8];},{mat:[.8,0,0],kleur:[.12,.12,.12]});
+  g.rooster(n,BP.length-1,(u,v,i,j)=>{const a=u*TAU,[r,z]=BP[j],x=Math.cos(a)*r,y=Math.sin(a)*r;const q=r>.96?[u*6%1*.98,.55+(.45-z)*.44]:uv(z<0?-x:x,y);return[x,y,z,q[0],q[1]];},{mat:[.82,0,0]},true);   // aan de binnenkant de letters spiegelen, zodat je ze ook daar kan lezen
+  // velg, naar foto's van 18 duim F1-velgen: blinkende rand, een kuip en tien smalle spaken, aan beide kanten (in de pits zie je ook de binnenkant)
+  const staal_=[.24,.88,0],W_=[.95,.05];
+  for(const k of[1,-1]){const V=k>0?[[.665,.42],[.645,.4],[.62,.37],[.6,.16],[.16,.16]]:[[.665,.5],[.64,.49],[.615,.46],[.6,.06],[.16,.06]],P=(r,a,z,q)=>[Math.cos(a)*r,Math.sin(a)*r,z*k,q?q[0]:W_[0],q?q[1]:W_[1]];
+    g.rooster(n,3,(u,v,i,j)=>P(...[V[j][0],u*TAU,V[j][1]]),{mat:staal_},k<0);
+    g.rooster(n,1,(u,v,i,j)=>{const a=u*TAU,r=j?0:.6;return P(r,a,V[3][1],uv(Math.cos(a)*r,Math.sin(a)*r));},{mat:[.4,.6,0]},k<0);
+    if(fijn){const z0=k>0?.4:.3,z1=k>0?.34:.38,d=V[3][1];for(let i=0;i<10;i++){const a=i/10*TAU,h=(r,b)=>a+b/r,S=(b0,q0,b1,q1)=>g.rooster(1,1,(u,v)=>{const r=v?.13:.62,w=v?.034:.052,z=v?z0:z1,b=u?b1:b0,q=u?q1:q0;return P(r,h(r,b*w),q<0?d:z-q);},{mat:staal_,hoekig:1},k<0);
+        S(-1,-1,-1,.05);S(-1,.05,0,0);S(0,0,1,.05);S(1,.05,1,-1);}   // twee schuine vlakken met een nok, zo vangt elke spaak het licht
+      g.rooster(n,2,(u,v,i,j)=>P([.17,.14,0][j],u*TAU,z0+[-.05,.03,.03][j]),{mat:staal_},k<0);g.rooster(n,2,(u,v,i,j)=>P([.085,.075,0][j],u*TAU,z0+[.02,.07,.07][j]),{mat:[.3,.5,0],kleur:[.75,.03,.04]},k<0);}}
   return g.maak(true);
 };
 D.ringVorm=fijn=>{   // de gekleurde bogen op de zijkant van de band, en een smalle ring
-  const g=new Bouwer(),n=[7,12,26][fijn];for(const z of[1,-1]){for(const b of[-.35,Math.PI-.35])g.rooster(n,1,(u,v)=>{const a=b+u*2.15,r=smal(.755,.87,v);return[Math.cos(a)*r,Math.sin(a)*r,z*.532,0,0];},{mat:[.6,0,0]},z>0);
-    if(z>0)g.rooster(n*2,1,(u,v)=>{const a=u*TAU,r=smal(.69,.715,v);return[Math.cos(a)*r,Math.sin(a)*r,z*.52,0,0];},{mat:[.6,0,0]},true);}return g.maak(true);
+  const g=new Bouwer(),n=[7,12,26][fijn];for(const z of[1,-1]){for(const b of[-.45,Math.PI-.45])g.rooster(n,1,(u,v)=>{const a=b+u*2.35,r=smal(.75,.89,v);return[Math.cos(a)*r,Math.sin(a)*r,z*.532,0,0];},{mat:[.6,0,0]},z>0);
+    g.rooster(n*2,1,(u,v)=>{const a=u*TAU,r=smal(.685,.715,v);return[Math.cos(a)*r,Math.sin(a)*r,z*.525,0,0];},{mat:[.6,0,0]},z>0);}return g.maak(true);
 };
 D.wielBlad=()=>canvasje(512,512,(g,w)=>{
   g.fillStyle='#0f1012';g.fillRect(0,0,w,w);g.save();g.translate(128,128);const s=125.4;
   g.fillStyle='#121315';g.beginPath();g.arc(0,0,s,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(const r of[.98,.9,.72,.69]){g.beginPath();g.arc(0,0,r*s,0,TAU);g.stroke();}
   g.fillStyle='rgba(255,255,255,.8)';g.font='700 13px Outfit,Arial,sans-serif';g.textAlign='center';for(const[t,b]of[['RACEBAAS',2.55],['GRIP 27',5.7]])for(let i=0;i<t.length;i++){g.save();g.rotate(b+(i-t.length/2)*.115+Math.PI/2);g.fillText(t[i],0,-.775*s);g.restore();}
-  const v=g.createRadialGradient(0,0,8,0,0,s*.66);v.addColorStop(0,'#5a5d66');v.addColorStop(.3,'#33353b');v.addColorStop(.92,'#24262b');v.addColorStop(1,'#9aa0ac');g.fillStyle=v;g.beginPath();g.arc(0,0,s*.66,0,TAU);g.fill();
-  for(let i=0;i<10;i++){g.save();g.rotate(i/10*TAU);g.fillStyle='#050506';g.beginPath();g.moveTo(s*.2,-3);g.lineTo(s*.6,-15);g.quadraticCurveTo(s*.64,0,s*.6,11);g.lineTo(s*.2,2);g.fill();g.strokeStyle='#a9afbb';g.lineWidth=2.2;g.beginPath();g.moveTo(s*.19,-4);g.lineTo(s*.6,-16);g.stroke();g.restore();}
-  g.fillStyle='#c9ced8';g.beginPath();g.arc(0,0,s*.15,0,TAU);g.fill();g.fillStyle='#d3222a';g.beginPath();g.arc(0,0,s*.1,0,TAU);g.fill();g.fillStyle='#16171a';g.beginPath();g.arc(0,0,s*.05,0,TAU);g.fill();g.restore();
+  g.fillStyle='#c4c9d2';g.beginPath();g.arc(0,0,s*.66,0,TAU);g.fill();g.fillStyle='#17181c';g.beginPath();g.arc(0,0,s*.6,0,TAU);g.fill();g.strokeStyle='#d4d9e2';g.lineWidth=s*.085;for(let i=0;i<10;i++){const a=i/10*TAU;g.beginPath();g.moveTo(Math.cos(a)*s*.1,Math.sin(a)*s*.1);g.lineTo(Math.cos(a)*s*.62,Math.sin(a)*s*.62);g.stroke();}
+  g.fillStyle='#c9ced8';g.beginPath();g.arc(0,0,s*.17,0,TAU);g.fill();g.fillStyle='#d3222a';g.beginPath();g.arc(0,0,s*.09,0,TAU);g.fill();g.restore();g.fillStyle='#dde1e9';g.fillRect(440,0,72,72);   // dit lichte vakje is het blanke metaal van de velg
   const r=zaad(4);g.fillStyle='#101113';g.fillRect(0,270,w,242);for(let i=0;i<2600;i++){g.fillStyle=r()<.5?'rgba(255,255,255,'+r()*.07+')':'rgba(0,0,0,'+r()*.35+')';g.fillRect(r()*w,282+r()*205,2+r()*9,1+r()*1.6);}
 });
 
@@ -967,7 +971,8 @@ function beeld3(w,dt){
   if(state==='lampen')poolN=0;
   const een=(i,X,Y,Z,h,rs,s,kl_,dicht_)=>{const[,lz,st,br]=D.WIEL[i],zz=lz>0?1:-1,o=nw*16;
       // het wiel draait om zijn eigen as: kantelen om de zijrichting
-      basis(Rm,o,X,Y,Z,h,-rs/st,0,st*s,st*s,br*s*zz);const M_=dicht_?Wm:W0,O=(dicht_?nw1++:nw0++)*16;for(let k=0;k<16;k++)M_[O+k]=Rm[o+k];Rk[nw*3]=kl_.r;Rk[nw*3+1]=kl_.g;Rk[nw*3+2]=kl_.b;nw++;};
+      basis(Rm,o,X,Y,Z,zz>0?h:h+Math.PI,-rs/st*zz,0,st*s,st*s,br*s);   // links een halve slag gedraaid en niet gespiegeld: gespiegeld toont three.js het wiel binnenstebuiten
+      const M_=dicht_?Wm:W0,O=(dicht_?nw1++:nw0++)*16;for(let k=0;k<16;k++)M_[O+k]=Rm[o+k];Rk[nw*3]=kl_.r;Rk[nw*3+1]=kl_.g;Rk[nw*3+2]=kl_.b;nw++;};
   const wielen=(x,y,z,yaw,pitch,rol,s,rs,stuur,kl_,dicht_,f,kn)=>{const c=Math.cos(yaw),q=Math.sin(yaw);for(let i=0;i<4;i++){if(f&&f.los(i)>0&&f.aan(i)<1)continue;const[lx,lz,st]=D.WIEL[i];een(i,x+(c*lx-q*lz)*s,y+st*s,z+(q*lx+c*lz)*s,yaw+(i<2?stuur:0),rs,s,f&&f.aan(i)>=1?kn:kl_,dicht_);}};   // f, kn: tijdens een pitstop, en de kleur van de nieuwe band
   const licht0=w.nacht?1:.55;
   for(const au of w.autos){
