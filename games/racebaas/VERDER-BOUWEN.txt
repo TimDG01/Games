@@ -123,6 +123,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      racebaas-foto, niet in het reservebestand). Op het startscherm wordt de studio alvast gebouwd (klaar in showroom.js).
  [x] 17.76: feest op het podium bij de eerste drie (feest.js, naPodium in paddock.js; wens van de eigenaar). Rijders met helm en pak,
      bewust zonder gezichten. Het beeld loopt gelijk met win.mp3: KNAL zijn de slagen in dat nummer. Een zege krijgt ook vuurwerk.
+ [x] 17.77: groot titelfeest (Feest.titel, seizoenEinde in paddock.js) bij een rijderstitel, constructeurstitel of allebei:
+     auto, gouden confetti, vuurwerk en de beker van de teampagina. Daarna pas het paneel met het seizoen (seizoenPaneel).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

@@ -375,6 +375,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 #feest .plat{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 .feestkop{position:absolute;z-index:3;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 12px 20px;text-align:center;pointer-events:none;background:linear-gradient(rgba(6,9,18,.8),rgba(6,9,18,0))}
 .feestkop h1{margin:0;font:400 34px/1.1 var(--display);color:#ffb347;text-shadow:0 3px 0 rgba(0,0,0,.45);animation:feestin .6s cubic-bezier(.2,1.6,.4,1) both}
+@media (max-width:360px){.feestkop h1{font-size:27px}}
 .feestkop p{margin:3px 0 0;font-size:15px;font-weight:600;color:#e9edf6}
 @keyframes feestin{from{transform:scale(.3);opacity:0}}
 .feestvoet{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:18px 12px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:15px;font-weight:600;color:#fff;pointer-events:none;background:linear-gradient(rgba(6,9,18,0),rgba(6,9,18,.85))}
@@ -382,4 +383,4 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .plaatje b{display:block;font-size:14px;line-height:1.15;font-weight:800}.plaatje small{display:block;font-size:11px;line-height:1.2;color:#c3cbe4}
 .plaatje.mij{z-index:3;background:#ffb347;color:#141008;box-shadow:0 2px 0 rgba(0,0,0,.35)}.plaatje.mij small{color:#3a2300;font-weight:700}
 .plaatje.nabij b{font:400 15px/1.15 var(--display)}.plaatje.mij.nabij:after{display:none}.plaatje.mij:after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#ffb347;border-bottom:0}
-@media (max-height:480px){.feestkop{padding-top:6px}.feestkop h1{font-size:22px;display:inline-block;margin-right:10px}.feestkop p{display:inline-block}.feestvoet{padding:6px;font-size:13px}.plaatje{padding:2px 5px}.plaatje b{font-size:11.5px}.plaatje small{font-size:9.5px}}
+@media (max-height:480px){.feestkop{padding-top:6px}.feestkop h1{font-size:22px;display:inline-block;margin-right:10px}.feestkop p{display:inline-block;font-size:12.5px;white-space:nowrap}.feestvoet{padding:6px;font-size:13px}.plaatje{padding:2px 5px}.plaatje b{font-size:11.5px}.plaatje small{font-size:9.5px}}
