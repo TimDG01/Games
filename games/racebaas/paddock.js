@@ -167,11 +167,12 @@ function boostVel(b){   // één boost van dichtbij, in de winkel
 
 /* ---------- garage en rijders ---------- */
 const waarRijdt=x=>{const t=teamVan(x);return t>0?'Rijdt bij '+TEAMS[t].naam:'';};
-const miniKort=x=>{const k=punten(x,1);return'<div class="minik">'+RIJDSTATS.map(s=>'<span>'+KORT[s].slice(0,s==='inhalen'?5:s==='verdedigen'?5:9)+(s==='inhalen'||s==='verdedigen'?'.':'')+'<b>'+Math.round(k[s])+'</b></span>').join('')+'</div><div class="minsom">Totaal<b>'+som(k)+'</b></div>';};
+const totaalRij=k=>'<div class="minsom">Totaal<b>'+som(k)+'</b></div>';
+const miniKort=x=>{const k=punten(x,1);return'<div class="minik">'+RIJDSTATS.map(s=>'<span>'+KORT[s].slice(0,s==='inhalen'?5:s==='verdedigen'?5:9)+(s==='inhalen'||s==='verdedigen'?'.':'')+'<b>'+Math.round(k[s])+'</b></span>').join('')+'</div>'+totaalRij(k);};
 function kaartje(x,klein){
   const n=niv(x),op=x.soort==='rijder'?!x.oud:open(x),rij_=x.soort==='rijder';
   const d=el('<button class="ding'+(gebruikt(x)?' aan':'')+(n||op?'':' dicht')+'">'+x.naam+(x.f?'<small class="functie">'+BATTERIJFUNCTIES[x.f].naam+'</small>':'')+(klein?'':(x.f?'<small>'+BATTERIJFUNCTIES[x.f].kort+'</small>':'')+'<small class="r'+x.graad+'">'+GRAAD[x.graad].naam+(n?' · '+nivNaam(x):'')+'</small>'+
-    (n?'<div class="kbalk'+(magUp(x)?' vol':'')+'"><i style="width:'+Math.min(100,kaarten(x)/nodig(x)*100)+'%"></i><span>'+kaarten(x)+'/'+nodig(x)+(magUp(x)?' ▲':'')+'</span></div>':(rij_&&!n?'<small>'+waarRijdt(x)+'</small>'+miniKort(x):'')+'<span class="prijs">'+euro(koopPrijs(x))+(op?'':'<small>vanaf klasse '+x.van+'</small>')+'</span>'))+'</button>');
+    (n?'<div class="kbalk'+(magUp(x)?' vol':'')+'"><i style="width:'+Math.min(100,kaarten(x)/nodig(x)*100)+'%"></i><span>'+kaarten(x)+'/'+nodig(x)+(magUp(x)?' ▲':'')+'</span></div>'+(rij_?totaalRij(punten(x)):''):(rij_&&!n?'<small>'+waarRijdt(x)+'</small>'+miniKort(x):'')+'<span class="prijs">'+euro(koopPrijs(x))+(op?'':'<small>vanaf klasse '+x.van+'</small>')+'</span>'))+'</button>');
   d.insertBefore(zetPlaat(licht?doek(200,125):doek(320,200),x),d.firstChild);d.onclick=()=>{KLANK.tik();detail(x);};return d;
 }
 let slot='motor';
