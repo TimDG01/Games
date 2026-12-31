@@ -125,6 +125,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      bewust zonder gezichten. Het beeld loopt gelijk met win.mp3: KNAL zijn de slagen in dat nummer. Een zege krijgt ook vuurwerk.
  [x] 17.77: groot titelfeest (Feest.titel, seizoenEinde in paddock.js) bij een rijderstitel, constructeurstitel of allebei:
      auto, gouden confetti, vuurwerk en de beker van de teampagina. Daarna pas het paneel met het seizoen (seizoenPaneel).
+ [x] 17.78: een rijder van dichtbij (detail in paddock.js) toont de hele rijder in 3D (groteRijder in team.js, Feest.toonbeeld): het pak
+     van zijn team, en jouw kleuren zodra je hem koopt. Net gekocht juicht hij even. Klassiek: Feest.teken.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

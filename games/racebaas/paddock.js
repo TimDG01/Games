@@ -239,13 +239,13 @@ function detail(x){
   if(r)h+='<div class="minsom groot_">Totaal<b>'+som(k)+' punten</b></div><p>'+bandWoord(k.banden)+'</p>';
   if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+euro(koopPrijs(x)-B.munten)+'. ':'')+(open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
   kn.push(knop('Sluiten',dicht_,'zacht'));
-  if(teKoop(x))kn.push(knop(euro(koopPrijs(x)),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
+  if(teKoop(x))kn.push(knop(euro(koopPrijs(x)),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(r&&window.Feest)Feest.gekocht(x);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
   if(n&&!zit)kn.push(knop(r?'In de auto':'Monteren',()=>{if(!r){B.zit[x.slot]=x.id;KLANK.pit();toonHub(null,1);return;}
     vel('Wie maakt plaats?','<p>Kies wie '+x.naam+' vervangt.</p>',B.stoel.map((id,j)=>knop(ALLES[id].naam.split(' ')[0],()=>{B.stoel[j]=x.id;KLANK.koop();toonHub(null,1);},'zacht')));},'zacht'));
   if(n&&r)kn.push(knop('Helm',()=>{KLANK.tik();dicht_();helmScherm(x);},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
   if(magUp(x)&&!r)kn.push(knop('▲ '+euro(ku),()=>{if(!koopt(ku))return;verbeter(x);doel('up',1);toonHub(null,1);detail(x);}));
-  const v=vel(x.naam,h,kn);if(r||!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
+  const v=vel(x.naam,h,kn);if(r)groteRijder(v.querySelector('.helmdoos'),x);else if(!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
   if(n&&isTop(x))SITE_UITLEG(['meester']);
 }
 const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[x.slot];

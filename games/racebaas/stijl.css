@@ -370,6 +370,8 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 /* ---- een helm kiezen (helmkeuze.js) ---- */
 .helmkijk{height:270px}.helmkijk .helmdoos{position:absolute;top:0;right:0;bottom:0;left:0;height:auto;margin:0;border-radius:0;background:#1a2240;touch-action:none}.mooi .helmkijk .helmdoos{background:radial-gradient(circle at 50% 43%,#39415c,#0a0e1a 75%)}
 .helmkijk .helmdoos>canvas:not(.drie){height:86%}
+.helmdoos.mens{height:290px}.helmdoos.mens span{left:10px;right:auto;width:72px;text-align:left;line-height:1.25}@media (max-height:700px) and (orientation:portrait){.helmdoos.mens{height:220px}}@media (orientation:landscape) and (max-height:480px){.helmdoos.mens{height:170px}}
+@media (max-width:350px){#vel .knoppen button{font-size:11px;padding:12px 2px;min-width:0}#vel .knoppen button+button{margin-left:5px}}
 /* het feest na de race (feest.js) */
 #feest{position:absolute;top:0;right:0;bottom:0;left:0;z-index:48;background:#060912;overflow:hidden;cursor:pointer}
 #feest .plat{position:absolute;top:0;left:0;width:100%;height:100%;display:block}

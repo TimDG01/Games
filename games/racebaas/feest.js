@@ -221,7 +221,7 @@ function mens2(g,x,y,z,w,i,x2){   // x,y: de voeten, z: beeldpunten per meter
   g.lineCap=g.lineJoin='round';for(const s of[-1,1]){lijn(l.b,.15,s*.08,.88,s*.11,.48,s*.12,.12);lijn(l.c,.03,s*.13,.86,s*.16,.48,s*.165,.14);lijn('#14161c',.09,s*.11,.05,s*.19,.05);}
   vlak(l.a,-.2,1.45,.2,1.45,.18,1.1,.17,.86,-.17,.86,-.18,1.1);vlak(l.b,-.18,1.12,0,1.02,.18,1.12,.17,.84,-.17,.84);lijn(l.c,.022,-.18,1.13,0,1.03,.18,1.13);lijn('#14161c',.035,-.16,.95,.16,.95);lijn('rgba(0,0,0,.35)',.01,0,1.45,0,.98);
   const arm=(s,ex,ey,hx,hy)=>{lijn(l.a,.115,s*.18,1.4,ex,ey);lijn(l.a,.095,ex,ey,hx,hy);lijn(l.c,.1,hx,hy,hx,hy);};
-  if(i===0||i>2){if(x2)prijs2(g,x2,x,y-2.55*z,.72*z);else if(i===0)beker(0,2.42,.62);const u=i>2?.36:.12;arm(1,.33,1.66,u,1.92);arm(-1,-.33,1.66,-u,1.92);}else if(i===1){arm(-1,-.4,1.5,-.3,1.78);beker(.36,2.28,.5);arm(1,.34,1.6,.36,1.84);}else{arm(1,.38,1.6,.36,1.86);beker(-.3,1.72,.5);arm(-1,-.3,1.16,-.3,1.3);}
+  if(i===0||i>2){if(x2)prijs2(g,x2,x,y-2.55*z,.72*z);else if(i===0)beker(0,2.42,.62);if(i===4){arm(1,.36,1.2,.21,.98);arm(-1,-.36,1.2,-.21,.98);}else{const u=i>2?.36:.12;arm(1,.33,1.66,u,1.92);arm(-1,-.33,1.66,-u,1.92);}}else if(i===1){arm(-1,-.4,1.5,-.3,1.78);beker(.36,2.28,.5);arm(1,.34,1.6,.36,1.84);}else{arm(1,.38,1.6,.36,1.86);beker(-.3,1.72,.5);arm(-1,-.3,1.16,-.3,1.3);}
   g.fillStyle=l.b;g.fillRect(x-.07*z,y-1.53*z,.14*z,.1*z);g.save();g.translate(x-.18*z,y-1.86*z);helmTekening(g,.36*z,w.h);g.restore();
 }
 const prijs2=(g,p,x,y,m)=>{g.save();g.translate(x-m/2,y);g.scale(m/100,m/100);tekenBeker(g,p);g.restore();};
@@ -260,6 +260,8 @@ function beeldje(t){
 }
 function weg(){if(!doos)return;N++;cancelAnimationFrame(loopt);loopt=0;const d=doos;doos=null;if(D.cv&&D.cv.parentNode===d)d.removeChild(D.cv);if(D.klaar)sloop();S=null;d.parentNode.removeChild(d);}
 function dicht(){const f=klaarFn;klaarFn=null;weg();if(f)f();}
+let nieuw='';
+const mens=x=>{const t=teamVan(x),m=t>0&&!niv(x)?t:0;return{l:vulLak(teamLak(m)),h:x.h,code:x.code,id:x.id,naam:x.naam,team:m?TEAMS[m].naam:teamNaam(),nr:m};};
 const mijn_=x=>({l:vulLak(lak()),h:x.h,code:x.code,id:x.id,naam:x.naam,team:teamNaam(),nr:0,mij:true});
 const wie=a=>{const q=plekInfo(a.sl),x=ALLES[a.code];return{l:vulLak(teamLak(a.team)),h:x?x.h:HELMEN[(a.team*2+a.j)%HELMEN.length],code:a.code,id:x&&x.id,naam:q.naam,team:a.team?TEAMS[a.team].naam:teamNaam(),nr:a.team,mij:!a.team};};
 addEventListener('resize',()=>{const p=doos&&doos.querySelector('.plat');if(!p)return;const o=doos.o;[].slice.call(doos.querySelectorAll('.plat,.plaatje')).forEach(e=>doos.removeChild(e));plat(o);});
@@ -270,6 +272,12 @@ return{
     const plek=samen?[{x:-.4,h:.67,z,s:'samen1',top:2.25},{x:.4,h:.67,z,s:'samen-1',top:2.25}]:[{x:-.42,h:.98,z,s:'eerste',beker:pr,prijs:pr,top:2.62},{x:.56,h:.67,z:z+.05,s:ck?'eerste':'juich',beker:ck?pc:null,prijs:pc,top:ck?2.62:2.2}];
     const o={groot:1,drie:[a,b].map(mijn_),plek,samen:samen?pc:null,samenPrijs:pc,vuurwerk:true,kleur:lak().a,muur:rk&&ck?['DUBBEL','KAMPIOEN']:e.wk&&rk?['WERELD','KAMPIOEN']:['KAMPIOEN'],
       titel:rk&&ck?'Dubbel kampioen!':rk&&e.wk?'Wereldkampioen!':'Kampioen!',onder:(rk&&ck?'Rijderstitel en constructeurstitel':rk?'Rijderstitel':'Constructeurstitel')+(e.wk?' van de topklasse':' van klasse '+kl)};if(rk)o.drie[0].onder=e.wk?'Wereldkampioen':'Kampioen';toon(o,klaar);if(doos)doos.o=o;},
+  gekocht(x){nieuw=x.id;},   // net gekocht: dan juicht hij even
+  toonbeeld(x){   // de rijder rechtop, om rond te draaien (Helm3.toon met x.mens). Hij draagt het pak van zijn team, en jouw kleuren als hij bij jou zit of vrij is
+    const w=mens(x),blij=nieuw===x.id,t0=performance.now()/1000,F=rijder(w),U=new THREE.Group();F.scale.setScalar(1.06);F.position.y=-.99;U.add(F);U.grond=-.99;nieuw='';
+    U.leef=t=>{const u=t-t0,k=blij?1-zacht(3.2,3.9,u):0,a=houding('rust',t,1,0);if(k>0){const j=houding('juich',u,1,Math.pow(Math.max(0,sin(u*TAU/.8)),2)*k);for(const q of['zak','sprong','wieg'])a[q]=smal(a[q]||0,j[q]||0,k);for(const q of['kop','hand','pool','greep'])a[q]=a[q].map((v,i)=>Array.isArray(v)?v.map((z,n)=>smal(z,j[q][i][n],k)):smal(v,j[q][i],k));}F.zet(a);};U.leef(t0);return U;
+  },
+  teken(c,x){const g=c.getContext('2d'),z=c.height/2.02;g.clearRect(0,0,c.width,c.height);mens2(g,c.width/2,c.height-.05*z,z,mens(x),4);},   // de lichte tekening, voor klassiek
   rijder,houding,weg,get S(){return S;},proef(t){const[w,h]=maat();while(S.t<t)stap3(S,1/30,w/h,w,h);teken();},
 };
 })();
