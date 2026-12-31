@@ -199,7 +199,7 @@ function kwaliBij(){   // de kaarten tijdens de kwalificatie: tijd, sectoren en 
   });
   const over=Math.max(0,K.duur-R.t)/(TRAAG_K);zet($('ronde'),'textContent','Q'+K.deel+(over>0&&!K.tussen?' · '+Math.ceil(over)+' s':' klaar'));zetWeer(R.nat>.18?natTekst():'Droog',R.nat>.65?'stort':R.nat>.18?'regen':'zon');kijkBij();$('vlag').hidden=true;snelheidBij();
   // het tijdenbord: de besten, de laatste die nog door mag, en jouw rijders
-  tussenBij();const grens=DOOR[K.deel],l=R.volg.filter(a=>a.kbest&&!a.af&&(a.pos<(grens?2:4)||a.pos===grens||a.mij)),t=$('tijden');let h='';l.forEach((a,n)=>{h+='<div class="'+(a.mij?'mij':'')+(grens&&a.pos>grens?' gevaar':'')+(n&&l[n-1].pos<a.pos-1?' sprong':'')+'"><i style="background:'+(a.mij?lak().a:TEAMS[a.team].a)+'"></i><em>'+a.pos+'</em><span>'+a.code+'</span><b>'+(n?'+'+((a.kbest-l[0].kbest)*5.4).toFixed(3).replace('.',','):kwTijd(a.kbest))+'</b></div>';});if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}t.hidden=!l.length||!!K.tussen;
+  tussenBij();const grens=DOOR[K.deel],l=R.volg.filter(a=>a.kbest&&!a.af&&(a.pos<(grens?2:4)||a.pos===grens||a.mij)),t=$('tijden');t.className='';let h='';l.forEach((a,n)=>{h+='<div class="'+(a.mij?'mij':'')+(grens&&a.pos>grens?' gevaar':'')+(n&&l[n-1].pos<a.pos-1?' sprong':'')+'"><i style="background:'+(a.mij?lak().a:TEAMS[a.team].a)+'"></i><em>'+a.pos+'</em><span>'+a.code+'</span><b>'+(n?'+'+((a.kbest-l[0].kbest)*5.4).toFixed(3).replace('.',','):kwTijd(a.kbest))+'</b></div>';});if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}t.hidden=!l.length||!!K.tussen;
 }
 function tussenBij(){   // na Q1 en Q2: wie valt er af?
   const K=R.kwali,t=$('tussen'),aan=K.tussen>0;if(t.hidden===!aan)return;t.hidden=!aan;if(!aan)return;
@@ -230,7 +230,14 @@ function kaartBij(){
   });
   const r=Math.min(R.ronden,Math.max(1,R.volg[0].ronde));zet($('ronde'),'textContent','Ronde '+r+'/'+R.ronden);
   const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);if(R.regen>.65)zetWeer('Stortbui','stort');else if(R.regen>.12)zetWeer('Motregen','regen');else if(R.nat>.18)zetWeer(natTekst(),'wolk');else if(k)zetWeer('Regen komt','druppel');else zetWeer('Droog','zon');kijkBij();
-  $('vlag').hidden=!R.sc;snelheidBij();
+  $('vlag').hidden=!R.sc;snelheidBij();rondenBij();
+}
+function rondenBij(){   // het bord met de rondetijden van je eigen rijders en de snelste ronde van de race, vanaf het einde van ronde 1
+  const l=R.cars.slice(0,2).filter(a=>a.laatste),s=R.snelste,t=$('tijden');t.className='ronden';t.hidden=!l.length;if(!l.length)return;
+  let h='<div class="bordkop"><b>Laatste</b><b>Beste</b></div>';
+  l.forEach(a=>{const k=s&&s.a===a&&s.t===a.laatste?'paars':a.best===a.laatste?'groen':'';h+='<div><i style="background:'+lak().a+'"></i><span>'+a.code+'</span><b class="'+k+'">'+rondetijd(a.laatste)+'</b><b>'+(a.best?rondetijd(a.best):'–')+'</b></div>';});
+  if(s)h+='<div class="snelst"><i style="background:'+(s.a.mij?lak().a:TEAMS[s.a.team].a)+'"></i><span>Snelste: '+s.a.code+'</span><b>'+rondetijd(s.t)+'</b></div>';
+  if(t.dataset.h!==h){t.dataset.h=h;t.innerHTML=h;}
 }
 function kijkBij(){   // de knoppen naast het kaartje
   const ver=kijk==='ver',alle=B.tags!=='mijn';veld.classList.toggle('overzicht',ver);
@@ -289,7 +296,7 @@ function beeld(t){
   for(const a of R.cars)if(a.mij){if(a.ingehaald>(a.geteld||0)){KLANK.inhaal();a.geteld=a.ingehaald;}if(a.stootNr!==a.stootTel)telStoot(a);}
   for(const e of effect){e.t+=dt*vaart;e.x+=e.vx*dt;e.y+=e.vy*dt;}effect=effect.filter(e=>e.t<e.d);
   nieuws();teken(dt);
-  if((kaartT-=dt)<=0){kaartT=.12;kaartBij();tekenMini();}if((torenT-=dt)<=0){torenT=.4;torenBij();}
+  if((kaartT-=dt)<=0){kaartT=.12;kaartBij();tekenMini();if(!R.kwali&&!$('tijden').hidden&&state==='race'&&!R.klaar&&SITE_UITLEG(['rondetijden'],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';}if((torenT-=dt)<=0){torenT=.4;torenBij();}
   if(R.kwali){if(R.klaar&&(eindT+=dt)>1.4)eindeKwali();return;}
   if(R.klaar||R.cars[0].fin&&R.cars[1].fin){eindT+=dt;if(eindT>2.2){R.auto=[true,true];if(!R.klaar)for(let i=0;i<9000&&!R.klaar;i++)stap(R,1/30);R.nieuws=[];state='over';kaartBij();naRace();}}
 }

@@ -127,6 +127,9 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      auto, gouden confetti, vuurwerk en de beker van de teampagina. Daarna pas het paneel met het seizoen (seizoenPaneel).
  [x] 17.78: een rijder van dichtbij (detail in paddock.js) toont de hele rijder in 3D (groteRijder in team.js, Feest.toonbeeld): het pak
      van zijn team, en jouw kleuren zodra je hem koopt. Net gekocht juicht hij even. Klassiek: Feest.teken.
+ [x] 17.81: rondetijden (wens van de eigenaar). Bord links in beeld (rondenBij in race.js, in #tijden, dat ook het tijdenbord van de
+     kwalificatie is): laatste en beste ronde van je twee rijders en de snelste ronde van de race; bij de uitslag in #klaartijden.
+     a.laatste, a.best en R.snelste zijn nu op de duizendste (na in stap, regels.js). Ronde 1 telt niet voor de beste. Het rijden zelf is gelijk gebleven.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

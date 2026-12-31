@@ -299,6 +299,7 @@ function naPodium(best){   // bij de eerste drie eerst het feest op het podium, 
 }
 function toonUitslag(best){
   const U=R.uitslag,l=$('uitslag'),t0=U[0].totaal;$('klaarteam').textContent=teamNaam();$('klaarkop').textContent=best===1?'Gewonnen!':best<=3?'Podium!':'Finish: P'+best;l.innerHTML='';
+  const s=R.snelste;$('klaartijden').innerHTML=(s?'<span class="snelst">Snelste ronde <b>'+s.a.code+' '+rondetijd(s.t)+'</b></span>':'')+R.cars.slice(0,2).filter(a=>a.best&&!(s&&s.a===a)).map(a=>'<span>'+a.code+' <b>'+rondetijd(a.best)+'</b></span>').join('');
   U.forEach((a,i)=>l.appendChild(naamRij(a.sl,i+1,a.uit?'Uit':a.straf?'+10 straf':i&&a.totaal-t0<200?'+'+(a.totaal-t0).toFixed(1).replace('.',','):'')));
 }
 function naRace(){

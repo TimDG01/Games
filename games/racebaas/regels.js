@@ -297,8 +297,9 @@ function stap(R,dt){
     }
     // over de streep
     if(Math.floor(a.s/LEN)>Math.floor(oud/LEN)&&a.s>=0){
-      if(a.ronde>0&&!a.fin){if(a.ronde>1&&(!a.best||a.rt<a.best))a.best=a.rt;if(a.ronde>1&&(!R.snelste||a.rt<R.snelste.t))R.snelste={a,t:a.rt};}
-      a.rt=0;if(!a.fin){a.ronde++;if(a.ronde>R.ronden||R.eersteFin&&a.ronde>1){a.fin=R.t+(a.ronde>R.ronden?0:1000*(R.ronden-a.ronde+1));a.finPos=a.pos;if(!R.eersteFin)R.eersteFin=R.t;if(a.mij)meld(R,a,'Finish!','fin');}}
+      const na=(a.s-Math.floor(a.s/LEN)*LEN)/Math.max(1,a.v),tijd=a.rt-na;   // na: hoelang geleden de streep precies gepasseerd werd, zo kloppen de rondetijden op de duizendste
+      if(a.ronde>0&&!a.fin){a.laatste=tijd;if(a.ronde>1&&(!a.best||tijd<a.best))a.best=tijd;if(a.ronde>1&&(!R.snelste||tijd<R.snelste.t))R.snelste={a,t:tijd,ronde:a.ronde};}   // ronde 1 telt niet: die begint uit stilstand
+      a.rt=na;if(!a.fin){a.ronde++;if(a.ronde>R.ronden||R.eersteFin&&a.ronde>1){a.fin=R.t+(a.ronde>R.ronden?0:1000*(R.ronden-a.ronde+1));a.finPos=a.pos;if(!R.eersteFin)R.eersteFin=R.t;if(a.mij)meld(R,a,'Finish!','fin');}}
     }
   }
   if(R.eersteFin&&(R.cars.every(a=>a.uit||a.fin)||R.t>R.eersteFin+T.T*1.6)&&!R.klaar)sluitAf(R);

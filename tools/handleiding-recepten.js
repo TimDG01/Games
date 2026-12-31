@@ -274,6 +274,7 @@ module.exports={
     await race(13,30,()=>{kaarten_[0].pit.onclick();});await knip('pitstop',0,q[1]-4,390,q[3]+10);
     await race(13,24,()=>{for(const a of R.cars.slice(0,2)){a.pos=5;a.gat=.4;a.modus=1;}R.cars[0].modusAan=2;R.cars[0].md=3;});await knip('inhaalmodus',0,y-4,390,q[1]+q[3]-y+10);
     const v=await p.evaluate(()=>{const r=veld.getBoundingClientRect();return[r.left,r.top,r.width,r.height]});
+    await race(13,62,()=>{});await knip('rondetijden',0,v[1],200,166,600);
     await race(11,34,()=>{R.regen=.5;R.nat=.45;R.cars[0].band='I';R.cars[1].band='W';kaarten_[0].pit.onclick();});q=await kaart();await knip('regenbanden',0,q[1]-4,390,q[3]+10);
     await p.evaluate(()=>{kaarten_[0].kies.hidden=true;});await race(9,30,()=>{kijk='ver';kijkBij();});await knip('helebaan',0,v[1],390,v[3]-4,700);
     await race(13,26,()=>{const l=R.volg.find(a=>!a.uit);R.sc={s:l.s+60,v:150,tot:1e9};volg=l.mij?l.j:0;if(!l.mij){const m=R.cars[0];m.s=l.s-40;R.volg=R.cars.slice().sort((a,b)=>b.s-a.s);}ver_=null;klok=.3;});await knip('safetycar',0,v[1]+v[3]*.3,390,220);
