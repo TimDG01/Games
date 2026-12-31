@@ -157,6 +157,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.87: het pitteam in de kleuren van zijn auto (idee van de eigenaar; geen aparte kleurkeuze), bij alle teams: ploegLak in tekenen.js geeft
      pak en tweede kleur, ook voor 2D en klassiek. In 3D heeft elke monteur twee kleuren: instanceColor en aKl2; de vormkleur zegt met een
      negatief getal waar kleur 2 komt (ploegVorm en autoMeshes in drie.js). Opnieuw gezet bij elke race (zetAutos), dus nooit een oude kleur.
+ [x] 17.88: reserverijders verkopen (vraag van de eigenaar): verkoop en verkoopPrijs in spullen.js, vraagVerkoop in paddock.js. De helft van de prijs en van
+     wat de niveaus kostten; niveau, training en kaarten zijn weg, een eigen helm blijft. Enkel reserves, dus er blijven altijd twee rijders. Er is bewust
+     geen maximum. Wie verkocht is (B.verkocht), komt niet meer uit koffers of uit het aanbod: anders kon je dezelfde rijder telkens opnieuw verkopen.
+     Hij staat wel weer op de markt en rijdt weer bij zijn oude team. Verkoopgeld telt niet mee als verdiend geld op de teampagina.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

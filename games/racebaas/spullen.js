@@ -143,7 +143,7 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
   stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,helmen:[],helmSchets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
-  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},pit:{n:1,p:4,t:{},dag:-1}});   // de laatste twee regels: de teampagina
+  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},verkocht:{},pit:{n:1,p:4,t:{},dag:-1}});   // de laatste twee regels: de teampagina
 // wat een team nooit kwijtraakt, ook niet na een prestige
 const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij'];
 let B=leegSpel();
@@ -187,7 +187,7 @@ const teamScore=()=>som(autoStats())+som(punten(ALLES[B.stoel[0]]))+som(punten(A
 const magUp=x=>niv(x)>0&&kaarten(x)>=nodig(x);
 const wijsUp=x=>magUp(x)&&B.munten>=kostUp(x)&&(!isTop(x)||gebruikt(x)>0);   // krijgt een pijltje: een meesterniveau enkel voor wat je gebruikt
 function verbeter(x){B.kaart[x.id]-=nodig(x);B.heeft[x.id]++;}
-const open=x=>niv(x)>0||!x.oud&&x.van<=B.klasse;   // zit het in koffers?
+const open=x=>niv(x)>0||!x.oud&&x.van<=B.klasse&&!B.verkocht[x.id];   // zit het in koffers?
 const teKoop=x=>!niv(x)&&!x.oud&&(x.soort==='rijder'||open(x));
 const alleX=()=>DELEN.concat(RIJDERS);
 const lak=()=>ontwerpen().find(k=>k.id===B.kleur)||KLEUREN.find(k=>k.id===B.kleur)||KLEUREN[0];
@@ -199,6 +199,14 @@ function toonGeld(){document.querySelectorAll('.geld').forEach(e=>e.textContent=
 function geefKaart(x,n){
   if(!niv(x)){B.heeft[x.id]=1;B.nieuw[x.id]=1;n--;}
   if(n>0)B.kaart[x.id]=kaarten(x)+n;
+}
+/* Een reserverijder verkopen: de helft van zijn prijs en van wat zijn niveaus kostten. Kopen en verkopen kost dus altijd geld. Wie je verkocht, zit niet meer in koffers
+   en niet meer in het aanbod (anders verkoop je dezelfde rijder telkens opnieuw), maar staat wel weer op de markt, op niveau 1. Verkoopgeld telt niet als verdiend geld. */
+const magVerkoop=x=>x.soort==='rijder'&&niv(x)>0&&!gebruikt(x);
+function verkoopPrijs(x){let s=koopPrijs(x);const h=niv(x);for(let n=1;n<h;n++){B.heeft[x.id]=n;s+=kostUp(x);}B.heeft[x.id]=h;return Math.floor(s/2);}
+function verkoop(x){
+  if(!magVerkoop(x))return 0;const p=verkoopPrijs(x);zetHelm(x,null);for(const q of[B.heeft,B.kaart,B.nieuw,B.tr])delete q[x.id];
+  B.verkocht[x.id]=1;if(B.aanbod)B.aanbod=B.aanbod.filter(a=>a.id!==x.id);B.munten+=p;toonGeld();bewaar();return p;
 }
 function vulKoffer(soort){   // wat er in een koffer zit
   const K=KOFFERS[soort],uit=[],over=alleX().filter(open);let n=K.n+Math.floor(B.klasse/2),hoog=K.hoog||0;

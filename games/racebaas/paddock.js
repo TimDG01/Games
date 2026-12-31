@@ -223,7 +223,7 @@ function openVerf(na,begin,rijder){
 function tabRijders(r){
   const g=el('<div class="rijders2"></div>');B.stoel.forEach((id,j)=>g.appendChild(rijderKaart(ALLES[id],j)));r.appendChild(g);
   r.appendChild(el('<p>Je rijders krijgen na elke race trainingspunten: hoe beter de uitslag, hoe meer. Tik op Trainen om ze te verdelen.</p>'));
-  const eigen=RIJDERS.filter(x=>niv(x)&&B.stoel.indexOf(x.id)<0);if(eigen.length){r.appendChild(el('<h3>Reserverijders</h3>'));const e=el('<div class="rooster"></div>');eigen.forEach(x=>e.appendChild(kaartje(x)));r.appendChild(e);}
+  const eigen=RIJDERS.filter(x=>niv(x)&&B.stoel.indexOf(x.id)<0);if(eigen.length){r.appendChild(el('<h3>Reserverijders</h3>'));r.appendChild(el('<p>Een reserve kost niets en je mag er zoveel hebben als je wilt. Heb je iemand niet meer nodig, tik dan op de rijder om te verkopen.</p>'));const e=el('<div class="rooster"></div>');eigen.forEach(x=>e.appendChild(kaartje(x)));r.appendChild(e);SITE_UITLEG(['verkopen']);}
   r.appendChild(el('<h3>Rijdersmarkt</h3>'));const m=el('<div class="rooster"></div>');RIJDERS.filter(teKoop).sort((a,b)=>a.prijs-b.prijs).forEach(x=>m.appendChild(kaartje(x)));r.appendChild(el('<p>Je mag iedereen kopen, als je genoeg gespaard hebt. Bij zijn oude team rijdt dan een invaller.</p>'));r.appendChild(m);
 }
 function tekort(p){vel('Te weinig geld','<p>Je hebt nog '+euro(p-B.munten)+' nodig. Geld verdien je met races, doelen en koffers.</p>',[knop('Oké',dicht_)]);}
@@ -238,7 +238,7 @@ function detail(x){
   if(!zit&&!r)h+='<p style="font-size:13px;margin-top:4px">Groen en rood: vergeleken met wat er nu op je auto zit.</p>';
   if(na)h+='<p>Kaarten: <b>'+kaarten(x)+'/'+nodig(x)+'</b>. '+(isTop(x)?'Als ':'Op ')+nivNaam(x,n+1)+': '+Object.keys(na).map(s=>STATS[s][0].toLowerCase()+' '+(isTop(x)?String(Math.round(na[s]*10)/10).replace('.',','):Math.round(na[s]))).join(', ')+'.</p>';
   if(r)h+='<div class="minsom groot_">Totaal<b>'+som(k)+' punten</b></div><p>'+bandWoord(k.banden)+'</p>';
-  if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+euro(koopPrijs(x)-B.munten)+'. ':'')+(open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
+  if(!n)h+='<p>'+(r?(teamVan(x)>0?waarRijdt(x)+'. Koop je hem, dan rijdt daar een invaller. ':'')+(B.munten<koopPrijs(x)?'Je spaart nog '+euro(koopPrijs(x)-B.munten)+'. ':'')+(r&&B.verkocht[x.id]?'Je verkocht deze rijder eerder. Terugkopen kan enkel hier, en dan begint hij weer op niveau 1.':open(x)?'Je kunt hem ook in een koffer vinden.':'Vanaf klasse '+x.van+' zit hij ook in koffers.'):open(x)?'Koop dit onderdeel nu, of vind het in een koffer.':'Komt vrij vanaf klasse '+x.van+'.')+'</p>';
   kn.push(knop('Sluiten',dicht_,'zacht'));
   if(teKoop(x))kn.push(knop(euro(koopPrijs(x)),()=>{if(!koopt(koopPrijs(x)))return;geefKaart(x,1);if(r&&window.Feest)Feest.gekocht(x);if(!r)B.zit[x.slot]=vraagBeter(x);toonHub(null,1);detail(x);}));
   if(n&&!zit)kn.push(knop(r?'In de auto':'Monteren',()=>{if(!r){B.zit[x.slot]=x.id;KLANK.pit();toonHub(null,1);return;}
@@ -246,8 +246,15 @@ function detail(x){
   if(n&&r)kn.push(knop('Helm',()=>{KLANK.tik();dicht_();helmScherm(x);},'zacht'));
   if(n&&r)kn.push(knop('Trainen',()=>{dicht_();trainScherm(x);}));
   if(magUp(x)&&!r)kn.push(knop('▲ '+euro(ku),()=>{if(!koopt(ku))return;verbeter(x);doel('up',1);toonHub(null,1);detail(x);}));
-  const v=vel(x.naam,h,kn);if(r)groteRijder(v.querySelector('.helmdoos'),x);else if(!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
+  const v=vel(x.naam,h,kn);if(magVerkoop(x)){const b=knop('Verkopen voor '+euro(verkoopPrijs(x)),()=>{KLANK.tik();vraagVerkoop(x);},'zacht');b.style.cssText='width:100%;margin:8px 0';const q=v.querySelector('.helmdoos').nextElementSibling;q.parentNode.insertBefore(b,q.nextSibling);}
+  if(r)groteRijder(v.querySelector('.helmdoos'),x);else if(!licht)groteHelm(v.querySelector('.helmdoos'),x);else zetPlaat(v.querySelector('canvas'),x);
   if(n&&isTop(x))SITE_UITLEG(['meester']);
+}
+function vraagVerkoop(x){   // eerst tonen wat je krijgt en wat je kwijt bent
+  const p=verkoopPrijs(x),t=trainSom(x),los=training(x).p,k=kaarten(x),weg=[nivNaam(x)].concat(t?t+(t===1?' training':' trainingen'):[],los?los+(los===1?' trainingspunt':' trainingspunten'):[],k?k+(k===1?' kaart':' kaarten'):[]),helm=eigenHelm(x),tm=teamVan(x);
+  vel(x.naam+' verkopen?','<p><b>Je krijgt:</b> '+euro(p)+', de helft van '+(niv(x)>1?'de prijs en van wat de niveaus kosten':'de prijs')+'.</p><p><b>Je raakt kwijt:</b> '+weg.join(', ')+'.</p>'+(helm?'<p><b>Je houdt:</b> de eigen helm. Die mag gratis naar een andere rijder.</p>':'')+
+    '<p>'+(x.oud?'<b>Let op: deze rijder uit een ouder spel is daarna nergens meer te koop.</b>':(tm>0?'De rijder gaat terug naar '+TEAMS[tm].naam+'. ':'')+'Terugkopen kan, voor '+euro(koopPrijs(x))+' en weer vanaf niveau 1.')+'</p>',
+    [knop('Toch niet',()=>{KLANK.tik();detail(x);},'zacht'),knop('Verkopen',()=>{if(!verkoop(x))return;KLANK.koop();dicht_();toonHub(null,1);},'groot gevaar')]);
 }
 const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[x.slot];
 
