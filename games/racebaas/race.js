@@ -115,8 +115,8 @@ function teken(dt){
   let brugNodig=false;if(T.kruis){lijst.sort((a,b)=>onder(b)-onder(a));brugNodig=onder(lijst[0]);}
   for(const a of lijst){
     if(brugNodig&&!onder(a)){brug();brugNodig=false;}
-    const i=T.i(a.s),weg=a.spin>0&&!a.inpit&&pitDeel(T,a.s)<=0?Math.sin(kl(a.spin/.75,0,1)*Math.PI)*(T.K[i]>0?13:-13):0,p=T.plek(a.s,a.lat+weg);   // een fout: even wijd de bocht uit, enkel voor het oog
-    if(a.hoek===undefined)a.hoek=0;const st=kl((a.lat-(a.vlat===undefined?a.lat:a.vlat))*60*(dt?.016/dt:0)*.006,-.22,.22);a.vlat=a.lat;a.hoek+=(st-a.hoek)*Math.min(1,dt*8);
+    const i=T.i(a.s),weg=a.spin>0&&!a.inpit&&pitDeel(T,a.s)<=0?Math.sin(kl(a.spin/.75,0,1)*Math.PI)*(T.K[i]>0?13:-13):0,p=plekVan(T,a,weg);   // een fout: even wijd de bocht uit, enkel voor het oog
+    if(a.hoek===undefined)a.hoek=0;const st=kl((a.lat-(a.vlat===undefined?a.lat:a.vlat))*60*(dt?.016/dt:0)*.006,a.inpit?-.5:-.22,a.inpit?.5:.22);a.vlat=a.lat;a.hoek+=(st-a.hoek)*Math.min(1,dt*8);
     if(dt){const r=((a.vv===undefined?a.v:a.vv)-a.v)/dt;a.remt=(a.remt||0)+((r>120&&!a.uit?1:0)-(a.remt||0))*Math.min(1,dt*12);a.vv=a.v;}
     p.a-=a.hoek;if(a.spin>0)p.a+=Math.sin(a.spin*8.4)*.9;if(a.uit)p.a+=2.2;
     if(rijdt&&dt){const c=Math.cos(p.a),s=Math.sin(p.a),ax=p.x-c*11,ay=p.y-s*11,w=()=>(rnd()-.5)*22;
@@ -160,7 +160,7 @@ function tekenMini(){
   const c=$('cam').firstChild,g=c.getContext('2d');if(!miniBeeld||miniBeeld.T!==T){const q=doek(184,184);miniBeeld={T,c:q,z:plattegrond(q,T,'#e9edf6',4)};}
   g.clearRect(0,0,184,184);g.drawImage(miniBeeld.c,0,0);const{z,ox,oy}=miniBeeld.z;
   const stip=(x,y,r,k,rand,d)=>{g.fillStyle=k;g.strokeStyle=rand;g.lineWidth=d;g.beginPath();g.arc(ox+x*z,oy+y*z,r,0,TAU);g.fill();g.stroke();};
-  for(const mij of[false,true])for(const a of R.volg.slice().reverse()){if(!!a.mij!==mij)continue;const p=T.plek(a.s,a.inpit?LANE*T.zij:0);if(a.uit){if(R.sc)stip(p.x,p.y,5,'#ff3b30','#fff',2);continue;}stip(p.x,p.y,mij?9.5:6,mij?'#ffb347':TEAMS[a.team].a,mij?'#141008':'rgba(0,0,0,.75)',mij?3.5:2);}
+  for(const mij of[false,true])for(const a of R.volg.slice().reverse()){if(!!a.mij!==mij)continue;const p=a.inpit?plekVan(T,a):T.plek(a.s,0);if(a.uit){if(R.sc)stip(p.x,p.y,5,'#ff3b30','#fff',2);continue;}stip(p.x,p.y,mij?9.5:6,mij?'#ffb347':TEAMS[a.team].a,mij?'#141008':'rgba(0,0,0,.75)',mij?3.5:2);}
   if(R.sc){const p=T.plek(R.sc.s,0);stip(p.x,p.y,6.5,'#ffffff','#ff8a00',4);}
 }
 

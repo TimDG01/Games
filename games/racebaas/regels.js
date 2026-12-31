@@ -99,7 +99,7 @@ function maakRace(o){
   });
   for(let t=1;t<TEAMS.length;t++)ploeg(t).forEach((r,j)=>{
     // k: hoe goed de rijder is in elke spec, tegenover een gemiddelde rijder. Een goede starter is dat dus ook bij de tegenstander.
-    const a=maak(t,j,r.code,r.naam,functieVan(t,o.klasse)),z=zaad(t*31+j*7+o.klasse*3),p=n+r.kracht+(z()-.5)*.004-.0035,k=q=>ref+((r.k?r.k[q]:8)-8.5)*1.6;
+    const a=maak(t,j,r.code,r.naam,functieVan(t,o.klasse)),z=zaad(t*31+j*7+o.klasse*3),p=n+r.kracht+(z()-.5)*.004-.0012,k=q=>ref+((r.k?r.k[q]:8)-8.5)*1.6;
     a.ps=p+(z()-.5)*.008;a.pb=2*p-a.ps;a.inh=k('inhalen');a.ver=k('verdedigen');a.regenk=k('regen');a.startk=k('start');a.slijtf=slijtVan(k('banden'));a.laad=1;a.pitt=kl(3.0-.05*o.klasse,2.1,3)+z()*.3;a.mk=.03*a.bf.kracht;a.md=3*a.bf.duur;a.ml=a.bf.laad;a.wachtRegen=.3+rnd()*1.1;
     a.band=sprint?(rnd()<.6?'M':'Z'):['M','Z','M','H'][Math.floor(rnd()*4)];
     R.cars.push(a);
@@ -140,6 +140,45 @@ function tempo(R,a){   // hoeveel sneller of trager dan de gewone snelheid op di
 const heeftStoot=a=>a.modus>=1/a.bf.stoten-1e-6;   // genoeg lading voor een stoot
 const belaagd=(R,a)=>{const b=R.volg.find(q=>q.voor===a&&inBaan(q)&&!q.fin);return!!b&&b.gat<1;};   // er zit iemand vlak achter mij
 const mikt=(R,a)=>a.pos>1&&a.gat<1||a.bf.muur&&belaagd(R,a);
+/* De pitstraat heeft twee stroken: de rijstrook (LANE) en de vakken (BOX). Een auto gaat opzij naar het vak van zijn team en laat de rijstrook vrij.
+   Staat zijn ploegmaat er nog, dan wacht hij in het vak erachter, een plek terug in dezelfde strook. Is dat vak bezet door een ander team, dan wacht hij op de rijstrook.
+   a.vak: hoever hij al opzij staat, 0 op de rijstrook en 1 in het vak   a.schuin: wat nog overblijft van zijn plaats op de baan bij het binnenrijden */
+const VAKOPZIJ=BOX-LANE,PITGAT=AUTO+3;
+// van de baan naar de pitstraat en terug: andere lijn, zelfde plek op het scherm (hoek en vlat zijn van het beeld)
+function wisselLijn(a,van,naar,lat){if(a.hoek!==undefined){let d=naar.plek(a.s,0).a-van.plek(a.s,0).a;d-=Math.round(d/TAU)*TAU;a.hoek+=d;a.vlat=lat+(a.vlat===undefined?0:a.vlat-a.lat);}a.lat=lat;a.dw=0;}
+function inPits(R,a){const T=R.T,o=plekVan(T,a);a.inpit=1;a.gestopt=0;a.pas=null;a.vak=0;a.pitnr=R.pitnr=(R.pitnr||0)+1;a.lp=0;a.wacht=0;const q=T.plek(a.s,a.lat),p=T.P.plek(a.s,LANE*T.zij);a.schuin=((q.x-p.x)*Math.sin(p.a)-(q.y-p.y)*Math.cos(p.a))*T.zij;wisselLijn(a,T,T.P,(LANE+a.schuin)*T.zij);restVan(T,a,o);}
+function uitPits(R,a){const T=R.T,o=plekVan(T,a);a.inpit=0;a.vak=0;wisselLijn(a,T.P,T,(PITRAND+a.schuin)*T.zij);restVan(T,a,o);}
+function restVan(T,a,o){a.rest=null;const p=plekVan(T,a);a.rest=[o.x-p.x,o.y-p.y];}   // het verschil tussen de twee lijnen verdwijnt al rijdend, zie plekVan
+/* Een ander team laat zijn twee auto's niet samen komen: de tweede rijdt nog een ronde, tenzij het zijn laatste kans is. Dat doet hij ook als er een file staat tot aan de inrit. Zo staat de rijstrook niet vol wachtende auto's.
+   Jouw auto's komen altijd binnen als je dat vraagt: achter jouw vak, het eerste van de rij, is er altijd plaats om te wachten. */
+const stapelt=(R,a)=>!a.mij&&(a.ronde<R.ronden-1||!moetNogPitten(R,a))&&R.cars.some(c=>c!==a&&c.inpit&&(c.team===a.team?!c.gestopt||c.vak>.5:c.vak<.65&&c.v<90&&c.s-a.s<90&&c.s>=a.s));
+const boxS=(R,a)=>(Math.floor((a.s+PITIN)/R.T.LEN))*R.T.LEN+boxPlek(a.team);   // de plaats van zijn vak in deze ronde
+const vakVrij=(R,a,s)=>!R.cars.some(c=>c!==a&&c.inpit&&c.vak>.3&&Math.abs(c.s-s)<AUTO&&!(c.team===a.team&&c.s<=a.s));
+function pitDoel(R,a){   // hoe snel hij mag in de pitstraat, en waar hij stopt
+  let v=1e9;const rem=(d,w)=>Math.sqrt(w*w+840*Math.max(0,d));
+  if(a.stop>0)return 0;
+  if(!(a.vak>.65&&!a.gestopt))for(const c of R.cars)if(c!==a&&c.inpit&&c.vak<.65){const d=c.s-a.s;if(d<200&&(d>0||!d&&c.pitnr<a.pitnr))v=Math.min(v,d<PITGAT?c.v*(d<AUTO?.25:.7):rem(d-PITGAT,c.v));}
+  if(a.gestopt){
+    if(!a.lp&&R.cars.some(c=>{   // wegrijden mag pas als de rijstrook vrij is
+      if(c===a||!c.inpit||c.vak>.65)return false;const d=c.s-a.s;
+      if(d>=0)return d<(c.v>100?8:PITGAT);
+      return-d<(c.v<20?AUTO-2:PITGAT+c.v*c.v/840)&&!(!c.gestopt&&boxS(R,c)<a.s-AUTO/2);}))return 0;
+    return v;
+  }
+  const s=boxS(R,a),maat=R.cars.some(c=>c!==a&&c.team===a.team&&c.inpit&&(c.s>a.s||c.s===a.s&&c.pitnr<a.pitnr)&&c.s<s+AUTO),vrij=!maat&&vakVrij(R,a,s);
+  a.wacht=vrij?0:1;a.doel=vrij?s:s-BOXGAT;a.opzij=vrij||a.vak>.3||vakVrij(R,a,a.doel)?1:0;
+  const d=a.doel-a.s;
+  if(d<1){a.v=0;if(vrij){a.stopt=a.pitt*(.92+rnd()*.2)+(a.boost!=='pit'&&rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}return 0;}
+  return Math.min(v,rem(d,0)+6,d*20);
+}
+function pitOpzij(R,a,stuk){   // opzij gaat hij enkel door te rijden
+  if(!a.gestopt&&a.doel&&a.s>a.doel&&a.s-stuk<=a.doel){stuk-=a.s-a.doel;a.s=a.doel;}   // nooit voorbij zijn vak
+  const z=R.T.zij,glad=x=>{x=kl(x,0,1);return x*x*(3-2*x);};a.schuin*=Math.exp(-stuk/80);
+  if(a.gestopt){if(!a.lp&&stuk>0){a.lp=vakVrij(R,a,a.s+BOXGAT)?40:20;a.van=a.s;}if(a.lp)a.vak=1-glad((a.s-a.van)/a.lp);}
+  else if(a.stop>0){a.vak=Math.min(1,a.vak+.08);a.lp=0;}
+  else if(a.opzij&&a.vak<1){if(!a.lp){a.lp=vakVrij(R,a,a.doel-BOXGAT)?40:20;}a.vak=Math.min(a.vak+stuk*.11,Math.max(a.vak,glad((a.lp-(a.doel-a.s))/(a.lp-3))));}
+  a.lat=(LANE+a.schuin+a.vak*VAKOPZIJ)*z;
+}
 const magModus=(R,a)=>heeftStoot(a)&&!a.modusAan&&a.ronde>=a.bf.vanaf&&!R.sc&&!a.inpit&&!a.uit&&!a.fin&&a.slijt<1&&mikt(R,a);
 function gebruikModus(R,a){
   if(!magModus(R,a))return false;
@@ -178,7 +217,7 @@ function denkPit(R,a,over,nodigSoort){
   const natfout=a.band==='W'?R.regen<.2?R.nat<.36:R.nat<.55&&R.regen<.6:a.band==='I'?R.nat<.17||R.nat>.76&&R.regen>.6:R.nat>.32;
   if(natfout){a.fout=(a.fout||0)+1/3;if(a.fout>a.wachtRegen*4&&over>1){const b=besteBand(R,a,over);if(b!==a.band)a.pit=b;}return;}
   a.fout=0;if(NATBAND[a.band]){if(a.slijt>.86&&over>1.5)a.pit=besteBand(R,a,over);return;}if(R.sprint)return;
-  if(a.ronde>=a.stopNa&&(over>1.6||nodigSoort)&&(a.slijt+over/leven(R,a,a.band)>.98||nodigSoort)||R.sc&&a.slijt>.38&&over>2&&nodigSoort||nodigSoort&&over<2.2)a.pit=besteBand(R,a,over);
+  if(a.ronde>=a.stopNa&&(over>1.6||nodigSoort)&&(a.slijt+over/leven(R,a,a.band)>.98||nodigSoort)||R.sc&&a.slijt>.38&&over>2&&nodigSoort||nodigSoort&&over<(a.j&&R.cars.some(c=>c!==a&&c.team===a.team&&!c.uit&&moetNogPitten(R,c))?3.2:2.2))a.pit=besteBand(R,a,over);
 }
 /* Het team regelt het zelf voor een eigen rijder: pitstops, banden, tempo en inhaalmodus.
    Wat de speler zelf aantikte, gaat voor: a.hand is tot wanneer zijn tempo blijft staan, a.nietPit tot wanneer het team niet binnenroept. */
@@ -262,28 +301,23 @@ function stap(R,dt){
     }
     // pitstraat
     const m=((a.s%LEN)+LEN)%LEN;
-    if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0){a.inpit=1;a.gestopt=0;a.pas=null;}
+    const straks=a.pit&&!a.fin&&m>LEN-PITIN-240&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0;   // hij komt binnen: alvast naar de kant van de pits
+    if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0&&!stapelt(R,a))inPits(R,a);
     if(a.inpit){
-      doelv=Math.min(doelv,180);const box=LEN+boxPlek(a.team),bs=Math.floor(a.s/LEN)*LEN+box;
-      const doels=a.gestopt?1e12:(a.s%LEN>LEN/2||box<LEN?bs:bs-LEN);
-      if(!a.gestopt){
-        const bezet=R.cars.some(b=>b!==a&&b.team===a.team&&b.stop>0),d=(bezet?doels-AUTO:doels)-a.s;
-        if(!a.stop){doelv=Math.min(doelv,Math.sqrt(Math.max(0,2*420*d))+6);
-          if(d<1.5){if(bezet){doelv=0;a.v=0;}else{a.v=0;a.stopt=a.pitt*(.92+rnd()*.2)+(a.boost!=='pit'&&rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}}}
-        if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
-      }
-      const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)a.inpit=0;
+      doelv=Math.min(doelv,180,pitDoel(R,a));
+      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
+      const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)uitPits(R,a);
     }
     // rijden
     if(R.t<a.reactie)doelv=0;
     const trek=260+(R.t<4?a.startk*1.8:0);
     const vv0=a.v;a.v+=kl(doelv-a.v,-700*dt,trek*dt);if(a.v<0)a.v=0;a.remt=a.v<vv0-60*dt;
-    const oud=a.s;a.s+=a.v*dt;
+    const oud=a.s;a.s+=a.v*dt;if(a.rest){const f=Math.exp(-a.v*dt/60);a.rest[0]*=f;a.rest[1]*=f;if(Math.abs(a.rest[0])+Math.abs(a.rest[1])<.05)a.rest=null;}
     // opzij: startplek, ideale lijn, inhalen, pit
-    let l;const pl=a.inpit?pitLat(T,a.s):0;
-    if(a.inpit){l=pl;if(!a.gestopt&&a.stop>=0){const box=LEN+boxPlek(a.team),mm=((a.s%LEN)+LEN)%LEN,mb=box%LEN;let d=mm-mb;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;l+=(BOX-LANE)*T.zij*kl(1-Math.abs(d)/24,0,1);}a.lat=l;}
+    let l;
+    if(a.inpit)pitOpzij(R,a,a.s-oud);
     else{
-      const i2=T.i(a.s);l=T.L[i2]+a.dlat;if(R.t<4.5&&a.ronde<2){const f=kl((R.t-1.5)/3,0,1);l=a.gridlat*(1-f)+l*f;}
+      const i2=T.i(a.s);l=T.L[i2]+a.dlat;if(straks)l=PITRAND*T.zij;if(R.t<4.5&&a.ronde<2){const f=kl((R.t-1.5)/3,0,1);l=a.gridlat*(1-f)+l*f;}
       const b=a.pas!==null?R.cars[a.pas]:null,m=T.max;
       if(b&&Math.abs(b.s-a.s)<80)l=kl(b.lat+a.kant*12,-m,m);   // inhalen: naar één kant en daar blijven tot je erlangs bent
       else if(R.t>4.5&&!R.sc){   // iemand naast me? Dan hou ik mijn kant, zodat we netjes naast elkaar rijden

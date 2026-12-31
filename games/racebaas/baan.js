@@ -51,10 +51,8 @@ function inWater(W,x,y,extra){if(!W.length)return false;const g=natCtx||(natCtx=
 /* De inrichting: waar de pits, tribunes, parkings, huizen en bomen staan. Ze ligt vast per circuit, zodat dichtbij en van ver hetzelfde tonen.
    Huizen en bomen worden per blok bedacht, en pas als dat blok in beeld komt. Zo houdt de omgeving nergens op. */
 const naast=(T,s,l)=>{const j=T.i(s);return[T.x[j]+T.HY[j]*l,T.y[j]-T.HX[j]*l];};
-function pitlijn(T){   // de voorkant van het pitgebouw: loopt vloeiend mee met de baan, ook als die daar een bocht maakt
-  const st=6,van=boxPlek(0)-BOXGAT/2-14,n=Math.ceil((boxPlek(TEAMS.length-1)+BOXGAT/2+14-van)/st)+1,P=[];for(let k=0;k<n;k++)P.push(naast(T,T.LEN+van+k*st,T.zij*68));
-  for(let r=0;r<60;r++){for(let k=1;k<n-1;k++){P[k][0]=(P[k-1][0]+P[k+1][0]+P[k][0]*2)/4;P[k][1]=(P[k-1][1]+P[k+1][1]+P[k][1]*2)/4;}
-    for(const p of P){let d=1e9,q=0;for(let s=van-70;s<=van+n*st+60;s+=4){const i=T.i(T.LEN+s),e=(T.x[i]-p[0])*(T.x[i]-p[0])+(T.y[i]-p[1])*(T.y[i]-p[1]);if(e<d){d=e;q=i;}}d=Math.sqrt(d);if(d<66){p[0]=T.x[q]+(p[0]-T.x[q])*66/d;p[1]=T.y[q]+(p[1]-T.y[q])*66/d;}}}
+function pitlijn(T){   // de voorkant van het pitgebouw: evenwijdig met de pitstraat (T.P in circuits.js)
+  const st=6,van=boxPlek(0)-BOXGAT/2-14,n=Math.ceil((boxPlek(TEAMS.length-1)+BOXGAT/2+14-van)/st)+1,P=[];for(let k=0;k<n;k++)P.push(naast(T.P,T.LEN+van+k*st,T.zij*(BOX+11)));
   const L=P.map((p,k)=>{const a=P[Math.max(0,k-1)],b=P[Math.min(n-1,k+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=(b[1]-a[1])/l*T.zij,ny=-(b[0]-a[0])/l*T.zij,d=44;
     for(let e=10;e<=44;e+=3)if(afstand(T,p[0]+nx*e,p[1]+ny*e)<BREED/2+14){d=Math.max(12,e-3);break;}return{x:p[0],y:p[1],nx,ny,d};});
   const D=L.map((q,k)=>{let m=99;for(let j=-4;j<5;j++)if(L[k+j])m=Math.min(m,L[k+j].d);return m;});L.forEach((q,k)=>{let t=0;for(let j=-3;j<4;j++)t+=D[kl(k+j,0,n-1)];q.d=t/7;});
@@ -63,7 +61,7 @@ function pitlijn(T){   // de voorkant van het pitgebouw: loopt vloeiend mee met 
 }
 function inrichting(T){
   if(T.inr)return T.inr;const c=T.c,F=sfeer(T),r=zaad(c.id.length*77+c.naam.charCodeAt(0)),W=waterPad(c),I=T.inr={W,tribunes:[],parking:[],borden:[],bocht:[],huis:{},groen:{},akker:{}},pit=I.pit=pitlijn(T);
-  I.bijPit=(x,y,m)=>{for(let k=0;k<pit.length;k+=3){const q=pit[k],e=q.d*.5;if(Math.hypot(x-q.x-q.nx*e,y-q.y-q.ny*e)<e+m)return true;}for(let s=boxPlek(0)-40;s<=90;s+=30){const p=naast(T,s,T.zij*50);if(Math.hypot(x-p[0],y-p[1])<16+m)return true;}return false;};
+  I.bijPit=(x,y,m)=>{for(let k=0;k<pit.length;k+=3){const q=pit[k],e=q.d*.5;if(Math.hypot(x-q.x-q.nx*e,y-q.y-q.ny*e)<e+m)return true;}for(let s=boxPlek(0)-40;s<=90;s+=30){const p=naast(T.P,s,T.zij*50);if(Math.hypot(x-p[0],y-p[1])<16+m)return true;}return false;};
   const iets=(c.iets||[]);I.bijIets=(x,y,m)=>iets.some(q=>Math.hypot(x-q[1],y-q[2])<q[3]*1.05+m);
   // bochten, voor grind, kerbs en bandenstapels
   const B=I.bocht;for(let i=0,b=null;i<T.N;i++){const k=T.K[i];if(Math.abs(k)>.0072){if(b&&b.k*k<0){if(b.tot-b.van>10)B.push(b);b=null;}if(!b)b={van:i,k:0};b.k+=k;b.tot=i;}else if(b){if(b.tot-b.van>10)B.push(b);b=null;}}
@@ -163,9 +161,9 @@ function schilder(g,T,vak,z){
   for(const b of bocht)for(const[zij,van,tot]of[[b.zij,-.55,.6],[-b.zij,.35,1.05]]){if(-zij===T.zij&&pitDeel(T,b.s)>0)continue;const p=lijnPad(T,b.s+b.l*van,b.s+b.l*tot,-zij*(BREED/2+1),3);g.lineWidth=6.5;g.strokeStyle='#f3f0ea';g.stroke(p);g.setLineDash([7,7]);g.strokeStyle=kerb;g.stroke(p);g.setLineDash([]);}
   /* pitstraat met het plein voor de garages */
   const rij=(a,b,e,terug)=>{const u=[];for(let k=a;;k=Math.min(b,k+1)){u.push(pit.op(k,typeof e==='function'?e(k):e));if(k>=b)break;}return terug?u.reverse():u;},veeg=(P,k)=>{g.fillStyle=k;g.beginPath();for(const p of P)g.lineTo(p[0],p[1]);g.closePath();g.fill();},kn=pit.length-1;
-  const plein=[];for(let k=0;k<=kn;k++)plein.push(naast(T,T.LEN+pit.van+k*6,T.zij*46));veeg(plein.concat(rij(0,kn,2,true)),mooi?'#6b6e76':'#666a73');
-  const straatp=lijnPad(T,T.LEN-PITIN,T.LEN+PITUIT,s=>pitLat(T,s),4);g.strokeStyle='#5d6068';g.lineWidth=24;g.stroke(straatp);
-  if(mooi){g.strokeStyle=korrel(g,ruisTegel(256,.9,.7,.2),.5);g.stroke(straatp);}g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;g.stroke(lijnPad(T,T.LEN-PITIN+70,T.LEN+PITUIT-70,T.zij*(LANE-11),6));
+  const plein=[];for(let k=0;k<=kn;k++)plein.push(naast(T.P,T.LEN+pit.van+k*6,T.zij*46));veeg(plein.concat(rij(0,kn,2,true)),mooi?'#6b6e76':'#666a73');
+  const straatp=lijnPad(T.P,T.LEN-PITIN+.5,T.LEN+PITUIT-.5,LANE*T.zij,4);g.strokeStyle='#5d6068';g.lineWidth=24;g.stroke(straatp);
+  if(mooi){g.strokeStyle=korrel(g,ruisTegel(256,.9,.7,.2),.5);g.stroke(straatp);}g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;g.stroke(lijnPad(T.P,T.LEN-PITIN+70,T.LEN+PITUIT-70,T.zij*(LANE-11),6));
   asfalt(g,T,vol,0,T.LEN,F,mooi,1);
   if(mooi){   // remsporen voor de bochten
     const r=zaad(k0);g.lineWidth=1.3;for(const b of bocht)for(let i=0;i<4;i++){const s=b.s-b.l*.5-26-r()*60,o=(r()-.5)*12;g.strokeStyle='rgba(8,8,10,'+(.12+r()*.2)+')';for(const q of[-2.6,2.6])g.stroke(lijnPad(T,s,s+26+r()*45,(e,i)=>T.L[i]+o+q,5));}}
@@ -175,7 +173,9 @@ function schilder(g,T,vak,z){
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;for(let i=0;i<TEAMS.length*2;i++)opBaan(g,T,T.LEN-11-i*STARTGAT+AUTO/2+1.5,()=>{const y=(i%2?8:-8)*T.zij;g.beginPath();g.moveTo(-5,y-6);g.lineTo(0,y-6);g.lineTo(0,y+6);g.lineTo(-5,y+6);g.stroke();});
   if(!LIJST3){const muur=lijnPad(T,T.LEN+pit.van,T.LEN+40,T.zij*(BREED/2+7),6);g.strokeStyle='#c9ced8';g.lineWidth=3.4;g.stroke(muur);g.strokeStyle='#d3222a';g.setLineDash([9,9]);g.stroke(muur);g.setLineDash([]);}
   /* het pitgebouw: één dak dat meebuigt, met per team een luifel in de teamkleur */
-  TEAMS.forEach((t,i)=>opBaan(g,T,T.LEN+boxPlek(i),()=>{const k=i?t:lak(),b=BOXGAT/2-1;g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-b,-BOX-7,b*2,14);g.strokeStyle='#ffe14a';g.lineWidth=.9;g.strokeRect(-b,-BOX-7,b*2,14);g.fillStyle=k.a;g.fillRect(-b,-BOX+5.4,b*2,1.6);}));
+  // het wachtvak achter jouw vak: daar staat je tweede auto als ze samen binnenkomen
+  opBaan(g,T.P,T.LEN+boxPlek(-1),()=>{const b=BOXGAT/2-1;g.strokeStyle='#ffe14a';g.lineWidth=.9;g.setLineDash([3,3]);g.strokeRect(-b,-BOX-7,b*2,14);g.setLineDash([]);});
+  TEAMS.forEach((t,i)=>opBaan(g,T.P,T.LEN+boxPlek(i),()=>{const k=i?t:lak(),b=BOXGAT/2-1;g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-b,-BOX-7,b*2,14);g.strokeStyle='#ffe14a';g.lineWidth=.9;g.strokeRect(-b,-BOX-7,b*2,14);g.fillStyle=k.a;g.fillRect(-b,-BOX+5.4,b*2,1.6);}));
   const a0=pit.k(boxPlek(0)-BOXGAT/2),b0=pit.k(boxPlek(TEAMS.length-1)+BOXGAT/2),d=pit.diep;
   if(!LIJST3){
   if(mooi)veeg(rij(a0,b0,0).concat(rij(a0,b0,d,true)).map(p=>[p[0]+5,p[1]+7]),'rgba(0,0,0,.4)');

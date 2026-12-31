@@ -84,6 +84,8 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Beestenboel, dieren getekend of veranderd: draai `node tools/beestenboel-lijkt.js <soort>`, zodat er nooit twee gelijkende dieren in een level staan. In een pakket zit enkel het dier zelf (wens van de eigenaar).
 - [ ] Beestenboel, dieren die op hun kom wachten (`wachters`) staan enkel voor het oog in of onder de rij: ze tellen nooit mee in `T.rij`, anders verlies je door snel te tikken.
 - [ ] Een nagebootste iPhone of oude gsm is geen echte. Zeg erbij wat je niet op een echt toestel kon testen.
+- Racebaas: een weg op een vaste afstand naast de baan loopt in een krappe bocht terug op zichzelf (auto's reden er achteruit). Geef zo'n weg een eigen vloeiende lijn, zoals `maakPit` in `circuits.js`, en teken alles wat erbij hoort met diezelfde lijn.
+- Racebaas: laat auto's in de pits nooit op elkaar wachten zonder na te rekenen dat er geen kring ontstaat. Speel honderden races na zonder beeld en tel wie blijft staan.
 - Racebaas: beweegt een auto naar links en rechts op een recht stuk, zoek dan eerst in de ideale lijn (`T.L`): ruis in de bochten van de kaart maakt daar kleine zwenkingen. Laat een inhaalpoging altijd aan één kant tot ze voorbij is.
 - Een MutationObserver op `hidden`: zet het kenmerk enkel als het verandert. Ook dezelfde waarde zetten telt als wijziging, en dan blijft hij zichzelf oproepen tot de pagina vastloopt.
 - **Iets echts namaken: eerst foto's opzoeken en opmeten.** De eerste 3D-helmen van Racebaas waren uit het hoofd gemaakt en leken er niet op. Zet foto's en je eigen model vanuit dezelfde hoeken naast elkaar voor je iets toont (foto's op Wikimedia Commons: `commons.wikimedia.org/w/thumb.php?f=<bestand>&w=500`).

@@ -130,6 +130,12 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.81: rondetijden (wens van de eigenaar). Bord links in beeld (rondenBij in race.js, in #tijden, dat ook het tijdenbord van de
      kwalificatie is): laatste en beste ronde van je twee rijders en de snelste ronde van de race; bij de uitslag in #klaartijden.
      a.laatste, a.best en R.snelste zijn nu op de duizendste (na in stap, regels.js). Ronde 1 telt niet voor de beste. Het rijden zelf is gelijk gebleven.
+ [x] 17.82: de pitstraat is een eigen weg met twee stroken (vraag van de eigenaar): de rijstrook (LANE) en de vakken (BOX).
+     T.P in circuits.js (maakPit) is een vloeiende lijn die zich als een baan gedraagt; teken alles van de pits met T.P en niet met T,
+     en vraag de plaats van een auto met plekVan. Achter jouw vak ligt een gestippeld wachtvak voor je tweede auto.
+     Regels in regels.js bij "De pitstraat heeft twee stroken": afstand houden, opzij gaan, wegrijden als de strook vrij is.
+     Andere teams laten hun twee auto's niet samen stoppen (stapelt). Door die regels verloren zij wat plaatsen; daarom zijn ze een
+     fractie sneller gemaakt (-.0012 in plaats van -.0035 in maakRace), zodat een race even moeilijk bleef (gemeten over 360 races).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

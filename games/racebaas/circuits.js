@@ -38,7 +38,7 @@ const CIRCUITS=[
 const baanLengte=c=>Math.round(4400+(LIJNEN[c.id].km*1000-4300)*.35);   // lange circuits zijn ook in het spel langer
 for(const c of CIRCUITS)c.ronden=Math.round(36000/baanLengte(c));   // overal ongeveer even lang racen
 // maten van de baan, in de eenheden van het spel: een auto is AUTO lang en ongeveer 10 breed, dus er passen er drie naast elkaar op de baan (BREED). De pitstraat loopt van PITIN voor de streep tot PITUIT erna.
-const AUTO=26,PITIN=385,PITUIT=130,BREED=38,STARTGAT=19,LANE=43,BOX=57,BOXGAT=26;
+const AUTO=26,PITIN=385,PITUIT=130,BREED=38,STARTGAT=19,LANE=43,BOX=57,BOXGAT=30,PITRAND=10;
 const boxPlek=team=>-292+team*BOXGAT;   // hoever de box van een team van de streep ligt
 function maakBaan(c){
   const ruw=LIJNEN[c.id].p,q=[];for(let i=0;i<ruw.length;i+=2)q.push([ruw[i],ruw[i+1]]);
@@ -63,12 +63,39 @@ function maakBaan(c){
   // waar de baan zichzelf kruist (Suzuka): [plaats eronder, plaats erboven]
   let kruis=null;for(let i=0;i<N&&!kruis;i+=4)for(let j=i+60;j<N-60+Math.min(i,0);j+=4)if(Math.abs(x[i]-x[j])<6&&Math.abs(y[i]-y[j])<6&&Math.abs(HX[i]*HY[j]-HY[i]*HX[j])>.4){let m=1e9;for(let a=i-8;a<i+9;a++)for(let b=j-8;b<j+9;b++){const A=(a+N)%N,B=b%N,d=Math.hypot(x[A]-x[B],y[A]-y[B]);if(d<m){m=d;kruis=[A*ds,B*ds];}}break;}
   const k=LIJNEN[c.id];
-  return{c,N,ds,LEN:len,x,y,HX,HY,K:G,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
+  const T_={c,N,ds,LEN:len,x,y,HX,HY,K:G,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
     max:BREED/2-7,   // hoe ver het midden van een auto opzij mag
     i(s){return((Math.floor(s/ds)%N)+N)%N;},
     plek(s,lat){const f=((s/ds)%N+N)%N,i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
       return{x:px+hy*lat,y:py-hx*lat,a:Math.atan2(hy,hx)};}};
+  T_.P=maakPit(T_);return T_;
 }
-// hoe ver de pitstraat opzij ligt op plaats s (met teken: links positief)
+/* De pitstraat is een eigen weg met twee stroken: de rijstrook op LANE en de vakken op BOX. Een vaste afstand tot de baan volstaat niet: aan de binnenkant van
+   een krappe bocht zou een auto dan achteruit rijden. Daarom een vloeiende lijn die minstens LANE van de baan blijft, en even lange stappen.
+   T.P gedraagt zich als een baan (plek, x, HX, i ...), met dezelfde s als T en dezelfde afstanden opzij: LANE is overal de rijstrook, ook op de in- en uitrit.
+   In- en uitrit sluiten aan op de baan op PITRAND van het midden. */
+function maakPit(T){
+  const st=6,lang=PITIN+PITUIT,n=Math.round(lang/st)+1,P=[],min=[],z=T.zij;
+  for(let k=0;k<n;k++){const s=-PITIN+lang*k/(n-1),l=PITRAND+(LANE-PITRAND)*pitDeel(T,s),p=T.plek(s,z*l);P.push([p.x,p.y]);min.push(pitDeel(T,s)>.9?l:l*.8);}
+  const vast=k=>!k||k===n-1,rek=k=>{const q=Math.min(k,n-1-k);return q>7?1:q*q/64*.06+.0004*q;};   // aan de uiteinden weinig gladstrijken: daar moet ze evenwijdig met de baan blijven
+  for(let r=0;r<260;r++){
+    for(let k=1;k<n-1;k++)if(!vast(k))for(let q=0;q<2;q++)P[k][q]+=((P[k-1][q]+P[k+1][q])/2-P[k][q])*rek(k)*.5;
+    if(r%4===3)for(let k=0;k<n;k++){if(vast(k))continue;const p=P[k];let d=1e9,j=0;for(let s=-PITIN-60;s<=PITUIT+60;s+=4){const i=T.i(s),a=T.x[i]-p[0],b=T.y[i]-p[1],e=a*a+b*b;if(e<d){d=e;j=i;}}
+      d=(p[0]-T.x[j])*T.HY[j]*z-(p[1]-T.y[j])*T.HX[j]*z;if(d<min[k]){p[0]+=T.HY[j]*z*(min[k]-d);p[1]-=T.HX[j]*z*(min[k]-d);}}}
+  // gelijke stapjes, en dan de richting
+  const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
+  const N=Math.round(lang/2)+1,ds=lang/(N-1),L=cum[n-1];let X=new Float32Array(N),Y=new Float32Array(N);
+  // is de weg kort (binnenkant van een bocht), dan krijgen de vakken meer plaats en de in- en uitrit minder, anders past er geen auto in een vak
+  const A0=-325,B0=50,b=Math.max(L/lang,.93),e=(L-b*(B0-A0))/(lang-B0+A0),waar=L/lang>.93?s=>(s+PITIN)/lang:s=>(s<A0?(s+PITIN)*e:s<B0?(A0+PITIN)*e+(s-A0)*b:L-(PITUIT-s)*e)/L;
+  for(let i=0,k=0;i<N;i++){const s=L*waar(-PITIN+i*ds);while(k<n-2&&cum[k+1]<s)k++;const f=(s-cum[k])/((cum[k+1]-cum[k])||1);X[i]=P[k][0]+(P[k+1][0]-P[k][0])*f;Y[i]=P[k][1]+(P[k+1][1]-P[k][1])*f;}
+  for(let r=0;r<12;r++)for(const A of[X,Y]){let v=A[0];for(let i=1;i<N-1;i++){const w=A[i];A[i]=(v+w*2+A[i+1])/4;v=w;}}
+  const HX=new Float32Array(N),HY=new Float32Array(N),x=new Float32Array(N),y=new Float32Array(N);
+  for(let i=0;i<N;i++){const a=Math.max(0,i-2),b=Math.min(N-1,i+2),dx=X[b]-X[a],dy=Y[b]-Y[a],l=Math.hypot(dx,dy)||1;HX[i]=dx/l;HY[i]=dy/l;x[i]=X[i]-HY[i]*z*LANE;y[i]=Y[i]+HX[i]*z*LANE;}
+  const f=s=>{let q=((s+PITIN)%T.LEN+T.LEN)%T.LEN;if(q>lang)q=q-lang<T.LEN-q?lang:0;return q/ds;};   // buiten de pits: het dichtste uiteinde
+  return Object.assign(Object.create(T),{N,ds,x,y,HX,HY,K:new Float32Array(N),lang:L,i:s=>Math.min(N-1,Math.floor(f(s))),
+    plek(s,lat){const u=f(s),i=Math.min(N-2,Math.floor(u)),t=u-i,j=i+1,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;return{x:x[i]+(x[j]-x[i])*t+hy*lat,y:y[i]+(y[j]-y[i])*t-hx*lat,a:Math.atan2(hy,hx)};}});
+}
+// waar een auto staat, op de baan of in de pits; opzij: zoveel verder van zijn lijn
+const plekVan=(T,a,opzij)=>{const p=(a.inpit?T.P:T).plek(a.s,a.lat+(opzij||0));if(a.rest){p.x+=a.rest[0];p.y+=a.rest[1];}return p;};
+// hoe ver de pitstraat al van de baan weg is op plaats s: 0 op de baan, 1 langs de vakken
 const pitDeel=(T,s)=>{const m=((s%T.LEN)+T.LEN)%T.LEN,q=m>T.LEN/2?m-T.LEN:m,a=kl((q+PITIN)/65,0,1),b=kl((PITUIT-q)/65,0,1),f=Math.min(a,b);return f*f*(3-2*f);};
-const pitLat=(T,s)=>LANE*T.zij*pitDeel(T,s);
