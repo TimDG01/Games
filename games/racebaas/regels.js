@@ -57,17 +57,28 @@ const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een s
 /* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat,ploeg}   bat: de functie van de batterij, ploeg: hoe goed het pitteam is
    k.* zijn punten zoals in de garage; 8 is een beginner */
 const PERPUNT={snel:.00102,bocht:.00078,tempo:.00085};   // hoeveel sneller een auto rijdt per punt: snel op rechte stukken, bocht in de bochten, tempo overal
-const pitTijd=p=>kl(3.5-.055*p,1.8,3.6),boostPlus=v=>6+v*.25;   // wat een boost bij een eigenschap optelt
+const pitTijd=p=>kl(3.8-.055*p,2.1,3.9),boostPlus=v=>6+v*.25;   // wat een boost bij een eigenschap optelt
 /* Wat een boost deze rijder op dit circuit oplevert, met dezelfde getallen als in de race. k: de punten van auto en rijder.
    Bij snel, bocht en tempo: seconden per ronde, zoals op de klok. Bij pit: seconden per stop. */
 /* Vijf boosts doen nog iets extra, want met alleen punten leverden ze bijna niets op. slijt: maal de slijtage. pit: zoveel seconden korter, maar nooit korter dan min, en zonder fouten.
    inhalen: durf: haalt ook in met iets minder snelheid, kans: extra kans per seconde, zuig: sterker in de slipstream. verdedigen: maal de kans dat iemand voorbij raakt.
    modus: kracht, duur en laden van de inhaalmodus. Nameten: node tools/racebaas-balans.js boosts */
-const BOOSTEXTRA={slijt:.5,pit:2,pitMin:.9,durf:.003,kans:.25,zuig:.004,muur:.45,kracht:1.35,duur:1.2,laad:1.2};
+const BOOSTEXTRA={slijt:.5,pit:2,pitMin:1.2,durf:.003,kans:.25,zuig:.004,muur:.45,kracht:1.35,duur:1.2,laad:1.2};
 /* Het pitteam (PITSPEC in spullen.js), elk van 0 tot 8 trainingen. wissel: zoveel korter per training, op elke stop. zeker: maal de kans op een fout en de
-   schommeling tussen twee stops. weg: zoveel vlotter optrekken uit de box. Enkel voor het team van de speler: de anderen blijven zoals ze zijn. Nameten: node tools/racebaas-balans.js pitteam */
-const PLOEGK={wissel:.035,zeker:.125,vast:.075,weg:.075,pech:.05,pechTijd:1.2},GEENPLOEG={wissel:0,zeker:0,weg:0};
+   schommeling tussen twee stops. weg: zoveel vlotter optrekken uit de box. Enkel voor het team van de speler: de anderen trainen niet. Nameten: node tools/racebaas-balans.js pitteam */
+const PLOEGK={wissel:.02,zeker:.11,vast:.0625,weg:.075,pech:.12},GEENPLOEG={wissel:0,zeker:0,weg:0};
 const ploegTijd=q=>1-PLOEGK.wissel*(q?q.wissel:0),pechKans=q=>Math.max(0,PLOEGK.pech*(1-PLOEGK.zeker*q.zeker));
+/* Hoe lang een stop duurt, voor elk team. Afgesteld op echte stops van 2025 en 2026 (f1pace.com, the-race.com, formula1.com): de beste stop van een race duurt 1,9 tot 2,4 s, een heel seizoen
+   gemiddeld 2,4 tot 3,1 s per team, en 7 tot 30 op de 100 stops duren langer dan 3 s. Dus: bijna altijd vlot met een kleine schommeling, soms een wiel dat even klemt (0,5 tot 1,4 s erbij)
+   en heel soms een grote fout (2 tot 4 s erbij). a.goed: hoe lang hij zonder die fout geduurd had. PITFOUT: maal de kans op een fout, per team, naar hun vastheid in 2025. */
+const PITFOUT=[1,.9,.5,.7,1.4,.7,1.1,1.2,1,1.3,1,1.3];
+function maakStop(a){
+  const kalm=1-PLOEGK.vast*a.ploeg.zeker,mis=a.boost!=='pit'&&rnd()<pechKans(a.ploeg)*PITFOUT[a.team];
+  a.goed=a.pitt*(1+(Math.min(.35,-Math.log((1-rnd())*(1-rnd()))*.055)-.08)*kalm);   // de meeste rond het gemiddelde, met een staartje naar trager
+  a.stopt=a.goed+(mis?rnd()<.17?2+rnd()*2:.5+rnd()*.9:0);a.haper=mis?Math.floor(rnd()*4):-1;a.stop=a.stopt*TRAAG;
+}
+const WIELNAAM=['vooraan','vooraan','achteraan','achteraan'];
+const stopTekst=a=>{const t=a.stopt.toFixed(1).replace('.',',')+' seconden';return a.haper>=0?'Een wiel '+WIELNAAM[a.haper]+' klemde! De pitstop duurde '+t+'.':a.stopt<=a.pitt*.98?'Heel vlotte pitstop: '+t+'!':'Pitstop klaar in '+t+'.';};
 const boostPit=(p,q)=>Math.max(BOOSTEXTRA.pitMin,(pitTijd(p)-BOOSTEXTRA.pit)*ploegTijd(q));
 function boostWinst(T,k,b,ploeg_){
   const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)*ploegTijd(ploeg_)-boostPit(k.pit,ploeg_);if(!PERPUNT[b])return 0;
@@ -105,7 +116,7 @@ function maakRace(o){
   for(let t=1;t<TEAMS.length;t++)ploeg(t).forEach((r,j)=>{
     // k: hoe goed de rijder is in elke spec, tegenover een gemiddelde rijder. Een goede starter is dat dus ook bij de tegenstander.
     const a=maak(t,j,r.code,r.naam,functieVan(t,o.klasse)),z=zaad(t*31+j*7+o.klasse*3),p=n+r.kracht+(z()-.5)*.004-.0012,k=q=>ref+((r.k?r.k[q]:8)-8.5)*1.6;
-    a.ps=p+(z()-.5)*.008;a.pb=2*p-a.ps;a.inh=k('inhalen');a.ver=k('verdedigen');a.regenk=k('regen');a.startk=k('start');a.slijtf=slijtVan(k('banden'));a.laad=1;a.pitt=kl(3.0-.05*o.klasse,2.1,3)+z()*.3;a.mk=.03*a.bf.kracht;a.md=3*a.bf.duur;a.ml=a.bf.laad;a.wachtRegen=.3+rnd()*1.1;
+    a.ps=p+(z()-.5)*.008;a.pb=2*p-a.ps;a.inh=k('inhalen');a.ver=k('verdedigen');a.regenk=k('regen');a.startk=k('start');a.slijtf=slijtVan(k('banden'));a.laad=1;a.pitt=kl(3.3-.05*o.klasse,2.4,3.3)+z()*.3;a.mk=.03*a.bf.kracht;a.md=3*a.bf.duur;a.ml=a.bf.laad;a.wachtRegen=.3+rnd()*1.1;
     a.band=sprint?(rnd()<.6?'M':'Z'):['M','Z','M','H'][Math.floor(rnd()*4)];
     R.cars.push(a);
   });
@@ -173,13 +184,15 @@ function pitDoel(R,a){   // hoe snel hij mag in de pitstraat, en waar hij stopt
   const s=boxS(R,a),maat=R.cars.some(c=>c!==a&&c.team===a.team&&c.inpit&&(c.s>a.s||c.s===a.s&&c.pitnr<a.pitnr)&&c.s<s+AUTO),vrij=!maat&&vakVrij(R,a,s);
   a.wacht=vrij?0:1;a.doel=vrij?s:s-BOXGAT;a.opzij=vrij||a.vak>.3||vakVrij(R,a,a.doel)?1:0;
   const d=a.doel-a.s;
-  if(d<1){a.v=0;if(vrij){const mis=a.boost!=='pit'&&rnd()<pechKans(a.ploeg);a.stopt=a.pitt*(.92+rnd()*.2*(1-PLOEGK.vast*a.ploeg.zeker))+(mis?PLOEGK.pechTijd:0);a.haper=mis?Math.floor(rnd()*4):-1;a.stop=a.stopt*TRAAG;}return 0;}
+  if(d<1){a.v=0;if(vrij)maakStop(a);return 0;}
   return Math.min(v,rem(d,0)+6,d*20);
 }
 /* Wat er tijdens een pitstop te zien is, voor het beeld in 3D en in 2D: til = hoe hoog de auto op de krikken staat, en per wiel (0,1 vooraan, 2,3 achteraan)
-   los = hoever het oude eraf is en aan = hoever het nieuwe erop zit, telkens 0 tot 1. Ging er iets fout, dan hapert één wiel (a.haper). */
-function pitFase(a){const u=a.stop>0?kl(1-a.stop/(a.stopt*TRAAG),0,1):a.gestopt?1:0,g=(x,y)=>{const t=kl((u-x)/(y-x),0,1);return t*t*(3-2*t);};
-  return{u,til:a.stop>0?g(0,.07)*(1-g(.9,.98)):0,los:i=>g(.13+i*.012,.36+i*.012),aan:i=>a.haper===i?g(.45,.85):g(.33+i*.012,.62+i*.012)};}
+   los = hoever het oude eraf is en aan = hoever het nieuwe erop zit, telkens 0 tot 1. Alles loopt in één beweging door: oud wiel weg, nieuw erop, zakken en weg.
+   De vier wielen gaan altijd even vlot. Ging er iets fout, dan blijft enkel dat ene wiel (a.haper) hangen en wacht de auto erop. */
+function pitFase(a){
+  const nu=a.stop>0?a.stopt-a.stop/TRAAG:a.gestopt?1e3:0,g=(x,y)=>{const t=kl((nu-x)/(y-x),0,1);return t*t*(3-2*t);},d=a.goed||1,e=a.stopt||1;   // in echte seconden
+  return{u:kl(nu/e,0,1),til:a.stop>0?g(0,.09*d)*(1-g(e-.1*d,e)):0,los:i=>g((.08+i*.012)*d,(.42+i*.012)*d),aan:i=>a.haper===i?g(.36*d,.6*d)*.62+g(e-.4*d,e-.12*d)*.38:g((.36+i*.012)*d,(.84+i*.012)*d)};}
 function pitOpzij(R,a,stuk){   // opzij gaat hij enkel door te rijden
   if(!a.gestopt&&a.doel&&a.s>a.doel&&a.s-stuk<=a.doel){stuk-=a.s-a.doel;a.s=a.doel;}   // nooit voorbij zijn vak
   const z=R.T.zij,glad=x=>{x=kl(x,0,1);return x*x*(3-2*x);};a.schuin*=Math.exp(-stuk/80);
@@ -314,7 +327,7 @@ function stap(R,dt){
     if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0&&!stapelt(R,a))inPits(R,a);
     if(a.inpit){
       doelv=Math.min(doelv,180,pitDoel(R,a));
-      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
+      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a),'pit');}}
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)uitPits(R,a);
     }
     // rijden

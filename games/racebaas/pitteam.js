@@ -4,9 +4,9 @@ function pitBeeld(d){   // drie monteurs in jouw kleuren, met een band en een sl
   if(!licht&&window.Helm3&&Helm3.toon(d,{soort:'rijder',ploeg:1,mens:1,id:'pitteam-'+B.kleur,c:lak().a}))d.appendChild(el('<span>Draai je team met je vinger</span>'));
 }
 const secT=x=>x.toFixed(1).replace('.',',')+' s';
-const pitStopTijd=()=>pitTijd(autoStats().pit)*ploegTijd(pitPloeg())*(.92+.1*(1-PLOEGK.vast*pitNu('zeker')));   // een gewone stop, zonder pech
-const pitKans=()=>{const k=pechKans(pitPloeg());return k<.0001?'nooit pech':'pech bij 1 op '+Math.round(1/k);};
-const pitWoord={wissel:n=>n?'Elke stop '+String(Math.round(n*PLOEGK.wissel*1000)/10).replace('.',',')+'% korter':PITSPEC.wissel[1],zeker:n=>{const k=pitKans();return n?k.charAt(0).toUpperCase()+k.slice(1)+(k==='nooit pech'?'':' stops'):PITSPEC.zeker[1];},weg:n=>n?'Trekt '+Math.round(n*PLOEGK.weg*100)+'% sneller op uit de box':PITSPEC.weg[1]};
+const pitStopTijd=()=>pitTijd(autoStats().pit)*ploegTijd(pitPloeg())*(1+.015*(1-PLOEGK.vast*pitNu('zeker')));   // een gewone stop, zonder pech
+const pitKans=()=>{const k=pechKans(pitPloeg());return'1 op '+Math.round(1/k)+' loopt mis';};
+const pitWoord={wissel:n=>n?'Elke stop '+String(Math.round(n*PLOEGK.wissel*1000)/10).replace('.',',')+'% korter':PITSPEC.wissel[1],zeker:n=>{const k=pitKans();return n?'Vaster tempo, '+k:PITSPEC.zeker[1];},weg:n=>n?'Trekt '+Math.round(n*PLOEGK.weg*100)+'% sneller op uit de box':PITSPEC.weg[1]};
 const pitVakjes=(n,m)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<n?'aan':'')+'"></i>';return h;};
 function pitKaart(){   // het kaartje op het tabblad Rijders
   const kan=kanPitTrain()||wijsPitUp(),af=pitSom()>=3*PITTOP,p=af?0:B.pit.p,v=el('<div class="vak rijder pitkaart"><div class="rij"><div class="g"><b class="naam">Pitteam</b><small>Niveau '+B.pit.n+' van '+PITTOP+'</small><small>Een gewone stop: '+secT(pitStopTijd())+', '+pitKans()+'</small></div><div class="totaal"><b>'+pitSom()+'</b><small>getraind</small></div></div>'+

@@ -146,6 +146,11 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      zelf iets anders kiest (pitBij in race.js; knop Pitstops volgen in het menu, `racebaas-pitkijk`). De ploeg: ploegen in drie.js
      (per wiel drie mensen, plus twee krikken) en ploeg2 in race.js voor 2D en klassiek. Beide lezen pitFase(a) in regels.js, die zegt
      welk wiel los of vast is; a.haper is het wiel dat klemt bij een mislukte stop. Aan de duur van een stop is niets veranderd.
+ [x] 17.85: pitstops zoals in het echt (vraag van de eigenaar), bij alle teams: maakStop in regels.js, met de bronnen erbij. De meeste stops gaan
+     vlot met een kleine schommeling, soms klemt een wiel (0,5 tot 1,4 s), heel soms gaat het grondig mis (2 tot 4 s). PITFOUT: hoe vast elk
+     team is. Alle stops, ook die van de tegenstand, zijn 0,3 s langer dan voor 17.85: zo blijft een topteam rond het wereldrecord (1,8 s).
+     Een beginnend pitteam heeft 12% fouten, een volledig getraind 1,4%. Gemiddelde plaats gelijk gebleven (19,5 voor en na, 288 races elk).
+     pitFase rekent in echte seconden en loopt in één beweging door; a.goed is de duur zonder de fout.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

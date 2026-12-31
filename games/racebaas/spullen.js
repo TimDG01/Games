@@ -268,7 +268,7 @@ function testdag(x){if(!magTest(x))return false;geefTraining(x.id,2);B.tr[x.id].
 /* ---------- het pitteam ---------- */
 // B.pit = {n: niveau, p: punten te verdelen, t: {spec: hoeveel keer getraind}, dag: na welke race de laatste oefendag was}. Werkt zoals een rijder: punten na elke race, en een hoger
 // niveau (met geld, zonder kaarten) geeft plaats voor nieuwe trainingen. Een nieuw team en een prestige beginnen opnieuw. Wat elke spec doet, staat in PLOEGK in regels.js.
-const PITSPEC={wissel:['Banden wisselen','Elke stop duurt korter'],zeker:['Vaste handen','Er loopt minder vaak iets mis'],weg:['Vlug weg','De auto trekt sneller op uit de box']};
+const PITSPEC={wissel:['Banden wisselen','Elke stop duurt korter'],zeker:['Vaste handen','Elke stop even vlot, met minder pech'],weg:['Vlug weg','De auto trekt sneller op uit de box']};
 const PITSPECS=Object.keys(PITSPEC),PITTOP=8;
 const pitNu=s=>B.pit.t[s]||0,pitSom=()=>PITSPECS.reduce((a,s)=>a+pitNu(s),0),pitMax=()=>3*B.pit.n,pitSpecMax=()=>Math.min(PITTOP,B.pit.n+1),pitKost=s=>2+pitNu(s);
 const pitPloeg=()=>({wissel:pitNu('wissel'),zeker:pitNu('zeker'),weg:pitNu('weg')});
