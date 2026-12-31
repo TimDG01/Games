@@ -181,6 +181,7 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
      andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
      te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
+ [x] 17.94: de herhaling van een ongeluk houdt ook het losse wiel of de vleugel in beeld (camera 'klap' in hoogtepunten.js), en het wiel vliegt verder weg.
  [x] 17.93: ongelukken en herstellen (wens van de eigenaar). regels.js: ONGELUK (kansen), planOngeluk, plekOngeluk, klap, glijd; R.ongelukken is wat er
      gebeurde. Wiel eraf: de auto glijdt in de berm, valt uit en de safety car komt. Vleugel eraf: trager tot een noodvleugel in de pits.
      brokken en brokStand rekenen alle stukken uit de racetijd, dus beeld en herhaling kloppen vanzelf. Tekenen: D.breek en brokkenBij in

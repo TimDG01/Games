@@ -320,7 +320,7 @@ function glijd(R,a,dt){const o=a.breuk,u=kl((R.t-o.t)/glijTijd(o),0,1),e=1-(1-u)
 function brokken(T,o){
   if(o.stukken)return o.stukken;const r=zaad(o.z),p=T.plek(o.s,o.lat),c=Math.cos(p.a),s=Math.sin(p.a),uit=[],n=[Math.sin(p.a)*o.kant,-Math.cos(p.a)*o.kant];   // n wijst naar de kant waar het heen vliegt
   const bij=(soort,x,z,h,vooruit,opzij,omhoog,rem,extra)=>{uit.push(Object.assign({soort,x:p.x+c*x-s*z,y:p.y+s*x+c*z,h,a:p.a,vx:c*vooruit+n[0]*opzij,vy:s*vooruit+n[1]*opzij,vh:omhoog,rem,z1:r()*6,z2:r()*9-4.5,z3:r()*9-4.5},extra));};
-  if(o.uit){bij('wiel',8,-o.kant*4.4,1.9,o.v*.62,24,34,1.25,{i:o.kant>0?1:0});}
+  if(o.uit){bij('wiel',8,-o.kant*4.4,1.9,o.v*1.02,o.muur?5:16,34,2.3,{i:o.kant>0?1:0});}
   else bij(o.deel,o.deel==='voor'?11:-12,0,o.deel==='voor'?1:4,o.v*(o.deel==='voor'?.52:.4),20,o.deel==='voor'?22:34,2.1);
   for(let i=0;i<(o.uit?16:11);i++)bij('scherf',(o.deel==='achter'?-11:9)+(r()-.5)*5,(r()-.5)*9,1.2+r()*2,o.v*(.25+r()*.55),(r()-.35)*38,14+r()*34,1.9+r(),{m:.35+r()*.9,k:r()<.4?1:0});
   return o.stukken=uit;

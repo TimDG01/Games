@@ -114,8 +114,10 @@ function camera(K,f,staand,hoogte){   // past K aan: [oog x,y,z, kijkpunt x,y,z,
   else if(soort==='klap'){   // een ongeluk: een vaste camera op een toren aan de binnenkant, tegenover de plek waar de auto heen glijdt
     if(P.vast!==s){P.vast=s;const o=(R.ongelukken||[]).find(q=>Math.abs(q.t-nul)<.02),F=P.F,e=F.lees(F.nr(nul),s.a,'s'),kn=o?-o.kant:1,n=staand?1:.85;let l=BREED/2+26,v=78;
       for(const w of inStad(T)?[BREED/2+5]:[BREED/2+26,BREED/2+16,BREED/2+6]){l=w;const q=T.plek(e+v,kn*w);if(typeof afstand==='undefined'||afstand(T,q.x,q.y)>w-6)break;}   // niet boven een ander stuk baan
-      P.oog=T.plek(e+v*n,kn*l);P.oogh=hoogte(T,e+v)+24;}
-    const af=Math.hypot(pf.x-P.oog.x,pf.y-P.oog.y);zet(P.oog,P.oogh,pf.x,hm+1,pf.y,kl(Math.atan(34/Math.max(30,af))*2*57.3*(staand?1.15:.8),16,staand?66:50));}
+      P.oog=T.plek(e+v*n,kn*l);P.oogh=hoogte(T,e+v)+24;P.ong=o;}
+    // het beeld blijft tussen de auto en het stuk dat eraf vloog, zolang die niet te ver uit elkaar zijn
+    let X=pf.x,Y=pf.y,ruimte=34;const o=P.ong;if(o&&R.t>=o.t){const q=brokStand(brokken(T,o)[0],R.t-o.t),d=Math.hypot(q.x-X,q.y-Y),g=.36*(1-kl((d-30)/40,0,1))*kl((R.t-o.t)*5,0,1);X+=(q.x-X)*g;Y+=(q.y-Y)*g;ruimte+=d*g*.9;}
+    const af=Math.hypot(X-P.oog.x,Y-P.oog.y);zet(P.oog,P.oogh,X,hm+1,Y,kl(Math.atan(ruimte/Math.max(30,af))*2*57.3*(staand?1.15:.8),16,staand?66:50));}
   else{   // een vaste camera naast de baan, die meedraait en inzoomt
     if(P.vast!==s){P.vast=s;const F=P.F,e=F.lees(F.nr(nul),s.a,'s')+44,i=T.i(e);P.oog=T.plek(e,(T.K[i]>0?-1:1)*(BREED/2+2));P.oogh=hoogte(T,e)+8.5;}
     const d=Math.hypot(mx-P.oog.x,mz-P.oog.y);zet(P.oog,P.oogh,mx,hm+2,mz,kl(Math.atan((20+ruim*.35)/Math.max(18,d))*2*57.3*(staand?1.25:.9),14,staand?72:58));}
