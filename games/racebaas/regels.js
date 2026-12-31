@@ -96,7 +96,7 @@ function maakRace(o){
     if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
   R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
   if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
-  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
+  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,gang:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
@@ -373,7 +373,8 @@ function stap(R,dt){
     if(R.t<a.reactie)doelv=0;
     const trek=260*(a.inpit&&a.gestopt?1+PLOEGK.weg*a.ploeg.weg:1)+(R.t<4?a.startk*1.8:0);
     const vv0=a.v;a.v+=kl(doelv-a.v,-700*dt,trek*dt);if(a.v<0)a.v=0;a.remt=a.v<vv0-60*dt;
-    const oud=a.s;a.s+=a.v*dt/(a.inpit?1:kl(a.krimp,.5,1));if(a.rest){const f=Math.exp(-a.v*dt/60);a.rest[0]*=f;a.rest[1]*=f;if(Math.abs(a.rest[0])+Math.abs(a.rest[1])<.05)a.rest=null;}
+    const oud=a.s;a.gang=a.v/(a.inpit?1:kl(a.krimp,.5,1));a.s+=a.gang*dt;   // aan de binnenkant van een bocht is de weg korter
+    if(a.rest){const f=Math.exp(-a.v*dt/60);a.rest[0]*=f;a.rest[1]*=f;if(Math.abs(a.rest[0])+Math.abs(a.rest[1])<.05)a.rest=null;}
     // opzij: startplek, ideale lijn, inhalen, pit
     let l;
     if(a.inpit)pitOpzij(R,a,a.s-oud);

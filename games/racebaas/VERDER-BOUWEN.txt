@@ -11,7 +11,7 @@ landingspagina (test:true in GAMES in index.html; weghalen als ze goedgekeurd is
 2. HOE HET IN ELKAAR ZIT (map games/racebaas, laadvolgorde in index.html)
 Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen.
   circuitlijnen.js  vorm van de circuits, gemaakt met tools/racebaas-circuits.js
-  circuits.js       per circuit klasse, regen, sfeer; MATEN bovenaan (AUTO, BREED,
+  circuits.js       per circuit klasse, regen, sfeer; MATEN bovenaan (AUTO, BREEDTE,
                     LANE, BOX, boxPlek ...). Wie een maat wijzigt, wijzigt ook het beeld.
   regels.js         de race: TEAMS, maakRace, stap, banden, weer, kwalificatie,
                     inhalen, wat de tegenstand beslist. Tekent niets.
@@ -180,8 +180,16 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
      andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
      te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
+ [x] 17.93: auto's rijden niet meer door elkaar (vraag van de eigenaar). Gemeten over alle circuits: per race zaten alle auto's samen 280 seconden in
+     elkaar, nu ongeveer 3, en dat is meestal een hoekje in een krappe bocht of in de pits. In regels.js, bij "Auto's rijden nooit door elkaar": zoekBuren,
+     volgV (niet op je voorganger rijden), ruimte (niet opzij in iemand sturen) en vrijeKant. Iedereen wacht enkel op wie voor hem rijdt; maak er nooit
+     een regel bij waarbij twee auto's op elkaar wachten, dan staat de race stil. Inhalen begint niet in een krappe bocht en heeft een vrije kant nodig.
+     Hoe breed een baan is, staat per circuit in BREEDTE (circuits.js, T.breed), naar het voorbeeld van de echte banen (idee van de eigenaar): Monaco smal, moderne
+     circuits breed. Het zijn verhoudingen, geen opgemeten meters. Breder dan 44 kan niet, dan vouwt een haarspeld dicht.
+     Omdat inhalen nu plaats en tijd kost, is de tegenstand wat trager gemaakt (maakRace): de loopbaantest geeft dezelfde plaatsen en hetzelfde geld.
+     a.v is de snelheid op de teller, a.gang hoe snel s verandert (in een binnenbocht meer). Nameten: /mnt/project-files/racebaas/botsen/ (botsmeet.js, moeilijk.js).
 B. Bekende punten
- [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
+ [ ] bij het in- en uitdraaien van een pitbox raken twee auto's elkaar soms nog heel even: de vakken liggen maar 30 uit elkaar
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
  [ ] liggend liggen "Hele baan" en "Alle namen" over het beeld
  [ ] start in Singapore: 323.000 driehoeken, boven het doel van 250.000
