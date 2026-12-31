@@ -343,7 +343,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (max-width:400px){.blad header>*{margin-right:6px}.blad header .pil{padding:0 9px;font-size:14px}}
 @media (max-width:345px){.blad .sndbtn,.menuknop{width:35px;height:40px}.blad header{padding-left:8px;padding-right:8px}.blad header>*{margin-right:4px}.blad header .pil{padding:0 6px;font-size:13px}#terugknop{width:33px}}
 #paused{z-index:30}
-.panel #pitkijk,.panel #muziekknop,.panel #makers{display:block;width:auto;margin:0;padding:8px 12px;border:2px solid #2f3860;border-radius:4px;background:transparent;box-shadow:none;color:#9097b5;font:600 14px/1.2 var(--body)}
+.panel #pitkijk,.panel #klapkijk,.panel #muziekknop,.panel #makers{display:block;width:auto;margin:0;padding:8px 12px;border:2px solid #2f3860;border-radius:4px;background:transparent;box-shadow:none;color:#9097b5;font:600 14px/1.2 var(--body)}
 #paused .knoprij>*{margin:4px!important}#paused .knoprij{gap:0}#vel a{color:#ffd591}
 @media (orientation:landscape) and (max-width:600px){#teller{width:58px}#teller b{font-size:20px}#teller small,#teller span{font-size:11px}}
 .kwali #teller{display:flex;align-items:center;width:100%;padding:3px 7px}.kwali #teller b{font-size:17px;margin:0 5px 0 auto}.kwali #tijden{margin-top:3px}
@@ -432,3 +432,8 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 @media (orientation:landscape) and (max-height:480px) and (min-width:560px){#klaar h1,#klaarteam,#klaartijden{padding-left:62px}}
 @media (orientation:landscape) and (max-height:350px){#klaarteam{display:none}#klaar .panel{gap:4px;padding-top:7px;padding-bottom:5px}#klaar .lijst div{height:17px}#klaar .loon{font-size:13px;line-height:1.3}}
 @media (max-height:600px) and (orientation:portrait){#klaar .snd{display:none}}
+/* schade en herstellen (herstel.js) */
+.schade{border:2px solid #ff8a3c}.schade.heel{border-color:#35a853}.schade .g{min-width:0}.schade .g>b{font-size:16px}.schade .g>div{font-size:15px;font-weight:600;color:#ffc49a}.schade .g small{display:block;font-size:13px;color:#cfd6ee}
+.stukfoto{flex:none;width:86px;padding:0;border:0;background:none;cursor:pointer}.stukfoto canvas{display:block;width:86px;height:54px;border-radius:8px}
+.schade>.groot{flex:none;font-size:15px;padding:9px 10px}.schade>.groot small{display:block;color:#141008;font-size:14px;font-weight:700}#loon .stuk{color:#ffb98a}
+@media (max-width:350px){.stukfoto,.stukfoto canvas{width:60px;height:38px}.schade>.groot{font-size:13.5px;padding:8px 7px}}

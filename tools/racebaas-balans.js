@@ -8,10 +8,11 @@
 //   node tools/racebaas-balans.js boosts [races per circuit] [klasse]       wat elke boost oplevert, vooraan, midden en achteraan gestart. ENKEL=pit,modus voor enkele, EXTRA='{"pit":1}' om andere waarden te proberen
 //   node tools/racebaas-balans.js pitteam [races per circuit] [klasse]      wat een half en een volledig getraind pitteam oplevert tegenover een beginnend
 //   node tools/racebaas-balans.js circuits [races per circuit]              rijdt alle circuits na en meldt wie vastzit of niet kan pitten
+//   node tools/racebaas-balans.js schade [races per circuit] [klasse]       wat schade kost: een vleugel verliezen in de race, en starten met een auto die niet hersteld is. KRACHT=1.5 maakt de auto sterker, TRAAGHEID=.012 probeert een andere SCHADETRAAG
 // Per klasse: hoeveel seizoenen ze duurt, de gemiddelde plaats en hoe vaak er een race gewonnen wordt.
 // De nagebootste speler ziet alleen wat ook op het scherm staat.
 const fs=require('fs'),path=require('path'),map=path.join(__dirname,'../games/racebaas/');
-const code=['circuitlijnen','circuits','regels','spullen'].map(f=>fs.readFileSync(map+f+'.js','utf8')).join('\n').replace(/^function toonGeld.*$/m,'function toonGeld(){}');
+const code=['circuitlijnen','circuits','regels','spullen'].map(f=>fs.readFileSync(map+f+'.js','utf8')).join('\n').replace(/SCHADETRAAG=[.\d]+/,m=>process.env.TRAAGHEID?'SCHADETRAAG='+process.env.TRAAGHEID:m).replace(/^function toonGeld.*$/m,'function toonGeld(){}');
 const localStorage={getItem:()=>null,setItem(){}},WAT=isNaN(+process.argv[2])?process.argv[2]:'',N=+process.argv[2]||12,S=+process.argv[3]||24,P=+process.argv[3]||10,KL=+process.argv[4]||4;
 eval(code+`
 const banen=CIRCUITS.map(maakBaan),EIGEN=(n)=>{const p=1.06+.13*(n-1);return{snel:17*p,bocht:23*p,kracht:9*p,pit:13*p,modus:10*p,tempo:8*p,inhalen:8*p,verdedigen:8*p,banden:8*p,start:8*p,regen:8*p};};
@@ -74,6 +75,10 @@ if(WAT==='circuits')for(const T of banen){let d=0,inh=0,ai=0,st=0,fout=0,vast=0,
   for(let n=0;n<P;n++){const R=rijd(T,EIGEN(KL),'gewoon',{sprint:n%4===3,sc:n%2},false,R=>{for(const a of R.cars){a.stil=R.t>5&&!a.uit&&!a.stop&&a.v<5?(a.stil||0)+1/30:0;if(a.stil>12&&!a.hing){a.hing=1;vast++;}}});
     if(!R.klaar)fout++;d+=R.t;sc+=R.scGeweest;for(const a of R.cars){uitv+=a.uit;if(a.pit&&!a.fin&&!a.uit)pits++;if(a.mij)inh+=a.ingehaald/2;else{ai+=a.ingehaald/22;st+=a.stops/22;}}}
   console.log(T.c.naam.padEnd(18)+' ronden '+T.c.ronden+'  duur '+Math.round(d/P/TRAAG)+'s  inhalen '+(inh/P).toFixed(1)+'  anderen '+(ai/P).toFixed(1)+'  stops '+(st/P).toFixed(1)+'  safety car '+sc+'  uitgevallen '+uitv+'  vast '+vast+'  pit mislukt '+pits+'  niet klaar '+fout);}
+if(WAT==='schade'){const f=+process.env.KRACHT||1.3,k=EIGEN(KL),L={heel:{zelf:0},'vleugel kwijt':{zelf:1},'niet hersteld':{zelf:0,stuk:'veer'}},u={};for(const s in k)k[s]*=f;for(const n in L)u[n]=[0,0,0,0];
+  for(let r=0;r<P;r++)for(const T of banen){const w=Math.floor(rnd()*1e9);for(const n in L){const o=()=>({baan:T,klasse:KL,weer:zaad(w),zelf:L[n].zelf,deel:r%2?'voor':'achter',mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k,bat:'gewoon',stuk:j?null:L[n].stuk}))}),Q=rekenKwali(maakKwali(o())),R=rijd(T,k,'gewoon',Object.assign(o(),{grid:Q.volg.map(a=>a.sl)}),true),e=R.ongelukken.find(q=>q.a.mij),a=e?e.a:R.cars[0];
+      if(n==='vleugel kwijt'&&!e)continue;u[n][0]+=a.eind;u[n][1]++;u[n][2]+=Q.cars[0].pos;u[n][3]+=Q.cars[0].pos>17;}}
+  for(const n in L)console.log(n.padEnd(14)+' kwali '+(u[n][2]/u[n][1]).toFixed(1)+' (uit in Q1 '+Math.round(u[n][3]/u[n][1]*100)+'%)  race '+(u[n][0]/u[n][1]).toFixed(1));}
 if(WAT==='banden')for(const b of[8,15,25,35,50]){let n=0,som_=0;for(let r=0;r<P;r++)for(const T of banen){const R=maakRace({baan:T,klasse:1,kans:0,mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',bat:'gewoon',k:Object.assign(EIGEN(1),{banden:b})}))});R.pech=null;R.ronden=40;
   for(let i=0;i<30000&&R.cars[0].slijt<.85;i++)stap(R,1/30);som_+=R.cars[0].s/T.LEN;n++;}console.log('banden '+b+': '+(som_/n).toFixed(1)+' ronden tot de mediums bijna op zijn, op het scherm: +'+rondenExtra(b).toFixed(1));}
 globalThis.uit={};

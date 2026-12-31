@@ -55,12 +55,13 @@ function tekenAuto(g,l,o){l=vulLak(l);   // o: band (kleur), helm, fijn, nr, cam
   g.fillStyle=kool;g.beginPath();g.moveTo(17,-5);g.lineTo(11,-14.6);g.lineTo(-19,-15.4);g.lineTo(-25,-9.6);g.lineTo(-46,-9.4);g.lineTo(-46,9.4);g.lineTo(-25,9.6);g.lineTo(-19,15.4);g.lineTo(11,14.6);g.lineTo(17,5);g.closePath();g.fill();
   g.strokeStyle='#5b606d';g.lineWidth=.6;g.beginPath();for(const z of[-1,1]){g.moveTo(11,z*14.4);g.lineTo(-19,z*15.1);g.lineTo(-24,z*10);}g.stroke();
   if(fijn){g.strokeStyle='#3b3f4a';g.lineWidth=.5;g.beginPath();for(const y of[-7,-4.6,4.6,7]){g.moveTo(-30,y);g.lineTo(-46,y);}g.stroke();}
-  for(const[x,y,w,h]of WIELEN)for(const z of[-1,1])wiel(x,y*z,w,h,x>0&&o.stuur||0);
+  for(const[x,y,w,h]of WIELEN)for(const z of[-1,1])if(!(o.mist==='veer'&&x>0&&z===(o.kant||1)))wiel(x,y*z,w,h,x>0&&o.stuur||0);   // mist: wat er afgebroken is
+  if(o.mist!=='voor'){
   // voorvleugel: hoofdblad, twee kleppen en eindplaten
   g.fillStyle='#0d0e12';g.save();g.translate(-.9,0);vleugelPad(g);g.fill();g.restore();vleugelPad(g);g.fillStyle=v0;g.fill();
   if(!licht){const v=g.createLinearGradient(37,0,50,0);v.addColorStop(0,'rgba(0,0,0,.42)');v.addColorStop(.55,'rgba(0,0,0,.04)');v.addColorStop(1,'rgba(255,255,255,.3)');g.fillStyle=v;g.fill();}
   g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.75;g.beginPath();for(const z of[-1,1]){g.moveTo(46.4,z*3.6);g.quadraticCurveTo(45.6,z*11,41.6,z*16.6);if(fijn){g.moveTo(43.8,z*3.4);g.quadraticCurveTo(43.2,z*10,39.4,z*16.8);}}g.stroke();
-  g.fillStyle=l.c;for(const z of[-1,1]){blok(g,36.6,z*17-.9,9.4,1.8,.8);g.fill();}
+  g.fillStyle=l.c;for(const z of[-1,1]){blok(g,36.6,z*17-.9,9.4,1.8,.8);g.fill();}}
   // carrosserie
   g.save();rompPad(g);g.fillStyle=l.a;g.fill();g.clip();patroon(g,l);
   if(!licht){   // bolle vormen, links en rechts gelijk
@@ -91,13 +92,22 @@ function tekenAuto(g,l,o){l=vulLak(l);   // o: band (kleur), helm, fijn, nr, cam
   g.fillStyle='#07080b';blok(g,-7,-2,2.6,4,1);g.fill();g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();if(fijn){g.fillStyle='#07080b';g.fillRect(-9,-2.8,1.4,5.6);g.fillStyle=o.cam||'#ffe14a';blok(g,-9.6,-1,2.8,2,.6);g.fill();}
   // spiegels en achtervleugel
   g.fillStyle=l.c;for(const z of[-1,1]){blok(g,10.8,z*9-1.7,2,3.4,.8);g.fill();}
+  if(o.mist!=='achter'){
   if(!licht){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-42,-12.6,3.4,25.2);}
   g.fillStyle='#0d0e12';blok(g,-50.4,-14.6,10,29.2,1.2);g.fill();
   g.fillStyle=licht?v0:verloop(g,-50,0,-41,0,[tint(v0,-.3),v0,tint(v0,.3)]);g.fillRect(-49.8,-13.4,5,26.8);g.fillStyle=licht?v0:verloop(g,-44,0,-41,0,[tint(v0,-.25),v0]);g.fillRect(-44.2,-13.4,3.2,26.8);
   g.fillStyle=l.c;for(const z of[-1,1]){blok(g,-50.8,z*14-1,10.8,2,.8);g.fill();}
-  if(fijn){g.fillStyle=l.b;g.fillRect(-48.4,-7,2.2,14);g.fillStyle='#0d0e12';g.fillRect(-46,-.7,4,1.4);}
+  if(fijn){g.fillStyle=l.b;g.fillRect(-48.4,-7,2.2,14);g.fillStyle='#0d0e12';g.fillRect(-46,-.7,4,1.4);}}
   g.fillStyle='#7a0d0d';blok(g,-51.4,-1.7,1.8,3.4,.6);g.fill();
   if(o.a!==undefined&&!licht&&l.g!=='mat')lichtAuto(g,o.a);
+}
+/* Een afgebroken stuk van boven gezien, in dezelfde maat als tekenAuto (100 = een auto lang). plat: hoe ver een wiel op zijn kant ligt, k: de lak, m: hoe groot een scherf is */
+function tekenBrok(g,b,k,band,plat){
+  if(b.soort==='wiel'){const h=3.4+4*plat,o=(r,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(0,0,7.4*r,h*r,0,0,TAU);g.fill();};
+    if(plat<.05){g.fillStyle='#14161c';blok(g,-7.2,-3.4,14.4,6.8,2.4);g.fill();g.fillStyle=band;g.fillRect(-5,-3.2,10,1.3);g.fillRect(-5,1.9,10,1.3);}else{o(1,'#14161c');o(.86,band);o(.66,'#14161c');o(.5,'#c9cdd6');o(.16,'#4a4e59');}}
+  else if(b.soort==='scherf'){g.fillStyle=b.k?k.a:'#15171c';const m=b.m*3.2;g.beginPath();g.moveTo(-m,-m*.5);g.lineTo(m*.9,-m*.6);g.lineTo(m*.5,m*.6);g.lineTo(-m*.7,m*.4);g.fill();}
+  else if(b.soort==='voor'){g.save();g.translate(-44,0);vleugelPad(g);g.fillStyle=k.a;g.fill();g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=.9;g.stroke();g.fillStyle=k.c;for(const z of[-1,1])g.fillRect(36.6,z*17-.9,9.4,1.8);g.restore();}
+  else{g.fillStyle='#0d0e12';g.fillRect(-5,-14.6,10,29.2);g.fillStyle=k.a;g.fillRect(-4.4,-13.4,5,26.8);g.fillRect(1.2,-13.4,3.2,26.8);g.fillStyle=k.c;for(const z of[-1,1])g.fillRect(-5.4,z*14-1,10.8,2);}
 }
 const licht3=k=>{const n=parseInt(k.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>120?'#14161c':'#ffffff';};   // reclame die altijd leesbaar is
 function lichtLaag(g){   // de kant van min y in het licht, de andere in de schaduw; op de auto gelegd met de sterkte die bij de rijrichting past

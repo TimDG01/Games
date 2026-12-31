@@ -143,7 +143,7 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
   stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,helmen:[],helmSchets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
-  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},verkocht:{},pit:{n:1,p:4,t:{},dag:-1},sponsor:{nu:null,bod:null,vorig:null,vorm:[]},sponsorOk:0});   // de laatste twee regels: de teampagina
+  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},verkocht:{},pit:{n:1,p:4,t:{},dag:-1},sponsor:{nu:null,bod:null,vorig:null,vorm:[]},sponsorOk:0,stuk:[null,null]});   // de laatste twee regels: de teampagina
 // wat een team nooit kwijtraakt, ook niet na een prestige
 const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij','sponsorOk'];
 let B=leegSpel();

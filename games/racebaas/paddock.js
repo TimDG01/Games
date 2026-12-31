@@ -12,7 +12,7 @@ function tabIcoon(g,id){g.scale(52/24,52/24);g.strokeStyle='#fff';g.fillStyle='#
   if(id==='winkel'){g.moveTo(3,8);g.lineTo(21,8);g.lineTo(19.5,20);g.lineTo(4.5,20);g.closePath();g.stroke();g.beginPath();g.moveTo(8,8);g.bezierCurveTo(8,1,16,1,16,8);g.stroke();}
   if(id==='stand'){g.moveTo(7,4);g.lineTo(17,4);g.lineTo(17,9);g.bezierCurveTo(17,15,7,15,7,9);g.closePath();g.fill();g.beginPath();g.moveTo(12,14);g.lineTo(12,19);g.moveTo(8,20);g.lineTo(16,20);g.moveTo(7,6);g.bezierCurveTo(2,6,3,11,8,11);g.moveTo(17,6);g.bezierCurveTo(22,6,21,11,16,11);g.stroke();}}
 for(const[id,naam]of TABS){const b=el('<button><canvas width="52" height="52"></canvas>'+naam+'<span class="stip" hidden></span></button>');tabIcoon(b.firstChild.getContext('2d'),id);b.dataset.id=id;b.onclick=()=>{KLANK.tik();toonHub(id);};$('tabs').appendChild(b);}
-function stippen(){const n={garage:DELEN.filter(wijsUp).length+(kanPitTrain()||wijsPitUp()?1:0),rijders:RIJDERS.filter(x=>wijsUp(x)||B.stoel.indexOf(x.id)>=0&&kanTrain(x)).length,winkel:B.koffers.length,race:sponsorOpen()?1:0};
+function stippen(){const n={garage:DELEN.filter(wijsUp).length+(kanPitTrain()||wijsPitUp()?1:0),rijders:RIJDERS.filter(x=>wijsUp(x)||B.stoel.indexOf(x.id)>=0&&kanTrain(x)).length,winkel:B.koffers.length+stukken().length,race:sponsorOpen()?1:0};
   for(const b of $('tabs').children){const s=b.lastChild,k=n[b.dataset.id]||0;s.hidden=!k;s.textContent=k;b.classList.toggle('aan',b.dataset.id===tab);}}
 function toonHub(id,houd){
   const vers=id&&id!==tab;if(vers)kleurNu=null;tab=id||tab;state='hub';R=null;vrij=null;$('start').hidden=true;$('klaar').hidden=true;$('hub').hidden=false;$('vel').hidden=true;
@@ -23,6 +23,7 @@ function toonHub(id,houd){
   if(inTop()&&tab==='race'&&$('koffer').hidden&&$('vel').hidden)SITE_UITLEG(['topklasse']);
   if(tab==='garage'&&$('vel').hidden)SITE_UITLEG(['pitteam']);
   if(tab==='stand'&&$('vel').hidden)SITE_UITLEG(['teampagina']);
+  if(tab==='race'&&stukken().length&&$('koffer').hidden&&$('vel').hidden)SITE_UITLEG(['herstellen']);
 }
 const ststaaf=(s,v,max,oud)=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+Math.min(100,v/max*100)+'%"></i></div><b>'+Math.round(v)+(oud!==undefined&&Math.round(v)!==Math.round(oud)?' <span class="'+(v>oud?'op':'neer')+'" style="width:auto">'+(v>oud?'+':'−')+Math.abs(Math.round(v)-Math.round(oud))+'</span>':'')+'</b></div>';
 const MAXS={snel:60,bocht:95,kracht:55,pit:60,modus:38};
@@ -34,7 +35,7 @@ const isNacht=c=>c.sfeer.indexOf('nacht')>=0;
 const weerStrook=(c,l,kop)=>'<div class="weerstrook">'+l.map((q,i)=>'<div>'+weerTeken(q,isNacht(c))+'<b>'+weerNaam(q,isNacht(c))+'</b><span>'+(kop||['Begin','Midden','Einde'])[i]+'</span></div>').join('')+'</div>';
 function tabRace(r){
   const S=B.seizoen,c=CIRCUITS[S.k[S.race]],T0=baanVan(S.k[S.race]),sprint=S.race===S.sprint;
-  if(B.koffers.length)r.appendChild(kofferKaart());if(sponsorOpen())r.appendChild(sponsorKaart());
+  if(B.koffers.length)r.appendChild(kofferKaart());schadeKaarten(r,()=>toonHub('race',1));if(sponsorOpen())r.appendChild(sponsorKaart());
   const v=el('<div class="vak"><div class="rij"><div class="g"><h3 style="margin:0 0 2px">Race '+(S.race+1)+' van 4'+(sprint?' · Sprint':'')+'</h3><div class="baannaam'+(c.naam.split(/[ -]/).some(w=>w.length>9)?' langwoord':'')+'">'+c.naam+'</div><p style="margin:0 0 8px">'+c.land+'</p>'+
     '<span class="chip">'+rondenVan(c,sprint)+' ronden</span><span class="chip">C'+(c.banden[0]+1)+' C'+(c.banden[1]+1)+' C'+(c.banden[2]+1)+'</span></div><canvas width="260" height="240" style="width:130px;height:120px;flex:none"></canvas></div>'+
     '<p style="margin:4px 0 0">Hier telt extra: <b>'+{snel:'Snelheid',bocht:'Bochten',kracht:'Krachtbron',pit:'Pitstop'}[c.deel]+'</b> van je auto en <b>'+STATS[c.rijder][0]+'</b> van je rijders.'+(sprint?' Een sprint is kort: geen verplichte pitstop en minder punten. De kwalificatie wordt berekend.':'')+'</p>'+weerStrook(c,bericht(raceNu()))+'</div>');
@@ -66,7 +67,7 @@ function held(c,j,maat){   // de eigen auto in de garage, met banden en gereedsc
   }
   const zet=(dx,dy,a,wz)=>{g.save();g.translate(w/2+dx,h/2+dy);g.scale(z,z);if(!licht){g.shadowColor='rgba(0,0,0,'+a+')';g.shadowBlur=wz;g.shadowOffsetX=4000;g.translate(-4000/z,0);}g.fillStyle='rgba(0,0,0,'+(licht?.5:1)+')';schaduwAuto(g);g.restore();};   // Safari kent geen filter op een canvas
   zet(16,20,.5,26);if(!licht)zet(4,5,.6,8);
-  g.save();g.translate(w/2,h/2);g.scale(z,z);tekenAuto(g,k,{helm:ALLES[id].h,fijn:true,band:SOORT.Z.kleur,nr:nummer(id),cam:j?'#ffe14a':'#14161c',a:0});g.restore();
+  g.save();g.translate(w/2,h/2);g.scale(z,z);tekenAuto(g,k,{helm:ALLES[id].h,fijn:true,band:SOORT.Z.kleur,nr:nummer(id),cam:j?'#ffe14a':'#14161c',a:0,mist:B.stuk[j||0]});g.restore();
 }
 /* Een vrije race: zelf een circuit kiezen. Alleen een klein loon, verder telt hij nergens voor mee. */
 function lijntje(c,i){   // het circuit als lijn, rechtstreeks uit de punten: een hele baan maken duurt te lang voor 24 kaartjes
@@ -84,7 +85,7 @@ function vrijLijst(){
   r.scrollTop=vrijY;
 }
 const raceNu=()=>{const S=B.seizoen,i=vrij?vrij.i:S.k[S.race];return{i,c:CIRCUITS[i],sprint:!vrij&&S.race===S.sprint,baan:baanVan(i)};};
-const raceOpties=(n,band,boost,meer)=>Object.assign({baan:n.baan,klasse:B.klasse,hulp:vrij||inTop()?0:B.vast,top:inTop()?B.top:0,sprint:n.sprint,mijn:mijn(band,boost),weer:weerVan()()},meer);
+const raceOpties=(n,band,boost,meer)=>Object.assign({baan:n.baan,klasse:B.klasse,hulp:vrij||inTop()?0:B.vast,top:inTop()?B.top:0,sprint:n.sprint,mijn:mijn(band,boost),weer:weerVan()(),zelf:B.races<3?0:undefined},meer);   // zelf 0: in je eerste races heb je nog geen ongeluk
 const regenBand=nat=>nat>.65?'W':nat>.18?'I':null;
 const kwUit=R=>{const u={grid:R.volg.map(a=>a.sl),tijd:{},nat:R.nat,bui:R.soortBui};R.cars.forEach(a=>{u.tijd[a.sl]=Math.round(a.kwali*1e4)/1e4;});return u;};
 function voorbereiden(){   // eerst de kwalificatie, dan de banden en de start
@@ -99,7 +100,7 @@ function voorbereiden(){   // eerst de kwalificatie, dan de banden en de start
 const DUW=[['Rustig','trager, maar bijna nooit een fout'],['Gewoon','snel, kleine kans op een fout'],['Alles geven','het snelst, maar vaak een fout']];
 function kwaliScherm(n){   // hoe pakken je rijders de kwalificatie aan?
   kijkWeg();const r=$('hubrol'),c=n.c,nat=maakRace(raceOpties(n,['M','M'],[null,null])).nat,rb=regenBand(nat);r.innerHTML='';r.scrollTop=0;$('hubkop').textContent='Kwalificatie';kwBand=[rb||'Z',rb||'Z'];kwDuw=[1,1];
-  r.appendChild(el('<div class="vak"><div class="baannaam">'+c.naam+'</div><p style="margin:0">De baan is <b>'+natWoord(nat)+'</b>. '+(rb?'Neem <b>'+(rb==='I'?'intermediairs':'wets')+'</b>.':'Zachte banden zijn het snelst.')+' In Q1 en in Q2 vallen telkens de 7 traagste af. In Q3 rijden de laatste 10 om de eerste plaats.</p>'+weerStrook(c,[nat>.65?'stort':nat>.18?'regen':'zon'].concat(bericht(n)),['Kwalificatie','Begin race','Midden','Einde'])+'</div>'));sponsorHerinner(r);
+  r.appendChild(el('<div class="vak"><div class="baannaam">'+c.naam+'</div><p style="margin:0">De baan is <b>'+natWoord(nat)+'</b>. '+(rb?'Neem <b>'+(rb==='I'?'intermediairs':'wets')+'</b>.':'Zachte banden zijn het snelst.')+' In Q1 en in Q2 vallen telkens de 7 traagste af. In Q3 rijden de laatste 10 om de eerste plaats.</p>'+weerStrook(c,[nat>.65?'stort':nat>.18?'regen':'zon'].concat(bericht(n)),['Kwalificatie','Begin race','Midden','Einde'])+'</div>'));schadeKaarten(r);sponsorHerinner(r);
   B.stoel.forEach((id,j)=>{const x=ALLES[id],v=el('<div class="vak"><div class="rij"><div class="g"><div style="font-size:18px;font-weight:700">'+x.naam+'</div></div></div></div>');v.firstChild.insertBefore(helmDoek(x,44),v.firstChild.firstChild);v.appendChild(bandKeuze(c,()=>kwBand[j],b=>{kwBand[j]=b;},1));
     const d=el('<div class="duw">'+DUW.map(q=>'<button>'+q[0]+'</button>').join('')+'</div>'),u=el('<p class="klein"></p>'),bij=()=>{u.textContent=DUW[kwDuw[j]][0]+': '+DUW[kwDuw[j]][1]+'.';for(let i=0;i<3;i++)d.children[i].className='t'+i+(kwDuw[j]===i?' aan':'');};
     for(let i=0;i<3;i++)d.children[i].onclick=()=>{kwDuw[j]=i;KLANK.tik();bij();};bij();v.appendChild(d);v.appendChild(u);r.appendChild(v);});
@@ -122,7 +123,7 @@ function startScherm(n){
   const r=$('hubrol');r.innerHTML='';r.scrollTop=0;$('hubkop').textContent=c.naam;
   const beste=prep.tijd[prep.grid[0]],duur=rondenVan(c,sprint)+' ronden';
   r.appendChild(el('<div class="vak"><div class="rij"><h3 class="g" style="margin:0 0 4px">De baan is '+natWoord(prep.nat)+'</h3><b>'+duur+'</b></div>'+weerStrook(c,wb)+'<p style="margin:0">'+(prep.nat>.65?'Het giet. Start op <b>wets</b> (W). Droogt de baan op, dan moet je wisselen.':prep.nat>.18?'Het regent zacht. Start op <b>intermediairs</b> (I). Let op of het harder gaat regenen of opdroogt.':komt?'Er komt regen. Hou een pitstop over voor regenbanden.':later.indexOf('druppel')>=0?'Eén druppel: misschien regent het, misschien ook niet.':'Het blijft de hele race droog.')+'</p><p style="margin:8px 0 0">Je batterij: <b>'+eigenF().naam+'</b>. '+eigenF().kort+'.</p></div>'));
-  sponsorHerinner(r);
+  schadeKaarten(r);sponsorHerinner(r);
   // de regels van deze race, zie pitPlicht in regels.js
   const plicht=!sprint&&prep.nat<=.18,mogelijk=later.some(q=>q!=='zon'&&q!=='wolk');
   r.appendChild(el('<div class="vak regels"><h3 style="margin:0 0 6px">Regels van deze race</h3>'+(plicht?'<p class="plicht"><b>Eén pitstop is verplicht</b></p><p>Elke rijder moet minstens één keer wisselen naar een <b>andere soort</b> band. Anders krijgt hij <b>'+STRAF+' seconden straf</b>.'+(mogelijk?' Gaat het tijdens de race regenen, dan hoeft het niet meer.':'')+'</p>':'<p class="plicht vrij"><b>Een pitstop is niet verplicht</b></p><p>'+(sprint?'Dit is een sprint: je mag op dezelfde banden uitrijden.':'De race start op een natte baan. Wissel wanneer jij het nodig vindt.')+'</p>')+'<p>In de laatste ronde kun je niet meer naar de pits.</p></div>'));
@@ -139,7 +140,7 @@ function startScherm(n){
     beginRace(raceOpties(n,keusBand,keusBoost,{grid:prep.grid}));for(const k in PREP)delete PREP[k];prep=null;});go.classList.add('g');rij.appendChild(go);r.insertBefore(rij,g);rij.style.marginBottom='12px';
 }
 function naamRij(sl,p,extra){const q=plekInfo(sl),d=el('<div class="'+(q.mij?'mij':'')+'"><i></i><em>'+p+'</em><u>'+achternaam(q.naam)+'</u><span></span></div>');d.children[0].style.background=q.kleur;d.lastChild.innerHTML=extra||'';return d;}   // extra: eigen html, nooit een zelfgekozen naam
-const mijn=(band,boost)=>B.stoel.map((id,j)=>({code:id,naam:ALLES[id].naam,band:band[j],boost:boost[j],bat:eigenF().id,ploeg:pitPloeg(),k:Object.assign({},autoStats(),punten(ALLES[id]))}));
+const mijn=(band,boost)=>B.stoel.map((id,j)=>({code:id,stuk:B.stuk[j],naam:ALLES[id].naam,band:band[j],boost:boost[j],bat:eigenF().id,ploeg:pitPloeg(),k:Object.assign({},autoStats(),punten(ALLES[id]))}));
 const eigenF=()=>BATTERIJFUNCTIES[ALLES[B.zit.batterij].f];   // de functie van de gemonteerde batterij
 const rondetijd=t=>{const s=t*5.4,m=Math.floor(s/60),q=(s-m*60).toFixed(3);return m+':'+(q.length<6?'0':'')+q.replace('.',',');};
 function vel(kop,html,knoppen){const v=$('vel').firstElementChild;v.innerHTML='<h2>'+kop+'</h2><div class="inhoud">'+html+'</div>';const k=el('<div class="knoppen"></div>');knoppen.forEach(b=>k.appendChild(b));v.appendChild(k);$('vel').hidden=false;schuif(v.children[1]);return v;}
@@ -265,6 +266,7 @@ const vraagBeter=x=>som(punten(x))>som(punten(ALLES[B.zit[x.slot]]))?x.id:B.zit[
 function kofferKaart(){const v=el('<div class="vak rij"><canvas width="180" height="138" style="width:90px;height:69px;flex:none"></canvas><div class="g"><b style="font-size:17px">'+KOFFERS[B.koffers[0]].naam+'</b><div style="font-size:14px;color:#cfd6ee">'+(B.koffers.length>1?'Er staan '+B.koffers.length+' koffers klaar':'Staat voor je klaar')+'</div></div></div>');{const q=v.firstChild.getContext('2d'),s=B.koffers[0];metFoto(0,()=>tekenKoffer(q,180,138,s,0));}const b=knop('Openen',()=>openKoffer(B.koffers.shift()));b.style.fontSize='15px';v.appendChild(b);return v;}
 function tabWinkel(r){
   if(B.koffers.length)r.appendChild(kofferKaart());
+  herstelWinkel(r);
   r.appendChild(el('<h3>Aanbod</h3>'));r.appendChild(el('<p>Kaarten om te verbeteren. Na elke race ligt er iets anders.</p>'));
   const g=el('<div class="rooster" style="grid-template-columns:repeat(3,1fr)"></div>');
   B.aanbod.forEach(a=>{const x=ALLES[a.id],b=kaartje(x,1);b.appendChild(el('<small>'+a.n+(a.n>1?' kaarten':' kaart')+'</small>'));b.appendChild(el('<span class="prijs">'+(a.op?'Gekocht':euro(a.prijs))+'</span>'));b.className='ding'+(a.op?' dicht':'');b.onclick=()=>{if(a.op||!koopt(a.prijs))return;geefKaart(x,a.n);a.op=1;toonHub('winkel',1);};g.appendChild(b);});r.appendChild(g);
@@ -301,8 +303,8 @@ function tabStand(r){
 
 /* ---------- na de race ---------- */
 function naVrij(){   // een vrije race: enkel een klein loon
-  const mij=R.cars.slice(0,2),best=Math.min(mij[0].eind,mij[1].eind),mu=mij.reduce((s,a)=>s+Math.round(LOON[a.eind-1]*maalK()*geldK()*VRIJLOON),0);geld(mu);bewaar();
-  toonUitslag(best);$('loon').innerHTML='<span>Vrije race <b>+'+euro(mu)+'</b></span><span>Telt niet voor je seizoen</span>';
+  const mij=R.cars.slice(0,2),best=Math.min(mij[0].eind,mij[1].eind),mu=mij.reduce((s,a)=>s+Math.round(LOON[a.eind-1]*maalK()*geldK()*VRIJLOON),0);const st=schadeNa(mij);geld(mu);bewaar();
+  toonUitslag(best);$('loon').innerHTML='<span>Vrije race <b>+'+euro(mu)+'</b></span><span>Telt niet voor je seizoen</span>'+st;
   naPodium(best);$('volgende').onclick=()=>{$('klaar').hidden=true;vrijLijst();};
 }
 function naPodium(best){   // bij de eerste drie eerst het feest op het podium, dan de uitslag
@@ -323,11 +325,11 @@ function naRace(){
   const pp=pitSom()<3*PITTOP?pitPunten(mij):0;B.pit.p+=pp;
   const gr=S.kw&&S.kw.grid,sp=telSponsor({e:mij.map(a=>a.uit?99:a.eind),s:[0,1].map(j=>gr?gr.indexOf('#'+j)+1:24),i:inh,p:pt,r:sr>0});if(sp&&sp.ok)geld(sp.q.loon);
   const kof=kofferVoor(best);S.race++;S.kw=null;maakAanbod();
-  let eind=null;
+  const st=schadeNa(mij);let eind=null;
   if(S.race>=4)eind=sluitSeizoen();
   B.koffers.push(kof);bewaar();toonGeld();   // blijft liggen als je nu stopt
   toonUitslag(best);
-  $('loon').innerHTML='<span>Prijzengeld <b>+'+euro(mu)+'</b></span>'+(inhM?'<span>'+inh+' ingehaald <b>+'+euro(inhM)+'</b></span>':'')+(sr?'<span>Snelste ronde <b>+'+euro(sr)+'</b></span>':'')+'<span>Punten <b>'+pt+'</b></span><span>Training: '+tr.join(', ')+'</span>'+(pp?'<span>Pitteam <b>+'+pp+'</b></span>':'')+sponsorLoon(sp)+(mij.some(a=>a.straf)?'<span>10 seconden straf: maar één soort band gebruikt</span>':'');
+  $('loon').innerHTML='<span>Prijzengeld <b>+'+euro(mu)+'</b></span>'+(inhM?'<span>'+inh+' ingehaald <b>+'+euro(inhM)+'</b></span>':'')+(sr?'<span>Snelste ronde <b>+'+euro(sr)+'</b></span>':'')+'<span>Punten <b>'+pt+'</b></span><span>Training: '+tr.join(', ')+'</span>'+(pp?'<span>Pitteam <b>+'+pp+'</b></span>':'')+sponsorLoon(sp)+(mij.some(a=>a.straf)?'<span>10 seconden straf: maar één soort band gebruikt</span>':'')+st;
   naPodium(best);
   $('volgende').onclick=()=>{$('klaar').hidden=true;tab='race';B.koffers.splice(B.koffers.lastIndexOf(kof),1);toonHub('race');openKoffer(kof,eind?()=>seizoenEinde(eind):()=>toonHub('race'));bewaar();};
 }

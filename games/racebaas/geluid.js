@@ -61,6 +61,7 @@ const KLANK={
   sc:()=>{toon(720,.2,.06,'square');toon(540,.2,.06,'square',.22);toon(720,.2,.06,'square',.44);},
   regen:()=>{if(!spelend.regen&&typeof OPNAMES.regen!=='object')ruis(1.4,.09,3000,1400);},   // de echte regen loopt in regenBij()
   fout:()=>ruis(.7,.12,1500,500),
+  klap:()=>{ruis(.5,.3,2600,160);toon(92,.4,.16,'square',0,34);for(let i=0;i<5;i++)toon(1500+i*430,.1,.035,'square',.05+i*.055,700+i*160);ruis(1.1,.13,900,260,.16);},   // een botsing: de dreun, rondvliegende stukken en het schuiven
   fin:()=>[523,659,784,1047].forEach((f,i)=>toon(f,.3,.07,'triangle',i*.1)),
   win:()=>{if(opname('win',.8)){muziekBij();return;}[523,523,523,698,880,784,880,1047].forEach((f,i)=>toon(f,.28,.08,'triangle',[0,.12,.24,.36,.54,.72,.84,1][i]));},
   koop:()=>[660,880,1320].forEach((f,i)=>toon(f,.18,.06,'triangle',i*.07)),
