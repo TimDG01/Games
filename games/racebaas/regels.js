@@ -168,9 +168,13 @@ function pitDoel(R,a){   // hoe snel hij mag in de pitstraat, en waar hij stopt
   const s=boxS(R,a),maat=R.cars.some(c=>c!==a&&c.team===a.team&&c.inpit&&(c.s>a.s||c.s===a.s&&c.pitnr<a.pitnr)&&c.s<s+AUTO),vrij=!maat&&vakVrij(R,a,s);
   a.wacht=vrij?0:1;a.doel=vrij?s:s-BOXGAT;a.opzij=vrij||a.vak>.3||vakVrij(R,a,a.doel)?1:0;
   const d=a.doel-a.s;
-  if(d<1){a.v=0;if(vrij){a.stopt=a.pitt*(.92+rnd()*.2)+(a.boost!=='pit'&&rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}return 0;}
+  if(d<1){a.v=0;if(vrij){const mis=a.boost!=='pit'&&rnd()<.05;a.stopt=a.pitt*(.92+rnd()*.2)+(mis?1.2:0);a.haper=mis?Math.floor(rnd()*4):-1;a.stop=a.stopt*TRAAG;}return 0;}
   return Math.min(v,rem(d,0)+6,d*20);
 }
+/* Wat er tijdens een pitstop te zien is, voor het beeld in 3D en in 2D: til = hoe hoog de auto op de krikken staat, en per wiel (0,1 vooraan, 2,3 achteraan)
+   los = hoever het oude eraf is en aan = hoever het nieuwe erop zit, telkens 0 tot 1. Ging er iets fout, dan hapert één wiel (a.haper). */
+function pitFase(a){const u=a.stop>0?kl(1-a.stop/(a.stopt*TRAAG),0,1):a.gestopt?1:0,g=(x,y)=>{const t=kl((u-x)/(y-x),0,1);return t*t*(3-2*t);};
+  return{u,til:a.stop>0?g(0,.07)*(1-g(.9,.98)):0,los:i=>g(.13+i*.012,.36+i*.012),aan:i=>a.haper===i?g(.45,.85):g(.33+i*.012,.62+i*.012)};}
 function pitOpzij(R,a,stuk){   // opzij gaat hij enkel door te rijden
   if(!a.gestopt&&a.doel&&a.s>a.doel&&a.s-stuk<=a.doel){stuk-=a.s-a.doel;a.s=a.doel;}   // nooit voorbij zijn vak
   const z=R.T.zij,glad=x=>{x=kl(x,0,1);return x*x*(3-2*x);};a.schuin*=Math.exp(-stuk/80);

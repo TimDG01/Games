@@ -87,7 +87,7 @@ function teken(dt){
   const f=R&&gevolgd();let z,ox,oy,sx,sy;const dr=!D&&verDraai?Math.PI/2:0;
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=true;
   if(D){
-    z=zD*dpr;const p=T.plek(f?f.s+f.v*.2:0,0),w=cv.width/z,h=cv.height/z,sprong=ver_!==f;
+    z=zD*dpr;if(f){const u=f.inpit?1:0;f.zicht=f.zicht===undefined||ver_!==f?u:f.zicht+(u-f.zicht)*(1-Math.exp(-dt*4));}const p=T.plek(f?f.s+f.v*.2:0,0);if(f&&f.zicht>.01){const q=plekVan(T,f);p.x+=(q.x-p.x)*f.zicht;p.y+=(q.y-p.y)*f.zicht;}const w=cv.width/z,h=cv.height/z,sprong=ver_!==f;
     const k=ver_===f?1-Math.exp(-dt*5):1;ver_=f;cam.x+=(p.x-cam.x)*k;cam.y+=(p.y-cam.y)*k;
     ox=Math.round((cam.x-w/2)*z)/z;oy=Math.round((cam.y-h/2)*z)/z;   // op hele beeldpunten: scherper en sneller
     if(grond(g,ox,oy,sprong&&!dt)&&dt)tegelVooruit(f);
@@ -105,6 +105,13 @@ function teken(dt){
     g.setTransform(1,0,0,1,0,0);return[X,Y,co,si];};
   // iets op de auto leggen, in de maat van de tekening van de auto (100 lang)
   const opAuto=(q,c,x,y,w,h,a)=>{const e=z*m*AUTO/100;g.setTransform(q[2],q[3],-q[3],q[2],q[0],q[1]);g.globalAlpha=a;g.drawImage(c,(x-w/2)*e,(y-h/2)*e,w*e,h*e);g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);};
+  const ploeg2=(q,a)=>{   // het pitteam van boven gezien: wie draagt welk wiel, zie pitFase
+    const e=z*m*AUTO/100,f=pitFase(a),t=a.team?TEAMS[a.team]:lak();g.setTransform(q[2]*e,q[3]*e,-q[3]*e,q[2]*e,q[0],q[1]);
+    const man=(x,y)=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+1.5,y+2,6,0,TAU);g.fill();g.fillStyle=t.a;g.strokeStyle='#10131c';g.lineWidth=2;g.beginPath();g.arc(x,y,5.4,0,TAU);g.fill();g.stroke();},
+      wiel=(x,y,b)=>{g.fillStyle='#14161c';g.fillRect(x-7,y-4.2,14,8.4);g.fillStyle=(SOORT[b]||SOORT.M).kleur;g.fillRect(x-5,y-1.5,10,3);};
+    for(let i=0;i<4;i++){const x=i<2?31:-33.5,s=i%2?-1:1,r=i<2?1:-1,l=f.los(i),n=f.aan(i),l1=kl(l*2,0,1),l2=kl(l*2-1,0,1),n1=kl(n*2,0,1),n2=kl(n*2-1,0,1),wx=x-r*19*l2,wy=s*(15+11*l1),nx=x+r*19*(1-n1),ny=s*(15+11*(1-n2));
+      if(l>0){if(n<1){g.fillStyle='#6b7080';g.fillRect(x-7,s*15-4.2,14,8.4);}wiel(wx,wy,a.band);}if(n<1||f.u<1)wiel(nx,ny,a.pit);man(wx-r*(1-l1)*9,wy+s*11);man(nx+r*n2*9,ny+s*11);man(x,s*(l>0&&n<1?41:29));}
+    man(63,2);man(-63,-2);g.setTransform(1,0,0,1,0,0);};
   const wolk=onder=>{let vonk=0;for(const e of effect){if(!!e.onder!==onder)continue;const k=e.t/e.d,X=sx(e.x,e.y),Y=sy(e.x,e.y),r=e.m*(.5+k)*z*(D?1.25:1.5);if(X<-r||Y<-r||X>cw+r||Y>ch+r)continue;if(e.vonk){vonk=1;continue;}g.globalAlpha=e.a*(1-k);g.drawImage(eff(e.k),X-r,Y-r,r*2,r*2);}g.globalAlpha=1;
     if(vonk){g.strokeStyle='#ffd27a';g.lineWidth=1.2*dpr;g.lineCap='round';g.beginPath();for(const e of effect)if(e.vonk&&!e.onder!==onder){const X=sx(e.x,e.y),Y=sy(e.x,e.y),q=(1-e.t/e.d)*.05;g.moveTo(X,Y);g.lineTo(sx(e.x-e.vx*q,e.y-e.vy*q),sy(e.x-e.vx*q,e.y-e.vy*q));}g.stroke();g.lineCap='butt';}};
   const labels=[],vakken=[];wolk(true);
@@ -126,8 +133,8 @@ function teken(dt){
       if(!licht&&F.nacht&&D&&a.v>360&&!R.nat&&!a.inpit&&rnd()<.07)for(let n=0;n<5;n++)effect.push({x:ax,y:ay,vx:c*a.v*.45-c*rnd()*90+w()*1.6,vy:s*a.v*.45-s*rnd()*90+w()*1.6,t:0,d:.2+rnd()*.25,m:2,vonk:1,onder:1});
       if(a.uit&&R.sc&&rnd()<.16)pof(p.x,p.y,8+rnd()*10,-12-rnd()*12,1.6,9,'70,70,75',.5);}
     if(!D&&a.mij){const X=sx(p.x,p.y),Y=sy(p.x,p.y);g.fillStyle='rgba(255,214,150,.38)';g.strokeStyle='#ffb347';g.lineWidth=2*dpr;g.beginPath();g.arc(X,Y,14*dpr,0,TAU);g.fill();g.stroke();}   // eigen auto's in een oranje cirkel
-    const q=zet(a,p,a.uit?0:Math.round(kl(T.K[i]*26-a.hoek*.6,-.3,.3)/.15));if(q&&(a.mij||(D&&!a.uit&&state!=='lampen')))labels.push([a,q]);
-    if(!q)continue;
+    const q=zet(a,p,a.uit?0:Math.round(kl(T.K[i]*26-a.hoek*.6,-.3,.3)/.15));if(q&&(a.mij||(D&&!a.uit&&state!=='lampen')))if(!(D&&a.stop))labels.push([a,q]);
+    if(!q)continue;if(a.stop>0)ploeg2(q,a);
     if(a.modusAan>0)opAuto(q,eff('streep'),-92,0,86,D?20:26,Math.min(1,a.modusAan*2)*(licht?.8:.75+.25*Math.sin(klok*30+a.id)));
     if(D&&!licht&&!a.uit){if(R.nat>.3&&(klok*4+a.id*.3)%1<.55||a.inpit&&klok*3%1<.5)opAuto(q,eff('255,48,32'),-52,0,26,26,.95);else if(a.remt>.25)opAuto(q,eff('255,48,32'),-52,0,17,17,a.remt*.9);}
   }
@@ -258,11 +265,29 @@ function radio(a,t,lang){
   const d=document.createElement('div');if(a){const b=document.createElement('b');b.textContent=a.code;d.appendChild(b);d.style.borderColor=a.mij?'#ffb347':TEAMS[a.team].a;}else d.style.borderColor='#ffd21e';d.appendChild(document.createTextNode(t));
   const q=$('radio');q.appendChild(d);while(q.children.length>2)q.removeChild(q.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},lang||4500);
 }
-const NIEUWKLANK={pech:'fout',sc:'sc',regen:'regen',weer:'radio',groen:'radio',maat:'modus',schild:'radio',leeg:'radio',band:'radio',fout:'fout',pit:'pit',fin:'fin',tijd:'inhaal'};
+const NIEUWKLANK={pech:'fout',sc:'sc',regen:'regen',weer:'radio',groen:'radio',maat:'modus',schild:'radio',leeg:'radio',band:'radio',fout:'fout',pit:'radio',fin:'fin',tijd:'inhaal'};
 function nieuws(){
   let uitleg=null;
   while(R.nieuws.length){const n=R.nieuws.shift();if(n.a&&!n.a.mij&&n.soort!=='pech')continue;if(!(n.soort==='sc'&&uitleg))radio(n.a,n.t);const k=NIEUWKLANK[n.soort];if(k)KLANK[k]();if(n.soort==='sc')uitleg='safetycar';if(n.soort==='regen')uitleg='regenbanden';}
   if(uitleg&&SITE_UITLEG([uitleg],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';
+}
+
+/* ---------- meekijken bij een pitstop ----------
+   Stopt een eigen auto, dan gaat het beeld vanzelf naar hem toe en daarna terug. Enkel op gewone snelheid, en niet als je zelf iets anders kiest. */
+let pitKijk=null,pitNa=null;
+const pitAan=()=>{try{return localStorage.getItem('racebaas-pitkijk')!=='0';}catch(e){return true;}};
+const pitKnop=()=>{$('pitkijk').textContent='Pitstops volgen: '+(pitAan()?'aan':'uit');$('pitkijk').setAttribute('aria-pressed',pitAan());};
+$('pitkijk').onclick=()=>{try{localStorage.setItem('racebaas-pitkijk',pitAan()?'0':'1');}catch(e){}KLANK.tik();pitKnop();};pitKnop();
+function pitBij(dt){
+  const k=$('pitklok');if(R.kwali){k.hidden=true;return;}
+  const wissel=(v,w)=>{volg=v;kijk=w;kaartT=torenT=0;kijkBij();};
+  for(const j of[0,1]){const a=R.cars[j];if(a.stop>0&&!a.klonk){a.klonk=1;KLANK.pit();}if(!a.inpit)a.klonk=a.weggekeken=0;}
+  if(pitKijk){const a=R.cars[pitKijk.j];if(volg!==pitKijk.j||kijk!=='dicht'){a.weggekeken=1;pitKijk=null;}else if(!a.inpit||a.gestopt&&a.vak<.1){const p=pitKijk;pitKijk=null;wissel(p.volg,p.kijk);}}
+  if(!pitKijk&&snel===1&&pitAan())for(const j of[0,1]){const a=R.cars[j];if(!a.inpit||a.gestopt||a.wacht||a.weggekeken||!a.doel||a.doel-a.s>50||volg===j&&kijk==='dicht')continue;pitKijk={j,volg,kijk};wissel(j,'dicht');break;}
+  const f=gevolgd();if(f.stop>0)pitNa={a:f,t:1.5};else if(pitNa&&(pitNa.a!==f||(pitNa.t-=dt)<0))pitNa=null;
+  k.hidden=!pitNa||kijk!=='dicht';if(k.hidden)return;
+  const t=f.stop>0?f.stopt-f.stop/TRAAG:f.stopt,kn=k.children;zet(kn[0],'textContent','Pitstop '+f.code);zet(kn[1],'textContent',Math.max(0,t).toFixed(1).replace('.',','));k.classList.toggle('klaar',!f.stop);
+  const kl_=(SOORT[f.stop>0?f.pit:f.band]||SOORT.M).kleur;if(k.kl!==kl_)k.style.borderBottomColor=k.kl=kl_;
 }
 
 /* ---------- verloop ---------- */
@@ -272,7 +297,7 @@ function beginKwali(o,klaar){   // o: zie maakKwali; klaar(R) krijgt de uitslag
   lagen();teken(0);state='race';if(SITE_UITLEG(['kwalificatie','afvallen'],()=>{state='race';}))state='uitleg';
 }
 function schermKlaar(){   // het racescherm klaarzetten voor R
-  $('tussen').hidden=true;$('tijden').hidden=true;$('reken').hidden=true;zetSnel(1);maten();SFEERACHTER(T);volg=0;kijk='dicht';ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
+  $('tussen').hidden=true;$('tijden').hidden=true;$('reken').hidden=true;zetSnel(1);maten();SFEERACHTER(T);volg=0;kijk='dicht';pitKijk=pitNa=null;$('pitklok').hidden=true;ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
   kaarten_.forEach((e,i)=>{const h=e.helm.getContext('2d');h.clearRect(0,0,68,68);tekenHelm(h,68,ALLES[R.cars[i].code].h);e.kies.hidden=true;e.laadt=0;e.d.classList.remove('af');});
   R.volg.forEach((a,i)=>a.pos=i+1);kaartBij();torenBij();tekenMini();
 }
@@ -295,7 +320,7 @@ function beeld(t){
   klok+=dt;rest+=dt*vaart;const st=1/60;while(rest>=st){if(R.kwali)stapKwali(R,st);else stap(R,st);rest-=st;}
   for(const a of R.cars)if(a.mij){if(a.ingehaald>(a.geteld||0)){KLANK.inhaal();a.geteld=a.ingehaald;}if(a.stootNr!==a.stootTel)telStoot(a);}
   for(const e of effect){e.t+=dt*vaart;e.x+=e.vx*dt;e.y+=e.vy*dt;}effect=effect.filter(e=>e.t<e.d);
-  nieuws();teken(dt);
+  nieuws();pitBij(dt);teken(dt);
   if((kaartT-=dt)<=0){kaartT=.12;kaartBij();tekenMini();if(!R.kwali&&!$('tijden').hidden&&state==='race'&&!R.klaar&&SITE_UITLEG(['rondetijden'],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';}if((torenT-=dt)<=0){torenT=.4;torenBij();}
   if(R.kwali){if(R.klaar&&(eindT+=dt)>1.4)eindeKwali();return;}
   if(R.klaar||R.cars[0].fin&&R.cars[1].fin){eindT+=dt;if(eindT>2.2){R.auto=[true,true];if(!R.klaar)for(let i=0;i<9000&&!R.klaar;i++)stap(R,1/30);R.nieuws=[];state='over';kaartBij();naRace();}}

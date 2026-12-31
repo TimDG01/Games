@@ -136,6 +136,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Regels in regels.js bij "De pitstraat heeft twee stroken": afstand houden, opzij gaan, wegrijden als de strook vrij is.
      Andere teams laten hun twee auto's niet samen stoppen (stapelt). Door die regels verloren zij wat plaatsen; daarom zijn ze een
      fractie sneller gemaakt (-.0012 in plaats van -.0035 in maakRace), zodat een race even moeilijk bleef (gemeten over 360 races).
+ [x] 17.83: je pitstop zien (vraag van de eigenaar). Op 1x gaat het beeld vanzelf naar je auto die stopt en daarna terug, tenzij je
+     zelf iets anders kiest (pitBij in race.js; knop Pitstops volgen in het menu, `racebaas-pitkijk`). De ploeg: ploegen in drie.js
+     (per wiel drie mensen, plus twee krikken) en ploeg2 in race.js voor 2D en klassiek. Beide lezen pitFase(a) in regels.js, die zegt
+     welk wiel los of vast is; a.haper is het wiel dat klemt bij een mislukte stop. Aan de duur van een stop is niets veranderd.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

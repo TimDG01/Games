@@ -21,6 +21,7 @@ SITE_HELP([
   ['','Kijken','Tik op de naam van een rijder om die te volgen. Dat kan op je twee kaartjes, en ook bovenaan: daar staan alle 24 rijders in volgorde, de jouwe zijn wit.'],
   ['','Hoe snel rijdt hij?','Links in beeld staat hoe snel de auto rijdt die je volgt, in kilometer per uur. De snelheden zijn per circuit afgesteld op metingen van echte Formule 1-races. In de pits geldt een limiet: 80, en in Monaco 60.'],
   [gids+'rondetijden','Rondetijden','Links zie je de <b>laatste</b> en de <b>beste</b> ronde van je twee rijders. <b>Groen</b> is zijn beste tot nu, <b>paars</b> de snelste van iedereen. Ronde 1 telt niet mee voor de beste.','breed'],
+  ['','Kijken naar je pitstop','Stopt een van je auto’s, dan gaat het beeld vanzelf naar hem toe. Je ziet je team de wielen wisselen, met de klok erbij. Dat gebeurt enkel op snelheid 1×. Liever niet? Zet <b>Pitstops volgen</b> uit in het menu.'],
   ['','Twee auto’s, één pitplek','Komen je rijders in dezelfde ronde binnen, dan wacht de tweede in het gestippelde vak achter het jouwe. De andere teams rijden ernaast gewoon door.'],
   ['Het team'],
   [gids+'team','Je team maken','Je begint met <b>'+euro(STARTBUDGET)+'</b>, dat is 10 miljoen euro. Kies een naam en een kleur, dan een auto en twee rijders. De ene auto is snel op rechte stukken, de andere in de bochten. Wat overblijft, hou je. Onderaan de garage blader je door de kleuren of maak je met <b>Kleur je auto</b> een eigen ontwerp met een naam. Je teamnaam verander je op je teampagina, en daar kun je ook een nieuw team beginnen.','breed'],
