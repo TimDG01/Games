@@ -3,7 +3,7 @@
 window.Showroom=(()=>{
 'use strict';
 const D=DRIE;let S=null,houder=null,nu=0,vorm=null,loopt=0,vorig=0;
-const sleutel=()=>B.kleur+'|'+(sponsorOpAuto()||'')+'|'+JSON.stringify(B.lak||0)+'|'+B.stoel.join()+B.stoel.map(id=>ALLES[id].h.join()).join();
+const sleutel=()=>B.kleur+'|'+(sponsorOpAuto()||'')+'|'+JSON.stringify(B.lak||0)+'|'+B.stoel.join()+B.stoel.map(id=>ALLES[id].h.join()).join()+(B.stuk[0]||B.stuk[1]?'|'+B.stuk.join():'');   // ook wat er kapot is
 let proef=null,flitsT=-1;   // proef: de lak die je in het kleurenscherm aan het kiezen bent
 const mijnLak=()=>vulLak(proef||lak()),blad=(i,k)=>D.doekje(D.lakBlad({spons:sponsorOpAuto(),l:mijnLak(),nr:nummer(B.stoel[i]),team:0,helm:(ALLES[B.stoel[i]]||RIJDERS[0]).h,cam:i?'#ffe14a':'#14161c'},k||(D.r.capabilities.maxTextureSize>=4096?1.75:1)));
 const zicht={hoek:.62,snel:.22,sleep:null,schuif:0,doel:0,kip:.2};
@@ -25,10 +25,10 @@ function bouw(){
   // achterwand: een zachte gloed in de kleur van het team
   const a=mijnLak().a,wand=new THREE.Mesh(new THREE.PlaneGeometry(260,90),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:D.doekje(D.canvasje(256,128,(g,w,h)=>{g.save();g.scale(2,1);const v=g.createRadialGradient(64,h*.0,2,64,h*.0,h*.62);v.addColorStop(0,tint(a,.05).replace(')',',.34)').replace('rgb','rgba'));v.addColorStop(.5,tint(a,-.45).replace(')',',.12)').replace('rgb','rgba'));v.addColorStop(1,'rgba(10,13,21,0)');g.fillStyle=v;g.fillRect(0,0,w,h);g.restore();}))}));wand.renderOrder=-1;sc.add(wand);
   const maakAuto=i=>{
-    const t=blad(i);
+    const t=blad(i),stuk=B.stuk[i];   // een kapotte auto staat er zonder zijn vleugel of wiel
     const m=D.autoMat({map:t,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15},true),mw=D.autoMat({map:vorm.blad,envMapIntensity:.9}),mr=D.autoMat({color:D.ringKleur('Z'),envMapIntensity:.3}),G=new THREE.Group(),zet=(o,spiegel)=>{
-      const b=new THREE.Mesh(vorm.romp,m);b.castShadow=b.receiveShadow=!spiegel;o.add(b);
-      D.WIEL.forEach(([x,z,st,br],n)=>{const w=new THREE.Group();w.position.set(x,st,z);w.scale.set(st,st,z>0?br:-br);w.rotation.y=n<2?.0:0;for(const q of[new THREE.Mesh(vorm.wiel,mw),new THREE.Mesh(vorm.ring,mr)]){q.castShadow=!spiegel&&q.material===mw;q.receiveShadow=!spiegel;q.rotation.z=n*.7;w.add(q);}o.add(w);});};
+      const b=new THREE.Mesh(stuk==='voor'||stuk==='achter'?D.breek(vorm.romp,stuk).zonder:vorm.romp,m);b.castShadow=b.receiveShadow=!spiegel;o.add(b);
+      D.WIEL.forEach(([x,z,st,br],n)=>{const w=new THREE.Group();w.position.set(x,st,z);w.scale.set(st,st,z>0?br:-br);w.rotation.y=n<2?.0:0;w.visible=!(stuk==='veer'&&n===0);for(const q of[new THREE.Mesh(vorm.wiel,mw),new THREE.Mesh(vorm.ring,mr)]){q.castShadow=!spiegel&&q.material===mw;q.receiveShadow=!spiegel;q.rotation.z=n*.7;w.add(q);}o.add(w);});};
     const echt=new THREE.Group(),sp=new THREE.Group();zet(echt);zet(sp,1);sp.scale.y=-1;G.add(echt,sp);G.lakm=m;G.scale.setScalar(36/AUTO);   // de studio is gemaakt voor een auto van 36 lang
     D.afwerking(m,mijnLak().g);
     const c=new THREE.Mesh(new THREE.PlaneGeometry(256/2.1*D.SCH,128/2.1*D.SCH),new THREE.MeshBasicMaterial({map:vlek,transparent:true,opacity:.85,depthWrite:false}));c.rotation.x=-Math.PI/2;c.position.y=.02;c.renderOrder=3;G.add(c);G.wielen=[...echt.children.slice(1),...sp.children.slice(1)];return G;};

@@ -15,7 +15,7 @@ const MONTAGE={
   pit:{max:3,maak(R,m){const a=R.cars[m.a],d=m.duur*TRAAG;if(!a.mij)return null;
     return{a:m.a,van:m.t-d-.95,tot:m.t+.85,score:m.haper>=0?3:5-m.duur,titel:'Pitstop van '+a.naam,onder:m.duur.toFixed(1).replace('.',',')+' seconden'+(m.haper>=0?', een wiel '+WIELNAAM[m.haper]+' klemde':'')};}},
   // komt uit R.ongelukken: {a: de auto, deel, t: het moment van de klap, ronde, uit}, en eventueel b (de andere auto), titel en onder
-  ongeluk:{max:3,maak(R,m){const a=R.cars[m.a];return{a:m.a,b:m.b,van:m.van||m.t-1.7,tot:m.tot||m.t+2.2,mid:m.t,score:(a.mij?20:10)+(m.uit?3:0),beeld:[[-9,'vast'],[.75,'boven']],titel:m.titel||(a.naam+(m.uit?' crasht!':' botst!')),
+  ongeluk:{max:3,maak(R,m){const a=R.cars[m.a];return{a:m.a,b:m.b,van:m.van||m.t-1.7,tot:m.tot||m.t+2.2,mid:m.t,score:(a.mij?20:10)+(m.uit?3:0),beeld:m.uit?[[-9,'achter'],[-.75,'klap']]:[[-9,'achter'],[-.75,'klap'],[1.15,'achter']],titel:m.titel||(a.naam+(m.uit?' crasht!':' botst!')),
     onder:m.onder!==undefined?m.onder:({voor:'De voorvleugel breekt af',achter:'De achtervleugel breekt af',veer:'Een wiel breekt af'}[m.deel]||'')};}},
 };
 function inhaalStuk(R,m,F){
@@ -92,7 +92,7 @@ function beeld(dt){   // elk beeld, vanuit beeld() in race.js
   if(!P)return;if(in3d()&&!DRIE.actief()){teken(0);return;}   // het circuit wordt nog klaargezet
   const s=P.s;let k=1;if(s.mid!==undefined){const d=Math.abs(P.t-s.mid);k=.42+.58*kl((d-.25)/.45,0,1);}
   vaart=TRAAG*k;P.t+=dt*vaart;klok+=dt;if(P.t>=s.tot){stuk(P.i+1);if(!P)return;}
-  toepas(P.F,P.t);if(s.mid!==undefined&&!P.klonk&&P.t>s.mid-.45){P.klonk=true;KLANK[s.soort==='ongeluk'?'fout':'inhaal']();}
+  toepas(P.F,P.t);if(s.mid!==undefined&&!P.klonk&&P.t>s.mid-(s.soort==='ongeluk'?.03:.45)){P.klonk=true;KLANK[s.soort==='ongeluk'?'klap':'inhaal']();}
   for(const e of effect){e.t+=dt*vaart;e.x+=e.vx*dt;e.y+=e.vy*dt;}effect=effect.filter(e=>e.t<e.d);
   pitBij(dt);teken(dt);$('filmstaven').children[P.i].firstChild.style.transform='scaleX('+kl((P.t-s.van)/(s.tot-s.van),0,1).toFixed(3)+')';
 }
@@ -111,6 +111,11 @@ function camera(K,f,staand,hoogte){   // past K aan: [oog x,y,z, kijkpunt x,y,z,
   if(soort==='achter'){const e=Math.min(f.s,g.s)-(staand?46:38),q=T.plek(m+22,0);zet(T.plek(e,kant*5),hoogte(T,e)+12,(mx+q.x)/2,hm+2.5,(mz+q.y)/2,staand?50:38);}
   else if(soort==='voor'){const e=Math.max(f.s,g.s)+(staand?58:42),q=T.plek(e,-kant*4);zet(q,hoogte(T,e)+9,mx,hm+2,mz,(staand?48:36)+ruim*.05);}
   else if(soort==='boven'){const q=T.plek(m-14,0),n=T.zij;zet({x:q.x-Math.sin(q.a)*-n*30,y:q.y+Math.cos(q.a)*-n*30},hm+44,mx,hm,mz,(staand?48:36)+ruim*.12);}
+  else if(soort==='klap'){   // een ongeluk: een vaste camera op een toren aan de binnenkant, tegenover de plek waar de auto heen glijdt
+    if(P.vast!==s){P.vast=s;const o=(R.ongelukken||[]).find(q=>Math.abs(q.t-nul)<.02),F=P.F,e=F.lees(F.nr(nul),s.a,'s'),kn=o?-o.kant:1,n=staand?1:.85;let l=BREED/2+26,v=78;
+      for(const w of inStad(T)?[BREED/2+5]:[BREED/2+26,BREED/2+16,BREED/2+6]){l=w;const q=T.plek(e+v,kn*w);if(typeof afstand==='undefined'||afstand(T,q.x,q.y)>w-6)break;}   // niet boven een ander stuk baan
+      P.oog=T.plek(e+v*n,kn*l);P.oogh=hoogte(T,e+v)+24;}
+    const af=Math.hypot(pf.x-P.oog.x,pf.y-P.oog.y);zet(P.oog,P.oogh,pf.x,hm+1,pf.y,kl(Math.atan(34/Math.max(30,af))*2*57.3*(staand?1.15:.8),16,staand?66:50));}
   else{   // een vaste camera naast de baan, die meedraait en inzoomt
     if(P.vast!==s){P.vast=s;const F=P.F,e=F.lees(F.nr(nul),s.a,'s')+44,i=T.i(e);P.oog=T.plek(e,(T.K[i]>0?-1:1)*(T.breed/2+2));P.oogh=hoogte(T,e)+8.5;}
     const d=Math.hypot(mx-P.oog.x,mz-P.oog.y);zet(P.oog,P.oogh,mx,hm+2,mz,kl(Math.atan((20+ruim*.35)/Math.max(18,d))*2*57.3*(staand?1.25:.9),14,staand?72:58));}

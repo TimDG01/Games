@@ -74,7 +74,7 @@ const ploegTijd=q=>1-PLOEGK.wissel*(q?q.wissel:0),pechKans=q=>Math.max(0,PLOEGK.
 const PITFOUT=[1,.9,.5,.7,1.4,.7,1.1,1.2,1,1.3,1,1.3];
 function maakStop(a){
   const kalm=1-PLOEGK.vast*a.ploeg.zeker,mis=a.boost!=='pit'&&rnd()<pechKans(a.ploeg)*PITFOUT[a.team];
-  a.goed=a.pitt*(1+(Math.min(.35,-Math.log((1-rnd())*(1-rnd()))*.055)-.08)*kalm);   // de meeste rond het gemiddelde, met een staartje naar trager
+  a.goed=(a.pitt+(a.kapot?ONGELUK.neus:0))*(1+(Math.min(.35,-Math.log((1-rnd())*(1-rnd()))*.055)-.08)*kalm);   // de meeste rond het gemiddelde, met een staartje naar trager
   a.stopt=a.goed+(mis?rnd()<.17?2+rnd()*2:.5+rnd()*.9:0);a.haper=mis?Math.floor(rnd()*4):-1;a.stop=a.stopt*TRAAG;
 }
 const WIELNAAM=['vooraan','vooraan','achteraan','achteraan'];
@@ -95,8 +95,13 @@ function maakRace(o){
   if(w()<(o.kans===undefined?c.regen:o.kans)){const a=w()<.22?-20:Tr*(.18+w()*.5),d=Tr*(.3+w()*.4),h=a+d*.5;
     if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
   R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
+<<<<<<< HEAD
   if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
   const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,gang:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
+=======
+  if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};if(rnd()<ONGELUK.pech)R.pech.deel='veer';}
+  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
+>>>>>>> origin/main
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
@@ -110,7 +115,7 @@ function maakRace(o){
     a.mk=(.022+.0008*x.modus)*a.bf.kracht;a.md=(2.6+.07*x.modus)*a.bf.duur;a.ml=(.75+.02*x.modus)*a.bf.laad;
     if(b==='banden')a.slijtf*=BOOSTEXTRA.slijt;if(b==='modus'){a.mk*=BOOSTEXTRA.kracht;a.md*=BOOSTEXTRA.duur;a.ml*=BOOSTEXTRA.laad;}
     a.ploeg=m.ploeg||GEENPLOEG;a.pitt=b==='pit'?boostPit(k.pit,a.ploeg):a.pitt*ploegTijd(a.ploeg);
-    a.band=m.band||'M';
+    a.band=m.band||'M';if(SCHADE[m.stuk]){a.stuk=m.stuk;a.ps-=SCHADETRAAG;a.pb-=SCHADETRAAG;}   // schade van een vorige race die nog niet hersteld is
     R.cars.push(a);
   });
   for(let t=1;t<TEAMS.length;t++)ploeg(t).forEach((r,j)=>{
@@ -123,6 +128,7 @@ function maakRace(o){
   if(R.nat>.3)for(const a of R.cars)if(!a.mij)a.band=besteBand(R,a,R.ronden);
   for(const a of R.cars){a.soorten[a.band]=1;a.ruis=0;}
   for(const a of R.cars)if(!a.mij&&!sprint)planAI(R,a);
+  planOngeluk(R,o,Tr);
   // kwalificatie: iedereen een rondje op zachte banden
   for(const a of R.cars)a.kwali=T.T/(1+(a.ps+a.pb)/2+(rnd()-.5)*.022+(a.mij?.0006*(a.x.tempo-8):0));
   zetGrid(R,o.grid);
@@ -150,6 +156,7 @@ function tempo(R,a){   // hoeveel sneller of trager dan de gewone snelheid op di
   p-=.022*a.slijt+.075*Math.max(0,a.slijt-.75)/.25;if(a.slijt>=1)p-=.06;
   if(a.mode===2)p+=.014;else if(a.mode===0)p-=.014;
   if(a.modusAan>0)p+=a.mk*a.mf*(.35+.65*r);
+  if(a.kapot)p-=ONGELUK.vleugel;
   return p;
 }
 // De inhaalmodus: wat hij doet, hangt af van de functie van de batterij (a.bf).
@@ -237,6 +244,7 @@ function denkAI(R,a){
 }
 function denkPit(R,a,over,nodigSoort){
   if(a.pit||a.inpit||over<1||!kanPit(R,a))return;
+  if(a.kapot&&over>1.6){a.pit=besteBand(R,a,over);return;}   // een vleugel kwijt: meteen een nieuwe halen
   const natfout=a.band==='W'?R.regen<.2?R.nat<.36:R.nat<.55&&R.regen<.6:a.band==='I'?R.nat<.17||R.nat>.76&&R.regen>.6:R.nat>.32;
   if(natfout){a.fout=(a.fout||0)+1/3;if(a.fout>a.wachtRegen*4&&over>1){const b=besteBand(R,a,over);if(b!==a.band)a.pit=b;}return;}
   a.fout=0;if(NATBAND[a.band]){if(a.slijt>.86&&over>1.5)a.pit=besteBand(R,a,over);return;}if(R.sprint)return;
@@ -292,6 +300,80 @@ function vrijeKant(R,a,voor){   // aan welke kant is er plaats om erlangs te gaa
     return!a.buren.some(([c,d,lat])=>c!==voor&&(Math.abs(d-dv)<AUTO*1.7&&Math.abs(lat-l)<N-1||Math.abs(d)<AUTO+4&&(lat-a.lat)*q>0&&(l-lat)*q>-N));};
   return past(k)?k:past(-k)?-k:0;
 }
+/* ---------- ongelukken ---------- */
+/* Af en toe gaat het mis: een auto vliegt in een bocht in de berm en verliest een wiel (dan valt hij uit en komt de safety car), of er breekt een vleugel af als twee auto's elkaar raken
+   (dan rijdt hij trager door tot hij in de pits een noodvleugel krijgt). Is het jouw auto, dan heb je daarna een nieuw onderdeel nodig: B.stuk in spullen.js, de winkel in herstel.js.
+   Niet hersteld? Dan mag de auto gewoon starten, maar rijdt hij SCHADETRAAG trager. Een beschadigde auto krijgt nooit nog een ongeluk erbij, zodat niemand vast kan zitten.
+   ONGELUK: zelf = kans per race op een ongeluk met een van jouw twee auto's, wiel = deel daarvan waarbij een wiel afbreekt, ander = kans dat iemand anders een vleugel verliest,
+   pech = deel van de uitvallers bij de anderen die crashen in plaats van stil te vallen, vleugel = hoeveel trager zonder vleugel, neus = extra seconden voor een noodvleugel.
+   Nameten: node tools/racebaas-balans.js schade. Strenger maken? Verhoog SCHADETRAAG. */
+const SCHADE={voor:'Voorvleugel',achter:'Achtervleugel',veer:'Ophanging'},SCHADETRAAG=.009;
+const ONGELUK={zelf:.12,wiel:.45,ander:.16,pech:.6,vleugel:.01,neus:.8};
+function planOngeluk(R,o,Tr){   // R.plan: wat er nog gebeurt   R.ongelukken: wat er gebeurd is, {a, deel, t, s, ronde, uit, ...}
+  R.plan=[];R.ongelukken=[];R.wrak=null;const heel=R.cars.filter(a=>a.mij&&!a.stuk),kans=o.zelf===undefined?ONGELUK.zelf:o.zelf;
+  if(heel.length&&rnd()<kans){const u=rnd(),deel=o.deel||(u<ONGELUK.wiel?'veer':u<ONGELUK.wiel+.35?'voor':'achter');R.plan.push({t:Tr*(.15+rnd()*.65),a:heel[Math.floor(rnd()*heel.length)],deel});if(deel==='veer')R.pech=null;}   // nooit twee crashes met een safety car in een race
+  else if(rnd()<ONGELUK.ander)R.plan.push({t:Tr*(.12+rnd()*.6),a:R.cars[2+Math.floor(rnd()*(R.cars.length-2))],deel:rnd()<.75?'voor':'achter'});
+}
+// een stadscircuit heeft geen grindbakken: daar staat meteen naast de baan een muur. Elders ligt er enkel grind in de grotere bochten (zie bocht en inGrind in baan.js en drie.js), met verder een vangrail
+const inStad=T=>!/^(park|bos|veld|droog|woestijnnacht)$/.test(T.c.sfeer);
+function grindBij(T,s,kant){   // ligt op plaats s aan deze kant een grindbak?
+  if(inStad(T))return false;
+  if(!T.bakken){const B=T.bakken=[];let b=null;const af=()=>{if(b&&b.tot-b.van>10){const l=(b.tot-b.van)*T.ds,m=(b.van+b.tot)/2*T.ds,z=b.k>0?1:-1,p=T.plek(m,z*62);let vrij=l>=26&&!(z===T.zij&&[m,m+l*.7,m-l*.45].some(q=>pitDeel(T,q)>0));
+      for(let i=0;i<T.N&&vrij;i+=4){const x=T.x[i]-p.x,y=T.y[i]-p.y;if(x*x+y*y<2500)vrij=false;}if(vrij)B.push([m-l*.45,m+l*.7,z]);}b=null;};
+    for(let i=0;i<T.N;i++){const k=T.K[i];if(Math.abs(k)>.0072){if(b&&b.k*k<0)af();if(!b)b={van:i,k:0};b.k+=k;b.tot=i;}else af();}af();}
+  const m=((s%T.LEN)+T.LEN)%T.LEN;return T.bakken.some(b=>b[2]===kant&&m>b[0]+6&&m<b[1]-12);
+}
+const uitglij=v=>v*v/2/GLIJREM;   // hoever een wrak doorglijdt
+function bermVrij(T,s,kant){   // plaats om uit te glijden: geen pitstraat, geen brug en geen ander stuk baan
+  for(let e=0;e<=120;e+=40){if(kant===T.zij&&pitDeel(T,s+e)>0)return false;const p=T.plek(s+e,kant*40);for(let i=0;i<T.N;i+=6){const a=T.x[i]-p.x,b=T.y[i]-p.y;if(a*a+b*b<900)return false;}}
+  return true;
+}
+function plekOngeluk(R,a,p,volg){   // kan het hier en nu gebeuren?
+  const T=R.T,s=a.s,m=((s%T.LEN)+T.LEN)%T.LEN;if(a.inpit||a.pit||a.spin>0||a.ronde<1||m<120||m>T.LEN-PITIN-190)return false;   // niet bij de pits of de streep
+  if(T.kruis)for(const k of T.kruis)if(Math.abs(((s-k)%T.LEN+T.LEN*1.5)%T.LEN-T.LEN/2)<220)return false;   // niet op of onder de brug
+  if(p.deel==='veer'){const k=T.K[T.i(s)];if(Math.abs(k)<.0045||!bermVrij(T,s,k>0?1:-1))return false;if(!inStad(T)&&R.t<p.t+T.T&&!grindBij(T,s+uitglij(Math.max(150,a.v)),k>0?1:-1))return false;   // het liefst in een grindbak
+    return R.t>p.t+T.T*1.5||!volg.some(b=>b!==a&&inBaan(b)&&b.s-s<45&&b.s-s>-175);}   // liefst niemand vlak in de buurt, anders rijden die door hem heen
+  const b=volg.find(q=>q!==a&&inBaan(q)&&(p.deel==='voor'?q.s-s>AUTO*.8&&q.s-s<44:s-q.s>AUTO*.8&&s-q.s<44));if(b)p.raakt=b;return!!b||R.t>p.t+T.T*2;   // een vleugel breekt als twee auto's elkaar raken
+}
+function ongelukken(R,volg){
+  const q=R.pech;if(q&&R.t>q.t){const a=R.cars.find(c=>c.team===q.team&&c.j===q.wie);
+    if(a.uit||a.fin)R.pech=null;
+    else if(q.deel){if(!R.sc&&plekOngeluk(R,a,q,volg)){R.pech=null;klap(R,a,q,volg);}}
+    else if(a.inpit||R.T.R[R.T.i(a.s)]>.6||pitDeel(R.T,a.s)>0)q.t+=.4;
+    else{R.pech=null;a.uit=1;a.v=0;a.lat=(R.T.K[R.T.i(a.s)]>0?1:-1)*(BREED/2+7);meld(R,a,a.naam+' staat stil langs de baan!','pech');stuurSafety(R,volg);}}
+  for(let i=0;i<R.plan.length;i++){const p=R.plan[i];if(R.t<p.t)continue;
+    if(p.a.uit||p.a.fin||R.eersteFin||p.a.ronde>=R.ronden)R.plan.splice(i--,1);else if(!R.sc&&plekOngeluk(R,p.a,p,volg)){R.plan.splice(i--,1);klap(R,p.a,p,volg);}}
+}
+function stuurSafety(R,volg){const l=volg.find(inBaan)||volg[0];R.sc={s:l.s+110,v:200,tot:R.t+R.T.T*2.1,fase:1};R.scGeweest=1;meld(R,null,'Safety car op de baan. Een pitstop kost nu minder tijd.','sc');}
+function klap(R,a,p,volg){
+  const T=R.T,uit=p.deel==='veer'?1:0,kant=uit?(T.K[T.i(a.s)]>0?1:-1):p.raakt&&p.raakt.lat>a.lat?-1:1;   // een wiel breekt af aan de buitenkant van de bocht
+  const o=a.breuk={a,deel:p.deel,muur:uit&&grindBij(T,a.s+uitglij(Math.max(150,a.v)),kant)?0:1,t:R.t,s:a.s,lat:a.lat,v:Math.max(150,a.v),kant,uit,ronde:a.ronde,raakt:p.raakt||null,b:p.raakt||undefined,z:Math.floor(rnd()*1e9)};R.ongelukken.push(o);if(a.mij)a.schade=p.deel;a.pas=null;
+  if(uit){a.uit=1;R.wrak=a;a.v=o.v;a.modusAan=0;a.pit=null;meld(R,a,a.mij?'Ik lig eruit! Er is een wiel afgebroken.':a.naam+' crasht! Er breekt een wiel af.','klap');stuurSafety(R,volg);}
+  else{const w=p.deel==='voor'?'voorvleugel':'achtervleugel';a.kapot=p.deel;a.spin=.25;
+    meld(R,a,a.mij?'Mijn '+w+' is afgebroken'+(p.raakt?', ik raakte '+p.raakt.naam:'')+'! Ik rij trager. In de pits krijg ik een noodvleugel.':a.naam+' verliest een '+w+'!','klap');}
+}
+// het wrak glijdt naar de buitenkant van de bocht en draait daarbij rond. Hoe het gedraaid staat, volgt enkel uit de tijd (wrakHoek), zodat een herhaling vanzelf klopt
+const GLIJREM=330,glijTijd=o=>o.v/GLIJREM,wrakHoek=(o,t)=>{const u=kl((t-o.t)/glijTijd(o),0,1);return o.kant*(1-(1-u)*(1-u))*(TAU+(o.muur?.42:2.2));};
+function glijd(R,a,dt){const o=a.breuk,u=kl((R.t-o.t)/glijTijd(o),0,1),e=1-(1-u)*(1-u);a.v=Math.max(0,a.v-GLIJREM*dt);a.s+=a.v*dt;a.lat=o.lat+(o.kant*(o.muur?15.5:BREED/2+15)-o.lat)*e;if(u>=1)a.v=0;}
+/* Alles wat afbreekt, als functie van de tijd: brokken(o) geeft de stukken, brokStand(b,t) waar een stuk t seconden na de klap is: x en y op de kaart, h hoog, a gedraaid,
+   rol hoever het wiel rolde, om hoe plat het ligt (0 rechtop, 1 op zijn kant), en kip en draai voor alles wat door de lucht tolt. Zo ziet een herhaling er altijd hetzelfde uit. */
+function brokken(T,o){
+  if(o.stukken)return o.stukken;const r=zaad(o.z),p=T.plek(o.s,o.lat),c=Math.cos(p.a),s=Math.sin(p.a),uit=[],n=[Math.sin(p.a)*o.kant,-Math.cos(p.a)*o.kant];   // n wijst naar de kant waar het heen vliegt
+  const bij=(soort,x,z,h,vooruit,opzij,omhoog,rem,extra)=>{uit.push(Object.assign({soort,x:p.x+c*x-s*z,y:p.y+s*x+c*z,h,a:p.a,vx:c*vooruit+n[0]*opzij,vy:s*vooruit+n[1]*opzij,vh:omhoog,rem,z1:r()*6,z2:r()*9-4.5,z3:r()*9-4.5},extra));};
+  if(o.uit){bij('wiel',8,-o.kant*4.4,1.9,o.v*.62,24,34,1.25,{i:o.kant>0?1:0});}
+  else bij(o.deel,o.deel==='voor'?11:-12,0,o.deel==='voor'?1:4,o.v*(o.deel==='voor'?.52:.4),20,o.deel==='voor'?22:34,2.1);
+  for(let i=0;i<(o.uit?16:11);i++)bij('scherf',(o.deel==='achter'?-11:9)+(r()-.5)*5,(r()-.5)*9,1.2+r()*2,o.v*(.25+r()*.55),(r()-.35)*38,14+r()*34,1.9+r(),{m:.35+r()*.9,k:r()<.4?1:0});
+  return o.stukken=uit;
+}
+const ZWAAR=92;   // zwaartekracht, in dezelfde maat
+function brokStand(b,t){
+  const g=(1-Math.exp(-b.rem*t))/b.rem,q={x:b.x+b.vx*g,y:b.y+b.vy*g,h:0,a:b.a,rol:0,om:0,kip:0,draai:0},rust=b.soort==='wiel'?1.9:.25;
+  let v=b.vh,h=b.h-rust,u=t,n=0,lucht=0;for(;n<4;n++){const d=(v+Math.sqrt(v*v+2*ZWAAR*Math.max(0,h)))/ZWAAR;if(u<d){q.h=h+v*u-ZWAAR*u*u/2;lucht+=u;break;}u-=d;lucht+=d;h=0;v=Math.abs(v-ZWAAR*d)*.42;}   // stuitert telkens lager
+  q.h=Math.max(0,q.h)+rust;const af=Math.hypot(q.x-b.x,q.y-b.y);
+  if(b.soort==='wiel'){q.a=Math.atan2(b.vy,b.vx)+.5*(1-Math.exp(-t*.9))*(b.z2>0?1:-1);q.rol=af/1.9;const e=kl((t-2.1)/.7,0,1);q.om=e*e;q.h-=.85*q.om;}
+  else{const f=Math.min(lucht,1.1);q.draai=b.z1*(1-Math.exp(-t*2.2))*2;q.kip=n<4?b.z2*f:0;q.om=n<4?b.z3*f:0;q.a=b.a+q.draai;}
+  return q;
+}
 function stap(R,dt){
   const T=R.T,LEN=T.LEN;R.t+=dt;
   // weer
@@ -305,18 +387,23 @@ function stap(R,dt){
   R.droog=R.nat<.18&&!R.isRegen&&!R.natStart;
   // volgorde
   const volg=R.cars.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:a.uit!==b.uit?a.uit-b.uit:b.s-a.s);
+<<<<<<< HEAD
   volg.forEach((a,i)=>{a.pos=i+1;zetPlek(T,a);});R.volg=volg;   // zetPlek: waar iedereen aan het begin van deze stap was, want wie eerst aan de beurt is, is straks al verder
   // pech bij een tegenstander, en dan de safety car
   if(R.pech&&R.t>R.pech.t){const a=R.cars.find(q=>q.team===R.pech.team&&q.j===R.pech.wie);if(a.inpit||a.fin||T.R[T.i(a.s)]>.6||pitDeel(T,a.s)>0)R.pech.t+=.4;else{R.pech=null;a.uit=1;a.v=0;a.lat=(T.K[T.i(a.s)]>0?1:-1)*(T.breed/2+7);meld(R,a,a.naam+' staat stil langs de baan!','pech');
     const l=volg.find(inBaan)||volg[0];R.sc={s:l.s+110,v:200,tot:R.t+T.T*2.1,fase:1};R.scGeweest=1;meld(R,null,'Safety car op de baan. Een pitstop kost nu minder tijd.','sc');}}
+=======
+  volg.forEach((a,i)=>{a.pos=i+1;});R.volg=volg;
+  ongelukken(R,volg);
+>>>>>>> origin/main
   if(R.sc){
     const max=Math.max.apply(null,volg.filter(a=>inBaan(a)&&!a.fin).map(a=>a.s).concat([-1e9]));
     R.sc.v+=kl(T.V[T.i(R.sc.s)]*.52-R.sc.v,-300*dt,200*dt);R.sc.s=Math.max(R.sc.s+R.sc.v*dt,max+34);
-    if(R.t>R.sc.tot||R.eersteFin||(volg[0]&&R.ronden*LEN-volg[0].s<LEN*.7)){R.sc=null;meld(R,null,'De safety car gaat eraf. We racen weer!','groen');}
+    if(R.t>R.sc.tot||R.eersteFin||(volg[0]&&R.ronden*LEN-volg[0].s<LEN*.7)){R.sc=null;if(R.wrak){R.wrak.breuk.weg=R.t;R.wrak=null;}meld(R,null,'De safety car gaat eraf. We racen weer!','groen');}   // het wrak is dan weggehaald
   }
   let vorige=null;
   for(let q=0;q<volg.length;q++){
-    const a=volg[q];if(a.uit)continue;
+    const a=volg[q];if(a.uit){if(a.v>0&&a.breuk)glijd(R,a,dt);continue;}
     const i=T.i(a.s),base=T.V[i];
     if(!a.fin)a.rt+=dt;
     if((a.denk=(a.denk||0)-dt)<=0){a.denk=.33;a.ruis+=((rnd()-.5)*.02-a.ruis)*.25;if(!a.fin){if(!a.mij)denkAI(R,a);else if(R.auto&&R.auto[a.j])denkTeam(R,a);}}
@@ -358,7 +445,11 @@ function stap(R,dt){
       const v=voor&&!voor.fin?voor.s:R.sc.s,vv=voor&&!voor.fin?voor.v:R.sc.v,d=v-a.s;
       doelv=Math.min(doelv*.8,d<34?vv*.9:d<70?vv*1.03:9e9);
     }
+<<<<<<< HEAD
     doelv=volgV(R,a,doelv);
+=======
+    if(R.wrak&&R.t<R.wrak.breuk.t+1.6&&!a.inpit&&!a.fin){const d=R.wrak.s-a.s;if(d>-8&&d<200)doelv=Math.min(doelv,150);}   // wie er vlak achter zat, gaat vol op de rem
+>>>>>>> origin/main
     // pitstraat
     const m=((a.s%LEN)+LEN)%LEN;
     const straks=a.pit&&!a.fin&&m>LEN-PITIN-330&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0;   // hij komt binnen: alvast naar de kant van de pits
@@ -366,7 +457,7 @@ function stap(R,dt){
     if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0&&!stapelt(R,a))inPits(R,a);
     if(a.inpit){
       doelv=Math.min(doelv,180,pitDoel(R,a));
-      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;moment(R,'pit',a,{duur:a.stopt,haper:a.haper});const moest=moetNogPitten(R,a);a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a)+(!moest?'':moetNogPitten(R,a)?' Maar het is dezelfde soort band, dus deze stop telt niet als verplichte stop.':' De verplichte stop is gedaan ✓'),'pit');}}
+      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;moment(R,'pit',a,{duur:a.stopt,haper:a.haper});const moest=moetNogPitten(R,a),nieuw=a.kapot;if(nieuw){a.kapot=null;a.breuk.tot=R.t;}a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a)+(nieuw?' Er zit een noodvleugel op.':'')+(!moest?'':moetNogPitten(R,a)?' Maar het is dezelfde soort band, dus deze stop telt niet als verplichte stop.':' De verplichte stop is gedaan ✓'),'pit');}}
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)uitPits(R,a);
     }
     // rijden
@@ -376,17 +467,18 @@ function stap(R,dt){
     const oud=a.s;a.gang=a.v/(a.inpit?1:kl(a.krimp,.5,1));a.s+=a.gang*dt;   // aan de binnenkant van een bocht is de weg korter
     if(a.rest){const f=Math.exp(-a.v*dt/60);a.rest[0]*=f;a.rest[1]*=f;if(Math.abs(a.rest[0])+Math.abs(a.rest[1])<.05)a.rest=null;}
     // opzij: startplek, ideale lijn, inhalen, pit
-    let l;
+    let l,wijk=false;
     if(a.inpit)pitOpzij(R,a,a.s-oud);
     else{
       const i2=T.i(a.s);l=T.L[i2]+a.dlat;if(straks)l=PITRAND*T.zij;if(R.t<4.5&&a.ronde<2){const f=kl((R.t-1.5)/3,0,1);l=a.gridlat*(1-f)+l*f;}
       const b=a.pas!==null?R.cars[a.pas]:null;
       if(b&&Math.abs(b.s-a.s)<80)l=kl(b.lat+a.kant*naastMaat(T,a),-T.zijmax,T.zijmax);   // inhalen: naar één kant en daar blijven tot je erlangs bent
       if(a.fin)l=T.L[i2]*.3;
+      if(R.wrak){const w=R.wrak,d=((w.s-a.s)%LEN+LEN*1.5)%LEN-LEN/2;if(d>-25&&d<170){wijk=R.t<w.breuk.t+2.5;if(l*w.breuk.kant>(wijk?-7:1))l=w.breuk.kant*(wijk?-7:1);}}   // met een boogje om het wrak
       if(a.spin>0)l+=Math.sin(a.spin*9)*7;
       l=ruimte(R,a,l);
       // sturen gaat vloeiend: eerst rustig op gang komen, dan rustig uitkomen
-      const w=kl((l-a.lat)*2.4,-26,26);a.dw=(a.dw||0)+kl(w-(a.dw||0),-85*dt,85*dt);a.lat+=a.dw*dt;
+      const mw=wijk?48:26,vw=wijk?260:85,w=kl((l-a.lat)*2.4,-mw,mw);a.dw=(a.dw||0)+kl(w-(a.dw||0),-vw*dt,vw*dt);a.lat+=a.dw*dt;
     }
     // over de streep
     if(Math.floor(a.s/LEN)>Math.floor(oud/LEN)&&a.s>=0){
@@ -418,7 +510,7 @@ const DOOR=[0,17,10,0];   // hoeveel auto's er na elk deel overblijven
 const TUSSEN=2.8;         // zo lang staat de tussenstand er
 function maakKwali(o){   // o zoals bij maakRace, met o.duw: hoe hard elke rijder duwt
   const R=maakRace(o),T=R.T;R.kwali={deel:0,duur:T.T*1.25+4,sb:[0,0,0],rit:T.T*AANLOOP,tussen:0,weg:[]};
-  R.buien=[];R.pech=null;R.regen=R.natStart?R.nat:0;
+  R.buien=[];R.pech=null;R.plan=[];R.regen=R.natStart?R.nat:0;
   for(const a of R.cars){a.af=0;a.kbest=0;a.mode=a.mij?(o.duw?o.duw[a.j]:1):rnd()<.35?2:1;if(!a.mij)a.band=R.nat>.62?'W':R.nat>.24?'I':'Z';}
   startDeel(R);return R;
 }

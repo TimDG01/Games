@@ -24,6 +24,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   verf.js           kleurenscherm; resultaat in B.lak={a,b,c,p,g} en B.kleur='eigen'
   race.js           racescherm: knoppen, toren, versnellen, 2D-beeld
   baan.js, tekenen.js  2D-tekeningen van baan, auto's, helmen, onderdelen
+  herstel.js        schade na een ongeluk: kaarten met Herstellen, in de winkel en bij de race
   hoogtepunten.js   herhalingen: neemt de race op en speelt stukjes af, na de race en midden in de race
   drie.js           3D-racebeeld (three.js in lib/). showroom.js: auto in de garage
   helm.js           3D-helmen; helmen.webp maak je met tools/racebaas-helmen.js. Hier zit ook het draaibare
@@ -180,6 +181,7 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
      andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
      te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
+<<<<<<< HEAD
  [x] 17.93: auto's rijden niet meer door elkaar (vraag van de eigenaar). Gemeten over alle circuits: per race zaten alle auto's samen 280 seconden in
      elkaar, nu ongeveer 3, en dat is meestal een hoekje in een krappe bocht of in de pits. In regels.js, bij "Auto's rijden nooit door elkaar": zoekBuren,
      volgV (niet op je voorganger rijden), ruimte (niet opzij in iemand sturen) en vrijeKant. Iedereen wacht enkel op wie voor hem rijdt; maak er nooit
@@ -188,6 +190,15 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      circuits breed. Het zijn verhoudingen, geen opgemeten meters. Breder dan 44 kan niet, dan vouwt een haarspeld dicht.
      Omdat inhalen nu plaats en tijd kost, is de tegenstand wat trager gemaakt (maakRace): de loopbaantest geeft dezelfde plaatsen en hetzelfde geld.
      a.v is de snelheid op de teller, a.gang hoe snel s verandert (in een binnenbocht meer). Nameten: /mnt/project-files/racebaas/botsen/ (botsmeet.js, moeilijk.js).
+=======
+ [x] 17.93: ongelukken en herstellen (wens van de eigenaar). regels.js: ONGELUK (kansen), planOngeluk, plekOngeluk, klap, glijd; R.ongelukken is wat er
+     gebeurde. Wiel eraf: de auto glijdt in de berm, valt uit en de safety car komt. Vleugel eraf: trager tot een noodvleugel in de pits.
+     brokken en brokStand rekenen alle stukken uit de racetijd, dus beeld en herhaling kloppen vanzelf. Tekenen: D.breek en brokkenBij in
+     drie.js, tekenBrok in tekenen.js (2D). klapBij in race.js zet de race stil en roept Film.herhaal op; uit te zetten in het menu.
+     Je eigen schade staat in B.stuk (per auto) en herstel.js is de winkel ervoor. Niet hersteld: starten mag altijd, maar SCHADETRAAG trager.
+     Gemeten (balans.js schade): 2 tot 3 plaatsen in de race, 1 tot 4 in de kwalificatie, die een middenmoter dan vaak in Q1 uitschakelt. Een vleugel
+     verliezen kost 1 tot 4 plaatsen. Geen ongeluk in de eerste 3 races, en nooit met een auto die al kapot is. Strenger maken: SCHADETRAAG hoger.
+>>>>>>> origin/main
 B. Bekende punten
  [ ] bij het in- en uitdraaien van een pitbox raken twee auto's elkaar soms nog heel even: de vakken liggen maar 30 uit elkaar
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
