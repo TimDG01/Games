@@ -96,7 +96,11 @@ function maakRace(o){
     if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
   R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
   if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};if(rnd()<ONGELUK.pech)R.pech.deel='veer';}
-  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,gang:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
+  const _=undefined,maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,gang:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG,
+    // alles wat er later nog bij komt, ook van het beeld. Zo zijn alle auto's voor de browser van dezelfde vorm, en dat rekent veel vlugger. Een nieuw veld? Zet het hier bij als undefined.
+    mij:_,k:_,boost:_,x:_,ps:_,pb:_,inh:_,ver:_,regenk:_,startk:_,slijtf:_,laad:_,pitt:_,mk:_,md:_,ml:_,stuk:_,wachtRegen:_,ruis:_,kwali:_,gridlat:_,grid:_,reactie:_,stopNa:_,pos:_,s0:_,p0:_,zij0:_,krimp:_,denk:_,gat:_,voor:_,buren:_,straks:_,dw:_,vast:_,kant:_,
+    rest:_,vak:_,lp:_,wacht:_,schuin:_,gestopt:_,doel:_,pitnr:_,opzij:_,van:_,goed:_,stopt:_,haper:_,w1:_,w2:_,fout:_,hand:_,nietPit:_,stootNr:_,schildGemeld:_,zk:_,laatste:_,finT:_,finPos:_,straf:_,totaal:_,eind:_,kapot:_,breuk:_,schade:_,
+    af:_,kbest:_,fase:_,run:_,sec:_,secb:_,ks:_,ks2:_,uitT:_,vers:_,foutR:_,foutOp:_,foutM:_,hoek:_,vlat:_,vv:_,rood:_,kip:_,zicht:_,naamT:_,lb:_,stootTel:_,geteld:_,klonk:_,weggekeken:_};};
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
@@ -262,7 +266,7 @@ function denkTeam(R,a){
    Dichtbij telt de afstand op het scherm en niet s: aan de binnenkant van een bocht zitten auto's veel dichter bij elkaar. */
 const DURF=5,PASDUUR=9;   // hoe graag rijders inhalen als er plaats is, en hoelang een poging duurt
 const naastMaat=(T,a)=>11.6+Math.min(6,T.KM[T.i(a.s0)]*90);   // zoveel opzij van elkaar passen twee auto's naast elkaar; in een bocht steken de hoeken uit
-const verschil=(T,d)=>((d+T.LEN/2)%T.LEN+T.LEN)%T.LEN-T.LEN/2;   // afstand langs de baan, over de streep heen
+const verschil=(T,d)=>rondom(d+T.LEN/2,T.LEN)-T.LEN/2;   // afstand langs de baan, over de streep heen
 const lengte=(T,a)=>AUTO+2.5+Math.min(6,T.KM[T.i(a.s0)]*110);
 const zwenkt=(T,a)=>a.spin>0&&!a.inpit&&pitDeel(T,a.s)<=0?Math.sin(kl(a.spin/.75,0,1)*Math.PI)*(a.zk===undefined?T.K[T.i(a.s)]>0?13:-13:a.zk):0;   // een fout: even wijd de bocht uit, enkel voor het oog
 function zwenkKant(R,a){   // naar de buitenkant, of de andere kant als daar iemand rijdt; is er nergens plaats, dan enkel een zwieper
@@ -270,18 +274,18 @@ function zwenkKant(R,a){   // naar de buitenkant, of de andere kant als daar iem
 // waar iedereen aan het begin van een stap is: s0 langs de baan, zij0 opzij, p0 op het scherm, en krimp: hoeveel trager hij daar in de binnenbocht vooruitgaat dan a.v zegt
 function zetPlek(T,a){a.s0=a.s;if(a.inpit||a.rest){const p=plekVan(T,a),q=T.plek(a.s,0);a.p0=p;a.zij0=(p.x-q.x)*Math.sin(q.a)-(p.y-q.y)*Math.cos(q.a);}else{a.zij0=a.lat+zwenkt(T,a);a.p0=T.plek(a.s,a.zij0);}a.krimp=a.inpit?1:kl(1+T.K[T.i(a.s)]*a.zij0,.35,1.5);}
 const inPitweg=(T,a)=>a.inpit&&Math.abs(a.zij0)>33&&!(a.gestopt&&verschil(T,a.s-PITUIT)>-60);   // al zo ver van de baan dat hij niemand op de baan nog raakt
-function zoekBuren(R,a){const T=R.T,l=[];if(inPitweg(T,a))return l;for(const c of R.cars){if(c===a||a.inpit&&c.inpit||c.uit&&(Math.abs(c.lat)>T.breed/2+4||c.breuk&&c.breuk.weg))continue;   // een wrak tegen de muur staat nog half op de baan, daar rijdt iedereen omheen
+function zoekBuren(R,a){const T=R.T,l=[];if(inPitweg(T,a))return l;for(let q=0;q<R.cars.length;q++){const c=R.cars[q];if(c===a||a.inpit&&c.inpit||c.uit&&(Math.abs(c.lat)>T.breed/2+4||c.breuk&&c.breuk.weg))continue;   // een wrak tegen de muur staat nog half op de baan, daar rijdt iedereen omheen
     let d=verschil(T,c.s0-a.s0);if(d>170||d<-110||inPitweg(T,c))continue;
     const vp=d>0||!d&&c.id<a.id;if(Math.abs(d)<60){const x=c.p0.x-a.p0.x,y=c.p0.y-a.p0.y,z=c.zij0-a.zij0;d=Math.sqrt(Math.max(0,x*x+y*y-z*z));if(!vp)d=-d;}l.push([c,d,c.zij0,vp]);}return l;}
 function volgV(R,a,v){   // hoe snel hij mag zonder iemand te raken
-  const T=R.T,n=naastMaat(T,a)-1.2;for(const[c,d,lat,vp]of a.buren){const wil=c.straks&&(a.lat-c.lat)*T.zij>3||a.straks&&(c.lat-a.lat)*T.zij>3;   // een van beiden moet voorbij de ander om naar de pits te gaan
+  const T=R.T,n=naastMaat(T,a)-1.2;for(let q=0;q<a.buren.length;q++){const e=a.buren[q],c=e[0],d=e[1],lat=e[2],vp=e[3],wil=c.straks&&(a.lat-c.lat)*T.zij>3||a.straks&&(c.lat-a.lat)*T.zij>3;   // een van beiden moet voorbij de ander om naar de pits te gaan
     if(!vp||!(wil&&d<AUTO+6)&&Math.min(Math.abs(lat-a.zij0),Math.abs(lat-a.lat-(a.inpit?a.zij0-a.lat:0)),c.spin>0?Math.abs(c.lat-a.lat):99)>=n+(d>10&&T.KM[T.i(a.s0)]>.025?3.5:0))continue;
     const g=d-lengte(T,c),w=c.v*c.krimp;v=Math.min(v,(g>0?Math.sqrt(w*w+500*g)+g*.5:w*(d<AUTO*.6?.8:.93)-2)/a.krimp);}
   return Math.max(a.inpit?0:35,v);   // iedereen wacht enkel op wie voor hem rijdt, zo wacht nooit iemand in een kring
 }
 function ruimte(R,a,l){   // tot waar hij opzij kan
   const T=R.T,N=naastMaat(T,a);let lo=-T.zijmax,hi=T.zijmax;
-  for(let[c,d,lat,vp]of a.buren){
+  for(let q=0;q<a.buren.length;q++){const b=a.buren[q],c=b[0],d=b[1],vp=b[3];let lat=b[2];
     if(c.inpit&&c.gestopt)lat=T.zij*PITRAND;   // hij komt uit de pits: nu al plaats laten
     if(c.pas===a.id&&!vp&&d>-75){if(c.kant>0)hi=Math.min(hi,T.zijmax-N);else lo=Math.max(lo,N-T.zijmax);}
     const n=lengte(T,a)+4+Math.max(0,vp?a.v-c.v:c.v-a.v)*.5;if(Math.abs(d)>n)continue;

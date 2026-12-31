@@ -478,6 +478,26 @@ const naastH=(T,s,l)=>{const i=T.i(s);return[T.x[i]+T.HY[i]*l,T.y[i]-T.HX[i]*l];
 const KH=17,KL=150;   // hoogte van de brug en lengte van de oprit
 function hoogte(T,s){if(!T.kruis)return 0;const d=Math.abs(((s-T.kruis[1])%T.LEN+T.LEN*1.5)%T.LEN-T.LEN/2);return d>KL?0:KH*zacht(KL,42,d);}
 D.hoogte=hoogte;
+/* Gebouwen, muren en tribunes zitten per soort in één vorm voor het hele circuit. Daarvan staat meestal maar een klein deel in beeld. inStukken verdeelt zo'n vorm in stukken
+   van STUK driehoeken, elk met een doos eromheen, en stukkenKiezen laat enkel tekenen wat in beeld kan komen. De volgorde blijft gelijk, dus het beeld ook.
+   Doorschijnende vormen (hekken, water) blijven heel: three.js tekent daar eerst alle achterkanten en dan alle voorkanten, en per stuk geeft dat andere kleuren. */
+const STUK=400,kijkv=new Float64Array(24);   // kijkv: de zes vlakken rond wat de camera ziet
+function inStukken(w,e){
+  const g=e.geometry,I=g.index.array,P=g.attributes.position.array,n=Math.ceil(I.length/3/STUK),D_=new Float32Array(n*6);
+  for(let k=0;k<n;k++){let a=1e9,b=1e9,c=1e9,d=-1e9,f=-1e9,h=-1e9;for(let i=k*STUK*3,m=Math.min(I.length,i+STUK*3);i<m;i++){const o=I[i]*3,x=P[o],y=P[o+1],z=P[o+2];if(x<a)a=x;if(x>d)d=x;if(y<b)b=y;if(y>f)f=y;if(z<c)c=z;if(z>h)h=z;}D_.set([a-1,b-1,c-1,d+1,f+1,h+1],k*6);}
+  g.addGroup(0,I.length,0);(w.stukken||(w.stukken=[])).push({e,g,n,doos:D_,groep:[g.groups[0]],lang:I.length});
+}
+function kijkVlakken(cam){   // uit de camera: a*x+b*y+c*z+d>=0 is binnen
+  const m=_M().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+  for(let i=0;i<6;i++){const k=i>>1,t=i%2?-1:1,o=i*4;let l=0;for(let j=0;j<4;j++){kijkv[o+j]=m[j*4+3]+t*m[j*4+k];if(j<3)l+=kijkv[o+j]*kijkv[o+j];}l=Math.sqrt(l)||1;for(let j=0;j<4;j++)kijkv[o+j]/=l;}
+}
+const bolInBeeld=(x,y,z,r)=>{for(let o=0;o<24;o+=4)if(kijkv[o]*x+kijkv[o+1]*y+kijkv[o+2]*z+kijkv[o+3]<-r)return false;return true;};
+function stukkenKiezen(w){
+  for(const s of w.stukken||[]){const D_=s.doos,G=s.g.groups;G.length=0;let nu=null;
+    for(let k=0;k<s.n;k++){const q=k*6;let in_=true;for(let o=0;o<24&&in_;o+=4)if(kijkv[o]*D_[q+(kijkv[o]>0?3:0)]+kijkv[o+1]*D_[q+(kijkv[o+1]>0?4:1)]+kijkv[o+2]*D_[q+(kijkv[o+2]>0?5:2)]+kijkv[o+3]<0)in_=false;
+      if(!in_){nu=null;continue;}const van=k*STUK*3,lang=Math.min(STUK*3,s.lang-van);if(nu)nu.count+=lang;else{nu=s.groep[G.length]||(s.groep[G.length]={});nu.start=van;nu.count=lang;nu.materialIndex=0;G.push(nu);}}
+    s.e.visible=G.length>0;}
+}
 function*bouwWereld(T){HB=T.breed/2;HX=HB-19;
   const F=sfeer(T),F3=SFEER3[T.c.sfeer]||SFEER3.park,c=T.c,nacht=F3.nacht||0,w={T,F3,nacht,scene:new THREE.Scene(),stad:!!F.stad},sc=w.scene,t0=performance.now(),tijd=w.tijd={},klok3=n=>{tijd[n]=Math.round(performance.now()-t0);};
   if(!vast){vast={korrel:D.doekje(korrelKaart(),{herhaal:1,lineair:1}),golf:D.doekje(golfKaart(256),{herhaal:1,lineair:1}),wolk:D.doekje(wolkKaart()),pub:D.doekje(publiekKaart(),{herhaal:1}),recl:D.doekje(reclameKaart()),hek:D.doekje(hekKaart(),{herhaal:1}),banden:D.doekje(bandenKaart(),{herhaal:1}),dot:D.doekje(wolkje(),{lineair:1})};vast.wolk.wrapS=THREE.RepeatWrapping;for(const k in vast)vast[k].vast=true;yield;
@@ -530,7 +550,7 @@ function*bouwWereld(T){HB=T.breed/2;HX=HB-19;
   // alles in de scene
   const kt=D.doekje(kc,{lineair:1});kt.anisotropy=2;deel.uKaart.value=w.kaart=kt;
   const gt=D.doekje(gr);w.grondMat=grondMat(gt,F,F3,nacht);const gv=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000,12,12),w.grondMat);gv.rotation.x=-Math.PI/2;gv.position.set(T.b/2,0,T.h/2);gv.updateMatrixWorld();gv.receiveShadow=true;gv.renderOrder=5;sc.add(gv);
-  const mesh=(b,m,o)=>{if(!b.n)return null;const e=new THREE.Mesh(b.maak(false),m);e.matrixAutoUpdate=false;e.frustumCulled=false;if(o)e.renderOrder=o;sc.add(e);return e;};
+  const mesh=(b,m,o)=>{if(!b.n)return null;const heel=m.transparent,e=new THREE.Mesh(b.maak(false),heel?m:[m]);if(!heel)inStukken(w,e);e.matrixAutoUpdate=false;e.frustumCulled=false;if(o)e.renderOrder=o;sc.add(e);return e;};
   w.gloei=1;
   mesh(w.B.bont,new THREE.MeshLambertMaterial({vertexColors:true}));mesh(w.B.gloei,new THREE.MeshBasicMaterial({vertexColors:true}));
   w.B.gevel.forEach((b,i)=>{if(!b.n)return;const t=D.doekje(gevelKaart(i),{herhaal:1}),o={vertexColors:true,map:t};if(nacht){o.emissiveMap=D.doekje(gevelKaart(i,1),{herhaal:1});o.emissive=new THREE.Color(1,1,1);o.emissiveIntensity=nacht*1.5;}mesh(b,new THREE.MeshLambertMaterial(o));});
@@ -825,6 +845,7 @@ function autoMeshes(w){
   const V=vast,nA=TEAMS.length*2+1,n=nA*4,W=w.wiel=new THREE.InstancedMesh(V.wiel,D.autoMat({map:V.blad,envMap:w.env.texture,envMapIntensity:.7},false,D.autoKaart),n+LOSW),W0=w.wiel0=new THREE.InstancedMesh(V.wiel0,W.material,n+LOSW),Ri=w.ring=new THREE.InstancedMesh(V.ring,D.autoMat({envMap:w.env.texture,envMapIntensity:.25},false,D.autoKaart),n+LOSW);
   Ri.setColorAt(0,new THREE.Color(1,1,1));for(const m of[W,W0,Ri]){m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.renderOrder=8;w.scene.add(m);}
   const sm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),S=w.schim=new THREE.InstancedMesh(V.schim,sm,nA);S.castShadow=true;S.frustumCulled=false;S.renderOrder=-30;w.scene.add(S);
+  S.onBeforeRender=()=>{S.telt=S.count;S.count=0;};S.onAfterRender=()=>{S.count=S.telt;};   // enkel voor de schaduw: in het gewone beeld is er niets van te zien, dus daar tekenen we hem niet
   const vl=new THREE.InstancedMesh(new THREE.PlaneGeometry(256/2.1*D.SCH,128/2.1*D.SCH).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:D.doekje(D.canvasje(256,128,(g,b,h)=>{g.translate(b/2,h/2);g.scale(2.1,2.1);g.shadowColor='#000';g.shadowBlur=13;g.shadowOffsetX=4000;g.translate(-4000/2.1,0);g.fillStyle='#000';schaduwAuto(g);g.fill();})),transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),nA);vl.frustumCulled=false;vl.renderOrder=7;w.vlek=vl;w.scene.add(vl);
   w.scm=new THREE.Mesh(V.sc,D.autoMat({envMap:w.env.texture,envMapIntensity:1},false,D.autoKaart));w.scm.visible=false;w.scm.renderOrder=8;w.scene.add(w.scm);
   // het schild: een doorschijnende schil die aan de randen oplicht
@@ -989,7 +1010,7 @@ function beeld3(w,dt){
   const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race'||state==='film',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
   deelLicht(w);if(DI)camDicht(w,dt,f);else camVer(w);deel.uVaart.value=DI&&!C.tv&&rijdt?zacht(.1,.75,C.snel||0)*.85:0;w.scene.fog.density=DI?w.F3.mist*1e-4*(1+R.regen*1.1):.00006;
   w.lucht.position.copy(cam.position);w.eind.position.x=cam.position.x;w.eind.position.z=cam.position.z;w.eind.visible=w.lucht.visible=DI;if(w.bol)w.bol.rotation.y=klok*.12;
-  bomenKiezen(w,cam,!DI);{const u=w.ver.material.uniforms,q=1/Math.PI;u.uZs.value.copy(w.zonr).transformDirection(cam.matrixWorldInverse);u.uLicht.value.copy(w.zon.color).multiplyScalar(w.zon.intensity*q*(w.nacht?.45:DI?1.05:1.75));u.uHem.value.copy(w.hemel.color).multiplyScalar(w.hemel.intensity*q*1.05);u.uGr.value.copy(w.hemel.groundColor).multiplyScalar(w.hemel.intensity*q);}
+  kijkVlakken(cam);stukkenKiezen(w);bomenKiezen(w,cam,!DI);{const u=w.ver.material.uniforms,q=1/Math.PI;u.uZs.value.copy(w.zonr).transformDirection(cam.matrixWorldInverse);u.uLicht.value.copy(w.zon.color).multiplyScalar(w.zon.intensity*q*(w.nacht?.45:DI?1.05:1.75));u.uHem.value.copy(w.hemel.color).multiplyScalar(w.hemel.intensity*q*1.05);u.uGr.value.copy(w.hemel.groundColor).multiplyScalar(w.hemel.intensity*q);}
   if(w.nacht&&!w.nb){w.nb=1;w.boomMat.color.multiplyScalar(.6);}
   // hoe groot de auto's van ver moeten zijn om ze goed te zien
   let ms=1;if(!DI){const e=AUTO*C.verK.z*H/(2*Math.tan(C.verK.F*Math.PI/360)*C.verK.af);ms=Math.max(1.15,(W>700?26:20)/e);}
@@ -1013,7 +1034,7 @@ function beeld3(w,dt){
     const s=a.mij&&!DI?ms*1.18:ms,zak=DI?0:a.pos*.02;basis(au.m.matrix.elements,0,p.x,y0+tril+.3*s-.2+zak,p.y,yaw,kip,rol,s,s,s);au.m.matrixWorld.copy(au.m.matrix);au.m.matrixWorldNeedsUpdate=false;
     const af=Math.hypot(p.x-cam.position.x,p.y-cam.position.z,y0-cam.position.y);const nabij=DI&&af<(D.niveau>1?70:115)*32/cam.fov;au.m.geometry=vast.auto[nabij?1:0];if(ong&&!ong.uit&&R.t<(ong.tot||1e9))au.m.geometry=D.breek(au.m.geometry,ong.deel).zonder;const zicht=af<1700||!DI;au.m.visible=zicht;
     const spg=nat>.12&&DI&&af<420&&D.niveau<3;au.sp.visible=spg;if(spg){basis(au.sp.matrix.elements,0,p.x,y0-.1,p.y,yaw,0,0,1,-1,1);au.sp.matrixWorld.copy(au.sp.matrix);au.sp.material.opacity=.42*nat;}
-    if(zicht){if(DI&&af<190)basis(Sm,nsc++*16,p.x,y0+.2,p.y,yaw,0,0,s,s,s);basis(Vm,ns*16,p.x,y0+.42-(pf?pf.til*.85:0)+(DI?0:1),p.y,yaw,hel,0,s*(DI?1:1.15),1,s*(DI?1:1.3));ns++;wielen(p.x,y0+.25*s,p.y,yaw,kip,rol,s,a.s%2000,a.uit?0:kl(T.K[i]*26-a.hoek*.6,-.32,.32)*(pf?0:1),ringKleur(a.band),nabij,pf||(ong&&ong.uit?{los:q=>q===(ong.kant>0?1:0)?1:0,aan:()=>0}:null),pf&&ringKleur(a.pit));}
+    if(zicht){const raak=bolInBeeld(p.x,y0,p.y,42*s);if(DI&&af<190)basis(Sm,nsc++*16,p.x,y0+.2,p.y,yaw,0,0,s,s,s);if(raak){basis(Vm,ns*16,p.x,y0+.42-(pf?pf.til*.85:0)+(DI?0:1),p.y,yaw,hel,0,s*(DI?1:1.15),1,s*(DI?1:1.3));ns++;wielen(p.x,y0+.25*s,p.y,yaw,kip,rol,s,a.s%2000,a.uit?0:kl(T.K[i]*26-a.hoek*.6,-.32,.32)*(pf?0:1),ringKleur(a.band),nabij,pf||(ong&&ong.uit?{los:q=>q===(ong.kant>0?1:0)?1:0,aan:()=>0}:null),pf&&ringKleur(a.pit));}}   // buiten beeld: geen wielen en geen vlek onder de auto
     const c=Math.cos(yaw),q=Math.sin(yaw),sa=s*AUTO/36,punt=(lx,ly,lz)=>[p.x+(c*lx-q*lz)*sa,y0+ly*sa,p.y+(q*lx+c*lz)*sa];
     // sporen en wolkjes
     if(rijdt&&dt&&D.niveau<3){const wt=()=>(rnd()-.5),k=dt*vaart*60;

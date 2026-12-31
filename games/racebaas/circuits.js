@@ -1,4 +1,5 @@
 // Racebaas: de circuits. De lijnen zelf staan in circuitlijnen.js; hier staat hoe elk circuit rijdt en eruitziet.
+const rondom=(y,L)=>{if(y>=L&&y<2*L)y-=L;if(y>=0){if(y>=L)y%=L;y+=L;return y>=2*L?0:y-L;}if(y<-L)y%=L;y+=L;return y>=L?0:y;};   // precies hetzelfde getal als (y%L+L)%L, maar vlugger: delen met rest is traag op een oude gsm
 const TAU=Math.PI*2,kl=(v,a,b)=>v<a?a:v>b?b:v,rnd=Math.random;
 // toeval met een vast begin: een circuit en het weer van een race liggen vast
 const zaad=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -69,8 +70,8 @@ function maakBaan(c){
   const k=LIJNEN[c.id];
   const T_={c,N,ds,LEN:len,x,y,HX,HY,K:G,KM,V,R,L,T,zij:k.zij,b:k.b,h:k.h,kruis,
     breed:BREEDTE[c.id]||42,max:(BREEDTE[c.id]||42)/2-7,zijmax:(BREEDTE[c.id]||42)/2-5.4,   // hoe ver het midden van een auto opzij mag, en zijmax: als er iemand naast hem rijdt
-    i(s){return((Math.floor(s/ds)%N)+N)%N;},
-    plek(s,lat){const f=((s/ds)%N+N)%N,i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
+    i(s){let q=Math.floor(s/ds);if(q>=N||q<=-N)q%=N;return q<0?q+N:q+0;},
+    plek(s,lat){const f=rondom(s/ds,N),i=Math.floor(f),j=(i+1)%N,t=f-i;const px=x[i]+(x[j]-x[i])*t,py=y[i]+(y[j]-y[i])*t,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;
       return{x:px+hy*lat,y:py-hx*lat,a:Math.atan2(hy,hx)};}};
   T_.P=maakPit(T_);return T_;
 }
@@ -97,7 +98,7 @@ function maakPit(T){
   for(let r=0;r<12;r++)for(const A of[X,Y]){let v=A[0];for(let i=1;i<N-1;i++){const w=A[i];A[i]=(v+w*2+A[i+1])/4;v=w;}}
   const HX=new Float32Array(N),HY=new Float32Array(N),x=new Float32Array(N),y=new Float32Array(N);
   for(let i=0;i<N;i++){const a=Math.max(0,i-2),b=Math.min(N-1,i+2),dx=X[b]-X[a],dy=Y[b]-Y[a],l=Math.hypot(dx,dy)||1;HX[i]=dx/l;HY[i]=dy/l;x[i]=X[i]-HY[i]*z*LANE;y[i]=Y[i]+HX[i]*z*LANE;}
-  const f=s=>{let q=((s+PITIN)%T.LEN+T.LEN)%T.LEN;if(q>lang)q=q-lang<T.LEN-q?lang:0;return q/ds;};   // buiten de pits: het dichtste uiteinde
+  const f=s=>{let q=rondom(s+PITIN,T.LEN);if(q>lang)q=q-lang<T.LEN-q?lang:0;return q/ds;};   // buiten de pits: het dichtste uiteinde
   return Object.assign(Object.create(T),{N,ds,x,y,HX,HY,K:new Float32Array(N),lang:L,i:s=>Math.min(N-1,Math.floor(f(s))),
     plek(s,lat){const u=f(s),i=Math.min(N-2,Math.floor(u)),t=u-i,j=i+1,hx=HX[i]+(HX[j]-HX[i])*t,hy=HY[i]+(HY[j]-HY[i])*t;return{x:x[i]+(x[j]-x[i])*t+hy*lat,y:y[i]+(y[j]-y[i])*t-hx*lat,a:Math.atan2(hy,hx)};}});
 }

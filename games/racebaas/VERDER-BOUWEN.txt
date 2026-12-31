@@ -199,11 +199,17 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      a.v is de snelheid op de teller, a.gang hoe snel s verandert (in een binnenbocht meer). Nameten: /mnt/project-files/racebaas/botsen/ (botsmeet.js, moeilijk.js).
  [x] 17.95: de voorwielen stuurden in 3D de verkeerde kant op (door de eigenaar gezien in de herhaling, zat ook in de gewone race).
      Een positieve T.K is een bocht waarbij de hoek van de auto toeneemt, en de wielen draaien met hetzelfde teken mee, in 2D en 3D.
+ [x] 17.97: vlotter in klassiek en modern, zonder dat er iets aan het beeld of de regels veranderde (vraag van de eigenaar). Nagekeken: elk beeldpunt
+     gelijk op alle 24 circuits, en 48 races en 24 kwalificaties die op elk getal gelijk lopen. Nameten: /mnt/project-files/racebaas/vlotheid/ (LEESMIJ.txt).
+     - maak in regels.js geeft elke auto meteen al zijn velden (_ = undefined). Zo hebben alle auto's dezelfde vorm en rekent de browser twee keer zo vlug.
+       Krijgt een auto een nieuw veld, zet het daar dan bij. rondom(y,L) in circuits.js is (y%L+L)%L, maar vlugger en met precies hetzelfde resultaat.
+     - schilder (baan.js) slaat over wat niet in het vak ligt: stukje() voor lijnen langs een bocht, en een kader rond de pits en rond elk water.
+     - 3D: inStukken en stukkenKiezen (drie.js) tekenen van gebouwen en muren enkel de stukken die in beeld kunnen zijn. Doorschijnende vormen niet
+       opdelen: dat gaf andere kleuren. Buiten beeld krijgt een auto geen wielen, en de ruwe vorm voor de schaduw staat niet meer in het gewone beeld.
 B. Bekende punten
  [ ] bij het in- en uitdraaien van een pitbox raken twee auto's elkaar soms nog heel even: de vakken liggen maar 30 uit elkaar
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
  [ ] liggend liggen "Hele baan" en "Alle namen" over het beeld
- [ ] start in Singapore: 323.000 driehoeken, boven het doel van 250.000
  [ ] vlotheid met 24 auto's op een echte iPhone nog niet bekend
 C. Later
  [ ] test:true weghalen als de eigenaar het spel goedkeurt

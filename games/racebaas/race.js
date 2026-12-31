@@ -43,10 +43,11 @@ function tegel(i,j){   // schildert één tegel; de langst niet gebruikte wordt 
   let c;if(aantal>=d.max&&d.t[oud].n<d.n){c=d.t[oud].c;delete d.t[oud];}else c=doek(TEGEL,TEGEL);
   const g=c.getContext('2d',{alpha:false});g.setTransform(d.z,0,0,d.z,-i*TEGEL,-j*TEGEL);g.globalAlpha=1;g.globalCompositeOperation='source-over';schilder(g,T,[i*d.m,j*d.m,d.m,d.m],d.z);return d.t[k]={c,n:d.n};
 }
-function grond(g,ox,oy,snel){   // ox en oy in wereldmaat, al op hele beeldpunten van de tegels gelegd
+function grond(g,ox,oy,snel,vol){   // ox en oy in wereldmaat, al op hele beeldpunten van de tegels gelegd
   const d=dicht,z=d.z,w=cv.width,h=cv.height,X=Math.round(ox*z),Y=Math.round(oy*z),mist=[];d.n++;
   for(let j=Math.floor(Y/TEGEL);j*TEGEL<Y+h;j++)for(let i=Math.floor(X/TEGEL);i*TEGEL<X+w;i++){const e=d.t[i+','+j];if(e)e.n=d.n;else mist.push([i,j]);}
   if(mist.length&&snel){while(mist.length)tegel(...mist.pop());}   // stilstaand beeld: alles meteen
+  if(vol)g.clearRect(0,0,w,h);   // alles wordt toch overschilderd. Zo weet de browser dat hij het vorige beeld niet eerst hoeft over te nemen, en dat scheelt op een oude gsm
   if(mist.length){const e=mist.pop();tegel(e[0],e[1]);}
   if(mist.length){const u=d.u,a=(ox-d.vak[0])*u,b=(oy-d.vak[1])*u;g.fillStyle=sfeer(T).gras[0];g.fillRect(0,0,w,h);g.drawImage(d.grof,a,b,w/z*u,h/z*u,0,0,w,h);}
   for(let j=Math.floor(Y/TEGEL);j*TEGEL<Y+h;j++)for(let i=Math.floor(X/TEGEL);i*TEGEL<X+w;i++){const e=d.t[i+','+j];if(e)g.drawImage(e.c,i*TEGEL-X,j*TEGEL-Y);}
@@ -91,7 +92,7 @@ function teken(dt){
     z=zD*dpr;if(f){const u=f.inpit?1:0;f.zicht=f.zicht===undefined||ver_!==f?u:f.zicht+(u-f.zicht)*(1-Math.exp(-dt*4));}const p=T.plek(f?f.s+f.v*.2:0,0);if(f&&f.zicht>.01){const q=plekVan(T,f);p.x+=(q.x-p.x)*f.zicht;p.y+=(q.y-p.y)*f.zicht;}const w=cv.width/z,h=cv.height/z,sprong=ver_!==f;
     const k=ver_===f?1-Math.exp(-dt*5):1;ver_=f;cam.x+=(p.x-cam.x)*k;cam.y+=(p.y-cam.y)*k;
     ox=Math.round((cam.x-w/2)*z)/z;oy=Math.round((cam.y-h/2)*z)/z;   // op hele beeldpunten: scherper en sneller
-    if(grond(g,ox,oy,sprong&&!dt)&&dt)tegelVooruit(f);
+    if(grond(g,ox,oy,sprong&&!dt,true)&&dt)tegelVooruit(f);
   }else{z=zV*dpr;g.drawImage(ver,0,0);ox=verVak[0];oy=verVak[1];}
   if(!R)return;
   if(dr){const e=(verVak[1]+verVak[3])*z;sx=(x,y)=>e-y*z;sy=(x)=>(x-ox)*z;}else{sx=x=>(x-ox)*z;sy=(x,y)=>(y-oy)*z;}

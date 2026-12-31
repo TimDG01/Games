@@ -99,3 +99,6 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Racebaas, iets dat rondvliegt of wegglijdt: laat het volgen uit de tijd sinds het begon (`brokStand`, `wrakHoek` in `regels.js`), niet stap voor stap. Dan ziet het er in de race, op pauze en in de herhaling precies hetzelfde uit.
 - **Een opdruk op een 3D-model (logo, wijzerplaat):** gebruik `alphaTest` in plaats van `transparent`, of een vorm die past (`CircleGeometry`).
   Anders zie je een donker vierkant rond de opdruk.
+- **Vlotter maken zonder zichtbaar verschil:** vergelijk oud en nieuw per beeldpunt met vast toeval, en laat tijdens het vergelijken niets uit zichzelf doorlopen (zet `state` stil, wacht op het lettertype), anders zie je verschillen die er niet zijn.
+  Geef voorwerpen die elke stap doorrekenen (auto's) meteen al hun velden: komen die er later in wisselende volgorde bij, dan rekent de browser half zo vlug.
+- three.js: een doorschijnende vorm met twee kanten (`DoubleSide`) niet in stukken tekenen, dan veranderen de kleuren waar vlakken over elkaar liggen. Gewone vormen mogen wel in stukken, in dezelfde volgorde.
