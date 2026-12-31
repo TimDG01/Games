@@ -181,6 +181,12 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
      andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
      te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
+ [x] 17.98: elk ongeluk heeft een oorzaak die je ziet (vraag van de eigenaar: wielen die er zomaar afvliegen, is niet logisch). Er breekt pas iets af als de auto
+     echt iets raakt. Vijf soorten (oz), naar echte races: wielen, muur, kus, tik en rand, zie de uitleg boven ONGELUK in regels.js.
+     Twee auto's: samen kiest wie, R.bots laat de achterste naar de andere rijden (botsBij) tot botsRaak zegt dat de getekende stukken elkaar raken. Voor die twee
+     geldt dan even niet dat auto's afstand houden (zoekBuren). Lukt het niet binnen 7 tellen, dan wordt het later opnieuw geprobeerd.
+     Alleen: naarWand schuift hem tot tegen de wand. wand(T,s,kant) weet waar de muur, vangrail of rij banden staat en moet kloppen met drie.js.
+     De kans op een ongeluk en wat het kost, bleven gelijk. Een soort bekijken: maakRace({zelf:1,deel:'veer',oz:'wielen'}). Nameten: node tools/racebaas-balans.js ongelukken.
  [x] 17.94: de herhaling van een ongeluk houdt ook het losse wiel of de vleugel in beeld (camera 'klap' in hoogtepunten.js), en het wiel vliegt verder weg.
  [x] 17.93: ongelukken en herstellen (wens van de eigenaar). regels.js: ONGELUK (kansen), planOngeluk, plekOngeluk, klap, glijd; R.ongelukken is wat er
      gebeurde. Wiel eraf: de auto glijdt in de berm, valt uit en de safety car komt. Vleugel eraf: trager tot een noodvleugel in de pits.

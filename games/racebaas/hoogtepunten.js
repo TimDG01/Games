@@ -15,7 +15,7 @@ const MONTAGE={
   pit:{max:3,maak(R,m){const a=R.cars[m.a],d=m.duur*TRAAG;if(!a.mij)return null;
     return{a:m.a,van:m.t-d-.95,tot:m.t+.85,score:m.haper>=0?3:5-m.duur,titel:'Pitstop van '+a.naam,onder:m.duur.toFixed(1).replace('.',',')+' seconden'+(m.haper>=0?', een wiel '+WIELNAAM[m.haper]+' klemde':'')};}},
   // komt uit R.ongelukken: {a: de auto, deel, t: het moment van de klap, ronde, uit}, en eventueel b (de andere auto), titel en onder
-  ongeluk:{max:3,maak(R,m){const a=R.cars[m.a];return{a:m.a,b:m.b,van:m.van||m.t-1.7,tot:m.tot||m.t+2.2,mid:m.t,score:(a.mij?20:10)+(m.uit?3:0),beeld:m.uit?[[-9,'achter'],[-.75,'klap']]:[[-9,'achter'],[-.75,'klap'],[1.15,'achter']],titel:m.titel||(a.naam+(m.uit?' crasht!':' botst!')),
+  ongeluk:{max:3,maak(R,m){const a=R.cars[m.a];return{a:m.a,b:m.b,van:m.van||m.t-1.9,tot:m.tot||m.t+2.2,mid:m.t,score:(a.mij?20:10)+(m.uit?3:0),beeld:m.raakt?m.uit?[[-9,'raak'],[.3,'klap']]:[[-9,'raak'],[1.1,'achter']]:m.uit?[[-9,'achter'],[-.5,'klap']]:[[-9,'achter'],[-.5,'klap'],[1.35,'achter']],titel:m.titel||(a.naam+(m.uit?' crasht!':' botst!')),
     onder:m.onder!==undefined?m.onder:({voor:'De voorvleugel breekt af',achter:'De achtervleugel breekt af',veer:'Een wiel breekt af'}[m.deel]||'')};}},
 };
 function inhaalStuk(R,m,F){
@@ -104,6 +104,7 @@ $('filmvorig').onclick=()=>{KLANK.tik();if(P)stuk(P.i-1);};
 $('filmvolgend').onclick=()=>{KLANK.tik();if(P)stuk(P.i+1);};
 $('filmdicht').onclick=()=>{KLANK.tik();dicht();};
 /* ---------- de camera in 3D ---------- */
+const m0=(a,b)=>(a.lat+b.lat)/2;
 function camera(K,f,staand,hoogte){   // past K aan: [oog x,y,z, kijkpunt x,y,z, beeldhoek], zie camDicht in drie.js
   const s=P&&P.s;if(!s||!s.beeld)return;const nul=s.mid===undefined?s.van:s.mid;let soort=s.beeld[0][1];for(const b of s.beeld)if(P.t-nul>=b[0])soort=b[1];
   const b=s.b!==undefined&&!R.cars[s.b].inpit?R.cars[s.b]:f,ver=Math.abs(b.s-f.s),g=ver<95?b:f,m=(f.s+g.s)/2,pf=plekVan(T,f),pg=plekVan(T,g),mx=(pf.x+pg.x)/2,mz=(pf.y+pg.y)/2,hm=hoogte(T,m),kant=f.lat>=g.lat?1:-1,ruim=Math.min(ver,95);
@@ -111,6 +112,9 @@ function camera(K,f,staand,hoogte){   // past K aan: [oog x,y,z, kijkpunt x,y,z,
   if(soort==='achter'){const e=Math.min(f.s,g.s)-(staand?46:38),q=T.plek(m+22,0);zet(T.plek(e,kant*5),hoogte(T,e)+12,(mx+q.x)/2,hm+2.5,(mz+q.y)/2,staand?50:38);}
   else if(soort==='voor'){const e=Math.max(f.s,g.s)+(staand?58:42),q=T.plek(e,-kant*4);zet(q,hoogte(T,e)+9,mx,hm+2,mz,(staand?48:36)+ruim*.05);}
   else if(soort==='boven'){const q=T.plek(m-14,0),n=T.zij;zet({x:q.x-Math.sin(q.a)*-n*30,y:q.y+Math.cos(q.a)*-n*30},hm+44,mx,hm,mz,(staand?48:36)+ruim*.12);}
+  else if(soort==='raak'){   // twee auto's die elkaar raken: het beeld rijdt mee, schuin boven de plek waar ze elkaar raken
+    const o=(R.ongelukken||[]).find(q=>Math.abs(q.t-nul)<.02)||{},wiel=o.oz==='wielen',zij=o.deel==='achter'?-o.kant:o.kant,n=staand?1:.78,na=.8*kl((P.t-nul)*2,0,1),stad=inStad(T),l=wiel?-zij*11*n:zij*(stad?Math.min(32*n,T.breed/2+4):34*n),e=m+(f.s-m)*na+(wiel?44:stad?34:24)*n;   // na de klap schuift het beeld op naar de kapotte auto
+    zet(T.plek(e,(stad&&!wiel?0:m0(f,g))+l),hoogte(T,e)+(wiel?27:21)*n,mx+(pf.x-mx)*na,hm+1,mz+(pf.y-mz)*na,(staand?62:42)+ruim*.2);}
   else if(soort==='klap'){   // een ongeluk: een vaste camera op een toren aan de binnenkant, tegenover de plek waar de auto heen glijdt
     if(P.vast!==s){P.vast=s;const o=(R.ongelukken||[]).find(q=>Math.abs(q.t-nul)<.02),F=P.F,e=F.lees(F.nr(nul),s.a,'s'),kn=o?-o.kant:1,n=staand?1:.85;let l=T.breed/2+26,v=78;
       for(const w of inStad(T)?[T.breed/2+5]:[T.breed/2+26,T.breed/2+16,T.breed/2+6]){l=w;const q=T.plek(e+v,kn*w);if(typeof afstand==='undefined'||afstand(T,q.x,q.y)>w-6)break;}   // niet boven een ander stuk baan

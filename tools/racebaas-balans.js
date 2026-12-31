@@ -9,6 +9,7 @@
 //   node tools/racebaas-balans.js pitteam [races per circuit] [klasse]      wat een half en een volledig getraind pitteam oplevert tegenover een beginnend
 //   node tools/racebaas-balans.js circuits [races per circuit]              rijdt alle circuits na en meldt wie vastzit of niet kan pitten
 //   node tools/racebaas-balans.js schade [races per circuit] [klasse]       wat schade kost: een vleugel verliezen in de race, en starten met een auto die niet hersteld is. KRACHT=1.5 maakt de auto sterker, TRAAGHEID=.012 probeert een andere SCHADETRAAG
+//   node tools/racebaas-balans.js ongelukken [races per circuit]            hoe ongelukken gebeuren: per soort hoe vaak het lukt, wat er in de plaats kwam, en of niemand door een wand gaat
 // Per klasse: hoeveel seizoenen ze duurt, de gemiddelde plaats en hoe vaak er een race gewonnen wordt.
 // De nagebootste speler ziet alleen wat ook op het scherm staat.
 const fs=require('fs'),path=require('path'),map=path.join(__dirname,'../games/racebaas/');
@@ -79,6 +80,13 @@ if(WAT==='schade'){const f=+process.env.KRACHT||1.3,k=EIGEN(KL),L={heel:{zelf:0}
   for(let r=0;r<P;r++)for(const T of banen){const w=Math.floor(rnd()*1e9);for(const n in L){const o=()=>({baan:T,klasse:KL,weer:zaad(w),zelf:L[n].zelf,deel:r%2?'voor':'achter',mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k,bat:'gewoon',stuk:j?null:L[n].stuk}))}),Q=rekenKwali(maakKwali(o())),R=rijd(T,k,'gewoon',Object.assign(o(),{grid:Q.volg.map(a=>a.sl)}),true),e=R.ongelukken.find(q=>q.a.mij),a=e?e.a:R.cars[0];
       if(n==='vleugel kwijt'&&!e)continue;u[n][0]+=a.eind;u[n][1]++;u[n][2]+=Q.cars[0].pos;u[n][3]+=Q.cars[0].pos>17;}}
   for(const n in L)console.log(n.padEnd(14)+' kwali '+(u[n][2]/u[n][1]).toFixed(1)+' (uit in Q1 '+Math.round(u[n][3]/u[n][1]*100)+'%)  race '+(u[n][0]/u[n][1]).toFixed(1));}
+if(WAT==='ongelukken')for(const[deel,oz]of[['veer','wielen'],['veer','muur'],['veer','kus'],['voor','tik'],['voor','rand'],['achter','tik'],['achter','rand']]){const u={},lang=[];let n=0,door=0,wacht=0,vv=0,naast=0;
+  for(let r=0;r<P;r++)for(const T of banen){if(oz==='kus'&&!inStad(T)||process.env.SOORT&&process.env.SOORT!==deel+oz)continue;n++;const R=maakRace({baan:T,klasse:KL,zelf:1,deel,oz,mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',bat:'gewoon',k:EIGEN(KL)}))});R.auto=[true,true];R.pech=null;const pl=R.plan[0],t0=pl.t;
+    for(let i=0;i<20000&&!R.klaar;i++){stap(R,1/60);const o=R.ongelukken[0];if(o&&R.t<o.t+(o.uit?3:1.1)){const w=R.t<o.t+.02&&o.vk?o.w:o.na||o.w,k=o.uit?o.kant:o.vk;if(w&&k)door=Math.max(door,k*o.a.lat+reik(ongHoek(R,o.a))-w);
+        if(o.uit)for(const c of R.cars)if(c!==o.a&&!c.inpit&&!c.uit){const p=plekVan(T,c),q=plekVan(T,o.a);if(Math.hypot(p.x-q.x,p.y-q.y)<8&&R.t>o.t+.3)naast++;}}
+      if(o&&R.t>o.t+4)break;}
+    const o=R.ongelukken[0];u[o?o.oz:'niets']=(u[o?o.oz:'niets']||0)+1;if(o){wacht+=(o.t-t0)/T.T;vv+=o.v;}}
+  if(n)console.log((deel+' '+oz).padEnd(14)+n+' races: '+JSON.stringify(u)+'  gewacht '+(wacht/n).toFixed(2)+' ronden  snelheid '+Math.round(vv/n)+'  hoogstens '+door.toFixed(1)+' door de wand, '+naast+' stappen door een wrak gereden');}
 if(WAT==='banden')for(const b of[8,15,25,35,50]){let n=0,som_=0;for(let r=0;r<P;r++)for(const T of banen){const R=maakRace({baan:T,klasse:1,kans:0,mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',bat:'gewoon',k:Object.assign(EIGEN(1),{banden:b})}))});R.pech=null;R.ronden=40;
   for(let i=0;i<30000&&R.cars[0].slijt<.85;i++)stap(R,1/30);som_+=R.cars[0].s/T.LEN;n++;}console.log('banden '+b+': '+(som_/n).toFixed(1)+' ronden tot de mediums bijna op zijn, op het scherm: +'+rondenExtra(b).toFixed(1));}
 globalThis.uit={};

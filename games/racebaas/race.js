@@ -65,7 +65,7 @@ function sprite(a,z,stuur){   // auto, schaduw en licht, elk één keer getekend
   const L=AUTO*z*FIJN,nieuw=()=>{const c=doek(L*1.16,L*.56),g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.scale(L/100,L/100);return[c,g];},sc=a==='sc'?'sc':'auto';
   const[c,g]=nieuw();
   if(a==='sc')tekenSafety(g);
-  else tekenAuto(g,teamLak(a.team),{band:SOORT[a.band].kleur,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],fijn:z>3,cam:a.j?'#ffe14a':'#14161c',stuur:(stuur||0)*.15,mist,kant:a.breuk?a.breuk.kant:1});
+  else tekenAuto(g,teamLak(a.team),{band:SOORT[a.band].kleur,helm:ALLES[a.code]?ALLES[a.code].h:HELMEN[(a.team*2+a.j)%HELMEN.length],fijn:z>3,cam:a.j?'#ffe14a':'#14161c',stuur:(stuur||0)*.15,mist,kant:a.breuk?a.breuk.wk:1});
   const sd='schaduw|'+sc+maat,sl='licht|'+maat;
   if(!sprites[sd]){const[d,q]=nieuw();if(!licht){q.shadowColor='rgba(0,0,0,.55)';q.shadowBlur=L*.03;q.shadowOffsetX=4000;q.translate(-4000/(L/100),0);}q.fillStyle=licht?'rgba(0,0,0,.4)':'#000';if(a==='sc'){safetyPad(q);q.fill();}else schaduwAuto(q);sprites[sd]=d;}
   if(!licht&&!sprites[sl]){const[d,q]=nieuw();lichtLaag(q);sprites[sl]=d;}
@@ -123,16 +123,18 @@ function teken(dt){
   const brug=()=>{const s=T.kruis[1],b=T.breed/2+4,p=[T.plek(s-44,b),T.plek(s+44,b),T.plek(s+44,-b),T.plek(s-44,-b)];g.save();g.beginPath();p.forEach(q=>g.lineTo(sx(q.x,q.y),sy(q.x,q.y)));g.clip();
     if(D)grond(g,ox,oy);else g.drawImage(ver,0,0);g.restore();};
   let brugNodig=false;if(T.kruis){lijst.sort((a,b)=>onder(b)-onder(a));brugNodig=onder(lijst[0]);}
+  if(!inStad(T))for(const o of R.ongelukken||[])if(D&&(o.w||o.na)&&o.w!==GRINDMUUR&&(!o.weg||R.t<o.weg)){   // de vangrail waar hij tegen botst: van boven staat die anders niet op de baan getekend
+    const k=o.vk||o.kant;g.lineJoin='round';for(const[c,w]of[['rgba(0,0,0,.3)',3.4],['#c3c8d2',1.9]]){g.strokeStyle=c;g.lineWidth=w*z;g.beginPath();for(let e=-90;e<=170;e+=10){const p=T.plek(o.s+e,k*((o.w||o.na)+1.2));g.lineTo(sx(p.x,p.y),sy(p.x,p.y));}g.stroke();}}
   for(const a of lijst){
     if(brugNodig&&!onder(a)){brug();brugNodig=false;}
     const ong=a.breuk&&R.t>=a.breuk.t?a.breuk:null;if(ong&&ong.weg&&R.t>=ong.weg)continue;   // het wrak is weggehaald
     const i=T.i(a.s),weg=zwenkt(T,a),p=plekVan(T,a,weg);   // een fout: even wijd de bocht uit, enkel voor het oog
     if(a.hoek===undefined)a.hoek=0;const st=kl((a.lat-(a.vlat===undefined?a.lat:a.vlat))*60*(dt?.016/dt:0)*.006,a.inpit?-.5:-.22,a.inpit?.5:.22);a.vlat=a.lat;a.hoek+=(st-a.hoek)*Math.min(1,dt*8);
     if(dt){const r=((a.vv===undefined?a.v:a.vv)-a.v)/dt;a.remt=(a.remt||0)+((r>120&&!a.uit?1:0)-(a.remt||0))*Math.min(1,dt*12);a.vv=a.v;}
-    p.a-=a.hoek;if(a.spin>0)p.a+=Math.sin(a.spin*8.4)*.9;if(a.uit)p.a+=ong&&ong.uit?wrakHoek(ong,R.t):2.2;
+    p.a-=a.hoek;if(a.spin>0)p.a+=Math.sin(a.spin*8.4)*.9;p.a+=ongHoek(R,a);
     if(rijdt&&dt){const c=Math.cos(p.a),s=Math.sin(p.a),ax=p.x-c*11,ay=p.y-s*11,w=()=>(rnd()-.5)*22;
       if(R.nat>.25&&a.v>120&&!a.uit&&rnd()<(licht?.25:.8))pof(ax-c*4+w()*.2,ay-s*4+w()*.2,-c*22+w(),-s*22+w(),.6,6+rnd()*6,'222,233,247',.34*R.nat,1);
-      if(a.spin>0){const gr=F.grind&&Math.abs(a.lat+weg)>T.breed/2-3;if(rnd()<(licht?.35:.85))pof(p.x+w()*.3,p.y+w()*.3,w(),w(),gr?1.1:.9,gr?10:8,gr?'214,190,140':'232,232,236',gr?.7:.5);}
+      if(a.spin>0||slipt(R,a)){const gr=F.grind&&Math.abs(a.lat+weg)>T.breed/2-3;if(rnd()<(licht?.35:.85))pof(p.x+w()*.3,p.y+w()*.3,w(),w(),gr?1.1:.9,gr?10:8,gr?'214,190,140':'232,232,236',gr?.7:.5);}
       else if(R.t<1.5&&a.v>10&&a.v<190&&rnd()<.3)pof(ax+w()*.2,ay+w()*.2,w()*.6,w()*.6,.8,6,'232,232,236',.3,1);   // slippende wielen bij de start
       if(!licht&&F.nacht&&D&&a.v>360&&!R.nat&&!a.inpit&&rnd()<.07)for(let n=0;n<5;n++)effect.push({x:ax,y:ay,vx:c*a.v*.45-c*rnd()*90+w()*1.6,vy:s*a.v*.45-s*rnd()*90+w()*1.6,t:0,d:.2+rnd()*.25,m:2,vonk:1,onder:1});
       if(ong&&ong.uit&&a.v>25){const gr=F.grind&&Math.abs(a.lat)>T.breed/2;pof(p.x+w()*.4,p.y+w()*.4,w(),w(),gr?1.5:1,gr?12:9,gr?'214,190,140':'232,232,236',gr?.7:.5);if(!licht)for(let n=0;n<3;n++)effect.push({x:p.x+c*8,y:p.y+s*8,vx:w()*7,vy:w()*7,t:0,d:.2+rnd()*.3,m:2,vonk:1});}
@@ -300,7 +302,7 @@ const klapNa=()=>klapAan()&&!R.kwali&&!R.klaar?(R.ongelukken||[]).find(o=>!o.get
 function klapBij(){
   const o=klapNa();if(!o){if(klapUitleg){klapUitleg=false;if(SITE_UITLEG(['safetycar'],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';}return;}
   if(R.t<o.t+HERHAALNA)return;o.getoond=1;
-  Film.herhaal({a:o.a,b:o.raakt||undefined,t:o.t,van:o.t-1.5,tot:o.t+HERHAALNA,deel:o.deel,uit:o.uit,ronde:o.ronde,titel:o.a.naam+(o.uit?' crasht!':' raakt schade op!')},()=>{vorig=performance.now();kaartT=torenT=0;kijkBij();});
+  Film.herhaal({a:o.a,b:o.raakt||undefined,raakt:o.raakt,t:o.t,van:o.t-1.8,tot:o.t+HERHAALNA,deel:o.deel,uit:o.uit,ronde:o.ronde,onder:o.onder,titel:o.a.naam+(o.uit?' crasht!':' raakt schade op!')},()=>{vorig=performance.now();kaartT=torenT=0;kijkBij();});
 }
 
 /* ---------- meekijken bij een pitstop ----------
