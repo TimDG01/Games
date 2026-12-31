@@ -4,7 +4,7 @@
 //   met PRESTIGE=2 begint iedereen met prestige 2
 //   node tools/racebaas-balans.js banden [races]                             hoeveel ronden een set langer meegaat met de spec Banden
 //   node tools/racebaas-balans.js batterijen [races per circuit] [klasse]   dezelfde auto met elke batterijfunctie, op alle circuits
-//   node tools/racebaas-balans.js boosts [races per circuit] [klasse]       wat elke boost oplevert, vooraan, midden en achteraan gestart
+//   node tools/racebaas-balans.js boosts [races per circuit] [klasse]       wat elke boost oplevert, vooraan, midden en achteraan gestart. ENKEL=pit,modus voor enkele, EXTRA='{"pit":1}' om andere waarden te proberen
 //   node tools/racebaas-balans.js circuits [races per circuit]              rijdt alle circuits na en meldt wie vastzit of niet kan pitten
 // Per klasse: hoeveel seizoenen ze duurt, de gemiddelde plaats en hoe vaak er een race gewonnen wordt.
 // De nagebootste speler ziet alleen wat ook op het scherm staat.
@@ -52,7 +52,7 @@ if(WAT==='batterijen'){const u={};
   const beste={};banen.forEach((T,q)=>{const b=Object.keys(u).sort((x,y)=>u[x].per[q][0]-u[y].per[q][0])[0];beste[b]=(beste[b]||0)+1;});
   for(const f in u)console.log(f.padEnd(12)+' plaats '+(u[f].pl/u[f].n).toFixed(2)+'  stoten per rijder '+(u[f].st/u[f].n/2).toFixed(1)+'  inhalen '+(u[f].inh/u[f].n/2).toFixed(1)+'  beste op '+(beste[f]||0)+' circuits');
 }
-if(WAT==='boosts'){const L=[null].concat(Object.keys(BOOSTS)),VAK=[['P1-6',1,6],['P7-15',7,15],['P16-24',16,24]],u={},per={};L.forEach(b=>{u[b]={v:VAK.map(()=>[0,0]),s:[0,0],n:[0,0],d:[0,0]};per[b]=banen.map(()=>[0,0]);});
+if(WAT==='boosts'){if(process.env.EXTRA)Object.assign(BOOSTEXTRA,JSON.parse(process.env.EXTRA));const L=[null].concat(process.env.ENKEL?process.env.ENKEL.split(','):Object.keys(BOOSTS)),VAK=[['P1-6',1,6],['P7-15',7,15],['P16-24',16,24]],u={},per={};L.forEach(b=>{u[b]={v:VAK.map(()=>[0,0]),s:[0,0],n:[0,0],d:[0,0]};per[b]=banen.map(()=>[0,0]);});
   for(let r=0;r<P;r++)banen.forEach((T,q)=>VAK.forEach(([,a,z],v)=>{const w=Math.floor(rnd()*1e9),plek=a+Math.floor(rnd()*(z-a+1)),sprint=r%4===3;
     for(const b of L){const g=maakRace({baan:T,klasse:KL,weer:zaad(w),mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k:EIGEN(KL),bat:'gewoon'}))}).volg.map(a=>a.sl).filter(s=>s!=='#0');g.splice(plek-1,0,'#0');
       const m=[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k:EIGEN(KL),bat:'gewoon',boost:j?null:b})),R=rijd(T,EIGEN(KL),'gewoon',{sprint,weer:zaad(w),grid:g,mijn:m},true),e=R.cars[0].eind,x=u[b];

@@ -89,18 +89,18 @@ const RIJDERS=ECHT.map(d=>d.concat(0)).concat(VROEGER.map(d=>d.concat(0,1))).map
 // x.h is de helm die een rijder nu draagt: zijn eigen helm als je er hem een gaf, anders zijn gewone helm (h0)
 RIJDERS.forEach(x=>{x.h0.code=x.code;Object.defineProperty(x,'h',{get(){return eigenHelm(x)||x.h0;}});});
 const ALLES={};DELEN.concat(RIJDERS).forEach(x=>ALLES[x.id]=x);
-/* Een boost geldt één race lang voor één rijder: +6 en +25% op één eigenschap (maakRace in regels.js). Alleen het plaatje, de tekst en de raad staan hier.
+/* Een boost geldt één race lang voor één rijder: +6 en +25% op één eigenschap (maakRace in regels.js), en bij vijf boosts nog iets extra (BOOSTEXTRA in regels.js). Alleen het plaatje, de tekst en de raad staan hier.
    c: kleur, prijs: in de eerste klasse, doet: wat hij doet, goed en niet: wanneer wel en wanneer niet. Nagemeten met node tools/racebaas-balans.js boosts:
-   Turbokoffie, Rechtuitraket en Bochtenkoning leveren het meest op en kosten daarom meer. */
+   Turbokoffie, Rechtuitraket en Bochtenkoning leveren het meest op (3 tot 5 plaatsen) en kosten daarom meer, de andere vijf 2 tot 3. */
 const BOOSTS={
   tempo:{naam:'Turbokoffie',c:'#ff7a1a',prijs:90,doet:'De hele ronde sneller',goed:'Altijd. Hij werkt op elk circuit, droog en nat. Weet je niet wat te kiezen, neem dan deze.',niet:'Nooit echt, maar op een circuit met veel rechte stukken kan de Rechtuitraket meer opleveren.'},
   snel:{naam:'Rechtuitraket',c:'#e23a2e',prijs:90,doet:'Sneller op rechte stukken',goed:'Circuits met lange rechte stukken, zoals Monza, Spielberg en Las Vegas.',niet:'Circuits met veel bochten, zoals Monaco en Austin.'},
   bocht:{naam:'Bochtenkoning',c:'#e9a91c',prijs:90,doet:'Sneller in de bochten',goed:'Circuits met veel bochten, zoals Monaco, Austin en Singapore.',niet:'Circuits met lange rechte stukken, zoals Monza en Spielberg.'},
-  banden:{naam:'Bandenbalsem',c:'#2fae6b',prijs:50,doet:'Banden slijten trager',goed:'Een gewone race, zeker als je langer wilt doorrijden voor je stopt of vaak Vol gas kiest.',niet:'Een sprint: die is te kort om je banden op te rijden.'},
-  inhalen:{naam:'Haaientand',c:'#2b8cff',prijs:50,doet:'Haalt vlotter in',goed:'Je start in het midden of achteraan, met een auto die sneller is dan die voor je.',niet:'Je start helemaal vooraan: dan valt er weinig in te halen.'},
-  verdedigen:{naam:'Muurtje',c:'#c8442c',prijs:50,doet:'Anderen raken moeilijker voorbij',goed:'Je start hoger dan je auto eigenlijk aankan en wilt je plaats houden.',niet:'Je start achteraan: dan is er bijna niemand om tegen te houden.'},
-  pit:{naam:'Snelle handen',c:'#19b8b0',prijs:50,doet:'Kortere pitstops',goed:'Een race waarin je minstens één keer stopt, bijvoorbeeld als er regen op komst is.',niet:'Een sprint: daar hoef je niet te stoppen.'},
-  modus:{naam:'Extra volt',c:'#7a5cff',prijs:50,doet:'Sterkere inhaalmodus',goed:'Je gebruikt de inhaalmodus zo vaak je kunt. De stoot is sterker, duurt langer en laadt sneller op.',niet:'Je vergeet de knop weleens, of je rijdt op kop. Dan doet hij niets.'},
+  banden:{naam:'Bandenbalsem',c:'#2fae6b',prijs:50,doet:'Banden slijten half zo snel',goed:'Een gewone race, zeker als je langer wilt doorrijden voor je stopt of vaak Vol gas kiest.',niet:'Een sprint: die is te kort om je banden op te rijden.'},
+  inhalen:{naam:'Haaientand',c:'#2b8cff',prijs:50,doet:'Haalt veel vlotter in',goed:'Je start in het midden of achteraan, met een auto die sneller is dan die voor je.',niet:'Je start helemaal vooraan: dan valt er weinig in te halen.'},
+  verdedigen:{naam:'Muurtje',c:'#c8442c',prijs:50,doet:'Anderen raken veel moeilijker voorbij',goed:'Je start hoger dan je auto eigenlijk aankan en wilt je plaats houden.',niet:'Je start achteraan: dan is er bijna niemand om tegen te houden.'},
+  pit:{naam:'Snelle handen',c:'#19b8b0',prijs:50,doet:'Veel kortere pitstops',goed:'Een race waarin je minstens één keer stopt, bijvoorbeeld als er regen op komst is. Er loopt ook nooit iets mis bij het wisselen.',niet:'Een sprint: daar hoef je niet te stoppen.'},
+  modus:{naam:'Extra volt',c:'#7a5cff',prijs:50,doet:'Veel sterkere inhaalmodus',goed:'Je gebruikt de inhaalmodus zo vaak je kunt. De stoot is sterker, duurt langer en laadt sneller op.',niet:'Je vergeet de knop weleens, of je rijdt op kop. Dan doet hij niets.'},
 };
 const boostPrijs=b=>Math.round(BOOSTS[b].prijs*maalK()/5)*5;
 for(const b in BOOSTS)Object.assign(BOOSTS[b],{id:'boost-'+b,soort:'boost',b,slot:'b_'+b});

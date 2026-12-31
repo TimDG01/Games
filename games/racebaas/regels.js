@@ -59,9 +59,14 @@ const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een s
 const PERPUNT={snel:.00102,bocht:.00078,tempo:.00085};   // hoeveel sneller een auto rijdt per punt: snel op rechte stukken, bocht in de bochten, tempo overal
 const pitTijd=p=>kl(3.5-.055*p,1.8,3.6),boostPlus=v=>6+v*.25;   // wat een boost bij een eigenschap optelt
 /* Wat een boost deze rijder op dit circuit oplevert, met dezelfde getallen als in de race. k: de punten van auto en rijder.
-   Bij snel, bocht en tempo: seconden per ronde, zoals op de klok. Bij pit: seconden per stop. Bij banden: ronden langer met een set. */
+   Bij snel, bocht en tempo: seconden per ronde, zoals op de klok. Bij pit: seconden per stop. */
+/* Vijf boosts doen nog iets extra, want met alleen punten leverden ze bijna niets op. slijt: maal de slijtage. pit: zoveel seconden korter, maar nooit korter dan min, en zonder fouten.
+   inhalen: durf: haalt ook in met iets minder snelheid, kans: extra kans per seconde, zuig: sterker in de slipstream. verdedigen: maal de kans dat iemand voorbij raakt.
+   modus: kracht, duur en laden van de inhaalmodus. Nameten: node tools/racebaas-balans.js boosts */
+const BOOSTEXTRA={slijt:.5,pit:2,pitMin:.9,durf:.003,kans:.25,zuig:.004,muur:.45,kracht:1.35,duur:1.2,laad:1.2};
+const boostPit=p=>Math.max(BOOSTEXTRA.pitMin,pitTijd(p)-BOOSTEXTRA.pit);
 function boostWinst(T,k,b){
-  const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)-pitTijd(k.pit+p);if(b==='banden')return rondenExtra(k.banden+p)-rondenExtra(k.banden);if(!PERPUNT[b])return 0;
+  const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)-boostPit(k.pit);if(!PERPUNT[b])return 0;
   if(T.recht===undefined){let a=0,t=0;for(let i=0;i<T.N;i++){a+=T.R[i]/T.V[i];t+=1/T.V[i];}T.recht=a/t;}   // deel van de ronde op rechte stukken
   return PERPUNT[b]*p*(b==='snel'?T.recht:b==='bocht'?1-T.recht:1)*T.T*5.4;
 }
@@ -88,6 +93,7 @@ function maakRace(o){
     a.inh=x.inhalen;a.ver=x.verdedigen;a.regenk=x.regen;a.startk=x.start+a.bf.start;
     a.slijtf=slijtVan(x.banden);a.laad=.75+.02*x.kracht;a.pitt=pitTijd(x.pit);
     a.mk=(.022+.0008*x.modus)*a.bf.kracht;a.md=(2.6+.07*x.modus)*a.bf.duur;a.ml=(.75+.02*x.modus)*a.bf.laad;
+    if(b==='banden')a.slijtf*=BOOSTEXTRA.slijt;if(b==='pit')a.pitt=boostPit(k.pit);if(b==='modus'){a.mk*=BOOSTEXTRA.kracht;a.md*=BOOSTEXTRA.duur;a.ml*=BOOSTEXTRA.laad;}
     a.band=m.band||'M';
     R.cars.push(a);
   });
@@ -233,14 +239,14 @@ function stap(R,dt){
     a.gat=voor&&!a.fin?(voor.s-a.s)/Math.max(120,(a.v+voor.v)/2):99;a.voor=voor;
     if(!a.inpit&&voor&&!voor.fin&&!a.fin&&R.t>3){
       const d=voor.s-a.s;
-      if(d<150&&d>29&&T.R[i]>.5&&!R.sc)doelv*=1.012;   // in de slipstream
+      if(d<150&&d>29&&T.R[i]>.5&&!R.sc)doelv*=a.boost==='inhalen'?1.012+BOOSTEXTRA.zuig:1.012;   // in de slipstream
       if(R.sc){}
       else if(a.pas===voor.id){doelv*=1.075;a.pasT-=dt;if(a.pasT<0)a.pas=null;}
       else if(d<62){
-        const pv=tempo(R,voor),kans=(.45+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1);
+        const pv=tempo(R,voor),kans=(.45+(p-pv)*36+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1)*(voor.boost==='verdedigen'?BOOSTEXTRA.muur:1),haai=a.boost==='inhalen';
         if(a.mij&&voor.bf.muur&&voor.modusAan>0&&voor.schildGemeld!==voor.stootNr){voor.schildGemeld=voor.stootNr;meld(R,a,voor.naam+' heeft zijn schild aan, ik kom er moeilijk voorbij.','schild');}
         a.vast=(a.vast||0)+dt;
-        if(p>pv-.009&&rnd()<kans*dt){a.pas=voor.id;a.pasT=3.6;a.kant=vrijeKant(R,a,voor);}
+        if(p>pv-(haai?.009+BOOSTEXTRA.durf:.009)&&rnd()<(kans+(haai?BOOSTEXTRA.kans:0))*dt){a.pas=voor.id;a.pasT=3.6;a.kant=vrijeKant(R,a,voor);}
         else if(d<AUTO+5)doelv=Math.min(doelv,voor.v*(d<AUTO+1?.88:.96));else doelv=Math.min(doelv,Math.max(voor.v*1.01,120));
       }
     }
@@ -263,7 +269,7 @@ function stap(R,dt){
       if(!a.gestopt){
         const bezet=R.cars.some(b=>b!==a&&b.team===a.team&&b.stop>0),d=(bezet?doels-AUTO:doels)-a.s;
         if(!a.stop){doelv=Math.min(doelv,Math.sqrt(Math.max(0,2*420*d))+6);
-          if(d<1.5){if(bezet){doelv=0;a.v=0;}else{a.v=0;a.stopt=a.pitt*(.92+rnd()*.2)+(rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}}}
+          if(d<1.5){if(bezet){doelv=0;a.v=0;}else{a.v=0;a.stopt=a.pitt*(.92+rnd()*.2)+(a.boost!=='pit'&&rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}}}
         if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,'Pitstop klaar in '+a.stopt.toFixed(1).replace('.',',')+' seconden.','pit');}}
       }
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)a.inpit=0;

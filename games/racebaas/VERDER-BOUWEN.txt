@@ -113,6 +113,9 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Eigen helm: helmkeuze.js, prijs HELMPRIJS, gekleurd in verf.js (met een rijder erbij). B.helmen = gekochte ontwerpen met
      van = wie hem draagt; B.helmSchets = nog niet gekocht. Het ontwerp blijft altijd van de speler, ook na een nieuw team of
      prestige (meeNemen). x.h is de helm die een rijder nu draagt, x.h0 zijn gewone. Foto's voor de lijsten: Helm3.kiekje.
+ [x] 17.74: vijf boosts sterker (de eigenaar koos dit): Haaientand, Muurtje, Bandenbalsem, Snelle handen en Extra volt gaven
+     hooguit 1 plaats, nu 2 tot 3. De extra's staan in BOOSTEXTRA in regels.js. Zonder boost is de race gelijk gebleven.
+     Andere waarden proberen: EXTRA='{"pit":1}' ENKEL=pit node tools/racebaas-balans.js boosts 1 2
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

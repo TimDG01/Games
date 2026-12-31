@@ -147,7 +147,7 @@ const boostBest=(n,j)=>['tempo','snel','bocht'].sort((a,b)=>boostWinst(n.baan,bo
 function boostTekst(b,k,n){   // wat hij deze rijder oplevert, in één regel
   if(n.sprint&&(b==='pit'||b==='banden'))return'Niet nodig in een sprint';const w=boostWinst(n.baan,k,b),d=BOOSTS[b].doet;
   if(b==='pit')return w<.05?'Je pitstops zijn al zo kort als het kan':d+': '+komma(w,1)+' seconden sneller';
-  if(b==='banden'){const r=Math.round(w*2)/2;return d+(r?': ongeveer '+komma(r,r%1?1:0)+(r>1?' ronden':' ronde')+' langer':'');}
+  if(b==='banden')return d+', dus Vol gas kan veel langer';
   return d+(w?': ongeveer '+komma(w,1)+' s per ronde':'');
 }
 function boostDoek(b,vaag){const c=doek(224,140);c.className='boostplaat';if(vaag)c.style.opacity=.45;return zetPlaat(c,BOOSTS[b]);}
