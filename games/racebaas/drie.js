@@ -1011,7 +1011,7 @@ function beeld3(w,dt){
     const s=a.mij&&!DI?ms*1.18:ms,zak=DI?0:a.pos*.02;basis(au.m.matrix.elements,0,p.x,y0+tril+.3*s-.2+zak,p.y,yaw,kip,rol,s,s,s);au.m.matrixWorld.copy(au.m.matrix);au.m.matrixWorldNeedsUpdate=false;
     const af=Math.hypot(p.x-cam.position.x,p.y-cam.position.z,y0-cam.position.y);const nabij=DI&&af<(D.niveau>1?70:115)*32/cam.fov;au.m.geometry=vast.auto[nabij?1:0];if(ong&&!ong.uit&&R.t<(ong.tot||1e9))au.m.geometry=D.breek(au.m.geometry,ong.deel).zonder;const zicht=af<1700||!DI;au.m.visible=zicht;
     const spg=nat>.12&&DI&&af<420&&D.niveau<3;au.sp.visible=spg;if(spg){basis(au.sp.matrix.elements,0,p.x,y0-.1,p.y,yaw,0,0,1,-1,1);au.sp.matrixWorld.copy(au.sp.matrix);au.sp.material.opacity=.42*nat;}
-    if(zicht){if(DI&&af<190)basis(Sm,nsc++*16,p.x,y0+.2,p.y,yaw,0,0,s,s,s);basis(Vm,ns*16,p.x,y0+.42-(pf?pf.til*.85:0)+(DI?0:1),p.y,yaw,hel,0,s*(DI?1:1.15),1,s*(DI?1:1.3));ns++;wielen(p.x,y0+.25*s,p.y,yaw,kip,rol,s,a.s%2000,a.uit?0:kl(-(T.K[i]*26-a.hoek*.6),-.32,.32)*(pf?0:1),ringKleur(a.band),nabij,pf||(ong&&ong.uit?{los:q=>q===(ong.kant>0?1:0)?1:0,aan:()=>0}:null),pf&&ringKleur(a.pit));}
+    if(zicht){if(DI&&af<190)basis(Sm,nsc++*16,p.x,y0+.2,p.y,yaw,0,0,s,s,s);basis(Vm,ns*16,p.x,y0+.42-(pf?pf.til*.85:0)+(DI?0:1),p.y,yaw,hel,0,s*(DI?1:1.15),1,s*(DI?1:1.3));ns++;wielen(p.x,y0+.25*s,p.y,yaw,kip,rol,s,a.s%2000,a.uit?0:kl(T.K[i]*26-a.hoek*.6,-.32,.32)*(pf?0:1),ringKleur(a.band),nabij,pf||(ong&&ong.uit?{los:q=>q===(ong.kant>0?1:0)?1:0,aan:()=>0}:null),pf&&ringKleur(a.pit));}
     const c=Math.cos(yaw),q=Math.sin(yaw),sa=s*AUTO/36,punt=(lx,ly,lz)=>[p.x+(c*lx-q*lz)*sa,y0+ly*sa,p.y+(q*lx+c*lz)*sa];
     // sporen en wolkjes
     if(rijdt&&dt&&D.niveau<3){const wt=()=>(rnd()-.5),k=dt*vaart*60;

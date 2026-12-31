@@ -189,6 +189,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Je eigen schade staat in B.stuk (per auto) en herstel.js is de winkel ervoor. Niet hersteld: starten mag altijd, maar SCHADETRAAG trager.
      Gemeten (balans.js schade): 2 tot 3 plaatsen in de race, 1 tot 4 in de kwalificatie, die een middenmoter dan vaak in Q1 uitschakelt. Een vleugel
      verliezen kost 1 tot 4 plaatsen. Geen ongeluk in de eerste 3 races, en nooit met een auto die al kapot is. Strenger maken: SCHADETRAAG hoger.
+ [x] 17.95: de voorwielen stuurden in 3D de verkeerde kant op (door de eigenaar gezien in de herhaling, zat ook in de gewone race).
+     Een positieve T.K is een bocht waarbij de hoek van de auto toeneemt, en de wielen draaien met hetzelfde teken mee, in 2D en 3D.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
