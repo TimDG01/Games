@@ -209,7 +209,7 @@ footer{max-width:960px;width:100%;margin:32px auto 0;color:var(--muted);font-siz
 </dialog>
 <footer>Binnenkort meer games · Versie <span id="version"></span></footer>
 
-<script src="version.js?v=17.74"></script>
+<script src="version.js?v=17.75"></script>
 <script>
 document.getElementById('version').textContent = SITE_VERSION;
 /*
@@ -1131,7 +1131,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('close',
 (function(){
   const SLEUTEL = 'games-reservebestand-1:kf7Qm2vXz9TbLr4W', KOP = 'GAMES001';
   // hoort bij dit toestel en gaat dus niet mee
-  const EIGEN = ['games-bewaard', 'games-teruggezet', 'games-later', 'games-modus'];
+  const EIGEN = ['games-bewaard', 'games-teruggezet', 'games-later', 'games-modus', 'racebaas-foto'];
   const $ = id => document.getElementById(id);
   const dlg = $('reserve');
   if (!dlg.showModal) { $('spullen').hidden = true; return; }

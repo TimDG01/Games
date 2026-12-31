@@ -855,6 +855,7 @@ D.zorg=(T,ms)=>{   // zet het circuit klaar; in stukjes van ms milliseconden
 function vooraf(){
   setTimeout(vooraf,140);if(D.kapot||licht)return;try{
     if(!D.klaar){if(document.readyState==='complete')D.laad();return;}
+    if(state==='start'&&B.team&&!document.hidden){Showroom.klaar();return;}
     if(state!=='hub'||typeof B==='undefined'||!B.seizoen||document.hidden)return;const kies=typeof vrij!=='undefined'&&vrij?vrij.i:B.seizoen.k[B.seizoen.race];if(kies===undefined)return;const T=baanVan(kies);if(D.w&&D.w.T===T&&!bouw)return;if(D.r.eigenaar==='showroom'&&Showroom.zicht.sleep)return;D.zorg(T,6);
   }catch(e){D.stuk(e);}
 }

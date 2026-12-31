@@ -355,8 +355,8 @@ new MutationObserver(kopBij).observe($('hub'),{childList:true,subtree:true,attri
 $('go').onclick=()=>{KLANK.tik();if(B.team)toonHub('race');else maakTeam();};
 $('stoppen').onclick=()=>{   // opgeven: de race telt niet, je mag ze opnieuw rijden
   $('paused').hidden=true;$('lampen').hidden=true;R=null;if(vrij)vrijLijst();else toonHub('race');};
-function voorplaat(){   // het startscherm: in de mooie modus een beeld uit de 3D-race (voorplaat.webp), in de klassieke een tekening van drie auto's in Monaco
-  if(!licht){const f=new Image();f.onload=()=>{const c=$('pic');c.width=1240;c.height=580;c.getContext('2d').drawImage(f,0,0,1240,580);};f.src='voorplaat.webp?v='+(typeof SITE_VERSION==='undefined'?'':SITE_VERSION);return;}
+function voorplaat(){   // het startscherm: in de mooie modus een beeld uit de 3D-race (voorplaat.webp), in de klassieke een tekening van drie auto's in Monaco (tot die klaar is, staat er een foto van: voorplaat-klassiek.webp)
+  if(!licht)return;   // de foto staat al in index.html, zodat ze er meteen is
   const c=$('pic'),g=c.getContext('2d'),t=baanVan(CIRCUITS.findIndex(q=>q.id==='monaco')),z=2.7,b=c.width/z,h=c.height/z;let s=0,d=1e9;for(let i=0;i<t.N;i++){const e=Math.hypot(t.x[i]-590,t.y[i]-588);if(e<d){d=e;s=i*t.ds;}}
   const m=t.plek(s,0),vx=m.x-b*.5,vy=m.y-h*.42;g.drawImage(laag(t,[vx,vy,b,h],z),0,0);
   const auto=(ds,lat,l,o)=>{const p=t.plek(s+ds,lat),e=z*AUTO/100*1.7,x=(p.x-vx)*z,y=(p.y-vy)*z;g.save();g.translate(x+7,y+10);g.rotate(p.a);g.scale(e,e);g.fillStyle='rgba(0,0,0,.45)';schaduwAuto(g);g.restore();g.save();g.translate(x,y);g.rotate(p.a);g.scale(e,e);tekenAuto(g,l,Object.assign({fijn:true,a:p.a},o));g.restore();};

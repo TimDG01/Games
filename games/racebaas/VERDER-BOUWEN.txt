@@ -116,6 +116,10 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.74: vijf boosts sterker (de eigenaar koos dit): Haaientand, Muurtje, Bandenbalsem, Snelle handen en Extra volt gaven
      hooguit 1 plaats, nu 2 tot 3. De extra's staan in BOOSTEXTRA in regels.js. Zonder boost is de race gelijk gebleven.
      Andere waarden proberen: EXTRA='{"pit":1}' ENKEL=pit node tools/racebaas-balans.js boosts 1 2
+ [x] 17.75: het eerste beeld staat er meteen. De foto op het startscherm zit klein in index.html zelf en scherp in voorplaat.webp
+     (voorplaat-klassiek.webp in klassiek); die wacht dus niet meer op de scripts. Nieuwe foto? Vervang ook het kleine beeld (480x225).
+     Na Start staat er een foto van je eigen auto tot het 3D-beeld klaar is (wacht, neemOver en maakFoto in showroom.js, bewaard als
+     racebaas-foto, niet in het reservebestand). Op het startscherm wordt de studio alvast gebouwd (klaar in showroom.js).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

@@ -35,6 +35,25 @@ function bouw(){
   const autos=[0,1].map(maakAuto);sc.add(autos[0],autos[1]);
   return S={sc,cam,env,autos,wand,vlek,zon,sleutel:sleutel(),kleur:B.kleur+JSON.stringify(B.lak||0)};
 }
+/* De foto van je eigen auto: gemaakt van het 3D-beeld zelf en op dit toestel bewaard. Ze staat er meteen, tot het 3D-beeld klaar is en het vloeiend overneemt. */
+const FOTO='racebaas-foto',HOEK=.62,KIP=.2;let foto=null,fotoT=0,hint=null;   // foto: {k: welke auto, v: versie, u: beeld}
+const fotoImg=new Image();fotoImg.className='kijkfoto';fotoImg.alt='';
+if(!licht)try{foto=JSON.parse(localStorage.getItem(FOTO));if(foto&&foto.u)fotoImg.src=foto.u;else foto=null;}catch(e){foto=null;}
+const isDoos=h=>typeof kijkdoos!=='undefined'&&h===kijkdoos,haal=e=>{if(e&&e.parentNode)e.parentNode.removeChild(e);};
+function wacht(h){   // wat er staat zolang er geen 3D-beeld is; geeft true als dat je eigen auto is
+  haal(hint);haal(fotoImg);fotoImg.classList.remove('weg');if(!isDoos(h)||proef||S&&!S.oud&&S.sleutel===sleutel())return false;
+  if(foto&&!nu&&foto.k===sleutel()){if(!zicht.sleep){zicht.hoek=HOEK;zicht.kip=KIP;zicht.snel=0;}h.appendChild(fotoImg);return true;}
+  if(!D.klaar){hint=hint||el('<div class="kijkwacht">Je auto wordt klaargezet…</div>');h.appendChild(hint);}return false;
+}
+function neemOver(){haal(hint);if(fotoImg.parentNode&&!fotoImg.classList.contains('weg')){fotoImg.classList.add('weg');const p=fotoImg.parentNode;setTimeout(()=>{if(fotoImg.parentNode===p&&fotoImg.classList.contains('weg'))haal(fotoImg);},450);}}
+function maakFoto(b){   // één keer per auto en per versie, op een rustig moment
+  const k=sleutel(),v=typeof SITE_VERSION==='undefined'?'':SITE_VERSION;if(!isDoos(houder)||proef||nu||zicht.schuif||S.oud||S.sleutel!==k||foto&&foto.k===k&&foto.v===v)return;
+  const h=zicht.hoek,q=zicht.kip;zicht.hoek=HOEK;zicht.kip=KIP;teken3(b.width,b.height);zicht.hoek=h;zicht.kip=q;
+  const c=doek(Math.round(b.width*2),Math.round(b.height*2));c.getContext('2d').drawImage(D.cv,0,0,c.width,c.height);foto={k,v,u:c.toDataURL('image/jpeg',.84)};fotoImg.src=foto.u;try{localStorage.setItem(FOTO,JSON.stringify(foto));}catch(e){}
+}
+function klaar(){   // op het startscherm: de studio alvast bouwen, zodat ze na Start meteen staat
+  if(S||houder||!D.klaar)return;bouw();teken3(360,190);
+}
 function beeldje(t){
   loopt=0;if(!houder||!S)return;if(!houder.isConnected){weg();return;}
   loopt=requestAnimationFrame(beeldje);const dt=Math.min(.05,(t-vorig)/1000||0);
@@ -42,7 +61,8 @@ function beeldje(t){
   if(!zicht.sleep){zicht.snel+=((zicht.rust?0:.22)-zicht.snel)*Math.min(1,dt*1.6);zicht.hoek+=zicht.snel*dt;zicht.kip+=(.2-zicht.kip)*Math.min(1,dt*.8);}
   zicht.schuif+=(nu-zicht.schuif)*(1-Math.exp(-dt*6));if(Math.abs(nu-zicht.schuif)<.0008)zicht.schuif=nu;
   if(flitsT>=0){flitsT+=dt;D.flits.value=smalF(-17,24,flitsT/.85);if(flitsT>.95){flitsT=-1;D.flits.value=-99;}}
-  teken3(b.width,b.height);
+  if(fotoT>0&&!zicht.sleep){fotoT-=dt;if(fotoT<=0)maakFoto(b);}
+  teken3(b.width,b.height);neemOver();
 }
 const smalF=(a,b,t)=>a+(b-a)*t;
 function verf(l,grof){   // een andere lak proberen (null: terug naar de echte). grof: vlug, terwijl je aan een balk schuift
@@ -64,17 +84,17 @@ function vingers(h){
   for(const n of['touchstart','touchmove'])h.addEventListener(n,stop,{passive:true});
 }
 function start(){
-  if(!houder||!D.klaar)return;try{if(S&&(S.oud||S.sleutel!==sleutel()))sloop();const nieuw=!S;if(!S)bouw();S.w=0;if(nieuw)zicht.schuif=nu;houder.appendChild(D.cv);D.r.eigenaar='';if(!loopt)loopt=requestAnimationFrame(beeldje);}catch(e){plat(e);}
+  if(!houder||!D.klaar)return;try{if(S&&(S.oud||S.sleutel!==sleutel()))sloop();const nieuw=!S;if(!S)bouw();S.w=0;if(nieuw)zicht.schuif=nu;houder.appendChild(D.cv);D.r.eigenaar='';if(!loopt)loopt=requestAnimationFrame(beeldje);fotoT=.9;}catch(e){plat(e);}
 }
 function eigen(){   // terug naar de lak die echt op de auto zit
   if(!proef)return;proef=null;flitsT=-1;D.flits.value=-99;if(!S)return;const k=B.kleur+JSON.stringify(B.lak||0);if(S.kleur!==k){S.oud=1;return;}   // andere kleur gekozen: de studio wordt opnieuw gebouwd zodra ze weer nodig is
   const G=S.autos[nu],o=G.lakm.map;G.lakm.map=blad(nu);o.dispose();D.afwerking(G.lakm,mijnLak().g);
 }
-function plat(e){const h=houder;D.stuk(e);if(h&&h.plat_){h.plat_();return;}if(proef&&window.Verf){Verf.plat3();return;}if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
+function plat(e){const h=houder;haal(hint);haal(fotoImg);D.stuk(e);if(h&&h.plat_){h.plat_();return;}if(proef&&window.Verf){Verf.plat3();return;}if(h){const c=doek(1200,460);c.className='held';held(c);h.appendChild(c);}}
 function sloop(){if(!S)return;S.autos.forEach(D.ruim);S.vlek.dispose();S.env.dispose();S.zon.shadow.dispose();S.sc.environment=null;D.ruim(S.sc);S=null;}
 function weg(){houder=null;cancelAnimationFrame(loopt);loopt=0;if(D.cv&&D.cv.parentNode&&D.r.eigenaar!=='race')D.cv.parentNode.removeChild(D.cv);}
 return{
-  toon(h,o){if(!D.kan())return false;nu=o&&o.auto?1:0;houder=h;if(getComputedStyle(h).position==='static')h.style.position='relative';vingers(h);D.laad(start);setTimeout(()=>{if(D.kapot&&houder===h&&!h.firstChild)plat('laden');},4000);return true;},
-  weg,sloop,zicht,verf,eigen,studio,flits(){flitsT=0;},get S(){return S;},teken:teken3,
+  toon(h,o){if(!D.kan())return false;nu=o&&o.auto?1:0;houder=h;if(getComputedStyle(h).position==='static')h.style.position='relative';vingers(h);if(wacht(h)&&D.klaar)requestAnimationFrame(()=>setTimeout(start,0));else D.laad(start);setTimeout(()=>{if(D.kapot&&houder===h&&!h.querySelector('canvas'))plat('laden');},4000);return true;},
+  weg,sloop,klaar,zicht,verf,eigen,studio,flits(){flitsT=0;},get S(){return S;},teken:teken3,
 };
 })();
