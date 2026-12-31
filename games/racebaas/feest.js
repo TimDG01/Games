@@ -262,6 +262,7 @@ function weg(){if(!doos)return;N++;cancelAnimationFrame(loopt);loopt=0;const d=d
 function dicht(){const f=klaarFn;klaarFn=null;weg();if(f)f();}
 let nieuw='';
 const mens=x=>{const t=teamVan(x),m=t>0&&!niv(x)?t:0;return{l:vulLak(teamLak(m)),h:x.h,code:x.code,id:x.id,naam:x.naam,team:m?TEAMS[m].naam:teamNaam(),nr:m};};
+const monteur=i=>{const l=vulLak(lak());return{l,h:[l.a,l.b,l.c,1],code:'PIT'+i,naam:'Pitteam',team:teamNaam(),nr:i+1};};
 const mijn_=x=>({l:vulLak(lak()),h:x.h,code:x.code,id:x.id,naam:x.naam,team:teamNaam(),nr:0,mij:true});
 const wie=a=>{const q=plekInfo(a.sl),x=ALLES[a.code];return{l:vulLak(teamLak(a.team)),h:x?x.h:HELMEN[(a.team*2+a.j)%HELMEN.length],code:a.code,id:x&&x.id,naam:q.naam,team:a.team?TEAMS[a.team].naam:teamNaam(),nr:a.team,mij:!a.team};};
 addEventListener('resize',()=>{const p=doos&&doos.querySelector('.plat');if(!p)return;const o=doos.o;[].slice.call(doos.querySelectorAll('.plat,.plaatje')).forEach(e=>doos.removeChild(e));plat(o);});
@@ -278,6 +279,16 @@ return{
     U.leef=t=>{const u=t-t0,k=blij?1-zacht(3.2,3.9,u):0,a=houding('rust',t,1,0);if(k>0){const j=houding('juich',u,1,Math.pow(Math.max(0,sin(u*TAU/.8)),2)*k);for(const q of['zak','sprong','wieg'])a[q]=smal(a[q]||0,j[q]||0,k);for(const q of['kop','hand','pool','greep'])a[q]=a[q].map((v,i)=>Array.isArray(v)?v.map((z,n)=>smal(z,j[q][i][n],k)):smal(v,j[q][i],k));}F.zet(a);};U.leef(t0);return U;
   },
   teken(c,x){const g=c.getContext('2d'),z=c.height/2.02;g.clearRect(0,0,c.width,c.height);mens2(g,c.width/2,c.height-.05*z,z,mens(x),4);},   // de lichte tekening, voor klassiek
+  // het pitteam (pitteam.js): drie monteurs in jouw kleuren, met een slagmoersleutel en een band
+  ploeg(){
+    const U=new THREE.Group(),F=[-1,0,1].map((s,i)=>{const f=rijder(monteur(i));f.position.set(s*.72,-.99,s?-.2:.1);f.rotation.y=-s*.22;f.scale.setScalar(1.02);U.add(f);return f;}),band=Deel3.maak({soort:'band',b:'Z'}),sl=Deel3.maak(BOOSTS.pit);
+    band.scale.setScalar(.35);band.position.set(0,1.12,.46);F[1].lijf.add(band);sl.scale.setScalar(.21);sl.position.set(.16,1.2,.4);sl.rotation.y=-.5;F[0].lijf.add(sl);U.grond=-.99;
+    U.leef=t=>{const a=sin(t*1.1)*.012;F[0].zet({zak:.005,wieg:a,kop:[.15+sin(t*.5)*.15,.04],hand:[[.2,1.1,.32],[-.1,1.16,.34]],pool:[[1,-.6,-.2],[-1,-.6,-.2]],greep:[[-.6,.3,1],[.6,.3,1]]});
+      F[1].zet({zak:.01,wieg:-a,kop:[sin(t*.4)*.2,.03],hand:[[.33,1.1,.42],[-.33,1.1,.42]],pool:[[1,-.5,-.2],[-1,-.5,-.2]],greep:[[-1,0,.35],[1,0,.35]]});F[2].zet(houding('rust',t+2,1,0));};U.leef(0);return U;
+  },
+  tekenPloeg(c){const g=c.getContext('2d'),z=c.height/2.1,y=c.height-.05*z,x=c.width/2;g.clearRect(0,0,c.width,c.height);mens2(g,x-.8*z,y,z*.96,monteur(0),4);mens2(g,x+.8*z,y,z*.96,monteur(2),4);mens2(g,x,y,z,monteur(1),4);
+    const by=y-1.06*z,r=.33*z;for(const[k,m]of[['#15171d',1],['#e23a2e',.84],['#15171d',.76],['#c9ced8',.56],['#2a2e38',.44],['#c9ced8',.16]]){g.fillStyle=k;g.beginPath();g.arc(x,by,r*m,0,TAU);g.fill();}
+    g.fillStyle=monteur(1).l.c;for(const s of[-1,1]){g.beginPath();g.arc(x+s*r,by,.06*z,0,TAU);g.fill();}},
   rijder,houding,weg,get S(){return S;},proef(t){const[w,h]=maat();while(S.t<t)stap3(S,1/30,w/h,w,h);teken();},
 };
 })();

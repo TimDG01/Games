@@ -236,6 +236,7 @@ Ze heeft eigen scripts, die `tools/bump-version.sh` samen van versie laat verand
 - `geluid.js`: geluiden (WebAudio) en muziek (één `Audio`-speler). De bestanden staan in `klank/`, met makers en licenties in `klank/LICENTIES.txt`. Kevin MacLeod en WebbFilmsUK moeten in het menu vermeld blijven (`toonMakers`).
 - `VERDER-BOUWEN.txt`: hoe alles samenhangt, wat de eigenaar wil en wat nog moet. Hou het bij.
 - `feest.js`: het podium na een race bij de eerste drie, met rijders in 3D (`Feest.rijder`, houdingen in `houding`). Tikken slaat over. Klassiek krijgt een lichte tekening (`plat`).
+- `pitteam.js`: het scherm om je pitteam te trainen (`B.pit`, regels in `spullen.js` en `PLOEGK` in `regels.js`).
 - `teampagina.js`: de teampagina op het tabblad Kampioen. De bekers staan in `deel.js` (`beker`) en `PRIJZEN` in `tekenen.js`; `node tools/racebaas-delen.js prijzen` maakt `prijzen.webp`.
 
 Verander je regels, prijzen of eigenschappen, draai dan `node tools/racebaas-balans.js` (speelt loopbanen na van een zwakke, een gewone en een goede speler).

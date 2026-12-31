@@ -60,7 +60,7 @@ function maak(x,fijn){   // fijn: hoe scherp de beschildering is (1 = 2048 breed
 let S=null,houder=null,wie=null,loopt=0,vorig=0,open=0;const zicht={hoek:-.75,snel:.5,kip:.12,rust:.12,sleep:null};
 function licht3(sc){const zon=new THREE.DirectionalLight(0xfff1dc,1.6);zon.position.set(2.5,6,4);zon.castShadow=true;zon.shadow.mapSize.set(1024,1024);const q=zon.shadow.camera;q.left=q.bottom=-2;q.right=q.top=2;q.near=2;q.far=14;zon.shadow.bias=-.002;zon.shadow.normalBias=.02;zon.shadow.radius=3;sc.add(zon,zon.target);return zon;}
 // x.mens: niet enkel de helm maar de hele rijder in zijn racepak (feest.js)
-const isHelm=x=>x.soort==='rijder'&&!x.mens,model=x=>x.mens?Feest.toonbeeld(x.mens):isHelm(x)?maak(x):Deel3.maak(x),rust=x=>x.mens?[-.35,.07]:isHelm(x)?[-.75,.12]:Deel3.STAND[x.slot||x.soort];
+const isHelm=x=>x.soort==='rijder'&&!x.mens,model=x=>x.ploeg?Feest.ploeg():x.mens?Feest.toonbeeld(x.mens):isHelm(x)?maak(x):Deel3.maak(x),rust=x=>x.ploeg?[-.2,.07]:x.mens?[-.35,.07]:isHelm(x)?[-.75,.12]:Deel3.STAND[x.slot||x.soort];
 // een onderdeel krijgt een zachte lamp van voren bij, anders is de onderkant van een vleugel zwart
 function vulLicht(sc){const l=new THREE.DirectionalLight(0xdfe8ff,1.1);l.position.set(-2.5,.6,6);sc.add(l);const q=new THREE.DirectionalLight(0xffe9d0,.7);q.position.set(5,1,2);sc.add(q);}
 function bouw(x){
@@ -71,7 +71,7 @@ function bouw(x){
 }
 function sloop(){if(!S)return;S.env.dispose();S.bg.dispose();S.zon.shadow.dispose();S.sc.environment=S.sc.background=null;D.ruim(S.sc);S=null;}
 function camera(c,v,kip,ruim){const af=1.23/Math.tan(12*Math.PI/180)*(ruim||1.06)/Math.min(1,v);c.aspect=v;c.position.set(0,-.02+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,-.02,0);c.updateProjectionMatrix();}
-function cameraDeel(c,v,kip,x){c.zoom=1;if(x.mens){const af=1.17/Math.tan(12*Math.PI/180)/Math.min(1,v*1.7);c.aspect=v;c.position.set(0,.12+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,.12,0);c.updateProjectionMatrix();return;}const af=1.1/Math.tan(12*Math.PI/180)/Math.min(1,v/1.42)+.75,y=x.soort==='koffer'?.12:-.09;c.aspect=v;c.position.set(0,y+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,y,0);c.updateProjectionMatrix();}   // een onderdeel is hoogstens 1 hoog en 1,42 breed naar elke kant
+function cameraDeel(c,v,kip,x){c.zoom=1;if(x.mens){const af=1.17/Math.tan(12*Math.PI/180)/Math.min(1,v*(x.ploeg?.95:1.7));c.aspect=v;c.position.set(0,.12+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,.12,0);c.updateProjectionMatrix();return;}const af=1.1/Math.tan(12*Math.PI/180)/Math.min(1,v/1.42)+.75,y=x.soort==='koffer'?.12:-.09;c.aspect=v;c.position.set(0,y+Math.sin(kip)*af,Math.cos(kip)*af);c.lookAt(0,y,0);c.updateProjectionMatrix();}   // een onderdeel is hoogstens 1 hoog en 1,42 breed naar elke kant
 function teken(w,h){
   const r=D.r,pr=Math.min(devicePixelRatio||1,2);if(S.w!==w||S.h!==h||r.eigenaar!=='helm'){S.w=w;S.h=h;r.eigenaar='helm';r.setPixelRatio(pr);r.setSize(w,h,false);}
   r.toneMappingExposure=1.15;r.shadowMap.enabled=true;if(isHelm(S.x)){const k=S.x.kop||0,ruim=1.07*Math.min(w,h)/Math.min(w,h-k);camera(S.cam,w/h,zicht.kip,ruim);S.helm.position.y=.05-k/2/h*2.46*ruim/Math.min(1,w/h);}else{cameraDeel(S.cam,w/h,zicht.kip,S.x);if(S.helm.open)S.helm.open(open);}S.helm.rotation.y=zicht.hoek;if(S.helm.leef)S.helm.leef(performance.now()/1000);r.info.reset();r.render(S.sc,S.cam);

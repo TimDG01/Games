@@ -143,7 +143,7 @@ const achternaam=n=>n.split(' ').slice(1).join(' ')||n;
 const OPSLAG='racebaas-spel';
 const leegSpel=()=>({munten:150,heeft:{motor0:1,batterij0:1,voor0:1,achter0:1,bak0:1,rem0:1,veer0:1,ALB:1,BOT:1},kaart:{},zit:{motor:'motor0',batterij:'batterij0',voor:'voor0',achter:'achter0',bak:'bak0',rem:'rem0',veer:'veer0'},
   stoel:['ALB','BOT'],boost:{tempo:1,inhalen:1},kleur:'oranje',kleuren:['oranje'],klasse:1,koffers:[],seizoen:null,doelen:[],nieuw:{},aanbod:null,races:0,winst:0,titels:0,podia:0,team:null,tr:{},tags:'alle',lak:null,eigen:[],schets:null,helmen:[],helmSchets:null,vast:0,top:0,topTitels:0,reeks:0,besteReeks:0,prestige:0,echt:1,
-  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{}});   // de laatste twee regels: de teampagina
+  rtitels:0,topRtitels:0,verdiend:null,telt:0,punten:0,snelste:0,ingehaald:0,hoogste:1,palmares:[],rij:{},pit:{n:1,p:4,t:{},dag:-1}});   // de laatste twee regels: de teampagina
 // wat een team nooit kwijtraakt, ook niet na een prestige
 const BLIJFT=['races','winst','podia','titels','topTitels','besteReeks','rtitels','topRtitels','verdiend','telt','punten','snelste','ingehaald','hoogste','palmares','rij'];
 let B=leegSpel();
@@ -264,6 +264,20 @@ function train(x,s){if(!magTrain(x,s))return false;const t=B.tr[x.id];t.p-=train
 const raceTraining=a=>a.eind===1?5:a.eind<=3?4:a.eind<=10?3:2;   // hoeveel trainingspunten een rijder aan een race overhoudt
 const testPrijs=()=>Math.round(60*maalK()/5)*5,magTest=x=>niv(x)>0&&training(x).dag!==B.races;   // één testdag per rijder tussen twee races: 2 punten
 function testdag(x){if(!magTest(x))return false;geefTraining(x.id,2);B.tr[x.id].dag=B.races;return true;}
+
+/* ---------- het pitteam ---------- */
+// B.pit = {n: niveau, p: punten te verdelen, t: {spec: hoeveel keer getraind}, dag: na welke race de laatste oefendag was}. Werkt zoals een rijder: punten na elke race, en een hoger
+// niveau (met geld, zonder kaarten) geeft plaats voor nieuwe trainingen. Een nieuw team en een prestige beginnen opnieuw. Wat elke spec doet, staat in PLOEGK in regels.js.
+const PITSPEC={wissel:['Banden wisselen','Elke stop duurt korter'],zeker:['Vaste handen','Er loopt minder vaak iets mis'],weg:['Vlug weg','De auto trekt sneller op uit de box']};
+const PITSPECS=Object.keys(PITSPEC),PITTOP=8;
+const pitNu=s=>B.pit.t[s]||0,pitSom=()=>PITSPECS.reduce((a,s)=>a+pitNu(s),0),pitMax=()=>3*B.pit.n,pitSpecMax=()=>Math.min(PITTOP,B.pit.n+1),pitKost=s=>2+pitNu(s);
+const pitPloeg=()=>({wissel:pitNu('wissel'),zeker:pitNu('zeker'),weg:pitNu('weg')});
+const magPit=s=>pitSom()<pitMax()&&pitNu(s)<pitSpecMax()&&B.pit.p>=pitKost(s),kanPitTrain=()=>PITSPECS.some(magPit);
+const pitUpKost=()=>Math.round(100*Math.pow(1.5,B.pit.n-1)/5)*5,magPitUp=()=>B.pit.n<PITTOP,wijsPitUp=()=>magPitUp()&&pitSom()>=pitMax()&&B.munten>=pitUpKost();
+function trainPit(s){if(!magPit(s))return false;B.pit.p-=pitKost(s);B.pit.t[s]=pitNu(s)+1;return true;}
+const pitPunten=mij=>1+Math.min(2,mij.reduce((a,q)=>a+q.stops,0));   // na een race: 1, en 1 voor elke stop, samen hoogstens 3
+const magPitDag=()=>B.pit.dag!==B.races&&pitSom()<pitMax();
+function pitDag(){if(!magPitDag())return false;B.pit.p+=2;B.pit.dag=B.races;return true;}
 
 /* ---------- doelen ---------- */
 const DOELEN=[

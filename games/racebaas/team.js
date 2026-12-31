@@ -137,11 +137,11 @@ function prestigeVak(){
 }
 function vraagPrestige(){
   const p=B.prestige+1;
-  vel('Naar prestige '+p+'?','<p><b>Je raakt kwijt:</b> je klasse, je geld, je rijders, je onderdelen, je boosts en je koffers. Je begint weer in klasse 1.</p><p><b>Je houdt:</b> je kleuren en ontwerpen, en alles op je teampagina: je titels, je zeges en je verdiende geld.</p><p><b>Je krijgt:</b> voor altijd '+maalTekst(p)+' zoveel geld, en alle onderdelen op niveau '+pakket(p)+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Verder',()=>{KLANK.tik();
+  vel('Naar prestige '+p+'?','<p><b>Je raakt kwijt:</b> je klasse, je geld, je rijders, je pitteam, je onderdelen, je boosts en je koffers. Je begint weer in klasse 1.</p><p><b>Je houdt:</b> je kleuren en ontwerpen, en alles op je teampagina: je titels, je zeges en je verdiende geld.</p><p><b>Je krijgt:</b> voor altijd '+maalTekst(p)+' zoveel geld, en alle onderdelen op niveau '+pakket(p)+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Verder',()=>{KLANK.tik();
     vel('Ben je heel zeker?','<p>Je team <b>'+esc(teamNaam())+'</b> in '+(inTop()?'de topklasse':'klasse '+B.klasse)+' stopt dan. <b>Dat kun je niet terugdraaien.</b></p><p>Je maakt nu eerst je nieuwe team. Pas als dat klaar is, verdwijnt het oude.</p>',[knop('Ja, begin opnieuw',()=>{dicht_();maakTeam(1);},'groot gevaar'),knop('Toch niet',dicht_,'zacht')]);})]);
 }
 function vraagNieuw(){
-  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders, je titels en al je geld worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan'+(B.prestige?', en je houdt prestige '+B.prestige:'')+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
+  const v=vel('Nieuw team beginnen?','<p>Je begint helemaal opnieuw, in klasse 1. <b>Je huidige team, je auto, je rijders, je pitteam, je titels en al je geld worden gewist.</b> Dat kun je niet terugdraaien.</p><p>Je record op de startpagina blijft staan'+(B.prestige?', en je houdt prestige '+B.prestige:'')+'.</p>',[knop('Toch niet',dicht_,'zacht'),knop('Opnieuw beginnen',()=>{dicht_();maakTeam();},'groot gevaar')]);return v;
 }
 
 /* ---------- rijders ---------- */

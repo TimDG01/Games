@@ -5,6 +5,7 @@
 //   node tools/racebaas-balans.js banden [races]                             hoeveel ronden een set langer meegaat met de spec Banden
 //   node tools/racebaas-balans.js batterijen [races per circuit] [klasse]   dezelfde auto met elke batterijfunctie, op alle circuits
 //   node tools/racebaas-balans.js boosts [races per circuit] [klasse]       wat elke boost oplevert, vooraan, midden en achteraan gestart. ENKEL=pit,modus voor enkele, EXTRA='{"pit":1}' om andere waarden te proberen
+//   node tools/racebaas-balans.js pitteam [races per circuit] [klasse]      wat een half en een volledig getraind pitteam oplevert tegenover een beginnend
 //   node tools/racebaas-balans.js circuits [races per circuit]              rijdt alle circuits na en meldt wie vastzit of niet kan pitten
 // Per klasse: hoeveel seizoenen ze duurt, de gemiddelde plaats en hoe vaak er een race gewonnen wordt.
 // De nagebootste speler ziet alleen wat ook op het scherm staat.
@@ -43,6 +44,10 @@ function koop(){   // verbetert eerst wat gemonteerd is, koopt daarna iets beter
     const m=k.filter(q=>q[0]<=B.munten).sort((a,b)=>b[1]-a[1])[0];if(!m)break;B.munten-=m[0];m[2]();
   }
 }
+function oefenPit(goed){   // het pitteam: de goede speler betaalt een niveau zodra hij het makkelijk kan, de gewone ook maar traint zomaar wat, de zwakke doet er niets mee
+  if(process.env.PIT==='0')return;for(let i=0;i<9;i++){const k=PITSPECS.filter(magPit);if(!k.length)break;trainPit(goed?k[0]:k[Math.floor(rnd()*k.length)]);}
+  if(wijsPitUp()&&B.munten>=pitUpKost()*(goed?1:1.5)){B.munten-=pitUpKost();B.pit.n++;}}
+const pitN=[];   // na hoeveel races het pitteam zijn hoogste niveau heeft
 const rijd=(T,k,bat,o,goed,elke)=>{const R=maakRace(Object.assign({baan:T,klasse:KL,mijn:[0,1].map(j=>({code:'A'+j,naam:'A'+j,band:'M',k,bat}))},o));
   if(R.nat>.3)R.cars.slice(0,2).forEach(a=>{a.band=besteBand(R,a,9);a.soorten={[a.band]:1};});
   for(let i=0;i<20000&&!R.klaar;i++){stap(R,1/30);if(elke)elke(R);if(i%10===0)for(const a of R.cars.slice(0,2))denk(R,a,goed);}return R;};
@@ -60,6 +65,9 @@ if(WAT==='boosts'){if(process.env.EXTRA)Object.assign(BOOSTEXTRA,JSON.parse(proc
   const g=t=>t[0]/t[1],w=(b,f)=>(g(f(u[null]))-g(f(u[b]))).toFixed(1).padStart(5);console.log('plaatsen gewonnen tegenover geen boost, klasse '+KL);
   for(const b of L.slice(1))console.log(BOOSTS[b].naam.padEnd(15)+VAK.map((q,v)=>q[0]+w(b,x=>x.v[v])).join('  ')+'  sprint'+w(b,x=>x.s)+'  nat'+w(b,x=>x.n)+'  droog'+w(b,x=>x.d));
   if(process.env.PER)for(const b of L.slice(1))console.log(BOOSTS[b].naam.padEnd(15)+banen.map((T,q)=>[T.c.naam,g(per[null][q])-g(per[b][q])]).sort((x,y)=>y[1]-x[1]).map(q=>q[0].split(' ')[0]+' '+q[1].toFixed(1)).join(', '));}
+if(WAT==='pitteam'){const P0={wissel:0,zeker:0,weg:0},L={begin:P0,half:{wissel:4,zeker:4,weg:4},wissel:{wissel:8,zeker:0,weg:0},zeker:{wissel:0,zeker:8,weg:0},weg:{wissel:0,zeker:0,weg:8},vol:{wissel:8,zeker:8,weg:8}},u={};if(process.env.ENKEL)for(const n in L)if(process.env.ENKEL.split(',').indexOf(n)<0)delete L[n];for(const n in L)u[n]=[0,0,0,0];
+  for(let r=0;r<P;r++)for(const T of banen){const w=Math.floor(rnd()*1e9);for(const n in L){const R=rijd(T,EIGEN(KL),'gewoon',{weer:zaad(w),mijn:[0,1].map(j=>({code:'A'+j,naam:'A',band:'M',k:EIGEN(KL),bat:'gewoon',ploeg:L[n]}))},true);for(const a of R.cars.slice(0,2)){u[n][0]+=a.eind;u[n][1]++;if(a.stops){u[n][2]+=a.stopt;u[n][3]++;}}}}
+  for(const n in L)console.log(n.padEnd(8)+' plaats '+(u[n][0]/u[n][1]).toFixed(2)+'  laatste stop gemiddeld '+(u[n][2]/u[n][3]).toFixed(2)+' s');}
 if(WAT==='circuits')for(const T of banen){let d=0,inh=0,ai=0,st=0,fout=0,vast=0,uitv=0,sc=0,pits=0;
   for(let n=0;n<P;n++){const R=rijd(T,EIGEN(KL),'gewoon',{sprint:n%4===3,sc:n%2},false,R=>{for(const a of R.cars){a.stil=R.t>5&&!a.uit&&!a.stop&&a.v<5?(a.stil||0)+1/30:0;if(a.stil>12&&!a.hing){a.hing=1;vast++;}}});
     if(!R.klaar)fout++;d+=R.t;sc+=R.scGeweest;for(const a of R.cars){uitv+=a.uit;if(a.pit&&!a.fin&&!a.uit)pits++;if(a.mij)inh+=a.ingehaald/2;else{ai+=a.ingehaald/22;st+=a.stops/22;}}}
@@ -70,8 +78,8 @@ globalThis.uit={};
 if(!WAT)for(const soort of['zwak','gewoon','goed','team']){if(process.env.SPELER?process.env.SPELER!==soort:soort==='team')continue;const goed=soort==='zwak'?'zwak':soort!=='gewoon',per={};
   for(let n=0;n<N;n++){begin(goed===true);if(+process.env.PRESTIGE){B.prestige=+process.env.PRESTIGE;for(const s in B.zit)B.heeft[B.zit[s]]=pakket();}let inKlasse=0,sindsBeter=0;
     for(let s=0;s<S;s++){if(!B.seizoen)nieuwSeizoen();const kl0=B.klasse,q=per[kl0]=per[kl0]||{sz:0,pl:0,win:0,r:0,munt:0,pod:0,sp:0,duur:0,inh:0,kw:0,beter:0,wacht:0,langst:0};q.sz++;inKlasse++;q.langst=Math.max(q.langst,inKlasse);
-      while(B.seizoen.race<4){beterN=0;const v=som(autoStats());if(goed==='zwak')beterN+=zwakKoop();else koop();oefen(goed==='zwak'?false:goed);if(som(autoStats())>v)beterN++;sindsBeter=beterN?0:sindsBeter+1;q.beter+=beterN>0;q.wacht=Math.max(q.wacht,sindsBeter);
-        const Z=B.seizoen,sprint=Z.race===Z.sprint,baan=banen[Z.k[Z.race]],o=()=>({baan,klasse:B.klasse,hulp:inTop()?0:B.vast,top:inTop()?B.top:0,sprint,weer:zaad(Z.zaad+Z.race*977),mijn:B.stoel.map((id,j)=>({code:id,naam:id,band:goed==='zwak'?'Z':'M',bat:ALLES[B.zit.batterij].f,k:Object.assign({},autoStats(),punten(ALLES[id]))}))});
+      while(B.seizoen.race<4){beterN=0;const v=som(autoStats());if(goed==='zwak')beterN+=zwakKoop();else koop();oefen(goed==='zwak'?false:goed);if(goed!=='zwak')oefenPit(goed);if(som(autoStats())>v)beterN++;sindsBeter=beterN?0:sindsBeter+1;q.beter+=beterN>0;q.wacht=Math.max(q.wacht,sindsBeter);
+        const Z=B.seizoen,sprint=Z.race===Z.sprint,baan=banen[Z.k[Z.race]],o=()=>({baan,klasse:B.klasse,hulp:inTop()?0:B.vast,top:inTop()?B.top:0,sprint,weer:zaad(Z.zaad+Z.race*977),mijn:B.stoel.map((id,j)=>({code:id,naam:id,band:goed==='zwak'?'Z':'M',bat:ALLES[B.zit.batterij].f,ploeg:pitPloeg(),k:Object.assign({},autoStats(),punten(ALLES[id]))}))});
         const oq=o();oq.duw=goed===true?[2,2]:[1,1];if(goed!=='zwak'&&maakRace(o()).nat>.24)oq.mijn.forEach(m=>{m.band=maakRace(o()).nat>.62?'W':'I';});else if(goed!=='zwak')oq.mijn.forEach(m=>{m.band='Z';});
         const Q=rekenKwali(maakKwali(oq)),R=maakRace(Object.assign(o(),{grid:Q.volg.map(a=>a.sl)}));q.kw+=(Q.cars[0].pos+Q.cars[1].pos)/2;
         if(R.nat>.3)R.cars.slice(0,2).forEach(a=>{a.band=besteBand(R,a,9);a.soorten={[a.band]:1};});
@@ -79,9 +87,11 @@ if(!WAT)for(const soort of['zwak','gewoon','goed','team']){if(process.env.SPELER
         for(let i=0;i<20000&&!R.klaar;i++){stap(R,1/30);if(i%10===0&&soort!=='team')for(const a of R.cars.slice(0,2))denk(R,a,goed);}
         const me=R.cars.slice(0,2),best=Math.min(me[0].eind,me[1].eind),mk=maalK()*geldK()*(sprint?.65:1);let mu=0;telPunten(R.uitslag,sprint?SPRINT:PUNTEN);me.forEach(a=>{mu+=Math.round(LOON[a.eind-1]*mk);});
         mu+=Math.round((me[0].ingehaald+me[1].ingehaald)*4*geldK());B.munten+=mu;q.munt+=mu;q.r++;q.pl+=(me[0].eind+me[1].eind)/2;q.win+=best===1;q.pod+=best<4;q.duur+=R.t/TRAAG;q.inh+=(me[0].ingehaald+me[1].ingehaald)/2;q.sp+=teamScore();
-        me.forEach(a=>geefTraining(a.code,raceTraining(a)));B.races++;vulKoffer(kofferVoor(best));Z.race++;maakAanbod();}
+        me.forEach(a=>geefTraining(a.code,raceTraining(a)));B.pit.p+=pitPunten(me);if(pitSom()===24&&!B.pit.af){B.pit.af=1;pitN.push(B.races);}B.races++;vulKoffer(kofferVoor(best));Z.race++;maakAanbod();}
       const e=sluitSeizoen();while(B.koffers.length)vulKoffer(B.koffers.pop());if(e.op)inKlasse=0;}
+    if(goed!=='zwak')console.log(soort+': pitteam na '+B.races+' races op niveau '+B.pit.n+', '+pitSom()+' keer getraind, '+B.pit.p+' punten over');
     (per.eind=per.eind||[]).push(B.klasse);}
+  if(pitN.length)console.log(soort+': pitteam helemaal getraind na '+pitN.sort((a,b)=>a-b).join(' ')+' races');pitN.length=0;
   uit[soort]=per;}
 `);
 for(const k in globalThis.uit){console.log(k.toUpperCase()+' (eindigt na '+S+' seizoenen in klasse '+uit[k].eind.sort((a,b)=>a-b).join(' ')+')');

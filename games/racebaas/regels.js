@@ -54,7 +54,7 @@ const TRAP=.0025;   // topklasse: verschil per stap van B.top (zie spullen.js)
 const niveau=k=>k<=10?NIVEAU[k]:k<=15?.082+(k-10)*.0098:.131+(k-15)*.0025;   // hoeveel sneller de tegenstand per klasse wordt
 const functieVan=(t,klasse)=>TEAMS[t].bat&&klasse>=TEAMS[t].bat[1]?TEAMS[t].bat[0]:'gewoon';
 const rondenVan=(c,sprint)=>sprint?Math.round(c.ronden*.55):c.ronden;   // een sprint is iets meer dan de helft
-/* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat}   bat: de functie van de batterij
+/* mijn: twee keer {code,naam,k:{snel,bocht,kracht,pit,modus,tempo,inhalen,verdedigen,banden,start,regen},band,boost,bat,ploeg}   bat: de functie van de batterij, ploeg: hoe goed het pitteam is
    k.* zijn punten zoals in de garage; 8 is een beginner */
 const PERPUNT={snel:.00102,bocht:.00078,tempo:.00085};   // hoeveel sneller een auto rijdt per punt: snel op rechte stukken, bocht in de bochten, tempo overal
 const pitTijd=p=>kl(3.5-.055*p,1.8,3.6),boostPlus=v=>6+v*.25;   // wat een boost bij een eigenschap optelt
@@ -64,9 +64,13 @@ const pitTijd=p=>kl(3.5-.055*p,1.8,3.6),boostPlus=v=>6+v*.25;   // wat een boost
    inhalen: durf: haalt ook in met iets minder snelheid, kans: extra kans per seconde, zuig: sterker in de slipstream. verdedigen: maal de kans dat iemand voorbij raakt.
    modus: kracht, duur en laden van de inhaalmodus. Nameten: node tools/racebaas-balans.js boosts */
 const BOOSTEXTRA={slijt:.5,pit:2,pitMin:.9,durf:.003,kans:.25,zuig:.004,muur:.45,kracht:1.35,duur:1.2,laad:1.2};
-const boostPit=p=>Math.max(BOOSTEXTRA.pitMin,pitTijd(p)-BOOSTEXTRA.pit);
-function boostWinst(T,k,b){
-  const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)-boostPit(k.pit);if(!PERPUNT[b])return 0;
+/* Het pitteam (PITSPEC in spullen.js), elk van 0 tot 8 trainingen. wissel: zoveel korter per training, op elke stop. zeker: maal de kans op een fout en de
+   schommeling tussen twee stops. weg: zoveel vlotter optrekken uit de box. Enkel voor het team van de speler: de anderen blijven zoals ze zijn. Nameten: node tools/racebaas-balans.js pitteam */
+const PLOEGK={wissel:.035,zeker:.125,vast:.075,weg:.075,pech:.05,pechTijd:1.2},GEENPLOEG={wissel:0,zeker:0,weg:0};
+const ploegTijd=q=>1-PLOEGK.wissel*(q?q.wissel:0),pechKans=q=>Math.max(0,PLOEGK.pech*(1-PLOEGK.zeker*q.zeker));
+const boostPit=(p,q)=>Math.max(BOOSTEXTRA.pitMin,(pitTijd(p)-BOOSTEXTRA.pit)*ploegTijd(q));
+function boostWinst(T,k,b,ploeg_){
+  const p=boostPlus(k[b]);if(b==='pit')return pitTijd(k.pit)*ploegTijd(ploeg_)-boostPit(k.pit,ploeg_);if(!PERPUNT[b])return 0;
   if(T.recht===undefined){let a=0,t=0;for(let i=0;i<T.N;i++){a+=T.R[i]/T.V[i];t+=1/T.V[i];}T.recht=a/t;}   // deel van de ronde op rechte stukken
   return PERPUNT[b]*p*(b==='snel'?T.recht:b==='bocht'?1-T.recht:1)*T.T*5.4;
 }
@@ -81,7 +85,7 @@ function maakRace(o){
     if(u<.74)R.buien.push([a,a+d,u<.42?zacht:hard]);else R.buien.push([a,h,u<.87?zacht:hard],[h,a+d,u<.87?hard:zacht]);}
   R.natStart=!!R.buien[0]&&R.buien[0][0]<0;if(R.natStart)R.nat=R.regen=R.buien[0][2];
   if(!sprint&&w()<.42||o.sc){const wie=1+Math.floor(w()*(TEAMS.length-1));R.pech={t:Tr*(.25+w()*.45),team:wie,wie:Math.floor(w()*2)};}
-  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0};};
+  const maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG};};
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
     const b=a.boost,x={snel:k.snel,bocht:k.bocht,kracht:k.kracht,pit:k.pit,modus:k.modus,tempo:k.tempo,inhalen:k.inhalen,verdedigen:k.verdedigen,banden:k.banden,start:k.start,regen:k.regen};
@@ -93,7 +97,8 @@ function maakRace(o){
     a.inh=x.inhalen;a.ver=x.verdedigen;a.regenk=x.regen;a.startk=x.start+a.bf.start;
     a.slijtf=slijtVan(x.banden);a.laad=.75+.02*x.kracht;a.pitt=pitTijd(x.pit);
     a.mk=(.022+.0008*x.modus)*a.bf.kracht;a.md=(2.6+.07*x.modus)*a.bf.duur;a.ml=(.75+.02*x.modus)*a.bf.laad;
-    if(b==='banden')a.slijtf*=BOOSTEXTRA.slijt;if(b==='pit')a.pitt=boostPit(k.pit);if(b==='modus'){a.mk*=BOOSTEXTRA.kracht;a.md*=BOOSTEXTRA.duur;a.ml*=BOOSTEXTRA.laad;}
+    if(b==='banden')a.slijtf*=BOOSTEXTRA.slijt;if(b==='modus'){a.mk*=BOOSTEXTRA.kracht;a.md*=BOOSTEXTRA.duur;a.ml*=BOOSTEXTRA.laad;}
+    a.ploeg=m.ploeg||GEENPLOEG;a.pitt=b==='pit'?boostPit(k.pit,a.ploeg):a.pitt*ploegTijd(a.ploeg);
     a.band=m.band||'M';
     R.cars.push(a);
   });
@@ -168,7 +173,7 @@ function pitDoel(R,a){   // hoe snel hij mag in de pitstraat, en waar hij stopt
   const s=boxS(R,a),maat=R.cars.some(c=>c!==a&&c.team===a.team&&c.inpit&&(c.s>a.s||c.s===a.s&&c.pitnr<a.pitnr)&&c.s<s+AUTO),vrij=!maat&&vakVrij(R,a,s);
   a.wacht=vrij?0:1;a.doel=vrij?s:s-BOXGAT;a.opzij=vrij||a.vak>.3||vakVrij(R,a,a.doel)?1:0;
   const d=a.doel-a.s;
-  if(d<1){a.v=0;if(vrij){a.stopt=a.pitt*(.92+rnd()*.2)+(a.boost!=='pit'&&rnd()<.05?1.2:0);a.stop=a.stopt*TRAAG;}return 0;}
+  if(d<1){a.v=0;if(vrij){a.stopt=a.pitt*(.92+rnd()*.2*(1-PLOEGK.vast*a.ploeg.zeker))+(a.boost!=='pit'&&rnd()<pechKans(a.ploeg)?PLOEGK.pechTijd:0);a.stop=a.stopt*TRAAG;}return 0;}
   return Math.min(v,rem(d,0)+6,d*20);
 }
 function pitOpzij(R,a,stuk){   // opzij gaat hij enkel door te rijden
@@ -310,7 +315,7 @@ function stap(R,dt){
     }
     // rijden
     if(R.t<a.reactie)doelv=0;
-    const trek=260+(R.t<4?a.startk*1.8:0);
+    const trek=260*(a.inpit&&a.gestopt?1+PLOEGK.weg*a.ploeg.weg:1)+(R.t<4?a.startk*1.8:0);
     const vv0=a.v;a.v+=kl(doelv-a.v,-700*dt,trek*dt);if(a.v<0)a.v=0;a.remt=a.v<vv0-60*dt;
     const oud=a.s;a.s+=a.v*dt;if(a.rest){const f=Math.exp(-a.v*dt/60);a.rest[0]*=f;a.rest[1]*=f;if(Math.abs(a.rest[0])+Math.abs(a.rest[1])<.05)a.rest=null;}
     // opzij: startplek, ideale lijn, inhalen, pit
