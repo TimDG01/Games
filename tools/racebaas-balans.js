@@ -1,6 +1,7 @@
 // Speelt Racebaas na: een hele loopbaan met een zwakke, een gewone en een goede speler, zonder scherm.
 //   node tools/racebaas-balans.js [aantal spelers] [aantal seizoenen]
 //   met SPELER=zwak, gewoon, goed of team enkel die ene. team: het spel regelt alles zelf (versnellen of Automatisch)
+//   met SPONSOR=0 zonder sponsors (anders kiest de speler telkens zomaar een van de drie)
 //   met PRESTIGE=2 begint iedereen met prestige 2
 //   node tools/racebaas-balans.js banden [races]                             hoeveel ronden een set langer meegaat met de spec Banden
 //   node tools/racebaas-balans.js batterijen [races per circuit] [klasse]   dezelfde auto met elke batterijfunctie, op alle circuits
@@ -47,6 +48,7 @@ function koop(){   // verbetert eerst wat gemonteerd is, koopt daarna iets beter
 function oefenPit(goed){   // het pitteam: de goede speler betaalt een niveau zodra hij het makkelijk kan, de gewone ook maar traint zomaar wat, de zwakke doet er niets mee
   if(process.env.PIT==='0')return;for(let i=0;i<9;i++){const k=PITSPECS.filter(magPit);if(!k.length)break;trainPit(goed?k[0]:k[Math.floor(rnd()*k.length)]);}
   if(wijsPitUp()&&B.munten>=pitUpKost()*(goed?1:1.5)){B.munten-=pitUpKost();B.pit.n++;}}
+const spT={};   // sponsors: per moeilijkheid hoeveel contracten en hoeveel gehaald
 const pitN=[];   // na hoeveel races het pitteam zijn hoogste niveau heeft
 const rijd=(T,k,bat,o,goed,elke)=>{const R=maakRace(Object.assign({baan:T,klasse:KL,mijn:[0,1].map(j=>({code:'A'+j,naam:'A'+j,band:'M',k,bat}))},o));
   if(R.nat>.3)R.cars.slice(0,2).forEach(a=>{a.band=besteBand(R,a,9);a.soorten={[a.band]:1};});
@@ -87,11 +89,13 @@ if(!WAT)for(const soort of['zwak','gewoon','goed','team']){if(process.env.SPELER
         for(let i=0;i<20000&&!R.klaar;i++){stap(R,1/30);if(i%10===0&&soort!=='team')for(const a of R.cars.slice(0,2))denk(R,a,goed);}
         const me=R.cars.slice(0,2),best=Math.min(me[0].eind,me[1].eind),mk=maalK()*geldK()*(sprint?.65:1);let mu=0;telPunten(R.uitslag,sprint?SPRINT:PUNTEN);me.forEach(a=>{mu+=Math.round(LOON[a.eind-1]*mk);});
         mu+=Math.round((me[0].ingehaald+me[1].ingehaald)*4*geldK());B.munten+=mu;q.munt+=mu;q.r++;q.pl+=(me[0].eind+me[1].eind)/2;q.win+=best===1;q.pod+=best<4;q.duur+=R.t/TRAAG;q.inh+=(me[0].ingehaald+me[1].ingehaald)/2;q.sp+=teamScore();
-        me.forEach(a=>geefTraining(a.code,raceTraining(a)));B.pit.p+=pitPunten(me);if(pitSom()===24&&!B.pit.af){B.pit.af=1;pitN.push(B.races);}B.races++;vulKoffer(kofferVoor(best));Z.race++;maakAanbod();}
+        if(process.env.SPONSOR!=='0'){const sr=R.snelste&&R.snelste.a.mij,pn=sprint?SPRINT:PUNTEN,g=Q.volg.map(a=>a.sl),u=telSponsor({e:me.map(a=>a.uit?99:a.eind),s:[g.indexOf('#0')+1,g.indexOf('#1')+1],i:me[0].ingehaald+me[1].ingehaald,p:me.reduce((s,a)=>s+(a.uit?0:pn[a.eind-1]||0),0),r:sr});if(u&&u.af){const t=spT[soort]=spT[soort]||[[0,0],[0,0],[0,0],{},0];t[u.q.zwaar][0]++;const w=t[3][u.q.soort+u.q.zwaar]=t[3][u.q.soort+u.q.zwaar]||[0,0];w[0]++;if(u.ok){t[u.q.zwaar][1]++;w[1]++;B.munten+=u.q.loon;t[4]+=u.q.loon;}}}
+        me.forEach(a=>geefTraining(a.code,raceTraining(a)));B.pit.p+=pitPunten(me);if(pitSom()===24&&!B.pit.af){B.pit.af=1;pitN.push(B.races);}B.races++;if(process.env.SPONSOR!=='0'){vulSponsors();if(B.sponsor.bod)tekenContract(Math.floor(rnd()*B.sponsor.bod.length));}vulKoffer(kofferVoor(best));Z.race++;maakAanbod();}
       const e=sluitSeizoen();while(B.koffers.length)vulKoffer(B.koffers.pop());if(e.op)inKlasse=0;}
     if(goed!=='zwak')console.log(soort+': pitteam na '+B.races+' races op niveau '+B.pit.n+', '+pitSom()+' keer getraind, '+B.pit.p+' punten over');
     (per.eind=per.eind||[]).push(B.klasse);}
   if(pitN.length)console.log(soort+': pitteam helemaal getraind na '+pitN.sort((a,b)=>a-b).join(' ')+' races');pitN.length=0;
+  if(spT[soort])console.log(soort+': sponsordoelen gehaald '+spT[soort].slice(0,3).map((t,i)=>SPONSORZWAAR[i]+' '+Math.round(t[1]/t[0]*100)+'% van '+t[0]).join(', ')+', bonus samen '+spT[soort][4]+' | '+Object.keys(spT[soort][3]).sort().map(k=>k+' '+Math.round(spT[soort][3][k][1]/spT[soort][3][k][0]*100)+'%/'+spT[soort][3][k][0]).join(' '));
   uit[soort]=per;}
 `);
 for(const k in globalThis.uit){console.log(k.toUpperCase()+' (eindigt na '+S+' seizoenen in klasse '+uit[k].eind.sort((a,b)=>a-b).join(' ')+')');

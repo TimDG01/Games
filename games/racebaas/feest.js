@@ -160,7 +160,7 @@ function titelDecor(S,o){   // de twee rijders op een verhoog met trappen, en hu
   o.plek.forEach((p,i)=>{const w=o.drie[i],F=rijder(w),bk=p.beker?zetBeker(p.beker,p.beker.k==='team'?.27:.285):null;if(bk)F.lijf.add(bk);F.position.set(p.x,p.h,p.z);sc.add(F);S.fig.push({F,bk,p,w});});
   if(o.samen){S.samen=zetBeker(o.samen,.31);sc.add(S.samen);}
   // de auto, met de neus naar het publiek
-  const A=new THREE.Group(),l=vulLak(lak()),x=o.drie[0],mt=D.doekje(D.lakBlad({l,nr:nummer(x.id),team:0,helm:x.h,cam:'#14161c'},1)),m=D.autoMat({map:mt,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1},true),mw=D.autoMat({map:D.doekje(D.wielBlad()),envMapIntensity:.9}),mr=D.autoMat({color:D.ringKleur('Z'),envMapIntensity:.3}),vw=D.wielVorm(1),vr=D.ringVorm(1),zet=(g,q,ou)=>{const b=new THREE.Mesh(g,q);b.castShadow=b.receiveShadow=true;ou.add(b);return b;};
+  const A=new THREE.Group(),l=vulLak(lak()),x=o.drie[0],mt=D.doekje(D.lakBlad({l,spons:sponsorOpAuto(),nr:nummer(x.id),team:0,helm:x.h,cam:'#14161c'},1)),m=D.autoMat({map:mt,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1},true),mw=D.autoMat({map:D.doekje(D.wielBlad()),envMapIntensity:.9}),mr=D.autoMat({color:D.ringKleur('Z'),envMapIntensity:.3}),vw=D.wielVorm(1),vr=D.ringVorm(1),zet=(g,q,ou)=>{const b=new THREE.Mesh(g,q);b.castShadow=b.receiveShadow=true;ou.add(b);return b;};
   D.afwerking(m,l.g);zet(D.autoVorm(1),m,A);D.WIEL.forEach(([x,z,st,br],n)=>{const w=new THREE.Group();w.position.set(x,st,z);w.scale.set(st,st,z>0?br:-br);zet(vw,mw,w).rotation.z=n*.7;zet(vr,mr,w).rotation.z=n*.7;A.add(w);});
   A.scale.setScalar(4.7/AUTO);A.rotation.y=-PI/2+.34;A.position.set(.05,.0,1.7);sc.add(A);S.auto=A;
 }

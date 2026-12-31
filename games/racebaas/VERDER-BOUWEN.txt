@@ -30,6 +30,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
   pitteam.js        je pitteam trainen (in de garage)
+  sponsor.js        sponsors kiezen, hun logo's en wat ervan te zien is (de regels staan in spullen.js)
   teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
   feest.js          het podium na de race, en de rijder in 3D (Feest.rijder, houding)
   helmkeuze.js      eigen helm kiezen, kleuren en kopen
@@ -167,6 +168,12 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      kanten; oude wielen houden de kleur van de oude band. 2D en klassiek: ploeg2 toont een losgemaakt wiel plat, met kleur en velg.
  [x] 17.90: het totaal van de specs op het kaartje van een reserverijder (vraag van de eigenaar): totaalRij in paddock.js, hetzelfde getal
      als bij de twee vaste rijders, dus met niveau en training erbij.
+ [x] 17.91: sponsors met een doel (de eigenaar vond dit idee tof). Vanaf race 2 kies je op het tabblad Race een van drie sponsors: makkelijk, gewoon of
+     gedurfd. Doel gehaald binnen 2 tot 4 races = bonus, meteen na de race uitbetaald; niet gehaald kost niets. Een vrije race telt niet mee. De doelen
+     passen zich aan je laatste zes races aan (sponsorVorm, sponsorKans, SPONSORKANS), zodat er ook achteraan altijd een haalbaar bij is. Verzonnen merken.
+     Alles in 3D: wat elke sponsor maakt (SPON in deel.js, foto's in sponsors.webp) en zijn logo en naam op je auto (o.spons in lakBlad, drie.js), tot je een
+     andere kiest (sponsorOpAuto). Klassiek toont platte logo's. De bonussen (SPONSORLOON) zijn klein gehouden, zo'n tiende van je inkomsten, zodat je niet
+     te vlug vooruitgaat. Nameten: node tools/racebaas-balans.js meldt per moeilijkheid hoe vaak het lukt; SPONSOR=0 speelt zonder.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
