@@ -122,6 +122,7 @@ figuurtjes uit `FEESTFIG` (Pasen en carnaval worden berekend). Een feest toevoeg
 Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen viering in plaats van confetti: `VIER` zegt per feest welke.
 Met Nieuwjaar komt er nog iets bij: wie in een level alle vuurpijlen vond (`allePijlen()`), ziet ze op het einde naar het midden vliegen en ontploffen (`pijlenNaarMidden()`).
 Na een 10e of 5e level begint de gewone viering daarna. De pijl is vooraf in 3D getekend: `node tools/beestenboel-vuurpijl.js` maakt `vuurpijl.webp` opnieuw (verhoog dan `?v=` in `haalPijl`).
+In klassiek vliegt een getekende pijl recht, met minder vonken, en wordt enkel de achtergrond donker (`zetNacht`): dat houdt het vlot op een oude gsm.
 De knallen zijn echte opnames in `klank/`, met makers en licenties in `klank/LICENTIES.txt`.
 
 ## Beestenboel: kistjes

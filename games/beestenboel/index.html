@@ -22,6 +22,7 @@ document.documentElement.className=licht?'licht':'mooi';
 html,body{background:#0b2036;color:var(--fg);margin:0;overflow:hidden;font-family:var(--body);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #plek,#bord{position:fixed;left:0;top:0;width:100%;height:100%}
+#plek{transition:opacity .4s}#plek.nacht{opacity:.34}
 #bord{touch-action:none}
 #wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;
   padding:56px 12px 14px 12px;padding:calc(env(safe-area-inset-top,0px) + 56px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px))}
@@ -288,7 +289,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.79"></script>
+<script src="../../version.js?v=17.80"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2202,24 +2203,26 @@ function pijlenNaarMidden(){
     const einde=i===n-1,na=i*OM+(einde&&n>1?320:0),kant=einde?0:i%2?1:-1,h=einde?1.5708:1.5708-kant*(.5+.28*(i>>1)),ver=Math.max(W,H)*.62;   // de laatste komt recht van onder
     const doelX=einde?0:-kant*M*(.17+.05*(i>>1)),doelY=einde?0:M*[-.16,.1,.02,-.2][i%4],f=Math.random()*6.283;
     const van=[Math.cos(h)*ver*.62,Math.sin(h)*ver*.62],wijd=M*.1;
-    const op=u=>{const z=.5+2*u,k=1-u,a=f+u*4,s=wijd*Math.sin(u*3.1416)*(1-u*.6);return[X+(van[0]*k*1.1+Math.cos(a)*s)/z+doelX*u,Y+(van[1]*k*1.1+Math.sin(a)*s)/z+doelY*u,z];};
+    const op=u=>{const z=.5+2*u,k=1-u,a=f+u*4,s=licht?0:wijd*Math.sin(u*3.1416)*(1-u*.6);return[X+(van[0]*k*1.1+Math.cos(a)*s)/z+doelX*u,Y+(van[1]*k*1.1+Math.sin(a)*s)/z+doelY*u,z];};
     // de vonken vliegen naar alle kanten van een bol, gelijk verdeeld
-    const N=licht?(einde?46:22):(einde?190:84),straal=M*(einde?.62:.36),V=[];for(let j=0;j<N;j++){const y=1-2*(j+.5)/N,q=Math.sqrt(1-y*y),a=j*2.39996+f,v=(j%5?1:.55)*(.86+Math.random()*.22);V.push([Math.cos(a)*q*v,y*v,Math.sin(a)*q*v,Math.random()*7]);}
+    const N=licht?(einde?34:16):(einde?190:84),straal=M*(einde?.62:.36),V=[];for(let j=0;j<N;j++){const y=1-2*(j+.5)/N,q=Math.sqrt(1-y*y),a=j*2.39996+f,v=(j%5?1:.55)*(.86+Math.random()*.22);V.push([Math.cos(a)*q*v,y*v,Math.sin(a)*q*v,Math.random()*7]);}
     const K=einde?['#ffc53a','#fff3c0']:kl[i%6],K2=einde?kl[5]:K,duurt=einde?2100:1350;
+    let lp=null;if(licht){const[a,b]=op(0),[c,d]=op(1),h=Math.ceil(M*.46*dpr);lp=mk(h*2);const q=lp.getContext('2d');q.translate(h,h);q.rotate(Math.atan2(d-b,c-a)+1.0708);q.drawImage(plaatje(SCHELP).rust[0],-h/1.35,-h/1.35,h*1.480,h*1.480);}   // klassiek: de pijl vliegt recht en staat al gedraaid klaar
     deel.push({t:t0+na,teken(g,u,t){
       if(u<VLUCHT){const w=u/VLUCHT,[x,y,z]=op(w),[x1,y1]=op(Math.min(1,w+.012)),[x0,y0]=op(Math.max(0,w-.012)),r=Math.atan2(y1-y0,x1-x0)+1.5708,m=M*.62/z,al=Math.min(1,u/80);
+        if(licht){const o=m*.51;g.globalAlpha=al;g.drawImage(lp,Math.round(x-o),Math.round(y-o),Math.round(o*2),Math.round(o*2));g.globalAlpha=1;return;}
         if(rook){for(let k=22;k>0;k--){const q=w-k*.028;if(q<0)continue;const[a,b,c]=op(q),o=M*(.045+k*.0042)/c;g.globalAlpha=al*.5*(1-k/23);g.drawImage(rook,a-o+Math.sin(k*2.3+f)*o*.25,b-o+Math.cos(k*1.7+f)*o*.25,o*2,o*2);}}
         g.globalAlpha=al;g.save();g.globalCompositeOperation='lighter';   // vlam en vonken uit de staart
-        for(let k=1;k<(licht?8:26);k++){const q=w-k*.008;if(q<0)break;const[a,b,c]=op(q),o=M*.016/c*(1-k/30);g.fillStyle=`rgba(255,${230-k*6},${150-k*5},${.9-k*.03})`;ei(g,a+(Math.random()-.5)*k*1.500/c,b+(Math.random()-.5)*k*1.500/c,o);g.fill();}g.restore();
+        for(let k=1;k<26;k++){const q=w-k*.008;if(q<0)break;const[a,b,c]=op(q),o=M*.016/c*(1-k/30);g.fillStyle=`rgba(255,${230-k*6},${150-k*5},${.9-k*.03})`;ei(g,a+(Math.random()-.5)*k*1.500/c,b+(Math.random()-.5)*k*1.500/c,o);g.fill();}g.restore();
         g.save();g.translate(x,y);g.rotate(r);
-        if(licht||!pijlBeeld||!pijlBeeld.klaar){const o=m*.75;g.rotate(-.5);g.drawImage(plaatje(SCHELP).rust[0],-o/2,-o/2,o,o);}
+        if(!pijlBeeld||!pijlBeeld.klaar){const o=m*.75;g.rotate(-.5);g.drawImage(plaatje(SCHELP).rust[0],-o/2,-o/2,o,o);}
         else{const b=Math.min(23,Math.floor(w*24)),hg=m*1.250,br=hg*180/330;gloed(g,0,hg*.2,m*.42,'#ffb040',.6);g.drawImage(pijlBeeld,b%6*180,Math.floor(b/6)*330,180,330,-br/2,-hg/2,br,hg);
           const l=hg*(.2+Math.random()*.08);g.globalCompositeOperation='lighter';for(const[c,d,e]of[['rgba(255,120,20,.75)',1,1],['rgba(255,236,160,.95)',.5,.62]]){g.fillStyle=c;g.beginPath();g.moveTo(-hg*.045*d,hg*.13);g.quadraticCurveTo(-hg*.06*d,hg*.13+l*e*.5,0,hg*.13+l*e);g.quadraticCurveTo(hg*.06*d,hg*.13+l*e*.5,hg*.045*d,hg*.13);g.fill();}}
         g.restore();g.globalAlpha=1;return;}
       const v=u-VLUCHT;if(v>duurt)return;const w=v/duurt,[x,y]=op(1),uit=Math.min(1,(1-w)*1.700),q=v=>1-Math.exp(-v/(einde?330:240));
       if(rook&&v<900)for(let k=0;k<6;k++){const a=k*1.047+f,o=straal*(.3+.35*q(v)),d=straal*.3*q(v);g.globalAlpha=.32*(1-v/900);g.drawImage(rook,x+Math.cos(a)*d-o,y+Math.sin(a)*d-o,o*2,o*2);}
-      g.globalAlpha=1;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
-      if(v<300)gloed(g,x,y,straal*(einde?1.500:1.100)*(.5+v/500),K[1],.85*(1-v/300));
+      g.globalAlpha=1;g.save();if(!licht){g.globalCompositeOperation='lighter';g.lineCap='round';}
+      if(v<300&&!licht)gloed(g,x,y,straal*(einde?1.500:1.100)*(.5+v/500),K[1],.85*(1-v/300));
       if(v<420&&!licht){const e=v/420;g.globalAlpha=.32*(1-e);g.strokeStyle=K[1];g.lineWidth=straal*.05*(1-e)+1;ei(g,x,y,straal*(.15+1.150*Math.sqrt(e)));g.stroke();}
       // vonken in drie lagen: ver weg klein en flauw, dichtbij groot en fel
       const staart=einde?170:95,basis=Math.max(1.500,M/230),plek=(p,v)=>{const e=q(v)*1.050,z=1.550-p[2]*e*.95;return[x+p[0]*e*straal*1.550/z,y+p[1]*e*straal*1.550/z+v*v*.00006*H/780/z*1.550,z];};
@@ -2243,10 +2246,14 @@ function vuurpijlen(na=0){   // na = eerst nog de pijlen die je zelf vond
   pijl(1650,.5,hoog+.14,'jaar',4,0);
   pijl(3700,.2,hoog-.06,'bol',5,.3);pijl(4150,.8,hoog-.04,'wilg',1,.34);pijl(4600,.25,.84,'ring',2,.3);pijl(5000,.78,.86,'bol',0,.32);
 }
+const zetNacht=a=>{const c=$('plek').classList;if(c.contains('nacht')!==a)c.toggle('nacht',a);};
 function tekenVuur(g,t){
-  if(!nacht)return;if(t>nachtTot){nacht=0;vuur=[];deel=[];return;}
-  g.save();g.fillStyle=`rgba(${donker_[0]},${donker_[1]},${donker_[2]},${donker_[3]*Math.min(1,(t-nacht)/450,(nachtTot-t)/900)})`;g.fillRect(0,0,W,H);
+  if(!nacht){if(licht)zetNacht(false);return;}if(t>nachtTot){nacht=0;vuur=[];deel=[];if(licht)zetNacht(false);return;}
+  // klassiek: enkel de achtergrond wordt donker, en dat doet de browser zelf. Een doorschijnend vlak over het hele scherm is te zwaar voor een oude gsm
+  if(licht)zetNacht(nachtTot-t>450);
+  g.save();if(!licht)g.fillStyle=`rgba(${donker_[0]},${donker_[1]},${donker_[2]},${donker_[3]*Math.min(1,(t-nacht)/450,(nachtTot-t)/900)})`;if(!licht)g.fillRect(0,0,W,H);
   for(const d of deel)if(t>=d.t)d.teken(g,t-d.t,t);g.globalAlpha=1;
+  if(!vuur.length){g.restore();return;}
   g.globalCompositeOperation='lighter';g.lineCap='round';const dik=Math.max(1.700,Math.min(W,H)/210);
   for(const p of vuur){if(t<p.t)continue;
     if(t<p.b){ // de pijl stijgt met een staart van vonken
