@@ -120,6 +120,9 @@ opslag verandert ook de vorige vorm nog inlezen. De sleutel staat in de openbare
 De figuurtjes om te verzamelen volgen de datum van het toestel: `feest_()` in `games/beestenboel/index.html` geeft per periode twee
 figuurtjes uit `FEESTFIG` (Pasen en carnaval worden berekend). Een feest toevoegen = twee tekeningen in `FEESTFIG` en een regel in `feest_()`.
 Na elk tiende level (boven level 100 elk vijfde) komt er dan ook een eigen viering in plaats van confetti: `VIER` zegt per feest welke.
+Met Nieuwjaar komt er nog iets bij: wie in een level alle vuurpijlen vond (`allePijlen()`), ziet ze op het einde naar het midden vliegen en ontploffen (`pijlenNaarMidden()`).
+Na een 10e of 5e level begint de gewone viering daarna. De pijl is vooraf in 3D getekend: `node tools/beestenboel-vuurpijl.js` maakt `vuurpijl.webp` opnieuw (verhoog dan `?v=` in `haalPijl`).
+De knallen zijn echte opnames in `klank/`, met makers en licenties in `klank/LICENTIES.txt`.
 
 ## Beestenboel: kistjes
 

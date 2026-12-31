@@ -288,7 +288,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:
   <div class="rol" id="velden"></div>
 </div>
 
-<script src="../../version.js?v=17.78"></script>
+<script src="../../version.js?v=17.79"></script>
 <script>
 const $=id=>document.getElementById(id);
 {const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';d.innerHTML='<i></i><i></i>';document.body.appendChild(d);if(!d.scrollHeight)document.documentElement.className+=' geengap';d.remove();}
@@ -2173,19 +2173,72 @@ function feest_(d=new Date()){
    Een vonk rekent zijn plaats uit de tijd: weerstand remt hem af, daarna valt hij. */
 let vuur=[],deel=[],nacht=0,nachtTot=0,donker_=[4,6,30,.66];   // vuur = pijlen en hun vonken, donker_ = hoe het donker wordt
 const VUURKLEUR=[['#ff4a5a','#ffd0b0'],['#ffc82e','#fff6c8'],['#4ab8ff','#d8f4ff'],['#5cf08a','#e8ffd8'],['#d07aff','#ffd8ff'],['#ff7ac0','#fff0f8']];
-function knal(na,hard=.3){ // een doffe klap met geknetter erachter
-  if(window.SITE_SOUND&&!SITE_SOUND.on)return;toon(130,38,.45,'triangle',hard,na);
-  try{const n=ac.sampleRate,b=ac.createBuffer(1,Math.round(n*.9),n),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const u=i/n;d[i]=(Math.random()*2-1)*(Math.exp(-u*16)+(u>.12&&Math.random()<.012?.9:.03)*Math.exp(-u*3.500));}
-    const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type='lowpass';q.frequency.value=2600;v.gain.value=hard*.7;s.connect(q).connect(v).connect(ac.destination);s.start(ac.currentTime+na);}catch(e){}
+/* Echte opnames van vuurwerk (makers en licenties: klank/LICENTIES.txt). Ze worden opgehaald zodra er in dit level vuurwerk kan komen; is er een nog niet klaar, dan klinkt de nagemaakte klap. */
+const KNAL={pijl:0,knal1:0,knal2:0,groot:0};let knallen=[];   // 0 = nog niet opgehaald, 1 = bezig, anders de klank zelf; knallen = wat er klaarstaat om te klinken
+function haalKnal(){
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  for(const n in KNAL)if(!KNAL[n]){KNAL[n]=1;fetch('klank/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ja,nee)=>ac.decodeAudioData(b,ja,nee))).then(b=>{KNAL[n]=b;}).catch(()=>{KNAL[n]=0;});}
 }
-function vuurpijlen(){
-  const t=nu(),hoog=Z.lig?.12:.2,kl=[...VUURKLEUR].sort(()=>Math.random()-.5),d=new Date(),jaar=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),m=Math.min(W,H*1.1);
-  nacht=t;nachtTot=t+7600;donker_=[4,6,30,.66];
+function boem(na,hard=.3,n='knal1',snel=1){ // na = over hoeveel seconden
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;const b=KNAL[n];
+  if(b&&b!==1)try{if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource(),v=ac.createGain(),t=ac.currentTime+na;s.buffer=b;s.playbackRate.value=snel;v.gain.value=hard*1.2;s.connect(v).connect(ac.destination);s.start(t);knallen.push({s,t});return;}catch(e){}
+  if(n==='pijl'){toon(500,1500,.5,'sine',hard*.3,na);return;}
+  toon(130,38,.45,'triangle',hard,na);
+  try{const n=ac.sampleRate,b=ac.createBuffer(1,Math.round(n*.9),n),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const u=i/n;d[i]=(Math.random()*2-1)*(Math.exp(-u*16)+(u>.12&&Math.random()<.012?.9:.03)*Math.exp(-u*3.500));}
+    const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type='lowpass';q.frequency.value=2600;v.gain.value=hard*.7;s.connect(q).connect(v).connect(ac.destination);s.start(ac.currentTime+na);knallen.push({s,t:ac.currentTime+na});}catch(e){}
+}
+function stopKnal(){for(const k of knallen)try{if(k.t>ac.currentTime)k.s.stop();}catch(e){}knallen=[];}   // wat nog moest komen, blijft weg als je de viering overslaat
+/* ---------- alle vuurpijlen gevonden ----------
+   Met Nieuwjaar: wie alle vuurpijlen van het level verzamelde, ziet ze op het einde een voor een naar het midden vliegen en daar ontploffen (wens van de eigenaar).
+   De ruimte is echt: x en y in beeldpunten rond het midden, z = hoe ver weg (1 = op ware grootte, kleiner = dichter bij de kijker). De pijl zelf is vooraf in 3D getekend (tools/beestenboel-vuurpijl.js). */
+const allePijlen=()=>S.T.feest==='vuurpijl'&&doel()>0&&S.T.schelp>=doel();
+const VLUCHT=1050,OM=260,pijlenDuur=()=>VLUCHT+(doel()-1)*OM+320;   // zo lang tot de laatste, grootste knal
+let pijlBeeld=null;
+function haalPijl(){if(licht||pijlBeeld)return;const i=new Image();pijlBeeld=i;i.onload=()=>{const k=()=>{i.klaar=1;};i.decode?i.decode().then(k,k):k();};i.onerror=()=>{pijlBeeld=null;};i.src='vuurpijl.webp?v=1';}
+function pijlenNaarMidden(){
+  const n=doel(),t0=nacht,X=W/2,Y=H*(Z.lig?.5:.45),M=Math.min(W,H*(Z.lig?1.1:.62)),kl=[...VUURKLEUR].sort(()=>Math.random()-.5);
+  const rook=licht?null:spul('rookwolk',64,g=>gloed(g,0,0,50,'#c8d0e8',.5));
+  for(let i=0;i<n;i++){
+    const einde=i===n-1,na=i*OM+(einde&&n>1?320:0),kant=einde?0:i%2?1:-1,h=einde?1.5708:1.5708-kant*(.5+.28*(i>>1)),ver=Math.max(W,H)*.62;   // de laatste komt recht van onder
+    const doelX=einde?0:-kant*M*(.17+.05*(i>>1)),doelY=einde?0:M*[-.16,.1,.02,-.2][i%4],f=Math.random()*6.283;
+    const van=[Math.cos(h)*ver*.62,Math.sin(h)*ver*.62],wijd=M*.1;
+    const op=u=>{const z=.5+2*u,k=1-u,a=f+u*4,s=wijd*Math.sin(u*3.1416)*(1-u*.6);return[X+(van[0]*k*1.1+Math.cos(a)*s)/z+doelX*u,Y+(van[1]*k*1.1+Math.sin(a)*s)/z+doelY*u,z];};
+    // de vonken vliegen naar alle kanten van een bol, gelijk verdeeld
+    const N=licht?(einde?46:22):(einde?190:84),straal=M*(einde?.62:.36),V=[];for(let j=0;j<N;j++){const y=1-2*(j+.5)/N,q=Math.sqrt(1-y*y),a=j*2.39996+f,v=(j%5?1:.55)*(.86+Math.random()*.22);V.push([Math.cos(a)*q*v,y*v,Math.sin(a)*q*v,Math.random()*7]);}
+    const K=einde?['#ffc53a','#fff3c0']:kl[i%6],K2=einde?kl[5]:K,duurt=einde?2100:1350;
+    deel.push({t:t0+na,teken(g,u,t){
+      if(u<VLUCHT){const w=u/VLUCHT,[x,y,z]=op(w),[x1,y1]=op(Math.min(1,w+.012)),[x0,y0]=op(Math.max(0,w-.012)),r=Math.atan2(y1-y0,x1-x0)+1.5708,m=M*.62/z,al=Math.min(1,u/80);
+        if(rook){for(let k=22;k>0;k--){const q=w-k*.028;if(q<0)continue;const[a,b,c]=op(q),o=M*(.045+k*.0042)/c;g.globalAlpha=al*.5*(1-k/23);g.drawImage(rook,a-o+Math.sin(k*2.3+f)*o*.25,b-o+Math.cos(k*1.7+f)*o*.25,o*2,o*2);}}
+        g.globalAlpha=al;g.save();g.globalCompositeOperation='lighter';   // vlam en vonken uit de staart
+        for(let k=1;k<(licht?8:26);k++){const q=w-k*.008;if(q<0)break;const[a,b,c]=op(q),o=M*.016/c*(1-k/30);g.fillStyle=`rgba(255,${230-k*6},${150-k*5},${.9-k*.03})`;ei(g,a+(Math.random()-.5)*k*1.500/c,b+(Math.random()-.5)*k*1.500/c,o);g.fill();}g.restore();
+        g.save();g.translate(x,y);g.rotate(r);
+        if(licht||!pijlBeeld||!pijlBeeld.klaar){const o=m*.75;g.rotate(-.5);g.drawImage(plaatje(SCHELP).rust[0],-o/2,-o/2,o,o);}
+        else{const b=Math.min(23,Math.floor(w*24)),hg=m*1.250,br=hg*180/330;gloed(g,0,hg*.2,m*.42,'#ffb040',.6);g.drawImage(pijlBeeld,b%6*180,Math.floor(b/6)*330,180,330,-br/2,-hg/2,br,hg);
+          const l=hg*(.2+Math.random()*.08);g.globalCompositeOperation='lighter';for(const[c,d,e]of[['rgba(255,120,20,.75)',1,1],['rgba(255,236,160,.95)',.5,.62]]){g.fillStyle=c;g.beginPath();g.moveTo(-hg*.045*d,hg*.13);g.quadraticCurveTo(-hg*.06*d,hg*.13+l*e*.5,0,hg*.13+l*e);g.quadraticCurveTo(hg*.06*d,hg*.13+l*e*.5,hg*.045*d,hg*.13);g.fill();}}
+        g.restore();g.globalAlpha=1;return;}
+      const v=u-VLUCHT;if(v>duurt)return;const w=v/duurt,[x,y]=op(1),uit=Math.min(1,(1-w)*1.700),q=v=>1-Math.exp(-v/(einde?330:240));
+      if(rook&&v<900)for(let k=0;k<6;k++){const a=k*1.047+f,o=straal*(.3+.35*q(v)),d=straal*.3*q(v);g.globalAlpha=.32*(1-v/900);g.drawImage(rook,x+Math.cos(a)*d-o,y+Math.sin(a)*d-o,o*2,o*2);}
+      g.globalAlpha=1;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+      if(v<300)gloed(g,x,y,straal*(einde?1.500:1.100)*(.5+v/500),K[1],.85*(1-v/300));
+      if(v<420&&!licht){const e=v/420;g.globalAlpha=.32*(1-e);g.strokeStyle=K[1];g.lineWidth=straal*.05*(1-e)+1;ei(g,x,y,straal*(.15+1.150*Math.sqrt(e)));g.stroke();}
+      // vonken in drie lagen: ver weg klein en flauw, dichtbij groot en fel
+      const staart=einde?170:95,basis=Math.max(1.500,M/230),plek=(p,v)=>{const e=q(v)*1.050,z=1.550-p[2]*e*.95;return[x+p[0]*e*straal*1.550/z,y+p[1]*e*straal*1.550/z+v*v*.00006*H/780/z*1.550,z];};
+      const lagen=[[],[],[]];for(const p of V){if(w>.5&&Math.sin(t*.034+p[3]*9)<-.35)continue;const a=plek(p,v),b=plek(p,Math.max(0,v-staart));lagen[a[2]>1.850?0:a[2]>1.200?1:2].push([a,b,p]);}
+      lagen.forEach((L,l)=>{const d=basis*[.7,1.150,2][l]*(1-w*.4),o=uit*[.5,.85,1][l];for(const[c,b,s]of licht?[[K[0],1.600,1]]:[[K[0],2.900,.3],[w<.3?K[1]:K[0],1.100,1]]){g.globalAlpha=o*s;g.lineWidth=d*b;for(const deel2 of einde&&!licht?[0,1]:[0]){g.strokeStyle=deel2?K2[0]:c;g.beginPath();for(const[a,z,p]of L){if(einde&&!licht&&(p[3]>5?1:0)!==deel2)continue;g.moveTo(z[0],z[1]);g.lineTo(a[0],a[1]);}g.stroke();}}
+        if(!licht&&w<.7){g.globalAlpha=o;g.fillStyle='#ffffff';g.beginPath();for(const[a]of L){g.moveTo(a[0]+d*.8,a[1]);g.arc(a[0],a[1],d*.8,0,6.283);}g.fill();}});
+      if(!licht&&w>.35)for(const p of V)if(Math.random()<.05){const a=plek(p,v);ster(g,a[0],a[1],basis*(4+Math.random()*4)/a[2]);}
+      g.restore();}});
+    boem(na/1000,.2,'pijl',.92+i*.05);boem((na+VLUCHT)/1000,einde?.5:.34,einde?'groot':i%2?'knal2':'knal1',einde?1:.94+Math.random()*.14);
+  }
+}
+function vuurpijlen(na=0){   // na = eerst nog de pijlen die je zelf vond
+  const t=nu()+na,hoog=Z.lig?.12:.2,kl=[...VUURKLEUR].sort(()=>Math.random()-.5),d=new Date(),jaar=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),m=Math.min(W,H*1.1);
+  nacht=t-na;nachtTot=t+7600;donker_=[4,6,30,.66];const eerst=na;
   const pijl=(na,x,y,soort,i,r)=>{const stijg=620,p={t:t+na,b:t+na+stijg,x0:W*x+(Math.random()-.5)*50,y0:H+10,x:W*x,y:H*y,k:kl[i%6],soort,d:soort==='jaar'?2500:soort==='wilg'?2100:1500,V:[]},n=soort==='wilg'?56:soort==='ring'?44:72;
     if(soort==='jaar'){const c=mk(200,70),g=c.getContext('2d',{willReadFrequently:true});g.font='400 58px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(jaar,100,37);const a=g.getImageData(0,0,200,70).data,s=Math.min(W*1.22,H*1.500,760)/200;
       for(let yy=2;yy<70;yy+=4.500)for(let xx=2;xx<200;xx+=4.500)if(a[(Math.floor(yy)*200+Math.floor(xx))*4+3]>120)p.V.push([(xx-100)*s,(yy-35)*s,Math.random()*7]);
     }else for(let j=0;j<n;j++){const h=soort==='ring'?j/n*6.283:Math.random()*6.283,v=soort==='ring'?(j%4?1:.45):soort==='wilg'?.35+Math.random()*.65:Math.sqrt(Math.random())*.75+.25;p.V.push([Math.cos(h)*v*m*r,Math.sin(h)*v*m*r*(soort==='ring'?.92:1),Math.random()*7]);}
-    vuur.push(p);toon(500,1500,.5,'sine',.035,na/1000);knal((na+stijg)/1000,soort==='jaar'?.34:.2+Math.random()*.08);};
+    vuur.push(p);const w=(eerst+na)/1000;boem(w,.09,'pijl',1+Math.random()*.15);boem(w+stijg/1000,soort==='jaar'?.4:.2+Math.random()*.08,soort==='jaar'||soort==='wilg'?'groot':i%2?'knal2':'knal1',.92+Math.random()*.16);};
   pijl(0,.3,hoog+.12,'bol',0,.36);pijl(330,.74,hoog+.02,'ring',1,.34);pijl(720,.22,hoog+.27,'wilg',2,.38);pijl(1050,.66,hoog+.23,'bol',3,.38);
   pijl(1650,.5,hoog+.14,'jaar',4,0);
   pijl(3700,.2,hoog-.06,'bol',5,.3);pijl(4150,.8,hoog-.04,'wilg',1,.34);pijl(4600,.25,.84,'ring',2,.3);pijl(5000,.78,.86,'bol',0,.32);
@@ -2295,8 +2348,10 @@ const VIER={
   vuurpijl:vuurpijlen};
 /* tot level 100 om de 10 levels, daarna om de 5: die levels duren ongeveer dubbel zo lang */
 const showNu=()=>stilte()||S.n%(S.n>100?5:10)?null:VIER[(feest_()||[])[0]];
-const showTijd=()=>{const f=showNu();return!f?800:f===vuurpijlen?4100:3000;};
-function vier(){const f=showNu();vuur=[];deel=[];nacht=nu();f();}
+const showTijd=()=>{const f=showNu();const p=S.T&&allePijlen()?pijlenDuur()+(f?500:1500):0;return p+(f?f===vuurpijlen?4100:3000:p?0:800);};
+function vier(){const f=showNu(),p=allePijlen()?pijlenDuur()+500:0;vuur=[];deel=[];nacht=nu();
+  if(p){nachtTot=nacht+p+2300;donker_=[4,6,30,.6];pijlenNaarMidden();}
+  if(f)f(f===vuurpijlen?p:0);}
 /* ---------- wat bewaard blijft ---------- */
 /* Twee soorten geld. Munten zijn om te spelen: een level geeft er 30 tot 60 (figuurtjes meegeteld), dus een hulpje kost een stuk of tien levels.
    Parels zijn voor het mooi (dieren, potten en plekken): je krijgt ze voor een nieuw level, zo'n 11 per level. Met
@@ -2475,7 +2530,7 @@ const zetAr=T=>{if(!T.ar)T.ar=[...T.bel,...T.wacht].reduce((a,b)=>a+STRAAL(b.d.l
 function begin(n,stand){
   S.n=n;S.T=stand?stand.T:straks&&straks.n===n&&straks.T||vers(n);if(straks)straks.T=null;kistDicht=null;$('start').style.visibility='';if(n===B.level){if(n%10===0||B.kist<2)haalKist(kistSoort(n));}
   if(B.bonus&&n===B.bonus.van)B.bonus=null;   // terug op je eigen level: gewone telling
-  const T=S.T;kiesFiguur(T);if(!T.stapel)T.stapel=[];zetAr(T);
+  const T=S.T;kiesFiguur(T);if(T.feest==='vuurpijl'||(feest_()||[])[0]==='vuurpijl'){haalPijl();haalKnal();}if(!T.stapel)T.stapel=[];zetAr(T);
   snipper=[];vonken=[];vuur=[];deel=[];nacht=0;vluchten=[];pofs=[];bellen.clear();S.state='play';$('level').textContent=n;$('vast').hidden=true;
   kommen=T.kom.map(k=>({fasen:[{s:k?k.s:null,start:0,aan:Array(k?k.n:0).fill(0),eind:Infinity,dieren:k?Array(k.n).fill(0).map(()=>wezen(k.s)):[]}]}));
   rij=T.rij.map(s=>({...wezen(s),aan:0}));stapel=T.stapel.map(s=>({...wezen(s),aan:0}));zet=nu();stil=pogingen=gezien=0;rol=null;
@@ -2760,7 +2815,7 @@ function na(ev){ // na elke zet: is het gedaan, bijna vol of vast?
   toonHulp();bewaar();
 }
 function tik(x,y){
-  if(nacht&&S.state==='gewonnen'&&nu()-nacht>400){wint();return;}   // niet wachten tot de viering klaar is
+  if(nacht&&S.state==='gewonnen'&&nu()-nacht>400){stopKnal();wint();return;}   // niet wachten tot de viering klaar is
   if(S.state!=='play')return;if(tot1)meld('');const T=S.T,t=nu();if(licht)wek();if(T.dood){toonVast();return;}
   for(let k=T.kom.length;k<4;k++)if(Math.abs(x-Z.k[k].x)<Z.bw/2&&y>Z.k[k].y-6&&y<Z.k[k].y+Z.bw){vraagKoop('kom');return;}
   if(T.plek<MAXPLEK&&x>Z.px-4&&x<Z.px+Z.plus+8&&y>Z.ry-6&&y<Z.ry+Z.rh){vraagKoop('plek');return;}
@@ -2779,7 +2834,7 @@ function tik(x,y){
   na(ev);
 }
 function feest(){
-  if(rustig.matches)return;if(showNu()){vier();return;}const t=nu();for(let q=0;q<(licht?24:90);q++)snipper.push({t:t+Math.random()*300,x:W*Math.random(),y:Z.lig?0:Z.ry,vx:(Math.random()-.5)*.25,vy:-.1-Math.random()*.25,k:['#ffd84a','#ff6a7a','#5ad0ff','#7ae06a','#ffffff','#c890ff'][q%6],r:5+Math.random()*5,d:1500+Math.random()*900,f:Math.random()*7});
+  if(rustig.matches)return;if(showNu()||allePijlen()){vier();return;}const t=nu();for(let q=0;q<(licht?24:90);q++)snipper.push({t:t+Math.random()*300,x:W*Math.random(),y:Z.lig?0:Z.ry,vx:(Math.random()-.5)*.25,vy:-.1-Math.random()*.25,k:['#ffd84a','#ff6a7a','#5ad0ff','#7ae06a','#ffffff','#c890ff'][q%6],r:5+Math.random()*5,d:1500+Math.random()*900,f:Math.random()*7});
 }
 let beloning=null,bonusNu=false;
 /* kistjes: na elk 10e level altijd een hulpje, en af en toe een verrassing na een gewoon level: munten, parels of soms een hulpje.
@@ -3568,7 +3623,7 @@ function hapert(t){
 }
 function wek(ms=1300){tekenTot=Math.max(tekenTot,nu()+ms);}
 function moetTekenen(t){
-  let ja=vluchten.length||snipper.length||pofs.length||kommen.some(K=>K.fasen.length>1);
+  let ja=nacht||vluchten.length||snipper.length||pofs.length||kommen.some(K=>K.fasen.length>1);
   for(const b of bellen.values())if(!(Math.abs(b.x-b.tx)+Math.abs(b.y-b.ty)+Math.abs(b.r-b.tr)<.3))ja=true;
   if(ja)tekenTot=Math.max(tekenTot,t+400);else ja=t<tekenTot;   // nog even door, zodat ook het laatste kaartje op volle grootte staat
   if(ja)for(const b of bellen.values()){b.tx=b.x;b.ty=b.y;b.tr=b.r;}
@@ -3648,7 +3703,7 @@ SITE_HELP([
   ['veeg','Vegen','Maakt de rij leeg. De dieren gaan op een stapeltje rechts en springen vanzelf in een kom die erom vraagt.'],
   ['hussel','Hussel','Gooit alle dieren in de bellen door elkaar. Daarna zie je weer dieren die de kommen vragen.'],
   ['Bijzondere bellen'],
-  ['schelp','Figuurtjes',`Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan krijg je per figuurtje ${FIGUUR.munt} munten en ${FIGUUR.parel} parel extra. Rond een feestdag zien ze er anders uit.`],
+  ['schelp','Figuurtjes',`Tik ze aan voor hun bel leeg is, anders ben je ze kwijt. Vind je ze allemaal, dan krijg je per figuurtje ${FIGUUR.munt} munten en ${FIGUUR.parel} parel extra. Rond een feestdag zien ze er anders uit. Zijn het vuurpijlen, met Nieuwjaar, en heb je ze allemaal? Dan vliegen ze na het level naar het midden en ontploffen ze.`],
   ['vraag','Vraagteken','Je ziet pas welk dier het is als je erop tikt. Het gaat dan meteen naar een kom of naar de rij. Is de rij vol en wil geen kom het dier, dan zit je vast. Hou dus een plekje vrij. Past er bij een volle rij enkel nog iets achter een vraagteken, dan zegt het spel dat: gok dan, of neem een hulpje.'],
   ['slot','Bel op slot','Deze dieren kun je nog niet pakken. Zoek de bel met de gouden sleutel.'],
   ['sleutel','Gouden sleutel','Maak deze bel leeg, dan gaat het slot van de andere bel open.'],
