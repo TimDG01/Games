@@ -327,7 +327,7 @@ function stap(R,dt){
     if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0&&!stapelt(R,a))inPits(R,a);
     if(a.inpit){
       doelv=Math.min(doelv,180,pitDoel(R,a));
-      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a),'pit');}}
+      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;const moest=moetNogPitten(R,a);a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a)+(!moest?'':moetNogPitten(R,a)?' Maar het is dezelfde soort band, dus deze stop telt niet als verplichte stop.':' De verplichte stop is gedaan ✓'),'pit');}}
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)uitPits(R,a);
     }
     // rijden

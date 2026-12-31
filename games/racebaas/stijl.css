@@ -347,7 +347,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 #paused .knoprij>*{margin:4px!important}#paused .knoprij{gap:0}#vel a{color:#ffd591}
 @media (orientation:landscape) and (max-width:600px){#teller{width:58px}#teller b{font-size:20px}#teller small,#teller span{font-size:11px}}
 .kwali #teller{display:flex;align-items:center;width:100%;padding:3px 7px}.kwali #teller b{font-size:17px;margin:0 5px 0 auto}.kwali #tijden{margin-top:3px}
-.acties .pit small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:#8fe3a8}.acties .pit small.moet{color:#ffd27a}
+.acties .pit small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:#8fe3a8}.acties .pit small.moet{color:#ffd27a}.acties .pit small.nee{color:#5a1200}.kies button>span small{display:block;font-size:10px;line-height:1.1;font-weight:600;color:#ffd27a}.kies button>span{display:inline-block}
 .regels p{margin:6px 0 0;font-size:15px;line-height:1.35}.regels .plicht{padding:7px 10px;border-radius:8px;background:var(--accent);color:#141008;font-size:16px}.regels .plicht.vrij{background:#12182e;color:#e9edf6}
 @media (max-width:345px),(orientation:landscape) and (max-height:350px){.acties .pit small{font-size:10px;margin-top:1px}}
 .boostkeus{display:flex;align-items:center;box-sizing:border-box;width:100%;margin:9px 0 0;padding:7px;border:2px solid transparent;border-radius:12px;background:#2a3458;color:var(--fg);text-align:left;font:400 15px/1.25 var(--body);cursor:pointer}

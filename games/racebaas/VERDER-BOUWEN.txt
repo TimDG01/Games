@@ -151,6 +151,9 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      team is. Alle stops, ook die van de tegenstand, zijn 0,3 s langer dan voor 17.85: zo blijft een topteam rond het wereldrecord (1,8 s).
      Een beginnend pitteam heeft 12% fouten, een volledig getraind 1,4%. Gemiddelde plaats gelijk gebleven (19,5 voor en na, 288 races elk).
      pitFase rekent in echte seconden en loopt in één beweging door; a.goed is de duur zonder de fout.
+ [x] 17.86: tonen of een stop telt als verplichte stop (de eigenaar dacht aan een fout: een stop met dezelfde soort band telt niet, en Automatisch
+     stopte daarna nog eens). De regel is gelijk gebleven. 'telt niet' bij de bandenkeuze, een zin in het bericht na de stop (stap in regels.js)
+     en de stand op de knop Pitstop (plichtTekst in race.js).
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

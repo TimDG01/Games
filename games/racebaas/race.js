@@ -184,7 +184,7 @@ const kaarten_=[0,1].map(i=>{
   e.t.forEach((b,j)=>b.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin)return;if(j===2&&a.kracht<.04){radio(a,'Even wachten, mijn krachtbron is nog leeg.');return;}a.mode=j;a.hand=R.t+T.T*1.2;KLANK.tik();kaartT=0;});
   e.inh.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin||a.uit)return;if(gebruikModus(R,a))telStoot(a);else if(!a.modusAan&&!a.inpit)radio(a,waaromNiet(R,a));kaartT=0;};
   const kiesBand=klaar=>{   // de vijf banden over het kaartje heen
-    e.kies.innerHTML='';for(const b of BANDEN){const k=document.createElement('button');k.innerHTML=bandHtml(b)+'<span>'+(SOORT[b].kort||SOORT[b].naam)+'</span>';k.setAttribute('aria-label',SOORT[b].naam);k.onclick=()=>{klaar(b);e.kies.hidden=true;KLANK.tik();kaartT=0;};e.kies.appendChild(k);}
+    e.kies.innerHTML='';const a=R.cars[i],moet=!R.kwali&&moetNogPitten(R,a);for(const b of BANDEN){const k=document.createElement('button');k.innerHTML=bandHtml(b)+'<span>'+(SOORT[b].kort||SOORT[b].naam)+(moet&&a.soorten[b]?'<small>telt niet</small>':'')+'</span>';k.setAttribute('aria-label',SOORT[b].naam+(moet&&a.soorten[b]?', telt niet als verplichte stop':''));k.onclick=()=>{klaar(b);e.kies.hidden=true;KLANK.tik();kaartT=0;};e.kies.appendChild(k);}
     const w=document.createElement('button');w.className='weg';w.textContent='Toch niet';w.onclick=()=>{e.kies.hidden=true;};e.kies.appendChild(w);e.kies.hidden=false;};
   e.pit.onclick=()=>{const a=R&&R.cars[i];if(!a||a.inpit||a.fin||a.uit)return;KLANK.tik();if(a.pit){a.pit=null;a.nietPit=R.t+T.T;kaartT=0;return;}if(!kanPit(R,a)){radio(a,a.ronde>=R.ronden?'Dit is de laatste ronde, ik rij door.':'Te laat, ik ben de pits al voorbij. Ik rij door.');return;}kiesBand(b=>{a.pit=b;});};
   e.nog.onclick=()=>{const a=R&&R.cars[i];if(!a||!R.kwali||!magNogEens(R,a))return;KLANK.tik();kiesBand(b=>{if(nogEens(R,a,b)){volg=i;kijk='dicht';}});};
@@ -223,6 +223,10 @@ let autoAan=false;   // de knop Automatisch; wie versnelt, krijgt het er vanzelf
 function zetSnel(n){snel=n;vaart=(R&&R.kwali?TRAAG_K:TRAAG)*snel;if(R){const a=R.kwali?snel>1:autoAan||snel>1;R.auto=[a,a];
     if(R.kwali&&a)R.cars.slice(0,2).forEach(q=>{if(magNogEens(R,q))nogEens(R,q);});
     if(!a)for(const q of R.cars.slice(0,2))q.stopNa=undefined;}snelBij();}
+function plichtTekst(a){   // op de knop Pitstop: hoe staat het met de verplichte stop? Een stop met dezelfde soort band telt niet
+  if(a.fin||a.uit||R.sprint||R.natStart)return'';if(Object.keys(a.soorten).length>1)return'<small>✓ gedaan</small>';if(!pitPlicht(R))return'<small>hoeft niet</small>';
+  return'<small class="moet">'+(!kanPit(R,a)?'+'+STRAF+' s straf':a.stops?'andere soort':'verplicht')+'</small>';
+}
 function kaartBij(){
   if(R.kwali)return kwaliBij();
   R.cars.slice(0,2).forEach((a,i)=>{const e=kaarten_[i];
@@ -233,7 +237,7 @@ function kaartBij(){
     const rl=a.bf.rem&&!a.fin&&a.kracht<1&&(a.remt||R.sc);if(rl)e.laadt=klok;zet(e.kp,'textContent',e.laadt&&klok-e.laadt<.35?'⚡':'');
     const sn=a.bf.id==='snelstart'&&a.ronde>1;zet(e.inht,'textContent',sn?BATTERIJFUNCTIES.gewoon.knop:a.bf.knop);e.inh.classList.toggle('twee',a.bf.stoten>1);e.inh.classList.toggle('vlug',a.bf.volg>1&&a.modus<1&&!a.modusAan&&a.gat<1&&!R.sc);
     const kan=magModus(R,a);e.inh.classList.toggle('kan',kan);e.inh.classList.toggle('bezig',a.modusAan>0);e.inhb.style.transform='scaleX('+(a.modusAan>0?Math.min(1,a.modusAan/a.md):a.modus).toFixed(3)+')';
-    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'innerHTML',a.inpit?(a.stop>0?(a.stop/TRAAG).toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕':'Pitstop'+(a.fin||a.uit||!pitPlicht(R)?'':!moetNogPitten(R,a)?'<small>✓ gedaan</small>':'<small class="moet">'+(kanPit(R,a)?'verplicht':'+'+STRAF+' s straf')+'</small>'));if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
+    e.pit.classList.toggle('aan',!!a.pit||!!a.inpit);zet(e.pit,'innerHTML',a.inpit?(a.stop>0?(a.stop/TRAAG).toFixed(1).replace('.',',')+' s':'In de pits'):a.pit?'Pit: '+(SOORT[a.pit].kort||SOORT[a.pit].naam)+' ✕'+(moetNogPitten(R,a)&&a.soorten[a.pit]?'<small class="nee">telt niet</small>':''):'Pitstop'+plichtTekst(a));if((a.inpit||a.fin)&&!e.kies.hidden)e.kies.hidden=true;
   });
   const r=Math.min(R.ronden,Math.max(1,R.volg[0].ronde));zet($('ronde'),'textContent','Ronde '+r+'/'+R.ronden);
   const k=R.buien.find(b=>b[0]>R.t&&b.gemeld);if(R.regen>.65)zetWeer('Stortbui','stort');else if(R.regen>.12)zetWeer('Motregen','regen');else if(R.nat>.18)zetWeer(natTekst(),'wolk');else if(k)zetWeer('Regen komt','druppel');else zetWeer('Droog','zon');kijkBij();
@@ -268,7 +272,7 @@ function radio(a,t,lang){
 const NIEUWKLANK={pech:'fout',sc:'sc',regen:'regen',weer:'radio',groen:'radio',maat:'modus',schild:'radio',leeg:'radio',band:'radio',fout:'fout',pit:'radio',fin:'fin',tijd:'inhaal'};
 function nieuws(){
   let uitleg=null;
-  while(R.nieuws.length){const n=R.nieuws.shift();if(n.a&&!n.a.mij&&n.soort!=='pech')continue;if(!(n.soort==='sc'&&uitleg))radio(n.a,n.t);const k=NIEUWKLANK[n.soort];if(k)KLANK[k]();if(n.soort==='sc')uitleg='safetycar';if(n.soort==='regen')uitleg='regenbanden';}
+  while(R.nieuws.length){const n=R.nieuws.shift();if(n.a&&!n.a.mij&&n.soort!=='pech')continue;if(!(n.soort==='sc'&&uitleg))radio(n.a,n.t,n.soort==='pit'?6500:0);const k=NIEUWKLANK[n.soort];if(k)KLANK[k]();if(n.soort==='sc')uitleg='safetycar';if(n.soort==='regen')uitleg='regenbanden';}
   if(uitleg&&SITE_UITLEG([uitleg],()=>{if(state==='uitleg')state='race';},{tel:true}))state='uitleg';
 }
 
