@@ -29,7 +29,7 @@ Alles is gewoon JavaScript zonder bouwstap. De bestanden delen hun globale namen
                     toonbeeld (Helm3.toon) voor alles wat je groot bekijkt
   deel.js           3D-modellen van alle onderdelen, banden en koffers; delen.webp en banden.webp
                     maak je met tools/racebaas-delen.js (ook als je DELEN aanvult)
-  pitteam.js        je pitteam trainen (tabblad Rijders)
+  pitteam.js        je pitteam trainen (in de garage)
   teampagina.js     prijzenkast, verdiend geld, cijfers, rijders en vorige seizoenen (tabblad Kampioen)
   feest.js          het podium na de race, en de rijder in 3D (Feest.rijder, houding)
   helmkeuze.js      eigen helm kiezen, kleuren en kopen
@@ -137,7 +137,7 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      Regels in regels.js bij "De pitstraat heeft twee stroken": afstand houden, opzij gaan, wegrijden als de strook vrij is.
      Andere teams laten hun twee auto's niet samen stoppen (stapelt). Door die regels verloren zij wat plaatsen; daarom zijn ze een
      fractie sneller gemaakt (-.0012 in plaats van -.0035 in maakRace), zodat een race even moeilijk bleef (gemeten over 360 races).
- [x] 17.83: het pitteam trainen (idee van de eigenaar). Kaartje op het tabblad Rijders, scherm in pitteam.js, drie monteurs in 3D
+ [x] 17.83: het pitteam trainen (idee van de eigenaar). Kaartje in de garage (sinds 17.87, vraag van de eigenaar), scherm in pitteam.js, drie monteurs in 3D
      (Feest.ploeg, klassiek Feest.tekenPloeg). B.pit = niveau, punten en trainingen (spullen.js); wat het doet staat in PLOEGK (regels.js):
      Banden wisselen, Vaste handen en Vlug weg, elk 0 tot 8. Een niveau kost geld (pitUpKost), punten komen van races (pitPunten).
      Helemaal getraind: een stop van 2,6 naar 1,7 s, gemiddeld ruim een halve plaats per race (192 races). Zonder training is alles
@@ -154,6 +154,9 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 17.86: tonen of een stop telt als verplichte stop (de eigenaar dacht aan een fout: een stop met dezelfde soort band telt niet, en Automatisch
      stopte daarna nog eens). De regel is gelijk gebleven. 'telt niet' bij de bandenkeuze, een zin in het bericht na de stop (stap in regels.js)
      en de stand op de knop Pitstop (plichtTekst in race.js).
+ [x] 17.87: het pitteam in de kleuren van zijn auto (idee van de eigenaar; geen aparte kleurkeuze), bij alle teams: ploegLak in tekenen.js geeft
+     pak en tweede kleur, ook voor 2D en klassiek. In 3D heeft elke monteur twee kleuren: instanceColor en aKl2; de vormkleur zegt met een
+     negatief getal waar kleur 2 komt (ploegVorm en autoMeshes in drie.js). Opnieuw gezet bij elke race (zetAutos), dus nooit een oude kleur.
 B. Bekende punten
  [ ] auto's rijden in de haarspeld van Monaco soms door elkaar (regels.js)
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

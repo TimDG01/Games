@@ -765,20 +765,20 @@ function safetyVorm(){
 }
 
 /* ---------- de pitploeg ---------- */
-function ploegVorm(knielt){   // één monteur in pak en helm, kijkt naar +x: rechtop, of geknield bij een wiel
-  const g=new D.Bouwer(),pak=[1,1,1],pak2=[.72,.72,.72],bk=[.014,.015,.018],zw=[.01,.01,.012],gr=[.16,.16,.17];
+function ploegVorm(knielt){   // één monteur in pak en helm, kijkt naar +x: rechtop, of geknield bij een wiel. pak: kleur 1 van zijn team, pak2: kleur 2, baan: kleur 1 met een streep van kleur 2 in het midden (de negatieve getallen leest de shader in autoMeshes)
+  const g=new D.Bouwer(),pak=[1,1,1],baan=[-1,-1,-1],pak2=[-4,-4,-4],bk=[.014,.015,.018],zw=[.01,.01,.012],gr=[.16,.16,.17];
   const deel_=(P,k,m,z)=>{   // buigzame buis door de punten [x, y, z, straal, straal opzij]
     const n=(P.length-1)*3,nk=8;g.rooster(n,nk,(u,v)=>{const q=D.kromme(P,u),e=D.kromme(P,Math.max(0,u-.04)),f=D.kromme(P,Math.min(1,u+.04)),t=[f[0]-e[0],f[1]-e[1],f[2]-e[2]],l=Math.hypot(...t)||1;for(let i=0;i<3;i++)t[i]/=l;let r=[-t[2],0,t[0]];const rl=Math.hypot(r[0],r[2]);r=rl<.25?[0,0,1]:[r[0]/rl,0,r[2]/rl];const o=[t[1]*r[2]-t[2]*r[1],t[2]*r[0]-t[0]*r[2],t[0]*r[1]-t[1]*r[0]],a=v*TAU,dicht=u<=0||u>=1?.02:1,A=Math.cos(a)*q[3]*dicht,B_=Math.sin(a)*(q[4]||q[3])*dicht;return[q[0]+o[0]*A+r[0]*B_,q[1]+o[1]*A+r[1]*B_,q[2]+o[2]*A+r[2]*B_];},{kleur:k,mat:m||[.78,0,0]},!!z);};
-  const been=(P,z)=>{deel_(P.map(q=>[q[0],q[1],q[2]*z,q[3]*.93]),bk);const v=P[P.length-1];g.rooster(6,4,(u,w)=>{const a=u*TAU,b=w*Math.PI;return[v[0]+.45+Math.cos(a)*Math.sin(b)*1.15,Math.max(.02,v[1]-.1+Math.cos(b)*.55),v[2]*z+Math.sin(a)*Math.sin(b)*.52];},{kleur:zw},true);};
+  const been=(P,z)=>{deel_(P.map(q=>[q[0],q[1],q[2]*z,q[3]*.93]),pak);const v=P[P.length-1];g.rooster(6,4,(u,w)=>{const a=u*TAU,b=w*Math.PI;return[v[0]+.45+Math.cos(a)*Math.sin(b)*1.15,Math.max(.02,v[1]-.1+Math.cos(b)*.55),v[2]*z+Math.sin(a)*Math.sin(b)*.52];},{kleur:zw},true);};
   let H,kop,S;
   if(knielt){H=[-.9,3.7];S=[1.1,6.8];kop=[2,8.5];been([[-.9,3.8,.55,.85],[.9,4,.8,.78],[1.9,3.6,.85,.66],[1.75,1.9,.85,.55],[1.6,.55,.85,.42]],1);been([[-.9,3.7,.55,.85],[-.1,2,.8,.78],[.3,.75,.85,.62],[-1.4,.65,.85,.5],[-2.6,.6,.85,.4]],-1);}
   else{H=[-.1,5.7];S=[.05,9];kop=[.3,10.9];for(const z of[1,-1])been([[-.1,5.8,.55,.86],[.1,4.3,.68,.74],[.12,3,.72,.6],[-.05,1.7,.74,.54],[0,.6,.76,.4]],z);}
-  const mx=(H[0]+S[0])/2,my=(H[1]+S[1])/2;deel_([[H[0]-.05,H[1]-.5,0,.8,1.15],[H[0],H[1]+.4,0,.82,1.12],[mx,my+.1,0,.86,1.2],[S[0],S[1]-.5,0,.98,1.55],[S[0]+.12,S[1]+.4,0,.62,1.05],[S[0]+.2,S[1]+.8,0,.4,.5]],q=>Math.abs(q[2])<.42&&q[1]>my?pak2:pak);
+  const mx=(H[0]+S[0])/2,my=(H[1]+S[1])/2;deel_([[H[0]-.05,H[1]-.5,0,.8,1.15],[H[0],H[1]+.4,0,.82,1.12],[mx,my+.1,0,.86,1.2],[S[0],S[1]-.5,0,.98,1.55],[S[0]+.12,S[1]+.4,0,.62,1.05],[S[0]+.2,S[1]+.8,0,.4,.5]],baan);
   deel_([[H[0]-.02,H[1]+.05,0,.9,1.24],[H[0]+.03,H[1]+.42,0,.9,1.24]],zw);   // riem
-  for(const z of[1,-1]){const h=knielt?[3.9,4.6]:[1.15,6.4];deel_((knielt?[[S[0],S[1]-.1,1.5,.6],[S[0]+.7,S[1]-1.2,1.95,.5],[S[0]+1.5,S[1]-1.9,1.6,.44],[h[0],h[1],.75,.34]]:[[S[0],S[1]-.1,1.5,.6],[S[0]-.15,S[1]-1.4,2.05,.5],[S[0]+.2,S[1]-2.2,2,.42],[h[0],h[1],1.35,.34]]).map(q=>[q[0],q[1],q[2]*z,q[3]]),q=>q[0]>(knielt?S[0]+1.2:.6)?zw:q[1]>S[1]-.75?bk:pak);}
+  for(const z of[1,-1]){const h=knielt?[3.9,4.6]:[1.15,6.4];deel_((knielt?[[S[0],S[1]-.1,1.5,.6],[S[0]+.7,S[1]-1.2,1.95,.5],[S[0]+1.5,S[1]-1.9,1.6,.44],[h[0],h[1],.75,.34]]:[[S[0],S[1]-.1,1.5,.6],[S[0]-.15,S[1]-1.4,2.05,.5],[S[0]+.2,S[1]-2.2,2,.42],[h[0],h[1],1.35,.34]]).map(q=>[q[0],q[1],q[2]*z,q[3]]),q=>q[0]>(knielt?S[0]+1.2:.6)?zw:q[1]>S[1]-.75?pak2:pak);}
   if(knielt){g.doos(4.6,4,0,2.4,.9,.8,{kleur:gr,mat:[.35,.7,0]});g.doos(4,3,0,.7,1.4,.6,{kleur:zw});}   // de moersleutel
-  g.rooster(12,8,(u,v)=>{const a=u*TAU,b=v*Math.PI,s=Math.sin(b);return[kop[0]+Math.cos(a)*s*1.12,kop[1]+Math.cos(b)*1.12,Math.sin(a)*s*1];},{kleur:q=>q[0]>kop[0]+.5&&Math.abs(q[1]-kop[1]-.12)<.5?[.35,.38,.42]:Math.abs(q[2])<.42&&q[1]>kop[1]-.2?pak:[.012,.012,.014],mat:[.22,.05,0]},false);
-  const u=D.staal(10);for(let i=0;i<g.U.length;i+=2){g.U[i]=u[0];g.U[i+1]=u[1];}return g.maak(true);
+  g.rooster(16,10,(u,v)=>{const a=u*TAU,b=v*Math.PI,s=Math.sin(b);return[kop[0]+Math.cos(a)*s*1.12,kop[1]+Math.cos(b)*1.12,Math.sin(a)*s*1];},{kleur:q=>q[0]>kop[0]+.5&&Math.abs(q[1]-kop[1]-.12)<.5?[.35,.38,.42]:baan,mat:[.22,.05,0]},false);
+  const u=D.staal(10);for(let i=0;i<g.U.length;i+=2){g.U[i]=u[0];g.U[i+1]=u[1];}const o=g.maak(true);o.setAttribute('aKl2',new THREE.InstancedBufferAttribute(new Float32Array(TEAMS.length*NP*3),3));return o;
 }
 /* Per wiel drie monteurs: één met de moersleutel, één die het oude wiel wegneemt en één die het nieuwe brengt. Daarbij twee krikken, vooraan en achteraan.
    Wat er wanneer gebeurt, staat in pitFase (regels.js). een() tekent één wiel, zie hieronder bij het tekenen. */
@@ -791,8 +791,8 @@ function ploegen(w,R,cam,dt,een){
     const v=w.ploegt[t]=kl(w.ploegt[t]+(auto?dt:-dt)/.45,0,1),e=v*v*(3-2*v),i=P.i(T.LEN+boxPlek(t)),hx=P.HX[i],hz=P.HY[i],nx=hz*T.zij,nz=-hx*T.zij,ox=P.x[i],oz=P.y[i];
     if(Math.hypot(ox-cam.position.x,oz-cam.position.z)>170)continue;const c=w.ploegk[t],yaw=Math.atan2(hz,hx),f=auto?pitFase(auto):b_.a?{u:1,til:0,los:()=>1,aan:()=>1}:null;
     const mens=(j,a1,b1,ka,kb,knielt)=>{   // a: langs de auto, b: opzij, van het midden van het vak; ka, kb: waar hij naar kijkt
-      const a=smal(-11+j*1.7,a1,e)+Math.sin(e*Math.PI)*(b1<0?Math.sign(a1)*7:0),b=BOX+smal(9.4+(j%2)*1.7,b1,e),kx=smal(-nx,hx*ka+nx*kb,e),kz=smal(-nz,hz*ka+nz*kb,e),laagte=1+Math.sin(klok*1.7+j+t)*.008-(e>.3&&e<1?.08:0),m_=knielt&&e>.75?1:0,m=ms[m_],k=tel[m_]++,kl_=m.instanceColor.array;
-      basis(m.instanceMatrix.array,k*16,ox+hx*a+nx*b,.24,oz+hz*a+nz*b,Math.atan2(kz,kx),0,0,MENS,MENS*laagte,MENS);kl_[k*3]=c[0];kl_[k*3+1]=c[1];kl_[k*3+2]=c[2];return[a,b-BOX];};
+      const a=smal(-11+j*1.7,a1,e)+Math.sin(e*Math.PI)*(b1<0?Math.sign(a1)*7:0),b=BOX+smal(9.4+(j%2)*1.7,b1,e),kx=smal(-nx,hx*ka+nx*kb,e),kz=smal(-nz,hz*ka+nz*kb,e),laagte=1+Math.sin(klok*1.7+j+t)*.008-(e>.3&&e<1?.08:0),m_=knielt&&e>.75?1:0,m=ms[m_],k=tel[m_]++,kl_=m.instanceColor.array,k2=m.geometry.attributes.aKl2.array;
+      basis(m.instanceMatrix.array,k*16,ox+hx*a+nx*b,.24,oz+hz*a+nz*b,Math.atan2(kz,kx),0,0,MENS,MENS*laagte,MENS);for(let i=0;i<3;i++){kl_[k*3+i]=c[0][i];k2[k*3+i]=c[1][i];}return[a,b-BOX];};
     if(!e||!f){for(let j=0;j<(t?3:6);j++)mens(j,0,0,0,-1);continue;}
     for(let q=0;q<4;q++){const[lx,lz,st]=D.WIEL[q],zb=-T.zij*Math.sign(lz),B0=Math.abs(lz),r=Math.sign(lx),los=f.los(q),aan=f.aan(q);
       const l1=kl(los*2,0,1),l2=kl(los*2-1,0,1),n1=kl(aan*2,0,1),n2=kl(aan*2-1,0,1),wijk=kl(los*3,0,1)*(1-kl(aan*4-3,0,1)),werkt=los>0&&aan<1?0:1;
@@ -805,7 +805,7 @@ function ploegen(w,R,cam,dt,een){
       if(aan<1&&b_.nieuw)teken_(na+m2[0]-(na+r*n2*2.6),zb*nb+m2[1]-zb*(nb+2.5+n2*.6),st+smal(2.1,til,n1),b_.nieuw);
       if(dt&&werkt&&(f.u>.03&&f.u<.13||aan>=1&&f.u<.8)&&rnd()<.35)stof(ox+hx*lx+nx*(BOX+zb*(B0+1.4)),st+.4,oz+hz*lx+nz*(BOX+zb*(B0+1.4)),(rnd()-.5)*26,8+rnd()*18,(rnd()-.5)*26,.16+rnd()*.16,.2,.12,4,2,.5,0,2);}
     mens(12,17.2-f.til*.4,.6,-1,0);mens(13,-17.2+f.til*.4,-.6,1,0);}
-  ms.forEach((m,i)=>{m.count=tel[i];m.visible=tel[i]>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;});
+  ms.forEach((m,i)=>{m.count=tel[i];m.visible=tel[i]>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.geometry.attributes.aKl2.needsUpdate=true;});
 }
 
 /* ---------- auto's ---------- */
@@ -818,12 +818,12 @@ function autoMeshes(w){
   // het schild: een doorschijnende schil die aan de randen oplicht
   w.schild=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,12),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTijd:deel.uTijd},vertexShader:'varying vec3 vN,vV,vP;void main(){vP=position;vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*(normal/vec3(23.*23.,8.*8.,11.*11.)*100.));vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
     fragmentShader:'varying vec3 vN,vV,vP;uniform float uTijd;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);vec2 h=vP.xy*7.;float r=.5+.5*sin(h.x*3.+uTijd*3.)*sin(h.y*4.);float g=smoothstep(.06,.0,abs(fract(vP.x*3.-uTijd*.9)-.5)*.35);gl_FragColor=vec4(vec3(.25,.75,1.)*(f*1.5+r*.12+g*.35),1.);}'}),nA);w.schild.count=0;w.schild.visible=false;w.schild.frustumCulled=false;w.schild.renderOrder=20;w.scene.add(w.schild);
-  const pm=D.autoMat({envMap:w.env.texture,envMapIntensity:.95},false,D.autoKaart);w.ploeg=[V.ploeg,V.ploeg1].map(v=>{const P=new THREE.InstancedMesh(v,pm,TEAMS.length*NP);P.frustumCulled=false;P.renderOrder=8;P.visible=false;P.setColorAt(0,new THREE.Color(1,1,1));w.scene.add(P);return P;});w.ploegt=TEAMS.map(()=>0);w.ploegk=TEAMS.map((t,i)=>D.lin((i?t:lak()).a).map(v=>v*1.02+.012));
+  const pm=D.autoMat({envMap:w.env.texture,envMapIntensity:.95},false,s=>{D.autoKaart(s);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aKl2;varying vec3 vK2;varying vec2 vS;').replace('#include <color_vertex>','#include <color_vertex>\nif(color.r<0.)vColor.rgb=instanceColor;vK2=aKl2;vS=vec2(color.r,position.z);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vK2;varying vec2 vS;').replace('#include <color_fragment>','#include <color_fragment>\n{float d_=.38-abs(vS.y),w_=fwidth(vS.y)+.001;diffuseColor.rgb=mix(diffuseColor.rgb,vK2,max(step(vS.x,-1.5),step(vS.x,-.2)*smoothstep(-w_,w_,d_)));}');});pm.customProgramCacheKey=()=>'ploeg';w.ploeg=[V.ploeg,V.ploeg1].map(v=>{const P=new THREE.InstancedMesh(v,pm,TEAMS.length*NP);P.frustumCulled=false;P.renderOrder=8;P.visible=false;P.setColorAt(0,new THREE.Color(1,1,1));w.scene.add(P);return P;});w.ploegt=TEAMS.map(()=>0);
   w.autos=[];
 }
 const LAK={};   // beschilderingen blijven bewaard voor de volgende race
 function*zetAutos(w,R){
-  for(const a of w.autos||[]){w.scene.remove(a.m,a.sp);a.mat.dispose();a.sp.material.dispose();}w.autos=[];w.R=R;const nodig={};
+  for(const a of w.autos||[]){w.scene.remove(a.m,a.sp);a.mat.dispose();a.sp.material.dispose();}w.autos=[];w.R=R;w.ploegk=TEAMS.map((t,i)=>ploegLak(i).map(h=>D.lin(h).map(v=>v*1.02+.012)));const nodig={};
   for(const a of R.cars){const o=D.lakVan(a),s=a.code+JSON.stringify(o.l)+o.cam+o.helm.join();nodig[s]=1;if(!LAK[s]){LAK[s]=D.doekje(D.lakBlad(o,a.mij?1:.5));LAK[s].vast=true;D.r.initTexture(LAK[s]);yield;}
     const mat=D.autoMat({map:LAK[s],envMap:w.env.texture,envMapIntensity:w.nacht?1.25:1.05},false,D.autoKaart),m=new THREE.Mesh(vast.auto[1],mat);D.afwerking(mat,o.l.g);m.renderOrder=8;m.matrixAutoUpdate=false;w.scene.add(m);
     const sp=new THREE.Mesh(vast.auto[0],new THREE.MeshBasicMaterial({map:LAK[s],vertexColors:true,blending:THREE.CustomBlending,opacity:0,depthWrite:false,depthFunc:THREE.GreaterDepth}));sp.renderOrder=7;sp.matrixAutoUpdate=false;sp.visible=false;w.scene.add(sp);w.autos.push({a,m,mat,sp});}

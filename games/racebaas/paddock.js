@@ -12,7 +12,7 @@ function tabIcoon(g,id){g.scale(52/24,52/24);g.strokeStyle='#fff';g.fillStyle='#
   if(id==='winkel'){g.moveTo(3,8);g.lineTo(21,8);g.lineTo(19.5,20);g.lineTo(4.5,20);g.closePath();g.stroke();g.beginPath();g.moveTo(8,8);g.bezierCurveTo(8,1,16,1,16,8);g.stroke();}
   if(id==='stand'){g.moveTo(7,4);g.lineTo(17,4);g.lineTo(17,9);g.bezierCurveTo(17,15,7,15,7,9);g.closePath();g.fill();g.beginPath();g.moveTo(12,14);g.lineTo(12,19);g.moveTo(8,20);g.lineTo(16,20);g.moveTo(7,6);g.bezierCurveTo(2,6,3,11,8,11);g.moveTo(17,6);g.bezierCurveTo(22,6,21,11,16,11);g.stroke();}}
 for(const[id,naam]of TABS){const b=el('<button><canvas width="52" height="52"></canvas>'+naam+'<span class="stip" hidden></span></button>');tabIcoon(b.firstChild.getContext('2d'),id);b.dataset.id=id;b.onclick=()=>{KLANK.tik();toonHub(id);};$('tabs').appendChild(b);}
-function stippen(){const n={garage:DELEN.filter(wijsUp).length,rijders:RIJDERS.filter(x=>wijsUp(x)||B.stoel.indexOf(x.id)>=0&&kanTrain(x)).length+(kanPitTrain()||wijsPitUp()?1:0),winkel:B.koffers.length};
+function stippen(){const n={garage:DELEN.filter(wijsUp).length+(kanPitTrain()||wijsPitUp()?1:0),rijders:RIJDERS.filter(x=>wijsUp(x)||B.stoel.indexOf(x.id)>=0&&kanTrain(x)).length,winkel:B.koffers.length};
   for(const b of $('tabs').children){const s=b.lastChild,k=n[b.dataset.id]||0;s.hidden=!k;s.textContent=k;b.classList.toggle('aan',b.dataset.id===tab);}}
 function toonHub(id,houd){
   const vers=id&&id!==tab;if(vers)kleurNu=null;tab=id||tab;state='hub';R=null;vrij=null;$('start').hidden=true;$('klaar').hidden=true;$('hub').hidden=false;$('vel').hidden=true;
@@ -21,7 +21,7 @@ function toonHub(id,houd){
   const r=$('hubrol'),y=r.scrollTop;r.innerHTML='';$('hubkop').textContent={race:klasseNaam(B.klasse),garage:'Garage',rijders:'Rijders',winkel:'Winkel',stand:standBlad?'Teampagina':'Kampioenschap'}[tab];
   ({race:tabRace,garage:tabGarage,rijders:tabRijders,winkel:tabWinkel,stand:tabStand})[tab](r);r.scrollTop=vers?0:houd||!id?y:0;kijkPlaats();stippen();
   if(inTop()&&tab==='race'&&$('koffer').hidden&&$('vel').hidden)SITE_UITLEG(['topklasse']);
-  if(tab==='rijders'&&$('vel').hidden)SITE_UITLEG(['pitteam']);
+  if(tab==='garage'&&$('vel').hidden)SITE_UITLEG(['pitteam']);
   if(tab==='stand'&&$('vel').hidden)SITE_UITLEG(['teampagina']);
 }
 const ststaaf=(s,v,max,oud)=>'<div class="stat"><span>'+STATS[s][0]+'</span><div><i style="width:'+Math.min(100,v/max*100)+'%"></i></div><b>'+Math.round(v)+(oud!==undefined&&Math.round(v)!==Math.round(oud)?' <span class="'+(v>oud?'op':'neer')+'" style="width:auto">'+(v>oud?'+':'−')+Math.abs(Math.round(v)-Math.round(oud))+'</span>':'')+'</b></div>';
@@ -178,7 +178,7 @@ let slot='motor';
 function tabGarage(r){
   const info=el('<div class="vak"></div>'),toonInfo=()=>{const x=ALLES[B.stoel[kijkAuto]];info.innerHTML='<div class="rij"><h3 class="g" style="margin:0">Rijder</h3><b>'+som(punten(x))+' punten</b></div>'+mini(punten(x),rijderMax());
     const k=el('<div class="rij knopjes"></div>');k.appendChild(knop('Andere rijder',()=>{KLANK.tik();wisselRijder(kijkAuto);},'zacht g'));k.appendChild(knop('Kleur',()=>{KLANK.tik();const h=r.querySelector('#kleuren');r.scrollTop+=h.getBoundingClientRect().top-r.getBoundingClientRect().top;},'zacht g'));info.appendChild(k);};
-  kijkplek(r,{wissel:toonInfo});toonInfo();r.appendChild(info);
+  kijkplek(r,{wissel:toonInfo});toonInfo();r.appendChild(info);r.appendChild(pitKaart());
   const a=autoStats(),v=el('<div class="vak"><div class="rij"><h3 class="g" style="margin:0">Auto</h3><b>'+som(a)+' punten</b></div>'+AUTOSTATS.map(s=>ststaaf(s,a[s],Math.max(MAXS[s],a[s]*1.05))).join('')+'<p class="klein">Je twee auto’s rijden met dezelfde onderdelen.</p></div>');r.appendChild(v);
   const s=el('<div class="slots"></div>');for(const q of SLOTS){const x=ALLES[B.zit[q.id]],b=kaartje(x,1);b.className='ding'+(slot===q.id?' aan':'');while(b.children.length>1)b.removeChild(b.lastChild);b.lastChild.textContent=q.kort||q.naam;if(DELEN.some(d=>d.slot===q.id&&wijsUp(d)))b.appendChild(el('<span class="stip" style="right:4px">▲</span>'));b.onclick=()=>{slot=q.id;KLANK.tik();toonHub('garage',1);if(slot==='batterij')SITE_UITLEG(['batterij']);};s.appendChild(b);}r.appendChild(s);
   r.appendChild(el('<h3>'+SLOTS.find(q=>q.id===slot).naam+'</h3>'));const g=el('<div class="rooster"></div>');DELEN.filter(d=>d.slot===slot).sort((a,b)=>a.van-b.van||a.graad-b.graad).forEach(d=>g.appendChild(kaartje(d)));if(slot==='batterij')r.appendChild(el('<p>Elke batterij werkt anders in de race. Tik erop om te lezen wat ze doet.</p>'));r.appendChild(g);
@@ -222,7 +222,7 @@ function openVerf(na,begin,rijder){
 }
 function tabRijders(r){
   const g=el('<div class="rijders2"></div>');B.stoel.forEach((id,j)=>g.appendChild(rijderKaart(ALLES[id],j)));r.appendChild(g);
-  r.appendChild(el('<p>Je rijders krijgen na elke race trainingspunten: hoe beter de uitslag, hoe meer. Tik op Trainen om ze te verdelen.</p>'));r.appendChild(pitKaart());
+  r.appendChild(el('<p>Je rijders krijgen na elke race trainingspunten: hoe beter de uitslag, hoe meer. Tik op Trainen om ze te verdelen.</p>'));
   const eigen=RIJDERS.filter(x=>niv(x)&&B.stoel.indexOf(x.id)<0);if(eigen.length){r.appendChild(el('<h3>Reserverijders</h3>'));const e=el('<div class="rooster"></div>');eigen.forEach(x=>e.appendChild(kaartje(x)));r.appendChild(e);}
   r.appendChild(el('<h3>Rijdersmarkt</h3>'));const m=el('<div class="rooster"></div>');RIJDERS.filter(teKoop).sort((a,b)=>a.prijs-b.prijs).forEach(x=>m.appendChild(kaartje(x)));r.appendChild(el('<p>Je mag iedereen kopen, als je genoeg gespaard hebt. Bij zijn oude team rijdt dan een invaller.</p>'));r.appendChild(m);
 }

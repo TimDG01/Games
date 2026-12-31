@@ -106,8 +106,8 @@ function teken(dt){
   // iets op de auto leggen, in de maat van de tekening van de auto (100 lang)
   const opAuto=(q,c,x,y,w,h,a)=>{const e=z*m*AUTO/100;g.setTransform(q[2],q[3],-q[3],q[2],q[0],q[1]);g.globalAlpha=a;g.drawImage(c,(x-w/2)*e,(y-h/2)*e,w*e,h*e);g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);};
   const ploeg2=(q,a)=>{   // het pitteam van boven gezien: wie draagt welk wiel, zie pitFase
-    const e=z*m*AUTO/100,f=pitFase(a),t=a.team?TEAMS[a.team]:lak();g.setTransform(q[2]*e,q[3]*e,-q[3]*e,q[2]*e,q[0],q[1]);
-    const man=(x,y)=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+1.5,y+2,6,0,TAU);g.fill();g.fillStyle=t.a;g.strokeStyle='#10131c';g.lineWidth=2;g.beginPath();g.arc(x,y,5.4,0,TAU);g.fill();g.stroke();},
+    const e=z*m*AUTO/100,f=pitFase(a),t=ploegLak(a.team);g.setTransform(q[2]*e,q[3]*e,-q[3]*e,q[2]*e,q[0],q[1]);
+    const man=(x,y)=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+1.5,y+2,6,0,TAU);g.fill();g.fillStyle=t[0];g.strokeStyle='#10131c';g.lineWidth=2;g.beginPath();g.arc(x,y,5.4,0,TAU);g.fill();g.stroke();g.fillStyle=t[1];g.beginPath();g.arc(x,y,2.3,0,TAU);g.fill();},
       wiel=(x,y,b)=>{g.fillStyle='#14161c';g.fillRect(x-7,y-4.2,14,8.4);g.fillStyle=(SOORT[b]||SOORT.M).kleur;g.fillRect(x-5,y-1.5,10,3);};
     for(let i=0;i<4;i++){const x=i<2?31:-33.5,s=i%2?-1:1,r=i<2?1:-1,l=f.los(i),n=f.aan(i),l1=kl(l*2,0,1),l2=kl(l*2-1,0,1),n1=kl(n*2,0,1),n2=kl(n*2-1,0,1),wx=x-r*19*l2,wy=s*(15+11*l1),nx=x+r*19*(1-n1),ny=s*(15+11*(1-n2));
       if(l>0){if(n<1){g.fillStyle='#6b7080';g.fillRect(x-7,s*15-4.2,14,8.4);}wiel(wx,wy,a.band);}if(n<1||f.u<1)wiel(nx,ny,a.pit);man(wx-r*(1-l1)*9,wy+s*11);man(nx+r*n2*9,ny+s*11);man(x,s*(l>0&&n<1?41:29));}

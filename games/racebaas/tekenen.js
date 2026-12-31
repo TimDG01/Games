@@ -14,6 +14,10 @@ function vulLak(l){   // geeft een lak met een accent en een afwerking terug
   if(l.c&&l.g)return l;const wit=kleurVer(l.a,'#f4f5f7')>170&&kleurVer(l.b,'#f4f5f7')>170;
   return Object.assign({},l,{c:l.c||(wit?'#f4f5f7':'#ff7a1a'),g:l.g||(l.id==='zilver'||l.id==='goud'?'metaal':l.id==='paars'||l.id==='nacht'?'chroom':l.id==='camo'?'mat':'glans')});
 }
+function ploegLak(t){   // het pitteam draagt de kleuren van zijn auto: [pak, tweede kleur]. Heel donkere pakken iets lichter, anders zie je de monteurs niet op het asfalt
+  const l=teamLak(t),n=parseInt(l.a.slice(1),16),c=[n>>16,n>>8&255,n&255],h=c[0]*.3+c[1]*.59+c[2]*.11,m=h<66?(66-h)/(255-h):0,a='#'+c.map(v=>('0'+Math.round(v+(255-v)*m).toString(16)).slice(-2)).join('');
+  return[a,kleurVer(l.b,a)>170?l.b:kleurVer(l.c,a)>kleurVer(l.b,a)?l.c:l.b];
+}
 const NUMMER={};function nummer(code){if(!NUMMER[code]){let n=0;for(let i=0;i<code.length;i++)n=n*7+code.charCodeAt(i);NUMMER[code]=n%97+2;}return NUMMER[code];}
 function patroon(g,l){   // beschildering binnen de omtrek van de auto
   const vlak=p=>{for(const z of[-1,1]){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]*z);g.closePath();g.fill();}};
