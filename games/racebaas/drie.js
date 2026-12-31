@@ -864,6 +864,7 @@ const _M=()=>_M.m||(_M.m=new THREE.Matrix4()),basis=(e,o,x,y,z,yaw,pitch,rol,sx,
   const ux=ux0*cr-rx*sr,uy=uy0*cr-ry*sr,uz=uz0*cr-rz*sr;rx=rx*cr+ux0*sr;ry=ry*cr+uy0*sr;rz=rz*cr+uz0*sr;
   e[o]=fx*sx;e[o+1]=fy*sx;e[o+2]=fz*sx;e[o+3]=0;e[o+4]=ux*sy;e[o+5]=uy*sy;e[o+6]=uz*sy;e[o+7]=0;e[o+8]=rx*sz;e[o+9]=ry*sz;e[o+10]=rz*sz;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=z;e[o+15]=1;};
 
+D.sprong=()=>{C.w=null;C.pit=C.pits=0;poolN=0;};   // het beeld springt naar een andere plaats of tijd
 let bouw=null;
 D.wil=()=>D.kan();   // mag de race in 3D?
 D.actief=()=>!!(D.klaar&&!D.kapot&&!bouw&&D.w&&D.w.T===T&&R&&D.w.R===R);
@@ -919,6 +920,7 @@ function camDicht(w,dt,f){
     else{tv='';const u=1-zacht(.72,1,t);K[1]+=u*10;K[0]-=dx*u*18;K[2]-=dz*u*18;}}
   else if(state==='race'||state==='stil'||state==='over'){const m=((f.s%T.LEN)+T.LEN)%T.LEN,rest=T.LEN-m,einde=f.ronde>=R.ronden&&!f.fin&&rest<230||f.fin&&m<260;
     if(einde&&!f.inpit){tv='finish';const a=T.plek(34,-T.zij*(HB+4)),e=T.plek(f.s+(f.v||0)*.03,f.lat),d=Math.hypot(e.x-a.x,e.y-a.y);K[0]=a.x;K[1]=11;K[2]=a.y;K[3]=e.x;K[4]=smal(6,1.5,zacht(20,120,d));K[5]=e.y;K[6]=kl(Math.atan(27/Math.max(26,d))*2*57.3*(staand?1:.8),13,62);}}
+  else if(state==='film'){tv=f.inpit||f.pit?'':'film';Film.camera(K,f,staand,hoogte);}
   C.tv=tv;cam.fov=K[6];cam.aspect=v;cam.near=2.5;cam.far=8000;cam.clearViewOffset();cam.position.set(K[0],K[1],K[2]);cam.up.set(0,1,0);cam.lookAt(K[3],K[4],K[5]);cam.updateProjectionMatrix();cam.updateMatrixWorld();
 }
 const EL=50*Math.PI/180;
@@ -958,7 +960,7 @@ function deelLicht(w,k){
   w.scene.fog.color.copy(w.mistk).lerp(deel.uGrijsk.value,rg*.85);w.eind.material.color.setRGB(1-.5*rg,1-.47*rg,1-.42*rg);w.eind.material.opacity=1-.55*rg;r.toneMappingExposure=F3.licht*(kijk==='dicht'?1:w.nacht?1.25:1.12);r.shadowMap.enabled=true;w.zon.castShadow=D.niveau<1&&kijk==='dicht';
 }
 function beeld3(w,dt){
-  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
+  const r=D.r,DI=kijk==='dicht',cam=C.cam,f=gevolgd(),rijdt=state==='race'||state==='film',nat=R.nat,F=sfeer(T);deel.uTijd.value=klok%1000+(state==='lampen'?lamp:0);D.gloed.value=nat>.3||w.nacht?(klok*2%1<.5||w.nacht?2.6:.5):.35;
   deelLicht(w);if(DI)camDicht(w,dt,f);else camVer(w);deel.uVaart.value=DI&&!C.tv&&rijdt?zacht(.1,.75,C.snel||0)*.85:0;w.scene.fog.density=DI?w.F3.mist*1e-4*(1+R.regen*1.1):.00006;
   w.lucht.position.copy(cam.position);w.eind.position.x=cam.position.x;w.eind.position.z=cam.position.z;w.eind.visible=w.lucht.visible=DI;if(w.bol)w.bol.rotation.y=klok*.12;
   bomenKiezen(w,cam,!DI);{const u=w.ver.material.uniforms,q=1/Math.PI;u.uZs.value.copy(w.zonr).transformDirection(cam.matrixWorldInverse);u.uLicht.value.copy(w.zon.color).multiplyScalar(w.zon.intensity*q*(w.nacht?.45:DI?1.05:1.75));u.uHem.value.copy(w.hemel.color).multiplyScalar(w.hemel.intensity*q*1.05);u.uGr.value.copy(w.hemel.groundColor).multiplyScalar(w.hemel.intensity*q);}

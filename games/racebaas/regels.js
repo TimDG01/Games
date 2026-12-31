@@ -86,7 +86,7 @@ function boostWinst(T,k,b,ploeg_){
   return PERPUNT[b]*p*(b==='snel'?T.recht:b==='bocht'?1-T.recht:1)*T.T*5.4;
 }
 function maakRace(o){
-  const T=o.baan,c=T.c,sprint=!!o.sprint,R={T,sprint,ronden:rondenVan(c,sprint),t:0,cars:[],sc:null,scGeweest:0,nat:0,regen:0,buien:[],nieuws:[],klaar:false,eersteFin:0,klasse:o.klasse,mist:0,verwacht:null,snelste:null};
+  const T=o.baan,c=T.c,sprint=!!o.sprint,R={T,sprint,ronden:rondenVan(c,sprint),t:0,cars:[],sc:null,scGeweest:0,nat:0,regen:0,buien:[],nieuws:[],klaar:false,eersteFin:0,klasse:o.klasse,mist:0,verwacht:null,snelste:null,momenten:[]};
   const n=niveau(o.klasse)-hulpVan(o.hulp)+TRAP*(o.top||0),ref=8+(o.klasse-1)*1.35;
   // het weer
   const w=o.weer||zaad(Math.floor(rnd()*1e9)),Tr=T.T*R.ronden;
@@ -218,6 +218,7 @@ function waaromNiet(R,a){   // wat de rijder zegt als de inhaalmodus nu niet mag
 }
 // kan de auto nog binnenkomen? In de voorlaatste ronde voorbij de ingang van de pits is het te laat
 const kanPit=(R,a)=>a.ronde<R.ronden-1||a.ronde===R.ronden-1&&((a.s%R.T.LEN)+R.T.LEN)%R.T.LEN<R.T.LEN-PITIN;
+const moment=(R,soort,a,o)=>{R.momenten.push(Object.assign({soort,a:a.id,t:R.t,ronde:a.ronde,pos:a.pos},o));};   // iets voor de hoogtepunten na de race, zie hoogtepunten.js
 function meld(R,a,t,soort){R.nieuws.push({a,t,soort});}
 function besteBand(R,a,over){   // wat een verstandige tegenstander kiest
   // verwacht: waar de baan naartoe gaat. Regent het nog, dan wordt ze zo nat als de bui hard is; anders droogt ze op.
@@ -311,7 +312,7 @@ function stap(R,dt){
         else if(d<AUTO+5)doelv=Math.min(doelv,voor.v*(d<AUTO+1?.88:.96));else doelv=Math.min(doelv,Math.max(voor.v*1.01,120));
       }
     }
-    if(a.pas!==null){const b=R.cars[a.pas];if(a.s>b.s+AUTO+3){a.pas=null;if(!b.inpit&&!b.uit)a.ingehaald++;}else if(b.inpit||b.uit)a.pas=null;}
+    if(a.pas!==null){const b=R.cars[a.pas];if(a.s>b.s+AUTO+3){a.pas=null;if(!b.inpit&&!b.uit){a.ingehaald++;moment(R,'inhaal',a,{b:b.id});}}else if(b.inpit||b.uit)a.pas=null;}
     if(a.spin>0){a.spin-=dt;doelv=Math.min(doelv,95);}
     else if(!a.fin&&!a.inpit&&!R.sc&&R.t>4){
       const f=(a.mij?.0011:.0016)*(a.mode===2?2.2:a.mode===0?.4:1)*(1+5*Math.max(0,a.slijt-.7)/.3)*(1+(a.band==='W'?.4*R.nat:a.band==='I'?.5*R.nat+7*Math.max(0,R.nat-.65):7*R.nat)*(1-kl(a.regenk/45,0,.6)));
@@ -327,7 +328,7 @@ function stap(R,dt){
     if(!a.inpit&&a.pit&&!a.fin&&m>=LEN-PITIN&&m<LEN-PITIN+30&&a.ronde<R.ronden&&a.ronde>0&&!stapelt(R,a))inPits(R,a);
     if(a.inpit){
       doelv=Math.min(doelv,180,pitDoel(R,a));
-      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;const moest=moetNogPitten(R,a);a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a)+(!moest?'':moetNogPitten(R,a)?' Maar het is dezelfde soort band, dus deze stop telt niet als verplichte stop.':' De verplichte stop is gedaan ✓'),'pit');}}
+      if(a.stop>0){doelv=0;a.v=0;a.stop-=dt;if(a.stop<=0){a.stop=0;a.gestopt=1;a.stops++;moment(R,'pit',a,{duur:a.stopt,haper:a.haper});const moest=moetNogPitten(R,a);a.band=a.pit;a.soorten[a.band]=1;a.pit=null;a.slijt=0;a.w1=a.w2=0;a.fout=0;if(!R.sprint)planAI(R,a);if(a.mij)meld(R,a,stopTekst(a)+(!moest?'':moetNogPitten(R,a)?' Maar het is dezelfde soort band, dus deze stop telt niet als verplichte stop.':' De verplichte stop is gedaan ✓'),'pit');}}
       const m2=((a.s%LEN)+LEN)%LEN;if(a.gestopt&&m2>PITUIT&&m2<LEN/2)uitPits(R,a);
     }
     // rijden
@@ -359,6 +360,7 @@ function stap(R,dt){
     }
   }
   if(R.eersteFin&&(R.cars.every(a=>a.uit||a.fin)||R.t>R.eersteFin+T.T*1.6)&&!R.klaar)sluitAf(R);
+  if(R.film)R.film.neem(R);
 }
 // In een droge race moet elke rijder twee soorten banden gebruiken, dus minstens één keer stoppen. Niet in een sprint, en niet als het regent of geregend heeft.
 const STRAF=10,pitPlicht=R=>!R.sprint&&!R.isRegen&&!R.natStart,moetNogPitten=(R,a)=>pitPlicht(R)&&Object.keys(a.soorten).length<2;
