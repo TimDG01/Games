@@ -193,7 +193,7 @@ const kaarten_=[0,1].map(i=>{
     '<div class="acties"><button class="inh"><span>Inhaal&shy;modus</span><i></i></button><button class="pit">Pitstop</button></div><div class="ktijden"><b></b><div><i></i><i></i><i></i></div></div><button class="nog">Nog een ronde</button><div class="kies" hidden></div>';
   $('kaarten').appendChild(d);const q=s=>d.querySelector(s);
   const e={d,naam:q('.kop span'),gat:q('.kop small'),pos:q('.kop b'),helm:q('.kop canvas'),band:q('.band'),bp:q('.bp'),b:q('.staaf.b i'),k:q('.staaf.k i'),kp:q('.kp'),t:d.querySelectorAll('.tempo button'),inh:q('.inh'),inht:q('.inh span'),inhb:q('.inh i'),pit:q('.pit'),kies:q('.kies'),kt:q('.ktijden b'),sec:d.querySelectorAll('.ktijden i'),nog:q('.nog')};
-  q('.kop').onclick=()=>{if(volg===i&&kijk==='dicht')return;volg=i;kijk='dicht';KLANK.tik();kaartT=0;};
+  q('.kop').onclick=()=>{const a=R&&R.cars[i];if(a&&a.uit&&!R.kwali||volg===i&&kijk==='dicht')return;volg=i;kijk='dicht';KLANK.tik();kaartT=0;};
   e.t.forEach((b,j)=>b.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin)return;if(j===2&&a.kracht<.04){radio(a,'Even wachten, mijn krachtbron is nog leeg.');return;}a.mode=j;a.hand=R.t+T.T*1.2;KLANK.tik();kaartT=0;});
   e.inh.onclick=()=>{const a=R&&R.cars[i];if(!a||a.fin||a.uit)return;if(gebruikModus(R,a))telStoot(a);else if(!a.modusAan&&!a.inpit)radio(a,waaromNiet(R,a));kaartT=0;};
   const kiesBand=klaar=>{   // de vijf banden over het kaartje heen
@@ -203,6 +203,9 @@ const kaarten_=[0,1].map(i=>{
   e.nog.onclick=()=>{const a=R&&R.cars[i];if(!a||!R.kwali||!magNogEens(R,a))return;KLANK.tik();kiesBand(b=>{if(nogEens(R,a,b)){volg=i;kijk='dicht';}});};
   return e;
 });
+function zetUit(e,uit){   // uitgevallen: de kaart wordt grijs met OUT erover (stijl.css) en de knoppen doen niets meer
+  if(e.uit===uit)return;e.uit=uit;e.d.classList.toggle('uit',uit);[e.t[0],e.t[1],e.t[2],e.inh,e.pit].forEach(b=>{b.disabled=uit;});if(uit)e.kies.hidden=true;
+}
 const telStoot=a=>{a.stootTel=a.stootNr;KLANK.modus();doel('modus',1);};
 const gatT=v=>v>=60?'':v.toFixed(1).replace('.',',')+' s';
 function zet(e,k,v){if(e[k]!==v)e[k]=v;}
@@ -243,8 +246,8 @@ function plichtTekst(a){   // op de knop Pitstop: hoe staat het met de verplicht
 function kaartBij(){
   if(R.kwali)return kwaliBij();
   R.cars.slice(0,2).forEach((a,i)=>{const e=kaarten_[i];
-    e.d.classList.toggle('volg',i===volg&&kijk==='dicht');zet(e.naam,'textContent',a.naam.split(' ')[0]);zet(e.pos,'textContent','P'+a.pos);
-    const na=R.volg[a.pos],voor=a.voor;zet(e.gat,'textContent',a.fin?'Gefinisht':a.inpit?'In de pits':a.pos===1?(na&&!na.uit?'Voorsprong '+gatT((a.s-na.s)/280):'Op kop'):voor?'Op '+voor.code+': '+gatT(a.gat):'');
+    zetUit(e,!!a.uit);e.d.classList.toggle('volg',a===gevolgd()&&kijk==='dicht');zet(e.naam,'textContent',a.naam.split(' ')[0]);zet(e.pos,'textContent',a.uit?'':'P'+a.pos);
+    const na=R.volg[a.pos],voor=a.voor;zet(e.gat,'textContent',a.uit?(a.breuk&&a.breuk.uit?'Ongeluk':'Pech')+', ronde '+Math.max(1,a.ronde):a.fin?'Gefinisht':a.inpit?'In de pits':a.pos===1?(na&&!na.uit?'Voorsprong '+gatT((a.s-na.s)/280):'Op kop'):voor?'Op '+voor.code+': '+gatT(a.gat):'');
     if(e.soort!==a.band){e.soort=a.band;e.band.style.cssText=bandStijl(a.band);}const o=1-a.slijt;e.b.style.transform='scaleX('+o.toFixed(3)+')';e.b.style.background=o>.5?'#4fd06a':o>.25?'#f0c63a':'#ff4a3a';zet(e.bp,'textContent',Math.round(o*100)+'%');
     e.k.style.transform='scaleX('+a.kracht.toFixed(3)+')';e.t.forEach((b,j)=>b.classList.toggle('aan',a.mode===j));
     const rl=a.bf.rem&&!a.fin&&a.kracht<1&&(a.remt||R.sc);if(rl)e.laadt=klok;zet(e.kp,'textContent',e.laadt&&klok-e.laadt<.35?'⚡':'');
@@ -331,7 +334,7 @@ function beginKwali(o,klaar){   // o: zie maakKwali; klaar(R) krijgt de uitslag
 }
 function schermKlaar(){   // het racescherm klaarzetten voor R
   $('tussen').hidden=true;$('tijden').hidden=true;$('reken').hidden=true;zetSnel(1);maten();SFEERACHTER(T);volg=0;kijk='dicht';pitKijk=pitNa=null;$('pitklok').hidden=true;ver_=null;effect=[];lamp=0;klok=0;rest=0;eindT=0;torenS='';miniBeeld=null;$('radio').innerHTML='';
-  kaarten_.forEach((e,i)=>{const h=e.helm.getContext('2d');h.clearRect(0,0,68,68);tekenHelm(h,68,ALLES[R.cars[i].code].h);e.kies.hidden=true;e.laadt=0;e.d.classList.remove('af');});
+  kaarten_.forEach((e,i)=>{const h=e.helm.getContext('2d');h.clearRect(0,0,68,68);tekenHelm(h,68,ALLES[R.cars[i].code].h);e.kies.hidden=true;e.laadt=0;e.d.classList.remove('af');zetUit(e,false);});
   R.volg.forEach((a,i)=>a.pos=i+1);kaartBij();torenBij();tekenMini();
 }
 function beginRace(o){   // o: zie maakRace
