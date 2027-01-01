@@ -99,7 +99,7 @@ function maakRace(o){
   const _=undefined,maak=(team,j,code,naam,bat)=>{const bf=BATTERIJFUNCTIES[bat]||BATTERIJFUNCTIES.gewoon;return{bat:bf.id,bf,id:R.cars.length,team,j,sl:team?team+'-'+j:'#'+j,code,naam,s:0,v:0,lat:0,dlat:(rnd()-.5)*3,band:'M',slijt:0,mode:1,kracht:1,modus:bf.begin,modusAan:0,mf:1,remt:0,pit:null,inpit:0,stop:0,stops:0,soorten:{},ronde:0,rt:0,best:0,fin:0,uit:0,spin:0,pas:null,pasT:0,gang:0,rem:0,ingehaald:0,pakt:0,blok:0,ploeg:GEENPLOEG,
     // alles wat er later nog bij komt, ook van het beeld. Zo zijn alle auto's voor de browser van dezelfde vorm, en dat rekent veel vlugger. Een nieuw veld? Zet het hier bij als undefined.
     mij:_,k:_,boost:_,x:_,ps:_,pb:_,inh:_,ver:_,regenk:_,startk:_,slijtf:_,laad:_,pitt:_,mk:_,md:_,ml:_,stuk:_,wachtRegen:_,ruis:_,kwali:_,gridlat:_,grid:_,reactie:_,stopNa:_,pos:_,s0:_,p0:_,zij0:_,krimp:_,denk:_,gat:_,voor:_,buren:_,straks:_,dw:_,vast:_,kant:_,
-    rest:_,vak:_,lp:_,wacht:_,schuin:_,gestopt:_,doel:_,pitnr:_,opzij:_,van:_,goed:_,stopt:_,haper:_,w1:_,w2:_,fout:_,hand:_,nietPit:_,stootNr:_,schildGemeld:_,zk:_,laatste:_,finT:_,finPos:_,straf:_,totaal:_,eind:_,kapot:_,breuk:_,schade:_,
+    lap:_,lapk:_,blauw:_,blauwk:_,blauwT:_,rest:_,vak:_,lp:_,wacht:_,schuin:_,gestopt:_,doel:_,pitnr:_,opzij:_,van:_,goed:_,stopt:_,haper:_,w1:_,w2:_,fout:_,hand:_,nietPit:_,stootNr:_,schildGemeld:_,zk:_,laatste:_,finT:_,finPos:_,straf:_,totaal:_,eind:_,kapot:_,breuk:_,schade:_,
     af:_,kbest:_,fase:_,run:_,sec:_,secb:_,ks:_,ks2:_,uitT:_,vers:_,foutR:_,foutOp:_,foutM:_,hoek:_,vlat:_,vv:_,rood:_,kip:_,zicht:_,naamT:_,lb:_,stootTel:_,geteld:_,klonk:_,weggekeken:_};};
   o.mijn.forEach((m,j)=>{
     const a=maak(0,j,m.code,m.naam,m.bat),k=m.k;a.mij=true;a.k=k;a.boost=m.boost||null;
@@ -283,8 +283,26 @@ function volgV(R,a,v){   // hoe snel hij mag zonder iemand te raken
     const g=d-lengte(T,c),w=c.v*c.krimp;v=Math.min(v,(g>0?Math.sqrt(w*w+500*g)+g*.5:w*(d<AUTO*.6?.8:.93)-2)/a.krimp);}
   return Math.max(a.inpit?0:35,v);   // iedereen wacht enkel op wie voor hem rijdt, zo wacht nooit iemand in een kring
 }
+/* Blauwe vlag. Komt iemand een achterblijver dubbelen, dan krijgt die een blauwe vlag: hij laat plaats, haalt gas weg en valt zelf niemand aan, tot de ander voorbij is.
+   a.lap = wie a nu dubbelt (zijn nummer) en a.lapk langs welke kant, a.blauw = 1 wie nu moet wijken en a.blauwk welke kant hij vrijlaat. Niet achter de safety car, niet in de pits en niet beginnen in een krappe bocht.
+   Het telt niet als inhalen, want de plaatsen veranderen niet. Wie trager is dan de achterblijver, krijgt geen voorrang. */
+const BLAUWBIJ=60,BLAUWGAS=.86;   // vanaf hoe dichtbij, en hoeveel snelheid de achterblijver dan nog houdt
+function blauweVlag(R){
+  const T=R.T;for(const a of R.cars)a.blauw=0;
+  for(const a of R.volg){
+    const mag=!R.sc&&!a.uit&&!a.fin&&!a.inpit&&!a.straks&&!(a.spin>0)&&!(a.breuk&&R.t<a.breuk.t+RANDTIJD)&&!(R.bots&&(R.bots.d===a||R.bots.g===a)),goed=c=>!c.uit&&!c.fin&&!c.inpit&&!c.straks&&!(c.spin>0)&&a.s-c.s>T.LEN/2&&!(R.bots&&(R.bots.d===c||R.bots.g===c));
+    if(a.lap!==undefined&&a.lap!==null){const c=R.cars[a.lap],d=verschil(T,c.s-a.s);if(!mag||!goed(c)||d<-AUTO-3||d>BLAUWBIJ*1.8)a.lap=null;}
+    if(mag&&(a.lap===undefined||a.lap===null)&&a.buren&&T.KM[T.i(a.s)]<.024){
+      let c=null,bd=BLAUWBIJ;for(const[b,d,,vp]of a.buren)if(vp&&d<bd&&goed(b)){c=b;bd=d;}
+      if(c&&tempo(R,a)>tempo(R,c)*.985){const zelfde=R.cars.find(b=>b.lap===c.id),k=zelfde?zelfde.lapk:vrijeKant(R,a,c);if(k){a.lap=c.id;a.lapk=k;a.pas=null;}}
+    }
+    if(a.lap!==undefined&&a.lap!==null){const e=R.cars[a.lap];
+      for(const c of R.cars){if(c!==e&&!(goed(c)&&verschil(T,c.s-e.s)>0&&verschil(T,c.s-a.s)<BLAUWBIJ*1.8))continue;if(!c.blauw)c.blauwk=a.lapk;c.blauw=1;c.pas=null;   // ook wie net voor hem rijdt, maakt al dezelfde kant vrij
+        if(!(c.blauwT>R.t)&&c.mij)meld(R,c,'Blauwe vlag, ik laat '+a.naam+' voorbij.','blauw');c.blauwT=R.t+8;}}
+  }
+}
 function ruimte(R,a,l){   // tot waar hij opzij kan
-  const T=R.T,N=naastMaat(T,a);let lo=-T.zijmax,hi=T.zijmax;
+  const T=R.T,N=naastMaat(T,a);let lo=-T.zijmax,hi=T.zijmax;if(a.blauw){if(a.blauwk>0)hi-=N;else lo+=N;}
   for(let q=0;q<a.buren.length;q++){const b=a.buren[q],c=b[0],d=b[1],vp=b[3];let lat=b[2];
     if(c.inpit&&c.gestopt)lat=T.zij*PITRAND;   // hij komt uit de pits: nu al plaats laten
     if(c.pas===a.id&&!vp&&d>-75){if(c.kant>0)hi=Math.min(hi,T.zijmax-N);else lo=Math.max(lo,N-T.zijmax);}
@@ -464,7 +482,7 @@ function stap(R,dt){
   // volgorde
   const volg=R.cars.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:a.uit!==b.uit?a.uit-b.uit:b.s-a.s);
   volg.forEach((a,i)=>{a.pos=i+1;zetPlek(T,a);});R.volg=volg;   // zetPlek: waar iedereen aan het begin van deze stap was, want wie eerst aan de beurt is, is straks al verder
-  ongelukken(R,volg);
+  ongelukken(R,volg);blauweVlag(R);
   if(R.sc){
     const max=Math.max.apply(null,volg.filter(a=>inBaan(a)&&!a.fin).map(a=>a.s).concat([-1e9]));
     R.sc.v+=kl(T.V[T.i(R.sc.s)]*.52-R.sc.v,-300*dt,200*dt);R.sc.s=Math.max(R.sc.s+R.sc.v*dt,max+34);
@@ -498,7 +516,7 @@ function stap(R,dt){
       if(d<600&&d>29&&T.R[i]>.5&&!R.sc)doelv*=(a.boost==='inhalen'?BOOSTEXTRA.zuig:0)+1.012+kl((p-tempo(R,voor))*10,0,.1);   // in de slipstream
       if(R.sc){}
       else if(a.pas===voor.id){doelv*=1.12;a.pasT-=dt;if(a.pasT<0)a.pas=null;}
-      else if(d<62){
+      else if(d<62&&!a.blauw&&(a.lap===undefined||a.lap===null)){
         const pv=tempo(R,voor),kans=(.45+(p-pv)*120+(a.inh-voor.ver)*.016+(voor.spin>0?3:0))*(T.R[i]>.5?1.6:.75)*(voor.modusAan>0&&voor.bf.muur||1)*(voor.boost==='verdedigen'?BOOSTEXTRA.muur:1),haai=a.boost==='inhalen';
         if(a.mij&&voor.bf.muur&&voor.modusAan>0&&voor.schildGemeld!==voor.stootNr){voor.schildGemeld=voor.stootNr;meld(R,a,voor.naam+' heeft zijn schild aan, ik kom er moeilijk voorbij.','schild');}
         a.vast=(a.vast||0)+dt;
@@ -516,6 +534,7 @@ function stap(R,dt){
       const v=voor&&!voor.fin?voor.s:R.sc.s,vv=voor&&!voor.fin?voor.v:R.sc.v,d=v-a.s;
       doelv=Math.min(doelv*.8,d<34?vv*.9:d<70?vv*1.03:9e9);
     }
+    if(a.blauw&&T.KM[i]<.03)doelv*=BLAUWGAS;
     if(a.breuk&&!a.breuk.uit&&R.t<a.breuk.t+.25)doelv=Math.min(doelv,95);   // even van slag
     if(bots){botsBij(R,a);doelv=bots.v;}
     doelv=volgV(R,a,doelv);
@@ -543,6 +562,7 @@ function stap(R,dt){
       const i2=T.i(a.s);l=T.L[i2]+a.dlat;if(straks)l=PITRAND*T.zij;if(R.t<4.5&&a.ronde<2){const f=kl((R.t-1.5)/3,0,1);l=a.gridlat*(1-f)+l*f;}
       const b=a.pas!==null?R.cars[a.pas]:null;
       if(b&&Math.abs(b.s-a.s)<80)l=kl(b.lat+a.kant*naastMaat(T,a),-T.zijmax,T.zijmax);   // inhalen: naar één kant en daar blijven tot je erlangs bent
+      else if(a.lap!==undefined&&a.lap!==null){const c=R.cars[a.lap];if(Math.abs(verschil(T,c.s-a.s))<80)l=kl(c.lat+a.lapk*naastMaat(T,a),-T.zijmax,T.zijmax);}   // iemand dubbelen: hij laat aan deze kant plaats
       if(a.fin)l=T.L[i2]*.3;
       if(R.wrak){const w=R.wrak,d=((w.s-a.s)%LEN+LEN*1.5)%LEN-LEN/2;if(d>-25&&d<170){wijk=R.t<w.breuk.t+2.5;if(Math.abs(w.lat)<T.breed/2+8&&l*w.breuk.kant>(wijk?-7:1))l=w.breuk.kant*(wijk?-7:1);}}   // met een boogje om het wrak
       if(a.spin>0)l+=Math.sin(a.spin*9)*7;

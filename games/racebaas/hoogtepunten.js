@@ -5,7 +5,7 @@
    - Film.kies(R) maakt daar stukjes van, Film.speel(klaar) zet de auto's telkens terug zoals ze toen waren en tekent ze. Achteraf staat alles weer zoals het was.
    - Film.herhaal({a,t,...},klaar) toont één ongeluk midden in de race: de race staat stil en gaat na klaar() verder waar ze was. a is de auto, t de racetel van de klap; laat na de klap nog een tel of twee rijden voor je dit oproept, want verder dan nu gaat het beeld niet.
    Iets nieuws tonen? Zie MONTAGE hieronder. Heeft een auto er een nieuw veld voor nodig (een getal), zet de naam dan ook in FILMVELD. */
-const FILMVELD=['zk','gang','s','v','lat','spin','stop','modusAan','uit','inpit','gestopt','wacht','doel','vak','stopt','goed','haper','stops','pos','mf','rx','ry','bandnr','pitnr2'];   // de laatste vier staan bij de auto onder een andere naam (rest, band, pit)
+const FILMVELD=['zk','gang','s','v','lat','spin','stop','modusAan','uit','inpit','gestopt','wacht','doel','vak','stopt','goed','haper','stops','pos','mf','blauw','rx','ry','bandnr','pitnr2'];   // de laatste vier staan bij de auto onder een andere naam (rest, band, pit)
 const FILMAF={spin:1,stop:1,modusAan:1};   // tellers die aflopen
 const FILMSTAP=1/15,FILMBLOK=128;
 /* Per soort moment: hoe het een stukje wordt. van en tot in racetellen, mid is waar het vertraagt (of niets), a en b zijn nummers in R.cars.
