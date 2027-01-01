@@ -39,7 +39,7 @@ V.omgeving=r=>{
 };
 V.maakTekenaar=(c,o)=>{
   const r=new T.WebGLRenderer(Object.assign({canvas:c,antialias:true,powerPreference:'high-performance'},o));
-  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;return r;
+  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.86;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;return r;
 };
 /* ---------- de kast ---------- */
 function bord(w,h,f){const c=canvas(w,h);f(c.getContext('2d'),w,h);return vel(c);}
@@ -62,43 +62,44 @@ function kast(s,env,S,th){
   const vp=new T.Mesh(new T.PlaneGeometry(M.B*2,1.1),new T.MeshStandardMaterial({map:voor,roughness:.35,envMap:env}));vp.position.set(0,-.64,M.VOOR+.012);s.add(vp);
   // goten, buitenwanden en de winbak
   for(const k of[-1,1]){
+    blok(donker,1.4,1.9,.1,k*(M.B+.75),-1.65,M.GOOT+.03);                            // achterkant van het gat
     blok(donker,1.4,.1,M.VOOR-M.GOOT,k*(M.B+.75),-2.6,(M.VOOR+M.GOOT)/2);
     blok(rood,.3,3.1,M.VOOR-M.GOOT+.2,k*(M.B+1.55),-1.2,(M.VOOR+M.GOOT)/2+.1,1);
     blok(goud,.36,.12,M.VOOR-M.GOOT+.3,k*(M.B+1.55),.4,(M.VOOR+M.GOOT)/2+.1);
-    blok(zij,1.7,3.4,M.GOOT+4.3,k*(M.B+.85),1.2,(M.GOOT-4.3)/2,1);                     // zijkast
-    blok(goud,.16,.12,M.GOOT+4.3,k*(M.B+.06),2.93,(M.GOOT-4.3)/2);blok(goud,1.7,.12,.16,k*(M.B+.85),2.93,M.GOOT-.06);blok(goud,.1,3.4,.12,k*(M.B+.03),1.2,M.GOOT+.02);
-    blok(chroom,.03,1.6,M.GOOT+4,k*(M.B-.012),.8,(M.GOOT-4)/2);
+    blok(zij,1.7,2.4,M.GOOT+4.3,k*(M.B+.85),.3,(M.GOOT-4.3)/2,1);                     // zijkast
+    blok(goud,.16,.12,M.GOOT+4.3,k*(M.B+.06),1.53,(M.GOOT-4.3)/2);blok(goud,1.7,.12,.16,k*(M.B+.85),1.53,M.GOOT-.06);blok(goud,.1,2.4,.12,k*(M.B+.03),.3,M.GOOT+.02);
+    blok(chroom,.03,1.3,M.GOOT+4,k*(M.B-.012),.65,(M.GOOT-4)/2);
   }
 const o1=new T.Mesh(new T.PlaneGeometry(20,4.2),wand(5,1.1));o1.position.set(0,-3.2,M.VOOR-.02);o1.receiveShadow=true;s.add(o1);const o2=new T.Mesh(new T.PlaneGeometry(20,10),wand(5,2.6));o2.material.color.setScalar(.5);o2.rotation.x=-Math.PI/2;o2.position.set(0,-5.3,M.VOOR+4.98);s.add(o2);   // de muur onder de rand
   // achterwand met het uithangbord
-  const ach=bord(1024,512,(g,w,h)=>{
+  const ach=bord(1024,358,(g,w,h)=>{
     const a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,th.bord[0]);a.addColorStop(1,th.bord[1]);g.fillStyle=a;g.fillRect(0,0,w,h);
     for(let i=0;i<32;i+=2){g.fillStyle='rgba(255,220,150,.16)';g.beginPath();g.moveTo(w/2,h*.95);g.arc(w/2,h*.95,w,i/32*TAU,(i+1)/32*TAU);g.fill();}
     g.strokeStyle=th.rand;g.lineWidth=10;g.strokeRect(16,16,w-32,h-32);
-    g.fillStyle='#ffd873';for(const[x,y,r]of[[150,150,36],[874,150,36],[300,330,24],[724,330,24]]){g.save();g.translate(x,y);g.scale(r/50,r/50);TEKEN.icoon(g,'goud');g.restore();}
-    g.font='400 104px Bungee,Impact,sans-serif';g.textAlign='center';NAAM.forEach((t,i)=>{g.fillStyle='rgba(0,0,0,.5)';g.fillText(t,w/2+5,182+i*112);g.fillStyle='#fff0c0';g.fillText(t,w/2,176+i*112);});
+    g.fillStyle='#ffd873';for(const[x,y,r]of[[90,200,34],[934,200,34]]){g.save();g.translate(x,y);g.scale(r/50,r/50);TEKEN.icoon(g,'goud');g.restore();}
+    g.font='400 92px Bungee,Impact,sans-serif';g.textAlign='center';const t=NAAM.join('');g.fillStyle='rgba(0,0,0,.5)';g.fillText(t,w/2+5,238,740);g.fillStyle='#fff0c0';g.fillText(t,w/2,232,740);
   });
-  S.achter=new T.Mesh(new T.PlaneGeometry(M.B*2,4),new T.MeshStandardMaterial({map:ach,roughness:.4,envMap:env,envMapIntensity:.5}));S.achter.position.set(0,M.DUWH+2.03,M.ACHTER+.01);S.achter.receiveShadow=true;s.add(S.achter);
+  S.achter=new T.Mesh(new T.PlaneGeometry(M.B*2,2.1),new T.MeshStandardMaterial({map:ach,roughness:.4,envMap:env,envMapIntensity:.5}));S.achter.position.set(0,M.DUWH+1.08,M.ACHTER+.01);S.achter.receiveShadow=true;s.add(S.achter);
   blok(goud,M.B*2,.1,.1,0,M.DUWH+.1,M.ACHTER+.05);
   // de schuif
   const top=bord(1024,640,(g,w,h)=>{g.fillStyle=th.schuif[0];g.fillRect(0,0,w,h);g.fillStyle=th.schuif[1];for(let i=-4;i<12;i+=2){g.beginPath();g.moveTo(i*w/8,0);g.lineTo((i+1)*w/8,0);g.lineTo((i+4)*w/8,h);g.lineTo((i+3)*w/8,h);g.fill();}g.strokeStyle=th.rand;g.lineWidth=14;g.strokeRect(-20,-20,w+40,h+8);});
   const fr=bord(1024,104,(g,w,h)=>{g.fillStyle=th.rand;g.fillRect(0,0,w,h);g.fillStyle=th.kast2;g.fillRect(14,14,w-28,h-28);g.fillStyle=th.rand;for(let i=0;i<11;i++){g.save();g.translate(w*(i+.5)/11,h/2);g.scale(.48,.48);TEKEN.icoon(g,'goud');g.restore();}});
   const fm=new T.MeshStandardMaterial({map:fr,roughness:.25,metalness:.45,envMap:env});
-  S.duw=new T.Mesh(new T.BoxGeometry(M.B*2-.04,M.DUWH,5),[goud,goud,new T.MeshStandardMaterial({map:top,roughness:.25,metalness:.2,envMap:env}),goud,fm,goud]);S.duw.castShadow=S.duw.receiveShadow=true;s.add(S.duw);
+  S.duw=new T.Mesh(new T.BoxGeometry(M.B*2-.04,M.DUWH,3),[goud,goud,new T.MeshStandardMaterial({map:top,roughness:.25,metalness:.2,envMap:env}),goud,fm,goud]);S.duw.castShadow=S.duw.receiveShadow=true;s.add(S.duw);
   // muren die omhoog komen
   const mm=new T.MeshStandardMaterial({color:kleur('#58b4ff'),emissive:kleur('#1c62c8'),emissiveIntensity:.9,roughness:.15,metalness:.3,envMap:env,transparent:true,opacity:.62});
   S.muren=new T.Group();for(const k of[-1,1]){const q=new T.Mesh(new T.BoxGeometry(.2,1.2,M.VOOR-M.GOOT),mm);q.position.set(k*(M.B+.1),.6,(M.VOOR+M.GOOT)/2);S.muren.add(q);const b=new T.Mesh(new T.BoxGeometry(.26,.1,M.VOOR-M.GOOT+.05),chroom);b.position.set(k*(M.B+.1),1.2,(M.VOOR+M.GOOT)/2);S.muren.add(b);}s.add(S.muren);
   // gloeilampjes: één vorm, kleur per lampje
-  const pl=[];for(const k of[-1,1]){for(let i=0;i<9;i++)pl.push([k*(M.B+.85),3.08,-3.9+i*.57]);for(let i=0;i<5;i++)pl.push([k*(M.B+1.55),.53,M.GOOT+.35+i*.5]);for(let i=0;i<6;i++)pl.push([k*(M.B+.45),.1+i*.5,M.GOOT+.05]);}
-  for(let i=0;i<13;i++)pl.push([-3.72+i*.62,M.DUWH+3.72,M.ACHTER+.1]);
+  const pl=[];for(const k of[-1,1]){for(let i=0;i<9;i++)pl.push([k*(M.B+.85),1.62,-3.9+i*.5]);for(let i=0;i<10;i++)pl.push([k*(M.B+1.55),.53,M.GOOT+.3+i*.5]);for(let i=0;i<3;i++)pl.push([k*(M.B+.45),.1+i*.5,M.GOOT+.05]);}
+  for(let i=0;i<13;i++)pl.push([-2.88+i*.48,M.DUWH+1.95,M.ACHTER+.1]);
   S.lamp=new T.InstancedMesh(new T.SphereGeometry(.11,10,8),new T.MeshBasicMaterial(),pl.length);S.lampn=pl.length;
   const m=new T.Matrix4();pl.forEach((p,i)=>{m.makeTranslation(p[0],p[1],p[2]);S.lamp.setMatrixAt(i,m);S.lamp.setColorAt(i,new T.Color(1,.8,.4));});s.add(S.lamp);
 }
 V.maak=c=>{
   let S={},r=V.maakTekenaar(c),s=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,80),env=V.omgeving(r);
-  const hemel=new T.HemisphereLight(0xffffff,0x604050,.62);s.add(hemel);let th=null;
-  const zon=new T.DirectionalLight(0xfff0d8,1.55);zon.position.set(-3.2,10,3.5);zon.target.position.set(0,0,-.4);zon.castShadow=true;
-  zon.shadow.mapSize.set(1536,1536);const sc=zon.shadow.camera;sc.left=-6.4;sc.right=6.4;sc.top=5.6;sc.bottom=-5.6;sc.near=1;sc.far=18;zon.shadow.bias=-.0006;zon.shadow.normalBias=.02;zon.shadow.radius=3;s.add(zon,zon.target);
+  const hemel=new T.HemisphereLight(0xffffff,0x604050,.45);s.add(hemel);let th=null;
+  const zon=new T.DirectionalLight(0xfff0d8,1.35);zon.position.set(-2.4,10,4.2);zon.target.position.set(0,0,.8);zon.castShadow=true;
+  zon.shadow.mapSize.set(1536,1536);const sc=zon.shadow.camera;sc.left=-6.4;sc.right=6.4;sc.top=6.3;sc.bottom=-6.3;sc.near=1;sc.far=18;zon.shadow.bias=-.0006;zon.shadow.normalBias=.02;zon.shadow.radius=3;s.add(zon,zon.target);
   const groep={},vorm=muntVorm(M.R,M.D,36);
   for(const k in SCHUIF.SOORT){const q=groep[k]=new T.InstancedMesh(k==='grote'?muntVorm(M.REUS,M.REUSD,64):vorm,V.munt(k,env),k==='goud'?SCHUIF.MAX+80:k==='grote'?4:60);}
   const pstof=PRIJZEN.stof(env);SCHUIF.REEKS.forEach((R,i)=>R.dingen.forEach((d,j)=>{groep['p'+(i*4+j)]=new T.InstancedMesh(PRIJZEN.vorm(d[0]),pstof,12);}));
@@ -120,7 +121,7 @@ V.maak=c=>{
       g.setMatrixAt(g.count++,m.compose(p,q0,een));
     }
     for(const k in groep){groep[k].visible=groep[k].count>0;groep[k].instanceMatrix.needsUpdate=true;}
-    S.duw.position.set(0,M.DUWH/2,SCHUIF.duw.z-SCHUIF.duw.v*SCHUIF.DT*(1-f)-2.5);S.muren.position.y=SCHUIF.muur.y;S.muren.visible=SCHUIF.muur.y>-1.2;
+    S.duw.position.set(0,M.DUWH/2,SCHUIF.duw.z-SCHUIF.duw.v*SCHUIF.DT*(1-f)-1.5);S.muren.position.y=SCHUIF.muur.y;S.muren.visible=SCHUIF.muur.y>-1.2;
     const n=Math.floor(t*(B.feest?9:3));if(n!==lamptel){lamptel=n;for(let i=0;i<S.lampn;i++){const a=(i+n)%3===0;lk.setRGB(th.lamp[0]*(a?2.4:.5),th.lamp[1]*(a?2.4:.42),th.lamp[2]*(a?2.4:.36));S.lamp.setColorAt(i,lk);}S.lamp.instanceColor.needsUpdate=true;}
     S.g.position.set(schud?Math.sin(t*61)*schud*.09:0,schud?Math.sin(t*47)*schud*.06:0,0);
     r.render(s,cam);

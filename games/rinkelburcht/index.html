@@ -9,7 +9,7 @@
 // Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 </script>
-<link rel="stylesheet" href="stijl.css?v=18.02">
+<link rel="stylesheet" href="stijl.css?v=18.03">
 </head><body>
 <div id="wrap">
   <canvas id="c"></canvas><canvas id="fx"></canvas>
@@ -59,10 +59,10 @@ let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch
   </div>
 </div>
 
-<script src="../../version.js?v=18.02"></script>
-<script src="schuif.js?v=18.02"></script>
-<script src="tekenen.js?v=18.02"></script>
-<script src="thema.js?v=18.02"></script>
+<script src="../../version.js?v=18.03"></script>
+<script src="schuif.js?v=18.03"></script>
+<script src="tekenen.js?v=18.03"></script>
+<script src="thema.js?v=18.03"></script>
 <script>
 const NAAM=['RINKEL','BURCHT'];   // zo staat de naam op de kast
 const $=id=>document.getElementById(id),cv=$('c'),fxcv=$('fx'),fx=fxcv.getContext('2d'),TAU=Math.PI*2,M=SCHUIF.M;
@@ -72,9 +72,9 @@ $('pic').src='handleiding/'+(licht?'klassiek/':'')+'voorplaat.webp?v='+SITE_VERS
 /* ---------- de camera: één stand voor beide lay-outs ---------- */
 // rand: zoveel beeldpunten zijn boven, onder en opzij bezet door knoppen. Geeft de plek (p), het kijkpunt (k), de hoek en de verschuiving.
 function STAND(w,h,rand){
-  const k=[0,0,-.4],kip=.87,ver=11.5,p=[0,k[1]+Math.sin(kip)*ver,k[2]+Math.cos(kip)*ver],v=[0,-Math.sin(kip),-Math.cos(kip)],o=[0,Math.cos(kip),-Math.sin(kip)];
+  const k=[0,0,.6],kip=1.12,ver=13.5,p=[0,k[1]+Math.sin(kip)*ver,k[2]+Math.cos(kip)*ver],v=[0,-Math.sin(kip),-Math.cos(kip)],o=[0,Math.cos(kip),-Math.sin(kip)];
   const plek=q=>{const a=q[1]-p[1],b=q[2]-p[2],d=a*v[1]+b*v[2];return[q[0]/d,(a*o[1]+b*o[2])/d];};
-  const X=plek([M.B+rand.ruim,0,M.VOOR])[0],laag=plek([0,-.95,M.VOOR])[1],hoog=plek([0,4.1,M.ACHTER])[1];
+  const X=plek([M.B+rand.ruim,0,M.VOOR])[0],laag=plek([0,-.95,M.VOOR])[1],hoog=plek([0,2.75,M.ACHTER])[1];
   const F=Math.min((w/2-rand.zij)/X,(h-rand.boven-rand.onder)/(hoog-laag));
   return{p,k,fov:Math.atan(h/2/F)*360/Math.PI,dy:Math.round(h/2-laag*F-(h-rand.onder))};
 }
@@ -88,19 +88,19 @@ function haalKlank(){
     fetch('klank/'+n+'.mp3?v='+SITE_VERSION).then(r=>r.arrayBuffer()).then(b=>new Promise((ja,nee)=>ac.decodeAudioData(b,ja,nee))).then(b=>{KLANKEN[n]=b;}).catch(()=>{});
 }
 function klink(n,v,hoog,wacht){
-  if(window.SITE_SOUND&&!SITE_SOUND.on)return;haalKlank();const b=KLANKEN[n];if(!b||stemmen>14)return;
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;haalKlank();const b=KLANKEN[n];if(!b||stemmen>8)return;
   try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=hoog||1;g.gain.value=v;s.connect(g);g.connect(ac.destination);stemmen++;s.onended=()=>{stemmen=Math.max(0,stemmen-1);};s.start(ac.currentTime+(wacht||0));}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{stemmen=0;});
 const mag=(naam,ms)=>{const n=performance.now();if(n-(laatst[naam]||0)<ms)return false;laatst[naam]=n;return true;};
 const los=()=>'munt'+(1+Math.floor(Math.random()*7)),rnd=(a,b)=>a+Math.random()*(b-a);
 const KLANK={
-  tik:v=>{if(mag('tik',35))klink(los(),Math.min(.5,.05*v),rnd(.88,1.15));},
-  munt:n=>{if(n>1)klink('rinkel1',.8,rnd(.95,1.05));else if(mag('munt',45))klink(Math.random()<.35?'rinkel2':los(),.6,rnd(.92,1.12));},
-  mis:()=>{if(mag('mis',90)){klink('goot',.4,rnd(.9,1.1));klink(los(),.16,.75,.05);}},
+  tik:v=>{if(mag('tik',70))klink(los(),Math.min(.55,.06*v),rnd(.97,1.04));},
+  munt:n=>{if(n>1)klink('rinkel1',.9,rnd(.98,1.03));else if(mag('munt',90))klink(Math.random()<.3?'rinkel2':los(),.75,rnd(.97,1.04));},
+  mis:()=>{if(mag('mis',160))klink('goot',.4,rnd(.95,1.05));},
   prijs:()=>klink('prijs',.55),reeks:()=>{klink('reeks',.6);klink('stort',.6,1,.35);},level:()=>{klink('level',.55);klink('stort',.45,1,.2);},
   bons:()=>klink('bons',1),schud:()=>klink('schud',.9),muur:()=>{klink('muur',.7);klink('muur',.6,.9,.12);},weg:()=>klink('muur',.45,.8),
-  vol:()=>klink('rinkel2',.6,1.2),leeg:()=>klink('goot',.5,.8),regen:()=>klink('stort',.8),
+  vol:()=>klink('rinkel2',.7),leeg:()=>klink('goot',.5,.8),regen:()=>klink('stort',.8),
 };
 
 /* ---------- meldingen ---------- */
@@ -117,6 +117,12 @@ const grootNaam=p=>SCHUIF.ding(p)[1];
 let bits=[],schudT=0,feestT=0;
 function vonken(p,k,n,kracht){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(.4+Math.random())*(kracht||130);bits.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,d:.5+Math.random()*.4,k,r:1.5+Math.random()*2.5});}}
 const getalletje=(p,t,k,g)=>bits.push({x:p.x,y:p.y,vx:0,vy:-46,t:0,d:1.1,k,tekst:t,g:g||22});
+// munten die samen vallen, tellen op in één getal
+function optel(p,g){
+  if(g.k!=='goud')return false;
+  for(const b of bits)if(b.som&&b.t<.35&&Math.abs(b.x-p.x)<130){b.som++;b.tekst='+'+b.som;b.t=Math.min(b.t,.2);b.g=Math.min(32,22+b.som*2);return true;}
+  getalletje(p,'+1','#ffe08a',22);bits[bits.length-1].som=1;return true;
+}
 function tekenFx(dt){
   if(!bits.length){if(!fxcv.leeg){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fxcv.width,fxcv.height);fxcv.leeg=true;}return;}
   fxcv.leeg=false;const D=fxcv.width/W;fx.setTransform(D,0,0,D,0,0);fx.clearRect(0,0,W,H);fx.textAlign='center';fx.textBaseline='middle';
@@ -131,20 +137,21 @@ function tekenFx(dt){
 
 /* ---------- wat er in het spel gebeurt ---------- */
 const X=(d,y)=>beeld.scherm(Math.max(-M.B-.5,Math.min(M.B+.5,d.x)),y===undefined?-.4:y,M.VOOR+.1);
-let nieuwe=[];   // wat net viel en misschien nog uitgelegd moet worden
+let nieuwe=[],rustig=12;   // wat net viel en misschien nog uitgelegd moet worden; rustig: zoveel seconden nog geen kaart
 function gebeurt(n,g){
+  if(!beeld)return;   // tijdens het laden kan er al een munt vallen; de stand is dan al bijgewerkt
   if(n==='tik')KLANK.tik(g.v);
-  else if(n==='munt'){const p=X(g.plek),K=TEKEN.KLEUR[g.k];KLANK.munt(g.waarde);getalletje(p,g.k==='ster'?'ster!':'+'+g.waarde,g.k==='goud'?'#ffe08a':K.l,g.waarde>1?30:20);vonken(p,g.k==='goud'?'#ffd873':K.l,g.k==='goud'?4:16);hop();}
+  else if(n==='munt'){const p=X(g.plek),K=TEKEN.KLEUR[g.k];KLANK.munt(g.waarde);optel(p,g)||getalletje(p,g.k==='ster'?'ster!':'+'+g.waarde,g.k==='goud'?'#ffe08a':K.l,g.waarde>1?30:20);vonken(p,g.k==='goud'?'#ffd873':K.l,g.k==='goud'?4:16);hop();}
   else if(n==='mis'){KLANK.mis();if(g.k==='prijs')toon('<div><b>Jammer!</b>'+grootNaam(g.p)+' viel opzij</div>',2000);}
   else if(n==='metervol'){KLANK.vol();nieuwe.push('schudden');}
-  else if(n==='golf'){getalletje({x:W/2,y:X({x:0}).y-60},'Muntenval! +'+g.munten,'#ffe08a',30);KLANK.munt(3);}
+  else if(n==='golf'){getalletje({x:W/2,y:X({x:0}).y+34},'Muntenval! +'+g.munten,'#ffe08a',30);KLANK.munt(3);}
   else if(n==='prijs'){
     vonken(X(g.plek),SCHUIF.ding(g.p)[2],30,190);const r=SCHUIF.REEKS[g.reeks],af=SCHUIF.B.prijzen.slice(g.reeks*4,g.reeks*4+4),hoeveel=af.filter(v=>v>SCHUIF.vol(g.reeks)).length;
     toon(plaat(g.p)+'<div><b>'+grootNaam(g.p)+'</b>'+(g.vol?'':r.naam+': '+hoeveel+' van de 4')+'</div>',2600,'prijs');
     if(g.vol){KLANK.reeks();feestT=3;getalletje({x:W/2,y:H*.45},'+'+g.loon,'#ffe08a',44);toon(plaat(g.p)+'<div><b>Reeks volledig! +'+g.loon+'</b>'+(g.vol<=SCHUIF.TOP?r.voordeel(g.vol)+'.':'Alle vier nog eens gespaard.')+'</div>',4200,'prijs');}else KLANK.prijs();
   }
   else if(n==='level'){KLANK.level();feestT=2.5;toon('<div><b>Level '+g.level+'!</b>+'+g.munten+' munten, +'+SCHUIF.KROON.level+' kroontjes'+(g.boost?'<br>Boost erbij: '+SCHUIF.HULP.filter(h=>h.id===g.boost)[0].naam:'')+'</div>',3000);if(g.boost)nieuwe.push('boosts');SCHUIF.bewaar();}
-  else if(n==='val'){if(g.k!=='goud'&&g.k!=='grote')nieuwe.push(g.k);}
+  else if(n==='val'){if(g.k!=='goud'&&g.k!=='grote'){if(nieuwe.indexOf(g.k)<0)nieuwe.push(g.k);}}
   else if(n==='bons'){KLANK.bons();schudT=.6;}
   else if(n==='schud'){KLANK.schud();schudT=.7;}
   else if(n==='muur'){KLANK.muur();toon('<div><b>Muren omhoog!</b>'+SCHUIF.muurTijd()+' seconden valt er niets opzij.</div>');}
@@ -162,7 +169,7 @@ function tellers(){
   const B=SCHUIF.B,rest=SCHUIF.bijvullen(),vol=SCHUIF.meterVol();
   zet('m',B.munten,v=>{$('bak').querySelector('b').textContent=v;$('bak').classList.toggle('leeg',v<1);});
   zet('r',rest?'+1 over '+Math.ceil(rest)+' s':B.munten>=1?'munten':'',v=>$('bak').querySelector('small').textContent=v);
-  for(const k in B.boost)zet('b'+k,B.boost[k],v=>{const b=$('b-'+k);b.querySelector('span').textContent=v;b.classList.toggle('geen',!v);});
+  for(const k in B.boost)zet('b'+k,k==='muur'&&B.muur>0?Math.ceil(B.muur)+' s':B.boost[k],v=>{const b=$('b-'+k);b.querySelector('span').textContent=v;b.classList.toggle('geen',!v);});
   zet('w',B.muur>0?Math.ceil(B.muur):0,v=>$('b-muur').querySelector('span').classList.toggle('aan',v>0));
   zet('k',B.kronen,v=>document.querySelectorAll('.kronen').forEach(e=>e.textContent=v));
   zet('l',B.level,v=>$('lvl').querySelector('b').innerHTML='<span>Level </span>'+v);
@@ -183,7 +190,7 @@ function maat(){
   W=$('wrap').clientWidth;H=$('wrap').clientHeight;const d=dwars(),D=Math.min(licht?1.5:2,window.devicePixelRatio||1);
   fxcv.width=Math.round(W*D);fxcv.height=Math.round(H*D);fxcv.leeg=true;bits=[];
   const t=document.querySelector('.top').getBoundingClientRect();
-  if(beeld)beeld.maat(W,H,d?{boven:0,onder:2,zij:150,ruim:1.2}:{boven:t.top+50,onder:H-$('boosts').getBoundingClientRect().top+4,zij:0,ruim:.5});wek();
+  if(beeld)beeld.maat(W,H,d?{boven:0,onder:2,zij:150,ruim:1.2}:{boven:t.top+50,onder:H-$('boosts').getBoundingClientRect().top+Math.min(44,H*.05),zij:0,ruim:1.05});wek();
 }
 function gooi(){
   if(!vinger||state!=='play')return;
@@ -202,7 +209,8 @@ function beeldje(nu){
     while(rest>=SCHUIF.DT&&n<4){rest-=SCHUIF.DT;n++;SCHUIF.stap();}
     if(n===4)rest=0;
     if(vinger)gooi();
-    if(nieuwe.length){const l=nieuwe;nieuwe=[];if(SITE_UITLEG(l,()=>{state='play';}))state='uitleg',vinger=null;}
+    rustig-=dt;   // hoogstens één kaart per 20 seconden, anders ligt het spel telkens stil
+    while(rustig<=0&&nieuwe.length&&state==='play')if(SITE_UITLEG([nieuwe.shift()],()=>{state='play';}))state='uitleg',vinger=null,rustig=20;
     schudT=Math.max(0,schudT-dt);feestT=Math.max(0,feestT-dt);beeld.feest=feestT>0;tellers();
     if((bewaarT+=dt)>5){bewaarT=0;SCHUIF.bewaar();}
     // een toestel dat niet volgt, krijgt een iets minder scherp beeld

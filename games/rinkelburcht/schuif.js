@@ -4,7 +4,7 @@
 const SCHUIF=(function(){
 const S={};
 /* ---------- maten: x naar rechts, y omhoog, z naar de speler toe ---------- */
-const M=S.M={R:.5,D:.15,B:3,VOOR:3.2,GOOT:.9,DUWH:.8,DUWMID:-1.75,DUWUIT:.85,ACHTER:-3.75,VAL:-2.55,DIEP:-1.6,PRIJS:.5,REUS:1.45,REUSD:.3};
+const M=S.M={R:.5,D:.15,B:3,VOOR:5.4,GOOT:.8,DUWH:.5,DUWMID:-1.6,DUWUIT:1.05,ACHTER:-3.75,VAL:-3.2,DIEP:-1.6,PRIJS:.5,REUS:1.45,REUSD:.3};
 const DT=S.DT=1/40,MISPUNT=3,PERIODE=4.2,MAX=S.MAX=230;
 /* ---------- munten ---------- */
 // waarde: munten die je ervoor terugkrijgt, xp: ervaring, van: vanaf welk level ze vallen, kans: hoe vaak tegenover de andere
@@ -38,14 +38,14 @@ S.HULP=[   // boosts die je bewaart en zelf inzet
 const TOP=S.TOP=5;
 /* ---------- bewaren ---------- */
 const SLEUTEL='rinkelburcht-spel',LEVEL='rinkelburcht-level';
-const nieuw=()=>({munten:40,bak:0,boost:{muur:1,regen:0,reus:0},dag:0,dagop:'',tijd:Date.now(),level:1,xp:0,meter:0,prijzen:new Array(24).fill(0),sinds:0,sindsPrijs:0,muur:0,fase:0,tafel:null,gevangen:0,gespeeld:0,kronen:0,thema:'burcht',heeft:[]});
+const nieuw=()=>({munten:40,bak:0,boost:{muur:1,regen:0,reus:0},dag:0,dagop:'',tijd:Date.now(),level:1,xp:0,meter:0,prijzen:new Array(24).fill(0),sinds:0,sindsPrijs:0,muur:0,fase:0,tafel:null,lang:0,gevangen:0,gespeeld:0,kronen:0,thema:'burcht',heeft:[]});
 let B=S.B=nieuw(),wereld=null,RA=null,meld=()=>{},nr=1,wacht=0,klaarzetten=[],toeval=Math.random;
 const getal=(v,d)=>typeof v==='number'&&isFinite(v)&&v>=0?v:d;
 S.lees=()=>{
   const n=nieuw();let q=null;
   try{q=JSON.parse(localStorage.getItem(SLEUTEL));}catch(e){}
   if(q&&typeof q==='object'){
-    for(const k of['munten','tijd','xp','meter','sinds','sindsPrijs','muur','fase','gevangen','gespeeld','kronen','bak','dag'])n[k]=getal(q[k],n[k]);
+    for(const k of['munten','tijd','xp','meter','sinds','sindsPrijs','muur','fase','gevangen','gespeeld','kronen','bak','dag','lang'])n[k]=getal(q[k],n[k]);
     n.level=Math.max(1,Math.floor(getal(q.level,1)));
     if(Array.isArray(q.prijzen))n.prijzen=n.prijzen.map((_,i)=>Math.floor(getal(q.prijzen[i],0)));
     if(Array.isArray(q.tafel))n.tafel=q.tafel;if(Array.isArray(q.heeft))n.heeft=q.heeft.map(String);if(typeof q.thema==='string')n.thema=q.thema;if(typeof q.dagop==='string')n.dagop=q.dagop;if(q.boost)for(const k in n.boost)n.boost[k]=Math.floor(getal(q.boost[k],0));n.bak=Math.min(BAKTOP,n.bak);
@@ -85,7 +85,8 @@ S.start=async(f,rnd)=>{
 };
 S.bouw=()=>{
   if(wereld)wereld.free();
-  wereld=new RA.World({x:0,y:-22,z:0});wereld.timestep=DT;wereld.integrationParameters.erp=.6;wereld.integrationParameters.predictionDistance=.01;   // .01 rekent een vijfde vlugger dan de gewone .002, met even nette stapels
+  // de tafel helt heel licht naar de speler: zo schuiven de munten plat uit elkaar in plaats van zich op te stapelen
+  wereld=new RA.World({x:0,y:-22,z:2.1});wereld.timestep=DT;wereld.integrationParameters.erp=.9;wereld.integrationParameters.predictionDistance=.01;   // .01 rekent een vijfde vlugger dan de gewone .002, met even nette stapels
  
   S.dingen=[];klaarzetten=[];wacht=0;
   const d=(M.VOOR-M.ACHTER+3)/2;
@@ -101,25 +102,26 @@ S.bouw=()=>{
   muren=wereld.createRigidBody(RA.RigidBodyDesc.kinematicPositionBased().setTranslation(0,S.muur.y=B.muur>0?0:-1.2,0));
   for(const k of[-1,1])wereld.createCollider(RA.ColliderDesc.cuboid(.1,.6,(M.VOOR-M.GOOT)/2).setTranslation(k*(M.B+.1),.6,(M.VOOR+M.GOOT)/2).setFriction(.05),muren);
   zetDuwer(0);duwer.setTranslation({x:0,y:0,z:S.duw.z},true);
-  if(B.tafel&&B.tafel.length>10){
+  const gelijk=B.lang===M.VOOR,oud=gelijk?[]:(B.tafel||[]).filter(r=>r[0]!=='goud'&&r[0]!=='grote');B.lang=M.VOOR;   // 18.02 had een kortere tafel
+  if(B.tafel&&B.tafel.length>10&&gelijk){
     for(const r of B.tafel)if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<24)maak(r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000,{x:r[5]/1000,y:r[6]/1000,z:r[7]/1000,w:r[8]/1000});
-  }else beginTafel();
+  }else{beginTafel();oud.forEach((r,i)=>{if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<24)maak(r[0],r[1],-2+i%4*1.3,1.1+Math.floor(i/4)*.3,4-i%3*1.3,draai(0));});}
 };
 function beginTafel(){
   const h=Math.sqrt(3)*.53;
-  for(let laag=0;laag<2;laag++)for(let i=0;i*h<3.9;i++)for(let j=0;j<5;j++){
-    if(laag&&toeval()<.42)continue;
-    const x=-2.35+j*1.06+(i%2?.5:0)+(laag?-.2:0),z=2.7-i*h-(laag?.3:0);
-    if(Math.abs(x)<2.6&&z>-.75)maak(laag&&toeval()<.05?'rood':'goud',-1,x+(toeval()-.5)*.04,.08+laag*.17,z,draai(toeval()*6));
+  for(let laag=0;laag<2;laag++)for(let i=0;i*h<6;i++)for(let j=0;j<5;j++){
+    if(laag&&toeval()<.88)continue;
+    const x=-2.35+j*1.06+(i%2?.5:0)+(laag?-.2:0),z=4.9-i*h-(laag?.3:0);
+    if(Math.abs(x)<2.6&&z>-.7)maak(laag&&toeval()<.05?'rood':'goud',-1,x+(toeval()-.5)*.04,.08+laag*.17,z,draai(toeval()*6));
   }
-  for(let i=0;i<10;i++)maak('goud',-1,-2.2+i%5*1.08,M.DUWH+.1+(i>4?.2:0),-2.9+(i>4?.9:0),draai(0));
-  maak('prijs',17,-.9,.8,1.3,draai(.4));maak('prijs',Math.floor(toeval()*16),1.2,.8,.5,draai(-.5));
+  for(let i=0;i<5;i++)maak('goud',-1,-2.2+i*1.08,M.DUWH+.1,-2.05,draai(0));
+  maak('prijs',17,-.9,.8,3.4,draai(.4));maak('prijs',Math.floor(toeval()*16),1.2,.8,1.6,draai(-.5));
 }
 const draai=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)});
 function maak(k,p,x,y,z,r,v){
   const b=wereld.createRigidBody(RA.RigidBodyDesc.dynamic().setTranslation(x,y,z).setRotation(r).setLinearDamping(.05).setAngularDamping(k==='prijs'?.9:.5)),
     c=k==='prijs'?RA.ColliderDesc.roundCuboid(.3,.34,.3,.1).setDensity(.55):k==='grote'?RA.ColliderDesc.cylinder(M.REUSD/2,M.REUS).setDensity(1.6):RA.ColliderDesc.roundCylinder(M.D/2-.025,M.R-.025,.025).setDensity(1);
-  c.setFriction(.22).setRestitution(k==='grote'?.05:.12);wereld.createCollider(c,b);
+  c.setFriction(.16).setRestitution(.04);wereld.createCollider(c,b);
   if(v)b.setLinvel(v,true);
   const d={id:nr++,k,p:p===undefined?-1:p,b,px:x,py:y,pz:z,q0:r,x,y,z,q:r,vy:0,weg:false,uit:0};
   S.dingen.push(d);return d;
@@ -138,15 +140,26 @@ S.gooi=x=>{   // false: even wachten, 'op': geen munten meer
   if(B.meter<S.meterVol()&&++B.meter>=S.meterVol())meld('metervol',{});
   let k='goud';
   // de speler gooit altijd goud; op een vast gemiddelde valt er iets bijzonders bij
-  x=Math.max(-M.B+.6,Math.min(M.B-.6,x));val(k,-1,x+(toeval()-.5)*.1);
+  val(k,-1,vrij(x));
   B.sinds++;B.sindsPrijs++;
   if(B.sinds>6&&toeval()<.085*(1+.08*trap('bril'))){B.sinds=0;klaar(kiesMunt(),-1,.5);}
   if(B.sindsPrijs>25&&toeval()<.035){B.sindsPrijs=0;klaar('prijs',kiesPrijs(),.7);}
   return true;
 };
-function val(k,p,x,hoog){
-  const a=toeval()*6.28,kip=(toeval()-.5)*.5;
-  return maak(k,p,x,(hoog||3.4)+(k==='grote'?2:0),M.VAL+(k==='grote'?1.1:(toeval()-.5)*.3),{x:Math.sin(kip/2)*Math.cos(a),y:0,z:Math.sin(kip/2)*Math.sin(a),w:Math.cos(kip/2)},{x:0,y:-3,z:0});
+// de vrijste plek tegen de achterwand, hoogstens een munt van waar de speler tikt
+function vrij(x){
+  let best=x,laagst=1e9;
+  for(let i=0;i<15;i++){
+    const q=Math.ceil(i/2)*(i%2?.15:-.15),px=Math.max(-M.B+.55,Math.min(M.B-.55,x+q));let vol=Math.abs(q)*.12;
+    for(const d of S.dingen)if(!d.uit&&d.y>M.DUWH-.1&&d.z<M.VAL+1.1)vol+=Math.max(0,1-Math.hypot(d.x-px,d.z-M.VAL)/(2*M.R));
+    if(vol<laagst-.001){laagst=vol;best=px;}
+  }
+  return best;
+}
+// een munt valt plat, vlak tegen de achterwand, en hard: zo duwt ze de andere opzij in plaats van erop te blijven liggen; een prijs of de reus heeft meer plaats nodig
+function val(k,p,x){
+  const a=toeval()*3,groot=k==='grote';
+  return maak(k,p,x,groot?5:k==='prijs'?3.4:2.3,groot?M.ACHTER+M.REUS+.1:k==='prijs'?M.VAL+.15:M.VAL,draai(a),{x:0,y:groot||k==='prijs'?-3:-5,z:0});
 }
 const klaar=(k,p,na,x)=>klaarzetten.push({k,p,na,x:x===undefined?(toeval()-.5)*2*(M.B-1.2):x});
 function kiesMunt(){

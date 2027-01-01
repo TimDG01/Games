@@ -221,7 +221,7 @@ Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`
 
 ## Rinkelburcht
 
-Een muntenschuiver in de stijl van Coin Dozer, met eigen naam en tekeningen. Ze wordt nog getest: `test: true` in `GAMES` zet ze onderaan. Is ze goedgekeurd, haal dat dan weg, samen met het lint "In aanbouw" op de tegel.
+Een muntenschuiver in de stijl van Coin Dozer, met eigen naam en tekeningen. Ze wordt nog getest: `test: true` in `GAMES` zet ze onderaan. Is ze goedgekeurd, haal dat dan weg, samen met het lint "In aanbouw" op beide tegels (de gewone in `GAMES`, de klassieke in `KLASSIEK`).
 
 - `schuif.js`: de regels, de natuurkunde (Rapier, `lib/`, versie 0.11.2: nieuwere versies werken niet in Chrome 70) en het bewaren (`rinkelburcht-spel`, `rinkelburcht-level`). Tekent niets en meldt alles via `meld(naam, gegevens)`.
 - `mooi.js` (3D, three.js uit de map van Racebaas) en `licht.js` (klassiek) tekenen hetzelfde spel en hebben dezelfde functies. De camera staat in `STAND` in `index.html`, voor beide.

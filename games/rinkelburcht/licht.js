@@ -12,16 +12,17 @@ V.maak=cv=>{
   const X=M.B,G=M.GOOT,Z=M.VOOR,A=M.ACHTER;
   function grond(){
     const c=lc;c.setTransform(D,0,0,D,0,0);THEMA.landschap(c,W,H,th);
-    vlak(c,th.bord[1],[[-X,M.DUWH,A],[X,M.DUWH,A],[X,4.8,A],[-X,4.8,A]]);
-    const s=P(0,M.DUWH+2.5,A);c.fillStyle='#ffe3a0';c.textAlign='center';c.textBaseline='middle';c.font='400 '+Math.round(s[2]*.78)+'px Bungee,Impact,sans-serif';NAAM.forEach((t,i)=>c.fillText(t,s[0],s[1]+s[2]*(i*.75-.35)));
+    vlak(c,th.bord[1],[[-X,M.DUWH,A],[X,M.DUWH,A],[X,2.7,A],[-X,2.7,A]]);
+    const s=P(0,M.DUWH+1.1,A);c.fillStyle='#ffe3a0';c.textAlign='center';c.textBaseline='middle';c.font='400 '+Math.round(s[2]*.62)+'px Bungee,Impact,sans-serif';c.fillText(NAAM.join(''),s[0],s[1],s[2]*5.4);
     vlak(c,th.tafel[0],[[-X,0,A],[X,0,A],[X,0,Z],[-X,0,Z]]);
     vlak(c,th.tafel[1],[[-X+.35,0,A],[X-.35,0,A],[X-.35,0,Z-.3],[-X+.35,0,Z-.3]]);
     for(const k of[-1,1]){
+      vlak(c,th.kast,[[k*(X+1.7),.35,G],[k*(X+9),.35,G],[k*(X+9),.35,Z],[k*(X+1.7),.35,Z]]);
       vlak(c,'#120a18',[[k*X,0,G],[k*(X+1.4),0,G],[k*(X+1.4),0,Z],[k*X,0,Z]]);
       vlak(c,th.kast2,[[k*(X+1.4),.35,G],[k*(X+1.75),.35,G],[k*(X+1.75),.35,Z],[k*(X+1.4),.35,Z]]);vlak(c,th.kast2,[[k*(X+1.4),.35,Z],[k*(X+1.75),.35,Z],[k*(X+1.75),-1.5,Z],[k*(X+1.4),-1.5,Z]]);
-      vlak(c,th.kast2,[[k*X,0,A],[k*X,2.9,A],[k*X,2.9,G],[k*X,0,G]]);
-      vlak(c,th.kast,[[k*X,2.9,A],[k*(X+1.7),2.9,A],[k*(X+1.7),2.9,G],[k*X,2.9,G]]);vlak(c,th.kast2,[[k*X,2.9,G],[k*(X+1.7),2.9,G],[k*(X+1.7),0,G],[k*X,0,G]]);
-      vlak(c,th.rand,[[k*X,2.9,A],[k*(X+.12),2.9,A],[k*(X+.12),2.9,G],[k*X,2.9,G]]);vlak(c,th.rand,[[k*X,2.9,G],[k*(X+.1),2.9,G],[k*(X+.1),0,G],[k*X,0,G]]);
+      vlak(c,th.kast2,[[k*X,0,A],[k*X,1.55,A],[k*X,1.55,G],[k*X,0,G]]);
+      vlak(c,th.kast,[[k*X,1.55,A],[k*(X+1.7),1.55,A],[k*(X+1.7),1.55,G],[k*X,1.55,G]]);vlak(c,th.kast2,[[k*X,1.55,G],[k*(X+1.7),1.55,G],[k*(X+1.7),0,G],[k*X,0,G]]);
+      vlak(c,th.rand,[[k*X,1.55,A],[k*(X+.12),1.55,A],[k*(X+.12),1.55,G],[k*X,1.55,G]]);vlak(c,th.rand,[[k*X,1.55,G],[k*(X+.1),1.55,G],[k*(X+.1),0,G],[k*X,0,G]]);
     }
   }
   function voorkant(c){

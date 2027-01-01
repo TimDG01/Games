@@ -1,10 +1,16 @@
-Geluiden van Rinkelburcht. Alles komt van Kenney (kenney.nl), licentie CC0 = vrij, vermelden hoeft niet.
-Opgehaald op 1-1-2027 uit het npm-pakket game-sound-effects, dat Kenney en CC0 als bron en licentie vermeldt (kenney.nl zelf was niet bereikbaar).
+Geluiden van Rinkelburcht: echte opnames, allemaal CC0 = vrij, vermelden hoeft niet.
+Opgehaald op 1-1-2027 als voorbeeldbestand (mp3) van freesound.org; de licentie staat op de pagina van elk geluid: freesound.org/s/<nummer>
 
-munt1-7, rinkel1-2   echte munten in de hand, "RPG Audio": handleCoins, handleCoins2. munt1-7 zijn er losse tikken uit.
-stort, schud         dezelfde tikken, veel door elkaar en op andere toonhoogte
-bons                 "Impact Sounds": impactMetal_heavy_000, met muntentikken erbij
-goot                 "Casino Audio": chip-lay-1, lager
-muur                 "RPG Audio": metalLatch, lager
-prijs, level, reeks  "Music Jingles": jingles_PIZZI10, 07 en 16
-Aangepast: ingekort, volume, toonhoogte, uitvloeien.
+munt1-5   435780  kinglseyzissou   munten die op een handvol munten vallen
+munt6     788073  Mediasaur        een munt op een stapel munten
+munt7     847340  ilyaShevelev     een munt op een stapeltje in de hand
+rinkel1   684167  AKkingStudio     munten die op een stapel vallen
+rinkel2   558991  (zie pagina)     vallende munten
+stort     184372  clairinski       een handvol munten op een houten bureau
+schud     363088  TheWoodlandNomad munten die door elkaar schuiven
+goot      119832  kbnevel          munten op een houten bureau
+prijs     879808  Qvantor          baliebel
+level, reeks  221515  AlaskaRobotics  baliebel
+bons      184372, 384700 (munt in een teruggavebakje) en "impactWood_heavy_000" van Kenney (kenney.nl, CC0)
+muur      "metalLatch" van Kenney (kenney.nl, CC0), uit het npm-pakket game-sound-effects
+Aangepast: ingekort, volume, uitvloeien; enkele zijn over elkaar gelegd.
