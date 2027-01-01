@@ -42,7 +42,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 #meld b{display:block;font:400 18px/1.2 var(--display);color:#ffe08a}
 #meld .plaat{width:76px;height:76px;margin:-4px 10px -4px 0}
 @keyframes erin{from{transform:translateY(-16px) scale(.9);opacity:0}}
-.plaat{display:block;flex:none;background:url(prijzen.webp) 0 0/400% 600%}
+.plaat{display:block;flex:none;background:url(prijzen.webp) 0 0/600% 800%}
 .overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;padding-left:16px;padding-right:16px;background:rgba(6,9,22,.55)}
 .overlay[hidden]{display:none}
 .panel{background:var(--panel);border:2px solid var(--accent);border-radius:6px;padding:22px 22px 18px;max-width:330px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 var(--bg-deep)}
@@ -71,7 +71,7 @@ html,body{background:var(--bg);color:var(--fg);margin:0;overflow:hidden;font-fam
 .reeks{border-radius:14px;background:rgba(255,255,255,.07);padding:12px}
 .reeks h3{margin:0;font:400 17px/1.2 var(--display);color:var(--accent);display:flex;justify-content:space-between}
 .reeks h3 span{color:#ffe08a;white-space:nowrap}
-.plank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px;margin:8px 0}
+.plank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;margin:8px 0}
 .vak{position:relative;border-radius:10px;background:#0c1330;padding:4px}
 .vak .plaat{width:100%;padding-top:100%}
 .vak.geen .plaat{filter:brightness(0);opacity:.45}

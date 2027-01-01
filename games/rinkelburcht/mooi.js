@@ -102,7 +102,7 @@ V.maak=c=>{
   zon.shadow.mapSize.set(1536,1536);const sc=zon.shadow.camera;sc.left=-6.4;sc.right=6.4;sc.top=6.3;sc.bottom=-6.3;sc.near=1;sc.far=18;zon.shadow.bias=-.0006;zon.shadow.normalBias=.02;zon.shadow.radius=3;s.add(zon,zon.target);
   const groep={},vorm=muntVorm(M.R,M.D,36);
   for(const k in SCHUIF.SOORT){const q=groep[k]=new T.InstancedMesh(k==='grote'?muntVorm(M.REUS,M.REUSD,64):vorm,V.munt(k,env),k==='goud'?SCHUIF.MAX+80:k==='grote'?4:60);}
-  const pstof=PRIJZEN.stof(env);SCHUIF.REEKS.forEach((R,i)=>R.dingen.forEach((d,j)=>{groep['p'+(i*4+j)]=new T.InstancedMesh(PRIJZEN.vorm(d[0]),pstof,12);}));
+  const pstof=PRIJZEN.stof(env);SCHUIF.REEKS.forEach((R,i)=>R.dingen.forEach((d,j)=>{groep['p'+(i*SCHUIF.PER+j)]=new T.InstancedMesh(PRIJZEN.vorm(d[0]),pstof,12);}));
   for(const k in groep){const q=groep[k];q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.count=0;q.instanceMatrix.setUsage(T.DynamicDrawUsage);s.add(q);}
   const m=new T.Matrix4(),q0=new T.Quaternion(),q1=new T.Quaternion(),p=new T.Vector3(),een=new T.Vector3(1,1,1),lk=new T.Color();let W=1,H=1,dichtheid=Math.min(2,window.devicePixelRatio||1),lamptel=-1;
   const B={soort:'mooi'};

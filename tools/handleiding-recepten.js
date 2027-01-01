@@ -323,7 +323,7 @@ module.exports={
     await p.setViewportSize({width:800,height:450});await wacht(1200);
     await p.evaluate(()=>{for(const e of['boosts','bak','schud','fx'])document.getElementById(e).style.visibility='hidden';document.querySelector('.top').style.visibility='hidden';document.getElementById('meld').style.display='none';
       const g=SCHUIF.dingen.filter(d=>d.k!=='goud'||d.y<-.2).forEach(d=>d.y=d.py=-9);
-      for(const[p,x,y,z,h]of[[1,-1.9,.5,3,.5],[17,1.75,.5,3.3,-.5],[9,-.1,.5,1.9,0],[4,-.95,.95,-1.75,.25],[23,1.1,.95,-1.8,-.2]])SCHUIF.dingen.push({k:'prijs',p,x,y,z,px:x,py:y,pz:z,q:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)},q0:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)}});
+      for(const[p,x,y,z,h]of[[1,-1.9,.5,3,.5],[25,1.75,.5,3.3,-.5],[13,-.1,.5,1.9,0],[6,-.95,.95,-1.75,.25],[33,1.1,.95,-1.8,-.2]])SCHUIF.dingen.push({k:'prijs',p,x,y,z,px:x,py:y,pz:z,q:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)},q0:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)}});
       for(const[x,y,z,a]of[[-1.3,1.3,.5,.9],[1.3,1.1,1.1,-.7],[.3,1.9,-.9,.5]])SCHUIF.dingen.push({k:'goud',p:-1,x,y,z,px:x,py:y,pz:z,q:{x:Math.sin(a/2),y:0,z:0,w:Math.cos(a/2)},q0:{x:Math.sin(a/2),y:0,z:0,w:Math.cos(a/2)}});
       beeld.maat(W,H,{boven:46,onder:-260,zij:0,ruim:.5});wek();});
     await wacht(600);await knip('voorplaat',0,30,800,371,840);if(process.env.TEGEL)await p.screenshot({path:process.env.TEGEL,clip:{x:0,y:0,width:800,height:450}});

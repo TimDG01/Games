@@ -49,7 +49,7 @@ V.maak=cv=>{
     ctx.fillStyle=K.a;ctx.beginPath();ctx.ellipse(b[0],b[1],lang*.84,kort*.84,hoek,0,TAU);ctx.fill();
     ctx.save();ctx.translate(b[0],b[1]);ctx.rotate(hoek);ctx.scale(lang/100,kort/100);ctx.rotate(-hoek);ctx.fillStyle=K.i;TEKEN.icoon(ctx,d.k);ctx.restore();
   }
-  function prijs(d,x,y,z){const p=P(x,y,z),s=p[2]*1.16;if(platen.naturalWidth)ctx.drawImage(platen,(d.p%4)*200,Math.floor(d.p/4)*200,200,200,Math.round(p[0]-s/2),Math.round(p[1]-s/2),s,s);}
+  function prijs(d,x,y,z){const p=P(x,y,z),s=p[2]*1.16;if(platen.naturalWidth)ctx.drawImage(platen,(d.p%SCHUIF.PER)*200,Math.floor(d.p/SCHUIF.PER)*200,200,200,Math.round(p[0]-s/2),Math.round(p[1]-s/2),s,s);}
   function schuif(z){
     vlak(ctx,th.schuif[0],[[-X,M.DUWH,A],[X,M.DUWH,A],[X,M.DUWH,z],[-X,M.DUWH,z]]);vlak(ctx,th.rand,[[-X,M.DUWH,z],[X,M.DUWH,z],[X,0,z],[-X,0,z]]);
     vlak(ctx,th.kast2,[[-X+.15,M.DUWH-.14,z],[X-.15,M.DUWH-.14,z],[X-.15,.14,z],[-X+.15,.14,z]]);

@@ -226,7 +226,7 @@ Een muntenschuiver in de stijl van Coin Dozer, met eigen naam en tekeningen. Ze 
 - `schuif.js`: de regels, de natuurkunde (Rapier, `lib/`, versie 0.11.2: nieuwere versies werken niet in Chrome 70) en het bewaren (`rinkelburcht-spel`, `rinkelburcht-level`). Tekent niets en meldt alles via `meld(naam, gegevens)`.
 - `mooi.js` (3D, three.js uit de map van Racebaas) en `licht.js` (klassiek) tekenen hetzelfde spel en hebben dezelfde functies. De camera staat in `STAND` in `index.html`, voor beide.
 - `thema.js`: thema's, met kleuren, wandpatroon en landschap. `tekenen.js`: de munten. Een thema erbij is een regel in `LIJST` en een functie in `PLEK`.
-- `prijzen.js`: de 24 beestjes en dingen in 3D; `REEKS` in `schuif.js` zegt welke bij elkaar horen. De opslag bewaart hun plaats in die lijst, dus voeg achteraan toe. Draai na een wijziging `node tools/rinkelburcht-platen.js`, dat maakt `prijzen.webp`.
+- `prijzen.js`: de 48 beestjes en dingen in 3D (de vlinders en vissen volgen de soorten en kleuren van Beestenboel); `REEKS` in `schuif.js` zegt welke bij elkaar horen, `PER` hoeveel er in een reeks zitten. De opslag bewaart hun plaats in die lijst: verandert `PER`, zet dan in `S.lees` de oude stand om, zoals daar voor 4 naar 6 gebeurt. Draai na een wijziging `node tools/rinkelburcht-platen.js`, dat maakt `prijzen.webp`.
 - Aanvullen stopt bij `maxMunten` (40, hoger via de reeks Jungle en `bak` in de winkel); wat je wint, mag erboven. Boosts zitten in `B.boost`, de dagbeloning in `S.dag` (één gemiste dag mag, na twee begin je opnieuw).
 - In de winkel betaal je met kroontjes (`B.kronen`), niet met munten, zodat kopen je nooit zonder munten zet.
 - Geluiden zijn opnames, met licenties in `klank/LICENTIES.txt`.

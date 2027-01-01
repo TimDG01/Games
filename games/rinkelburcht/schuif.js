@@ -19,17 +19,20 @@ const SOORT=S.SOORT={
   grote:{waarde:10,xp:10,naam:'De reus'},
 };
 const BIJZONDER=S.BIJZONDER=['rood','ster','muur','regen','reus','cadeau'];
-/* ---------- prijzen: 6 reeksen van 4; een volledige reeks geeft munten en kronen, en de eerste 5 keer ook een blijvend voordeel ---------- */
+/* ---------- prijzen: 8 reeksen van PER; een volledige reeks geeft munten en kronen, en de eerste 5 keer ook een blijvend voordeel ---------- */
 // dingen: [model in prijzen.js, naam, kleur van de vonken]. De plaats in de lijst is de plaats in prijzen.webp en in de opslag.
 const REEKS=S.REEKS=[
-  {id:'boer',naam:'Boerderij',dingen:[['koe','Koe','#ffffff'],['varken','Varken','#ff9fb8'],['schaap','Schaap','#fff6e4'],['kip','Kip','#ffb347']],voordeel:t=>'Nieuwe munt elke '+String(S.tempo(t)).replace('.',',')+' seconden'},
-  {id:'jungle',naam:'Jungle',dingen:[['leeuw','Leeuw','#ffb02e'],['aap','Aap','#b87a48'],['olifant','Olifant','#9ab4d8'],['papegaai','Papegaai','#ff4a4a']],voordeel:t=>'Je bakje vult zich tot '+10*t+' munten hoger'},
-  {id:'zee',naam:'Zee',dingen:[['dolfijn','Dolfijn','#6ab8ff'],['octopus','Octopus','#c07aff'],['krab','Krab','#ff6a3a'],['schildpad','Schildpad','#6ad06a']],voordeel:t=>'Muren blijven '+(25+6*t)+' seconden staan'},
-  {id:'bril',naam:'Brilletjes',dingen:[['zonnebril','Zonnebril','#ffd24a'],['hartjesbril','Hartjesbril','#ff5a8a'],['sterrenbril','Sterrenbril','#ffe05a'],['duikbril','Duikbril','#4ad0e8']],voordeel:t=>'Bijzondere munten vallen '+8*t+'% vaker'},
-  {id:'speel',naam:'Speelgoed',dingen:[['beer','Teddybeer','#d89a58'],['eend','Badeend','#ffd02e'],['auto','Autootje','#ff4a3a'],['robot','Robot','#9ac0e0']],voordeel:t=>'De schudmeter is '+10*t+'% sneller vol'},
-  {id:'snoep',naam:'Snoep',dingen:[['lolly','Lolly','#ff6aa8'],['donut','Donut','#ff9ac8'],['ijsje','IJsje','#ffc8d8'],['cupcake','Cupcake','#a8e0ff']],voordeel:t=>'Rode munten vallen '+20*t+'% vaker'},
+  {id:'boer',naam:'Boerderij',dingen:[['koe','Koe','#ffffff'],['varken','Varken','#ff9fb8'],['schaap','Schaap','#fff6e4'],['kip','Kip','#ffb347'],['paard','Paard','#c07a3a'],['konijn','Konijn','#e8d8c8']],voordeel:t=>'Nieuwe munt elke '+String(S.tempo(t)).replace('.',',')+' seconden'},
+  {id:'jungle',naam:'Jungle',dingen:[['leeuw','Leeuw','#ffb02e'],['aap','Aap','#b87a48'],['olifant','Olifant','#9ab4d8'],['papegaai','Papegaai','#ff4a4a'],['tijger','Tijger','#ff9020'],['giraf','Giraf','#ffc84a']],voordeel:t=>'Je bakje vult zich tot '+10*t+' munten hoger'},
+  {id:'zee',naam:'Zee',dingen:[['dolfijn','Dolfijn','#6ab8ff'],['octopus','Octopus','#c07aff'],['krab','Krab','#ff6a3a'],['schildpad','Schildpad','#6ad06a'],['haai','Haai','#7a9ab8'],['zeepaardje','Zeepaardje','#ffb02e']],voordeel:t=>'Muren blijven '+(25+6*t)+' seconden staan'},
+  {id:'bril',naam:'Brilletjes',dingen:[['zonnebril','Zonnebril','#ffd24a'],['hartjesbril','Hartjesbril','#ff5a8a'],['sterrenbril','Sterrenbril','#ffe05a'],['duikbril','Duikbril','#4ad0e8'],['leesbril','Leesbril','#c07a3a'],['skibril','Skibril','#ff6ad0']],voordeel:t=>'Bijzondere munten vallen '+8*t+'% vaker'},
+  {id:'speel',naam:'Speelgoed',dingen:[['beer','Teddybeer','#d89a58'],['eend','Badeend','#ffd02e'],['auto','Autootje','#ff4a3a'],['robot','Robot','#9ac0e0'],['tol','Tol','#ff5a5a'],['treintje','Treintje','#4ad07a']],voordeel:t=>'De schudmeter is '+10*t+'% sneller vol'},
+  {id:'snoep',naam:'Snoep',dingen:[['lolly','Lolly','#ff6aa8'],['donut','Donut','#ff9ac8'],['ijsje','IJsje','#ffc8d8'],['cupcake','Cupcake','#a8e0ff'],['gombeer','Gombeer','#6ae04a'],['chocolade','Chocolade','#a8683a']],voordeel:t=>'Rode munten vallen '+20*t+'% vaker'},
+  {id:'vlinder',naam:'Vlinders',dingen:[['monarch','Monarch','#ff9420'],['morpho','Blauwe morpho','#4fd0ff'],['citroen','Citroenvlinder','#fff25a'],['pauwoog','Dagpauwoog','#e83a28'],['smaragd','Smaragdvlinder','#6cf07a'],['roos','Rozenvlinder','#ffa6d2']],voordeel:t=>'Beestjes en cadeautjes vallen '+10*t+'% vaker'},
+  {id:'vis',naam:'Vissen',dingen:[['anemoonvis','Anemoonvis','#ff8a2a'],['doktersvis','Doktersvis','#3a6cff'],['citroenvis','Citroenvis','#ffe11e'],['goudvis','Goudvis','#ff5a3a'],['kogelvis','Kogelvis','#e8c080'],['zebravis','Zebravis','#ffffff']],voordeel:t=>'Je krijgt '+3*t+' munten extra per level'},
 ];
-S.ding=p=>REEKS[Math.floor(p/4)].dingen[p%4];
+const PER=S.PER=6,AANTAL=REEKS.length*PER;
+S.ding=p=>REEKS[Math.floor(p/PER)].dingen[p%PER];
 /* ---------- winkel: je betaalt met kronen, die je krijgt voor levels, prijzen en volle reeksen ---------- */
 S.KROON={prijs:1,level:2,reeks:5};
 S.HULP=[   // boosts die je bewaart en zelf inzet
@@ -38,7 +41,7 @@ S.HULP=[   // boosts die je bewaart en zelf inzet
 const TOP=S.TOP=5;
 /* ---------- bewaren ---------- */
 const SLEUTEL='rinkelburcht-spel',LEVEL='rinkelburcht-level';
-const nieuw=()=>({munten:40,bak:0,boost:{muur:1,regen:0,reus:0},dag:0,dagop:'',tijd:Date.now(),level:1,xp:0,meter:0,prijzen:new Array(24).fill(0),sinds:0,sindsPrijs:0,muur:0,fase:0,tafel:null,lang:0,gevangen:0,gespeeld:0,kronen:0,thema:'burcht',heeft:[]});
+const nieuw=()=>({munten:40,bak:0,boost:{muur:1,regen:0,reus:0},dag:0,dagop:'',tijd:Date.now(),level:1,xp:0,meter:0,prijzen:new Array(AANTAL).fill(0),sinds:0,sindsPrijs:0,muur:0,fase:0,tafel:null,lang:0,gevangen:0,gespeeld:0,kronen:0,thema:'burcht',heeft:[]});
 let B=S.B=nieuw(),wereld=null,RA=null,meld=()=>{},nr=1,wacht=0,klaarzetten=[],toeval=Math.random;
 const getal=(v,d)=>typeof v==='number'&&isFinite(v)&&v>=0?v:d;
 S.lees=()=>{
@@ -47,6 +50,11 @@ S.lees=()=>{
   if(q&&typeof q==='object'){
     for(const k of['munten','tijd','xp','meter','sinds','sindsPrijs','muur','fase','gevangen','gespeeld','kronen','bak','dag','lang'])n[k]=getal(q[k],n[k]);
     n.level=Math.max(1,Math.floor(getal(q.level,1)));
+    // tot 18.04 waren de reeksen van 4: schuif alles naar zijn nieuwe plaats. Wat volledig was, blijft volledig: de nieuwe twee krijg je erbij
+    if(Array.isArray(q.prijzen)&&q.prijzen.length===24){
+      const o=q.prijzen.map(v=>getal(v,0));q.prijzen=n.prijzen.map((_,i)=>{const r=Math.floor(i/PER)*4,j=i%PER;return r>23?0:j<4?o[r+j]:Math.min(o[r],o[r+1],o[r+2],o[r+3]);});
+      if(Array.isArray(q.tafel))for(const d of q.tafel)if(Array.isArray(d)&&d[0]==='prijs')d[1]=Math.floor(d[1]/4)*PER+d[1]%4;
+    }
     if(Array.isArray(q.prijzen))n.prijzen=n.prijzen.map((_,i)=>Math.floor(getal(q.prijzen[i],0)));
     if(Array.isArray(q.tafel))n.tafel=q.tafel;if(Array.isArray(q.heeft))n.heeft=q.heeft.map(String);if(typeof q.thema==='string')n.thema=q.thema;if(typeof q.dagop==='string')n.dagop=q.dagop;if(q.boost)for(const k in n.boost)n.boost[k]=Math.floor(getal(q.boost[k],0));n.bak=Math.min(BAKTOP,n.bak);
   }
@@ -57,9 +65,9 @@ S.bewaar=()=>{
   try{localStorage.setItem(SLEUTEL,JSON.stringify(B));localStorage.setItem(LEVEL,B.level);}catch(e){}
 };
 /* ---------- voordelen ---------- */
-const vol=S.vol=i=>Math.min.apply(null,B.prijzen.slice(i*4,i*4+4));   // hoe vaak reeks i volledig is
+const vol=S.vol=i=>Math.min.apply(null,B.prijzen.slice(i*PER,i*PER+PER));   // hoe vaak reeks i volledig is
 const trap=S.trap=id=>Math.min(TOP,vol(REEKS.findIndex(r=>r.id===id)));
-S.loon=n=>40+10*Math.min(TOP,n);   // munten voor de n-de volledige reeks
+S.loon=n=>60+15*Math.min(TOP,n);   // munten voor de n-de volledige reeks
 // zoveel munten komen er vanzelf bij; wat je wint, mag erboven gaan
 const BAKTOP=S.BAKTOP=6;S.maxMunten=()=>40+10*trap('jungle')+10*B.bak;S.bakPrijs=()=>[8,15,25,40,60,90][B.bak];
 S.tempo=t=>15-1.5*t;   // seconden tot er een munt bij komt
@@ -104,8 +112,8 @@ S.bouw=()=>{
   zetDuwer(0);duwer.setTranslation({x:0,y:0,z:S.duw.z},true);
   const gelijk=B.lang===M.VOOR,oud=gelijk?[]:(B.tafel||[]).filter(r=>r[0]!=='goud'&&r[0]!=='grote');B.lang=M.VOOR;   // 18.02 had een kortere tafel
   if(B.tafel&&B.tafel.length>10&&gelijk){
-    for(const r of B.tafel)if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<24)maak(r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000,{x:r[5]/1000,y:r[6]/1000,z:r[7]/1000,w:r[8]/1000});
-  }else{beginTafel();oud.forEach((r,i)=>{if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<24)maak(r[0],r[1],-2+i%4*1.3,1.1+Math.floor(i/4)*.3,4-i%3*1.3,draai(0));});}
+    for(const r of B.tafel)if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<AANTAL)maak(r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000,{x:r[5]/1000,y:r[6]/1000,z:r[7]/1000,w:r[8]/1000});
+  }else{beginTafel();oud.forEach((r,i)=>{if(SOORT[r[0]]||r[0]==='prijs'&&r[1]>=0&&r[1]<AANTAL)maak(r[0],r[1],-2+i%4*1.3,1.1+Math.floor(i/4)*.3,4-i%3*1.3,draai(0));});}
 };
 function beginTafel(){
   const h=Math.sqrt(3)*.53;
@@ -115,7 +123,7 @@ function beginTafel(){
     if(Math.abs(x)<2.6&&z>-.7)maak(laag&&toeval()<.05?'rood':'goud',-1,x+(toeval()-.5)*.04,.08+laag*.17,z,draai(toeval()*6));
   }
   for(let i=0;i<5;i++)maak('goud',-1,-2.2+i*1.08,M.DUWH+.1,-2.05,draai(0));
-  maak('prijs',17,-.9,.8,3.4,draai(.4));maak('prijs',Math.floor(toeval()*16),1.2,.8,1.6,draai(-.5));
+  maak('prijs',25,-.9,.8,3.4,draai(.4));maak('prijs',Math.floor(toeval()*24),1.2,.8,1.6,draai(-.5));
 }
 const draai=a=>({x:0,y:Math.sin(a/2),z:0,w:Math.cos(a/2)});
 function maak(k,p,x,y,z,r,v){
@@ -143,7 +151,7 @@ S.gooi=x=>{   // false: even wachten, 'op': geen munten meer
   val(k,-1,vrij(x));
   B.sinds++;B.sindsPrijs++;
   if(B.sinds>6&&toeval()<.075*(1+.08*trap('bril'))){B.sinds=0;klaar(kiesMunt(),-1,.5);}
-  if(B.sindsPrijs>25&&toeval()<.035){B.sindsPrijs=0;klaar('prijs',kiesPrijs(),.7);}
+  if(B.sindsPrijs>25&&toeval()<.035*(1+.1*trap('vlinder'))){B.sindsPrijs=0;klaar('prijs',kiesPrijs(),.7);}
   return true;
 };
 // de vrijste plek tegen de achterwand, hoogstens een munt van waar de speler tikt
@@ -168,7 +176,7 @@ function kiesMunt(){
 }
 function kiesPrijs(){   // wat je nog het minst hebt, komt vaker
   const w=B.prijzen.map(n=>1/Math.pow(1+n,1.5));let s=w.reduce((a,b)=>a+b,0)*toeval();
-  for(let i=0;i<24;i++)if((s-=w[i])<=0)return i;return 23;
+  for(let i=0;i<AANTAL;i++)if((s-=w[i])<=0)return i;return AANTAL-1;
 }
 S.schud=()=>{
   if(B.meter<S.meterVol())return false;
@@ -203,7 +211,7 @@ function schok(op,voor){
 function xp(n){
   B.xp+=n;
   while(B.xp>=S.nodig(B.level)){
-    B.xp-=S.nodig(B.level);B.level++;const m=5+Math.min(12,B.level);B.munten+=m;B.kronen+=S.KROON.level;
+    B.xp-=S.nodig(B.level);B.level++;const m=5+Math.min(12,B.level)+3*trap('vis');B.munten+=m;B.kronen+=S.KROON.level;
     const nieuwe=BIJZONDER.filter(k=>SOORT[k].van===B.level)[0];
     if(nieuwe)klaar(nieuwe,-1,.9);else if(B.level%2)klaar('prijs',kiesPrijs(),.9);else klaar(kiesMunt(),-1,.9);
     let boost='';if(B.level%2===0){boost=S.HULP[B.level/2%3].id;B.boost[boost]++;}
@@ -211,7 +219,7 @@ function xp(n){
   }
 }
 function pak(p,plek){
-  const r=Math.floor(p/4),oud=vol(r);B.prijzen[p]++;const nu=vol(r),loon=nu>oud?S.loon(nu):0;B.munten+=loon;B.kronen+=S.KROON.prijs+(loon?S.KROON.reeks:0);
+  const r=Math.floor(p/PER),oud=vol(r);B.prijzen[p]++;const nu=vol(r),loon=nu>oud?S.loon(nu):0;B.munten+=loon;B.kronen+=S.KROON.prijs+(loon?S.KROON.reeks:0);
   meld('prijs',{p,plek,vol:nu>oud?nu:0,loon,reeks:r});xp(20);
 }
 let golf=[];   // wanneer de laatste munten over de rand gingen

@@ -9,7 +9,7 @@
 // Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 </script>
-<link rel="stylesheet" href="stijl.css?v=18.04">
+<link rel="stylesheet" href="stijl.css?v=18.05">
 </head><body>
 <div id="wrap">
   <canvas id="c"></canvas><canvas id="fx"></canvas>
@@ -59,10 +59,10 @@ let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch
   </div>
 </div>
 
-<script src="../../version.js?v=18.04"></script>
-<script src="schuif.js?v=18.04"></script>
-<script src="tekenen.js?v=18.04"></script>
-<script src="thema.js?v=18.04"></script>
+<script src="../../version.js?v=18.05"></script>
+<script src="schuif.js?v=18.05"></script>
+<script src="tekenen.js?v=18.05"></script>
+<script src="thema.js?v=18.05"></script>
 <script>
 const NAAM=['RINKEL','BURCHT'];   // zo staat de naam op de kast
 const $=id=>document.getElementById(id),cv=$('c'),fxcv=$('fx'),fx=fxcv.getContext('2d'),TAU=Math.PI*2,M=SCHUIF.M;
@@ -105,7 +105,7 @@ const KLANK={
 
 /* ---------- meldingen ---------- */
 const rij=[];let bezig=0;
-const plaat=p=>'<i class="plaat" style="background-position:'+(p%4)/3*100+'% '+Math.floor(p/4)/5*100+'%"></i>';
+const plaat=p=>'<i class="plaat" style="background-position:'+p%SCHUIF.PER/(SCHUIF.PER-1)*100+'% '+Math.floor(p/SCHUIF.PER)/(SCHUIF.REEKS.length-1)*100+'%"></i>';
 function toon(html,ms,soort){if(rij.length<4)rij.push([html,ms||2600,soort||'tekst']);volgende();}
 function volgende(){
   if(bezig||!rij.length)return;const[h,ms,s]=rij.shift();$('meld').innerHTML='<div class="'+s+'">'+h+'</div>';
@@ -146,9 +146,9 @@ function gebeurt(n,g){
   else if(n==='metervol'){KLANK.vol();nieuwe.push('schudden');}
   else if(n==='golf'){getalletje({x:W/2,y:X({x:0}).y+34},'Muntenval! +'+g.munten,'#ffe08a',30);KLANK.munt(3);}
   else if(n==='prijs'){
-    vonken(X(g.plek),SCHUIF.ding(g.p)[2],30,190);const r=SCHUIF.REEKS[g.reeks],af=SCHUIF.B.prijzen.slice(g.reeks*4,g.reeks*4+4),hoeveel=af.filter(v=>v>SCHUIF.vol(g.reeks)).length;
-    toon(plaat(g.p)+'<div><b>'+grootNaam(g.p)+'</b>'+(g.vol?'':r.naam+': '+hoeveel+' van de 4')+'</div>',2600,'prijs');
-    if(g.vol){KLANK.reeks();feestT=3;getalletje({x:W/2,y:H*.45},'+'+g.loon,'#ffe08a',44);toon(plaat(g.p)+'<div><b>Reeks volledig! +'+g.loon+'</b>'+(g.vol<=SCHUIF.TOP?r.voordeel(g.vol)+'.':'Alle vier nog eens gespaard.')+'</div>',4200,'prijs');}else KLANK.prijs();
+    vonken(X(g.plek),SCHUIF.ding(g.p)[2],30,190);const r=SCHUIF.REEKS[g.reeks],af=SCHUIF.B.prijzen.slice(g.reeks*SCHUIF.PER,(g.reeks+1)*SCHUIF.PER),hoeveel=af.filter(v=>v>SCHUIF.vol(g.reeks)).length;
+    toon(plaat(g.p)+'<div><b>'+grootNaam(g.p)+'</b>'+(g.vol?'':r.naam+': '+hoeveel+' van de '+SCHUIF.PER)+'</div>',2600,'prijs');
+    if(g.vol){KLANK.reeks();feestT=3;getalletje({x:W/2,y:H*.45},'+'+g.loon,'#ffe08a',44);toon(plaat(g.p)+'<div><b>Reeks volledig! +'+g.loon+'</b>'+(g.vol<=SCHUIF.TOP?r.voordeel(g.vol)+'.':'Alle zes nog eens gespaard.')+'</div>',4200,'prijs');}else KLANK.prijs();
   }
   else if(n==='level'){KLANK.level();feestT=2.5;toon('<div><b>Level '+g.level+'!</b>+'+g.munten+' munten, +'+SCHUIF.KROON.level+' kroontjes'+(g.boost?'<br>Boost erbij: '+SCHUIF.HULP.filter(h=>h.id===g.boost)[0].naam:'')+'</div>',3000);if(g.boost)nieuwe.push('boosts');SCHUIF.bewaar();}
   else if(n==='val'){if(g.k!=='goud'&&g.k!=='grote'){if(nieuwe.indexOf(g.k)<0)nieuwe.push(g.k);}}
@@ -248,9 +248,9 @@ function open(id){
 function sluit(b){b.hidden=true;if(terug==='play'){state='play';vorig=performance.now();}}
 function vulKast(){
   const B=SCHUIF.B;
-  $('kast').querySelector('.rol').innerHTML='<p>Duw beestjes en cadeautjes over de rand vooraan om ze te sparen. Is een reeks van vier volledig, dan krijg je extra munten en een voordeel dat blijft.</p>'+SCHUIF.REEKS.map((r,i)=>{
+  $('kast').querySelector('.rol').innerHTML='<p>Duw beestjes en cadeautjes over de rand vooraan om ze te sparen. Is een reeks van zes volledig, dan krijg je extra munten en een voordeel dat blijft.</p>'+SCHUIF.REEKS.map((r,i)=>{
     const v=SCHUIF.vol(i),t=Math.min(SCHUIF.TOP,v);
-    return'<div class="reeks"><h3>'+r.naam+(v?'<span>'+v+'× volledig</span>':'')+'</h3><div class="plank">'+r.dingen.map((d,j)=>{const n=B.prijzen[i*4+j];return'<div class="vak'+(n?'':' geen')+'">'+plaat(i*4+j)+'<small>'+d[1]+'</small>'+(n?'<b>×'+n+'</b>':'')+'</div>';}).join('')+'</div>'+
+    return'<div class="reeks"><h3>'+r.naam+(v?'<span>'+v+'× volledig</span>':'')+'</h3><div class="plank">'+r.dingen.map((d,j)=>{const n=B.prijzen[i*SCHUIF.PER+j];return'<div class="vak'+(n?'':' geen')+'">'+plaat(i*SCHUIF.PER+j)+'<small>'+d[1]+'</small>'+(n?'<b>×'+n+'</b>':'')+'</div>';}).join('')+'</div>'+
       '<p>'+(t?'<b>Nu:</b> '+r.voordeel(t)+'.<br>':'')+'<b>Volgende reeks:</b> +'+SCHUIF.loon(v+1)+' munten, +'+SCHUIF.KROON.reeks+' kroontjes'+(t<SCHUIF.TOP?'. '+r.voordeel(t+1)+'.':'.')+'</p></div>';
   }).join('');
 }
@@ -314,7 +314,7 @@ SITE_HELP([
   ['','Elke dag','Elke dag dat je speelt, liggen er munten klaar: 15 op dag 1 tot 100 op dag 7, met dan ook een beestje of cadeautje. Eén dag missen mag. Mis je er twee na elkaar, dan begin je weer bij dag 1.'],
   ['Beestjes en cadeautjes'],
   ['prijs','Sparen','Soms valt er een beestje of een cadeautje op de tafel. Duw het vooraan over de rand en het komt in je <b>prijzenkast</b>. Valt het opzij, dan is het weg.'],
-  ['','Reeksen','Er zijn zes reeksen van vier: boerderij, jungle, zee, brilletjes, speelgoed en snoep. Is een reeks volledig, dan krijg je <b>extra munten</b> en een voordeel dat blijft, zoals een voller bakje. Je kunt elke reeks opnieuw sparen; de eerste vijf keer groeit het voordeel.'],
+  ['','Reeksen','Er zijn acht reeksen van zes: boerderij, jungle, zee, brilletjes, speelgoed, snoep, vlinders en vissen. Is een reeks volledig, dan krijg je <b>extra munten</b> en een voordeel dat blijft, zoals een voller bakje. Je kunt elke reeks opnieuw sparen; de eerste vijf keer groeit het voordeel.'],
   ['','Kroontjes','Je krijgt ze voor levels, beestjes, cadeautjes en volledige reeksen. In de <b>winkel</b> koop je er boosts, een groter bakje en thema\'s mee.'],
   [(licht?'klassiek/':'')+'boosts','Boosts','Muren, muntenregen en reuzenmunt kun je <b>bewaren</b>. Het cijfer zegt hoeveel je er hebt. Tik erop wanneer jij dat wilt. Je krijgt er een bij elk tweede level, of koopt ze in de winkel.','breed'],
   ['Bijzondere munten'],
