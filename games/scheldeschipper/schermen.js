@@ -277,7 +277,8 @@ S.varen={open(el){
     const m=pad.getPointAtLength(w*lengte),v=svg.viewBox.baseVal;k.midden(m.x/v.width,m.y/v.height);
   };
   const lus=n=>{
-    if(op)return;raf=requestAnimationFrame(lus);const dt=Math.min(.1,(n-vorig)/1000);vorig=n;if(KM.spel.stil())return;
+    if(op)return;if(KM.spel.stil()){vorig=n;setTimeout(()=>{if(!op)raf=requestAnimationFrame(lus);},100);return;}   // stil: de gsm mag rusten
+    raf=requestAnimationFrame(lus);if(n-vorig<10.5)return;const dt=Math.min(.1,(n-vorig)/1000);vorig=n;
     if(rust>0){rust-=dt*(snel>1?2.5:1);if(rust<=0){rust=-1;bericht.innerHTML='';vlak.classList.remove('schudt');if(teken&&g.soort==='kist'){svg.removeChild(teken);teken=null;}}beeld();return;}
     w=Math.min(1,w+dt/T*snel);R.weg=w;
     if(rust===0&&w>=g.op){K.gebeur();rust=3.4;snel=1;const t=tekst[g.soort]();bericht.innerHTML=U.briefje('<p>'+esc(t[1])+'</p>',{titel:t[0]});

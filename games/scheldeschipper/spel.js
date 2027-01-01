@@ -85,7 +85,7 @@ SC.S.aanmeren={open(el){
   const s=KM.S,R=s.reis,b=K.actief(),t=K.type(b),h=K.haven(R.naar);
   $('s-aanmeren').querySelector('.balk .plaat span').textContent=h.naam;
   el.innerHTML='<div class="havenbeeld"></div><div class="opdracht"><span>Even laden…</span></div>';
-  const q=A={el,H:null,beeld:null,hut:null,klap:0,raf:0,klaar:0,stuur:0,gas:0,weg:false};
+  const q=A={el,H:null,beeld:null,hut:null,klap:0,raf:0,klaar:0,stuur:0,gas:0,rust:0,weg:false};
   haalBeeld().then(()=>{
     if(q.weg)return;
     const H=q.H=KM.varen.maak({haven:h,boot:t,schade:b.schade,zaad:R.zaad});
@@ -105,7 +105,11 @@ SC.S.aanmeren={open(el){
     const namen=s.reizen<=1?['aanmeren','stuurhut']:['aanmeren'];SITE_UITLEG(namen);
     let vorig=performance.now();const tip=el.querySelector('.opdracht span');let oudTip='';
     const lus=n=>{
-      if(q.weg)return;q.raf=requestAnimationFrame(lus);const dt=Math.min(.1,(n-vorig)/1000);vorig=n;const stil=SP.stil();
+      if(q.weg)return;const stil=SP.stil();
+      // staat het spel stil, teken dan nog even en laat de gsm daarna rusten: tien keer per seconde kijken of het weer verder gaat
+      if(!stil)q.rust=0;else if(++q.rust>10){vorig=n;setTimeout(()=>{if(!q.weg)q.raf=requestAnimationFrame(lus);},100);return;}
+      q.raf=requestAnimationFrame(lus);if(n-vorig<10.5)return;   // een scherm van 120 beelden per seconde krijgt er 60
+      const dt=Math.min(.1,(n-vorig)/1000);vorig=n;
       if(!stil&&!q.klaar){
         // pijlen links en rechts draaien het wiel mee, loslaten draait het terug
         const wilS=(toets.r?1:0)-(toets.l?1:0);
@@ -123,7 +127,7 @@ SC.S.aanmeren={open(el){
     q.raf=requestAnimationFrame(lus);
   }).catch(e=>{console.error(e);el.querySelector('.opdracht span').textContent='Het havenbeeld laadt niet. Herlaad het spel.';beeldKlaar=null;});
 },weg(){const q=A;A=null;toets={};if(!q)return;q.weg=true;cancelAnimationFrame(q.raf);if(q.hut)q.hut.weg();if(q.beeld&&q.beeld.weg)q.beeld.weg();}};
-addEventListener('resize',()=>{if(A&&A.beeld&&A.beeld.maat)A.beeld.maat(A.rand());});
+addEventListener('resize',()=>{if(A&&A.beeld&&A.beeld.maat){A.beeld.maat(A.rand());A.rust=0;}});
 
 /* ---------- toetsen ---------- */
 const GAS=()=>U.STANDEN.map(s=>s.g);   // van vol naar achteruit
@@ -142,7 +146,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const p={ArrowLeft:'l',ArrowRight:'r'}[e.key];if(p)toets[p]=false;});
 addEventListener('blur',()=>{toets={};});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){toets={};if(KM.S)K.bewaar();}});
+document.addEventListener('visibilitychange',()=>{if(A)A.rust=0;if(document.hidden){toets={};if(KM.S)K.bewaar();}});
 addEventListener('pagehide',()=>{if(KM.S)K.bewaar();});
 
 /* ---------- opstart ---------- */
