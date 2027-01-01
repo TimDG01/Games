@@ -4,7 +4,7 @@
 const SCHUIF=(function(){
 const S={};
 /* ---------- maten: x naar rechts, y omhoog, z naar de speler toe ---------- */
-const M=S.M={R:.5,D:.15,B:3,VOOR:5.4,GOOT:.8,DUWH:.5,DUWMID:-1.6,DUWUIT:1.05,ACHTER:-3.75,VAL:-3.2,DIEP:-1.6,PRIJS:.5,REUS:1.45,REUSD:.3};
+const M=S.M={R:.5,D:.15,B:3,VOOR:5.4,GOOT:1.4,DUWH:.5,DUWMID:-1.6,DUWUIT:1.05,ACHTER:-3.75,VAL:-3.2,DIEP:-1.6,PRIJS:.5,REUS:1.45,REUSD:.3};
 const DT=S.DT=1/40,MISPUNT=3,PERIODE=4.2,MAX=S.MAX=230;
 /* ---------- munten ---------- */
 // waarde: munten die je ervoor terugkrijgt, xp: ervaring, van: vanaf welk level ze vallen, kans: hoe vaak tegenover de andere
@@ -142,7 +142,7 @@ S.gooi=x=>{   // false: even wachten, 'op': geen munten meer
   // de speler gooit altijd goud; op een vast gemiddelde valt er iets bijzonders bij
   val(k,-1,vrij(x));
   B.sinds++;B.sindsPrijs++;
-  if(B.sinds>6&&toeval()<.085*(1+.08*trap('bril'))){B.sinds=0;klaar(kiesMunt(),-1,.5);}
+  if(B.sinds>6&&toeval()<.075*(1+.08*trap('bril'))){B.sinds=0;klaar(kiesMunt(),-1,.5);}
   if(B.sindsPrijs>25&&toeval()<.035){B.sindsPrijs=0;klaar('prijs',kiesPrijs(),.7);}
   return true;
 };
@@ -203,7 +203,7 @@ function schok(op,voor){
 function xp(n){
   B.xp+=n;
   while(B.xp>=S.nodig(B.level)){
-    B.xp-=S.nodig(B.level);B.level++;const m=8+Math.min(12,B.level);B.munten+=m;B.kronen+=S.KROON.level;
+    B.xp-=S.nodig(B.level);B.level++;const m=5+Math.min(12,B.level);B.munten+=m;B.kronen+=S.KROON.level;
     const nieuwe=BIJZONDER.filter(k=>SOORT[k].van===B.level)[0];
     if(nieuwe)klaar(nieuwe,-1,.9);else if(B.level%2)klaar('prijs',kiesPrijs(),.9);else klaar(kiesMunt(),-1,.9);
     let boost='';if(B.level%2===0){boost=S.HULP[B.level/2%3].id;B.boost[boost]++;}

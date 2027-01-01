@@ -90,7 +90,7 @@ const o1=new T.Mesh(new T.PlaneGeometry(20,4.2),wand(5,1.1));o1.position.set(0,-
   const mm=new T.MeshStandardMaterial({color:kleur('#58b4ff'),emissive:kleur('#1c62c8'),emissiveIntensity:.9,roughness:.15,metalness:.3,envMap:env,transparent:true,opacity:.62});
   S.muren=new T.Group();for(const k of[-1,1]){const q=new T.Mesh(new T.BoxGeometry(.2,1.2,M.VOOR-M.GOOT),mm);q.position.set(k*(M.B+.1),.6,(M.VOOR+M.GOOT)/2);S.muren.add(q);const b=new T.Mesh(new T.BoxGeometry(.26,.1,M.VOOR-M.GOOT+.05),chroom);b.position.set(k*(M.B+.1),1.2,(M.VOOR+M.GOOT)/2);S.muren.add(b);}s.add(S.muren);
   // gloeilampjes: één vorm, kleur per lampje
-  const pl=[];for(const k of[-1,1]){for(let i=0;i<9;i++)pl.push([k*(M.B+.85),1.62,-3.9+i*.5]);for(let i=0;i<10;i++)pl.push([k*(M.B+1.55),.53,M.GOOT+.3+i*.5]);for(let i=0;i<3;i++)pl.push([k*(M.B+.45),.1+i*.5,M.GOOT+.05]);}
+  const pl=[];for(const k of[-1,1]){for(let i=0;i<10;i++)pl.push([k*(M.B+.85),1.62,-3.9+i*.5]);for(let i=0;i<8;i++)pl.push([k*(M.B+1.55),.53,M.GOOT+.3+i*.5]);for(let i=0;i<3;i++)pl.push([k*(M.B+.45),.1+i*.5,M.GOOT+.05]);}
   for(let i=0;i<13;i++)pl.push([-2.88+i*.48,M.DUWH+1.95,M.ACHTER+.1]);
   S.lamp=new T.InstancedMesh(new T.SphereGeometry(.11,10,8),new T.MeshBasicMaterial(),pl.length);S.lampn=pl.length;
   const m=new T.Matrix4();pl.forEach((p,i)=>{m.makeTranslation(p[0],p[1],p[2]);S.lamp.setMatrixAt(i,m);S.lamp.setColorAt(i,new T.Color(1,.8,.4));});s.add(S.lamp);
