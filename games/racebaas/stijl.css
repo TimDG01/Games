@@ -330,6 +330,7 @@ button:focus-visible,.home:focus-visible{outline:3px solid var(--fg);outline-off
 .kaart.uit,.mooi .kaart.uit{background:#2a2c31;box-shadow:none}.kaart.uit>div{filter:grayscale(1);opacity:.38}.kaart.uit>.kop{opacity:.8;cursor:default}.kaart.uit button{cursor:default}.vanzelf .kaart.uit .kop b::after{content:none}
 .kaart.uit::after{content:'OUT';position:absolute;left:50%;top:62%;padding:3px 14px 2px;border:4px solid #ff4a3a;border-radius:8px;background:rgba(20,21,25,.72);color:#ff4a3a;font:400 34px/1 var(--display);letter-spacing:.04em;transform:translate(-50%,-50%) rotate(-14deg);pointer-events:none}
 .mooi .kaart.uit::after{animation:stempel .3s ease-out}@keyframes stempel{from{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2)}}
+@media (orientation:landscape) and (min-height:481px) and (min-width:560px){.kaart.uit::after{top:128px}}   /* hier is de kaart veel hoger dan wat erin staat */
 @media (prefers-reduced-motion:reduce){.mooi .kaart.uit::after{animation:none}}
 #tussen{position:absolute;z-index:12;left:50%;top:44%;width:320px;max-width:calc(100% - 24px);box-sizing:border-box;transform:translate(-50%,-50%);padding:14px;border-radius:14px;background:#17203f;border:2px solid var(--accent);text-align:center;pointer-events:none}
 #tussen[hidden]{display:none}#tussen h2{margin:0 0 4px;font:400 21px/1.15 var(--display)}#tussen p{margin:0 0 8px;font-size:16px;line-height:1.3}#tussen small{display:block;margin-bottom:5px;font-size:13px;color:#cfd6ee}.mooi #tussen{box-shadow:0 14px 40px rgba(0,0,0,.6)}
