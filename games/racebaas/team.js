@@ -59,6 +59,10 @@ let N=null;   // wat je al gekozen hebt. Je oude spel wordt pas gewist als je ni
 const kostN=()=>(N.auto?STARTAUTOS.find(a=>a.id===N.auto).prijs:0)+N.r.reduce((a,c)=>a+STARTRIJDERS.find(q=>q[0]===c)[1],0),restN=()=>STARTBUDGET-kostN();
 const veiligN=prijs=>{const l=STARTRIJDERS.map(q=>q[1]).sort((a,b)=>a-b);return prijs+l[0]+l[1]<=STARTBUDGET;};   // zo kun je nooit vastlopen
 function maakTeam(prest){N={stap:0,naam:prest?teamNaam():'',kleur:'oranje',auto:null,r:[],oud:B.team?B:null,prest:!!prest};B=meeNemen(B,prest);tab='race';toonStap(0);}
+function welkom(){   // wie nog geen team heeft, leest eerst kort wat het doel is. Daarachter staat stap 1 al klaar.
+  maakTeam();
+  vel('Welkom, teambaas!','<p>Jij wordt de <b>manager</b> van een raceteam. Je traint je rijders, verbetert je auto en beslist tijdens de race over banden en pitstops.</p><p>Het doel: klim naar de topklasse en word <b>wereldkampioen</b>.</p><p>Je hebt nog geen team, dus dat maak je eerst: kies een naam, een auto en twee rijders.</p>',[knop('Maak mijn team',()=>{KLANK.tik();dicht_();})]);
+}
 function stopTeam(){if(N&&N.oud){B=N.oud;N=null;zetTeam();}$('voet').hidden=true;$('voet').innerHTML='';$('tabs').hidden=false;}
 function toonStap(n){
   N.stap=n;state='hub';R=null;vrij=null;$('start').hidden=true;$('hub').hidden=false;$('tabs').hidden=true;$('voet').hidden=false;$('vel').hidden=true;

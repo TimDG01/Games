@@ -374,7 +374,7 @@ $('terugknop').onclick=()=>{const b=terugIn();if(b)b.onclick();};
 new MutationObserver(kopBij).observe($('hub'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});addEventListener('resize',kopBij);
 
 /* ---------- begin ---------- */
-$('go').onclick=()=>{KLANK.tik();if(B.team)toonHub('race');else maakTeam();};
+$('go').onclick=()=>{KLANK.tik();if(B.team)toonHub('race');else welkom();};
 $('stoppen').onclick=()=>{   // opgeven: de race telt niet, je mag ze opnieuw rijden
   $('paused').hidden=true;$('lampen').hidden=true;R=null;if(vrij)vrijLijst();else toonHub('race');};
 function voorplaat(){   // het startscherm: in de mooie modus een beeld uit de 3D-race (voorplaat.webp), in de klassieke een tekening van drie auto's in Monaco (tot die klaar is, staat er een foto van: voorplaat-klassiek.webp)

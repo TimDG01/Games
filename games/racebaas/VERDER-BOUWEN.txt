@@ -217,6 +217,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
  [x] 18.00: blauwe vlag (idee van de eigenaar, goedgekeurd): wie gedubbeld wordt, laat plaats en haalt gas weg. Zie blauweVlag in regels.js en vlagje in race.js.
      Ook wie net voor de achterblijver rijdt, maakt al dezelfde kant vrij, anders blijft de snelle auto achter de volgende hangen. Gemeten in 72 regenraces
      met een sterke auto: langst vast achter een achterblijver van 14,8 naar 6,0 racetellen, gemiddeld van 1,9 naar 1,1. Harder gas wegnemen hielp niet.
+ [x] 18.01: bovenaan de handleiding staat kort het doel van het spel, en wie nog geen team heeft, krijgt na Start eerst een welkomstvenster met de knop
+     Maak mijn team (vraag van de eigenaar). Zie welkom in team.js. Verandert het doel of het stijgen, pas dan beide teksten aan.
 B. Bekende punten
  [ ] bij het in- en uitdraaien van een pitbox raken twee auto's elkaar soms nog heel even: de vakken liggen maar 30 uit elkaar
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)

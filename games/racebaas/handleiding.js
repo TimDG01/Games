@@ -1,6 +1,8 @@
 // Racebaas: de handleiding. De eerste naam is het plaatje in handleiding/ (en handleiding/klassiek/), ook gebruikt door de uitleg-kaartjes.
 const gids=licht?'klassiek/':'';
 SITE_HELP([
+  ['Het doel van het spel'],
+  ['../voorplaat'+(licht?'-klassiek':''),'Jij bent de teambaas','Je bent de <b>manager</b> van een raceteam. Je maakt je eigen team, met een naam, een auto en twee rijders, en je beheert alles zelf: je rijders trainen, je auto verbeteren, sponsors kiezen en tijdens de race beslissen over banden, pitstops en tempo.<br>Je rijdt tegen 11 andere teams. Eindig je een seizoen bij de beste '+TELWOORD[STIJGERS]+', dan ga je naar een hogere klasse. Het doel: <b>de topklasse halen en daar wereldkampioen worden</b>.','breed'],
   ['De kwalificatie'],
   [gids+'kwalificatie','Kwalificatie','Iedereen rijdt alleen, zo snel mogelijk. Kies vooraf je banden en hoe hard elke rijder duwt. <b>Alles geven</b> (kort: Alles) is het snelst, maar er gaat vaker iets mis. Dreig je af te vallen en is er nog tijd, tik dan op <b>Nog een ronde</b>.','breed'],
   [gids+'afvallen','Q1, Q2 en Q3','De kwalificatie heeft drie delen. Na Q1 en na Q2 vallen telkens de 7 traagste af. In Q3 rijden de laatste 10 om de eerste startplaats. Staat je naam in het rood, dan lig je er voorlopig uit. Met <b>Overslaan</b> wordt alles berekend.','breed'],
