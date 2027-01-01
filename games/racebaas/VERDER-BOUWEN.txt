@@ -212,6 +212,8 @@ A. Live sinds 17.54 (de eigenaar moet het nog keuren)
      - schilder (baan.js) slaat over wat niet in het vak ligt: stukje() voor lijnen langs een bocht, en een kader rond de pits en rond elk water.
      - 3D: inStukken en stukkenKiezen (drie.js) tekenen van gebouwen en muren enkel de stukken die in beeld kunnen zijn. Doorschijnende vormen niet
        opdelen: dat gaf andere kleuren. Buiten beeld krijgt een auto geen wielen, en de ruwe vorm voor de schaduw staat niet meer in het gewone beeld.
+ [x] 17.99: valt een van je eigen rijders uit, dan wordt zijn kaartje grijs met OUT erover (vraag van de eigenaar, goedgekeurd). Zie zetUit in race.js
+     en .kaart.uit in stijl.css. Enkel bij a.uit: met een vleugel kwijt rijdt hij door en blijft het kaartje gewoon.
 B. Bekende punten
  [ ] bij het in- en uitdraaien van een pitbox raken twee auto's elkaar soms nog heel even: de vakken liggen maar 30 uit elkaar
  [ ] bij de start kunnen de twee eigen naamplaatjes elkaar raken (drie.js)
