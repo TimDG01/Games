@@ -9,7 +9,7 @@
 // Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
 let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 </script>
-<link rel="stylesheet" href="stijl.css?v=18.05">
+<link rel="stylesheet" href="stijl.css?v=19.00">
 </head><body>
 <div id="wrap">
   <canvas id="c"></canvas><canvas id="fx"></canvas>
@@ -59,10 +59,10 @@ let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch
   </div>
 </div>
 
-<script src="../../version.js?v=18.05"></script>
-<script src="schuif.js?v=18.05"></script>
-<script src="tekenen.js?v=18.05"></script>
-<script src="thema.js?v=18.05"></script>
+<script src="../../version.js?v=19.00"></script>
+<script src="schuif.js?v=19.00"></script>
+<script src="tekenen.js?v=19.00"></script>
+<script src="thema.js?v=19.00"></script>
 <script>
 const NAAM=['RINKEL','BURCHT'];   // zo staat de naam op de kast
 const $=id=>document.getElementById(id),cv=$('c'),fxcv=$('fx'),fx=fxcv.getContext('2d'),TAU=Math.PI*2,M=SCHUIF.M;

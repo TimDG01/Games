@@ -1,0 +1,95 @@
+# Scheldeschipper: het geld
+
+Alle getallen staan in `data.js`. Koers: 1 € = 1,0704 $ ([Banca d'Italia, 18-12-2026](https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261218)) en 10,6955 NOK ([ECB, 8-12-2026](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-nok.nl.html)).
+
+## Afspraken met regels.js
+
+Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
+
+1. **Afstand en route: gebruik `KM.data.weg(a,b,type)`.** Geeft `{nm,route,rivier}` of `null` (kan niet). Lees `AFSTAND` en `ROUTE` niet rechtstreeks: **Duisburg ligt aan de Rijn en staat daar niet in**, dus `AFSTAND[..]||0` zou een gratis reis van 0 mijl geven. Boten met `rivier:true` nemen vanzelf de kortere weg over het kanaal. Het binnenschip (`enkelRivier`) komt enkel in Antwerpen, Rotterdam en Duisburg. `null` = haven grijs op de kaart.
+2. **Winkel.** Een boot met `enkelRivier` is enkel te koop in Antwerpen, Rotterdam en Duisburg. Anders koopt iemand in Napels een boot die nergens heen kan. De test op diepgang blijft.
+3. **Voorraad.** `ware.voorraad` = hoeveel ton je per bezoek aan een haven kan kopen; ontbreekt = onbeperkt. Houd bij wat al gekocht is (bv. `S.gekocht={koffie:3}`) en maak dat leeg in `kom_aan`, niet in `nieuweDag`. Zonder deze grens kost een kustvaarder vol koffie maar één reis.
+4. **Roeiboot verkoopt aan winkels.** `boot.meer` (1,25): lading uit een andere haven brengt dat keer de prijs op. Onthoud bij elke partij in het ruim in welke haven ze gekocht is; in diezelfde haven geldt `meer` niet, anders is kopen en meteen verkopen gratis geld. Toon het: "Je verkoopt rechtstreeks aan cafés: +25%".
+5. **Vrachtkrediet** (`D.BANK`), want niemand kan een ruim van € 40 miljoen zelf betalen. Dat bestaat echt: de bank schiet de lading voor, met de lading als pand. Voorstel met één getal, `S.lening`:
+   - ruimte = `0,8 × ladingWaarde + 0,3 × ruilwaarde − lening`
+   - hoogstens kopen (€) = `(geld + 0,3 × ruilwaarde + 0,8 × ladingWaarde − lening) / 0,2`, en nooit meer dan het ruim of de voorraad
+   - eerst eigen geld, de rest komt bij `lening`. Tanken, herstellen en de sleepboot mogen ook uit de ruimte.
+   - bij verkoop gaat het geld eerst naar de lening. Elke dag: `lening × 1,0002` (ongeveer 7,5% per jaar).
+   - vermogen = geld + boot + lading − lening. Een nieuwe boot kopen: `geld − lening ≥ bijbetalen`.
+   - nooit vast: zolang er ruimte is, kan je tanken. De noodregeling `nood()` blijft voor de rest; tel daar de ruimte mee.
+6. `D.REGELS` zet `herstelDeel` op 0,15 (niet 0,35): anders eet één botsing bij grote schepen de winst van een reis op.
+
+Tekst voor het scherm: "De bank schiet je lading voor. Je betaalt zelf 20%, de rest na de verkoop."
+
+## Formules
+
+- Prijs vandaag = `ware.prijs × haven.factor × dagkoers`.
+- Dagkoers: elke dag 12% terug naar 1, plus toeval van 0,45 × `schommel` (regels.js). De gewone afwijking is daardoor ongeveer `schommel`.
+- Brandstof (ton) = `zeemijl / (knopen × 24) × verbruik`; kost = ton × `BRANDSTOF` × `haven.brandstof`.
+- Herstellen = `schade% × prijs boot × 0,15`. Ruilwaarde = `0,7 × prijs − herstelkost`. Beide geschat.
+- Sleepboot = `SLEEPBOOT(lengte)`: [Rotterdam 2025, Boluda](https://portofrotterdam.com/sites/default/files/2025-01/port-tariffs-2025-third-parties.pdf), gebied Rotterdam, per sleepboot. Tot 139 m 1 sleepboot, tot 300 m 2, daarboven 3 (aantal geschat). Onder 60 m: € 25 of € 150, geschat.
+- Start: € 1.500, Wetteren, roeiboot (keuze van de eigenaar en spelkeuze).
+
+## Boten
+
+Winst en reizen komen uit de nagespeelde reizen hieronder.
+
+| boot | prijs | lading (t) | kn | diep (m) | laadt | winst/reis | reizen tot de volgende | geschat |
+|---|---|---|---|---|---|---|---|---|
+| [Roeiboot met motor](https://www.boat24.com/en/smallboats/marine/marine-12r/detail/504194/) ([2](https://awn.de/en/products/honda-aussenborder-bf-5-dh-shnu)) | € 3.999 | 0,3 | 5 | 0,3 | stuk | € 1.575 | 11 | lading, knopen, tank, verbruik, B, diep |
+| [Werksloep](https://www.marktplaats.nl/v/watersport-en-boten/sloepen/m2424554485-reddingssloep-met-volvo-penta-md2b) ([2](https://hamble.boatshed.com/steel_work_boat-boat-346031.html)) | € 19.950 | 2,5 | 6 | 0,6 | stuk | € 6.680 | 10 | lading, tank, verbruik |
+| [Garnalenkotter](https://www.scheepsmakelaardijgoliath.nl/en/ships-offer/242676/garnalenkotter-1550) | € 79.500 | 14 | 7 | 1,4 | stuk, vis | € 37.143 | 15 | lading, knopen, tank, verbruik |
+| [Kustvaarder](https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built) | € 600.000 | 2.100 | 8 | 4,5 | stuk, bulk | € 126.115 | 16 | diep, tank, verbruik |
+| [Binnenschip](https://gallemakelaars.nl/scheepsaanbod/vrachtschip) | € 2.375.000 | 3.103 | 8 | 3,5 | bulk, stuk | € 224.018 | 18 | B, diep, knopen, tank, verbruik |
+| [Koelschip](https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship) | € 5.503.000 | 2.000 | 12 | 5 | koel, vis | € 1.113.232 | 18 | diep, knopen, tank, verbruik |
+| [Bulkschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf)) | € 23.356.000 | 38.000 | 14 | 10,5 | bulk | € 1.264.001 | 20 | tank |
+| [Containerschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://man-es.com/docs/default-source/document-sync/propulsion-of-2-200---3-000-teu-container-vessels-eng.pdf)) | € 42.040.000 | 30.000 | 19 | 11,5 | stuk, koel | € 1.262.378 | 17 | lading, tank |
+| [Tanker](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) | € 50.448.000 | 51.000 | 14 | 12 | vloeibaar | € 3.745.276 | 25 | diep, knopen, tank, verbruik |
+| [Autoschip](https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493) ([2](https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity)) | € 125.654.000 | 11.200 | 18 | 10 | auto | € 5.427.293 | 23 | lading, diep, tank, verbruik |
+| [Megacontainerschip](https://container-news.com/fresh-containership-orders-span-1800-to-22000-teu/) ([2](https://en.wikipedia.org/wiki/HMM_Algeciras)) | € 209.268.000 | 200.000 | 20 | 15 | stuk, koel | € 5.872.428 | laatste boot | lading, diep, knopen, tank, verbruik |
+
+Lading, tank en verbruik zijn bijna overal geschat. Andere echte maten komen uit de tweede bron, soms van een gelijkaardig schip. De prijs van de roeiboot is romp (€ 2.350) plus motor (€ 1.649). De sloep is een reddingssloep met dieselmotor; haar lengte en breedte komen van een andere stalen werkboot, diepgang van de advertentie zelf. Het autoschip is de helft van een bestelling van twee. De megacontainerprijs is voor 22.000 TEU, de maten zijn van een iets groter schip. De reus vaart niet helemaal vol en steekt daarom 15 m diep in plaats van het maximum van 16,5 m (geschat).
+
+## Waren
+
+| ware | € per ton | soort | schommel | te koop per bezoek | goedkoop in | duur in | bron |
+|---|---|---|---|---|---|---|---|
+| Koffie | 6.783 | stuk | 5% | 15 t | Antwerpen 0,78, Hamburg 0,82 | Bergen 1,22, Duisburg 1,2 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Koper | 13.522 | stuk | 4% | 12 t | Duisburg 0,86, Hamburg 0,88 | Napels 1,15, Barcelona 1,12 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Olijfolie | 3.284 | stuk | 5% | 40 t | Barcelona 0,8, Lissabon 0,82 | Bergen 1,28, Hamburg 1,22 | [bron](https://wikifarmer.com/library/en/article/olive-oil-prices-italy-spain-week-52-2026) |
+| Zalm | 8.401 | vis | 3% | 700 t | Bergen 0,78, Rotterdam 1,05 | Napels 1,14, Barcelona 1,13 | [bron](https://www.ssb.no/en/laks) |
+| Sinaasappels | 738 | koel | 5% | 3.000 t | Barcelona 0,78, Casablanca 0,8 | Bergen 1,28, Hamburg 1,2 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Staal | 795 | stuk | 1,2% | onbeperkt | Duisburg 0,925, Bilbao 0,95 | Barcelona 1,05, Casablanca 1,05 | [bron](https://gmk.center/en/news/eu-hrc-mills-strengthen-pricing-power-amid-limited-supply-alternatives/) |
+| Hout | 924 | stuk | 1,2% | 8.000 t | Bergen 0,935, Rotterdam 0,955 | Duisburg 1,07, Casablanca 1,06 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Graan | 260 | bulk | 2% | onbeperkt | Hamburg 0,87, Antwerpen 0,9 | Casablanca 1,14, Napels 1,12 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| IJzererts | 91 | bulk | 3% | onbeperkt | Bergen 0,86, Rotterdam 0,9 | Duisburg 1,2, Bilbao 1,12 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Ruwe olie | 800 | vloeibaar | 1,2% | onbeperkt | Bergen 0,92, Rotterdam 1,01 | Napels 1,065, Barcelona 1,055 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Diesel | 934 | vloeibaar | 1,2% | onbeperkt | Rotterdam 0,93, Antwerpen 0,94 | Casablanca 1,08, Duisburg 1,05 | [bron](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) |
+| Auto’s | 19.121 | auto | 0,5% | onbeperkt | Casablanca 0,97, Barcelona 0,97 | Napels 1,03, Bergen 1,03 | deels geschat |
+
+- Omrekening: olie 7,33 vaten per ton (vuistregel); hout $ 642,9 per m³ bij 0,65 ton per m³ (dichtheid geschat); auto € 30.593 per stuk ([Eurostat: € 165,2 mld voor 5,4 miljoen auto's in 2024](https://ec.europa.eu/eurostat/de/web/products-eurostat-news/w/ddn-20250401-1)) bij 1,6 ton (gewicht geschat).
+- Olijfolie is het gemiddelde van Spanje en Italië, staal van Noord- en Zuid-Europa. Zalm is week 52 van 2026 en ligt rond Kerstmis hoger.
+- **De factoren per haven zijn een spelkeuze, geen gemeten prijzen.** De richting volgt wat een streek maakt of verdeelt (zalm en olie in Noorwegen, staal en koper in het Ruhrgebied, koper in Hamburg, olijfolie en sinaasappels in Spanje, Portugal en Marokko, graan uit Hamburg, koffie via Antwerpen en Hamburg, diesel uit Antwerpen en Rotterdam). Daarvoor is geen bron per haven opgezocht. De verschillen zijn groter dan echt.
+- Ook `schommel` en `voorraad` zijn spelkeuzes.
+
+## Brandstof
+
+Benzine € 1,804 per liter ([België, 1-1-2027](https://www.fuel-prices.eu/live/belgium/nl?format=md)) bij 0,745 kg per liter = € 2.421 per ton. MGO $ 1.000 en VLSFO $ 667,5 per ton in Rotterdam ([Compass](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf)). Het verschil per haven is geschat.
+
+## Diepte van de havens
+
+[Antwerpen](https://www.portofantwerpbruges.com/en/shipping/maritime-services/nautical-draught-and-tides) 16 m met het tij, [Rotterdam](https://www.findaport.com/port-of-rotterdam) 19,6 (containers), [Hamburg](https://www.hafen-hamburg.de/en/portofhamburg/fairway-adjustment/) 15,4 met het tij, [Bergen](https://www.findaport.com/port-of-bergen) 12,2, [Bilbao](https://www.findaport.com/port-of-bilbao) 21, [Lissabon](https://shipnext.com/port/58266f8eda72a50108cc7076) 14, [Casablanca](https://www.findaport.com/port-of-casablanca) 12,5 (bulk), [Barcelona](https://findaport.com/port-of-barcelona) 16,5, [Napels](https://www.findaport.com/port-of-naples) 14. [Duisburg](https://www.findaport.com/port-of-duisburg-ruhrort) 3,5 (grootste toegelaten diepgang). Eén getal per haven is een vereenvoudiging: elke kade is anders.
+
+Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep en kotter er komen; grotere boten koop je in Antwerpen.
+
+## Kaart en routes
+
+Wetteren ligt op 51°00′ N 3°53′ O ([Wikipedia](https://en.wikipedia.org/wiki/Wetteren)). De Schelde van daar naar Antwerpen is met de hand gezet (Dendermonde, Temse, Rupelmonde), afstand geschat zoals de andere rivieren. De zee bereik je enkel via Antwerpen.
+
+Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punten, de kortste weg is berekend. Gecontroleerd elke halve zeemijl: geen route over land op meer dan 20 mijl van de haven, behalve 21 punten op de Elbe voor Hamburg, die smaller is dan de kaart kan tonen. `RIVIER_ROUTE` loopt bewust over land (kanaal en Rijn); de rivierafstand is geschat (lijn × 1,15).
+
+## Balans
+
+`node speel.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
+Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
+Verander je een prijs, factor of voorraad, draai dit dan opnieuw.

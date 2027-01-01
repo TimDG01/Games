@@ -219,6 +219,17 @@ Na elke 100 nieuwe levels ligt er een groot cadeau klaar (`GROOT`, `toonPakje`);
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
 
+## Scheldeschipper
+
+Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere boot kopen. Wordt nog getest: `test: true` in `GAMES`, met het lint "In aanbouw" op beide tegels.
+
+- `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
+- `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).
+- `haven3d.js` en `boten3d.js` (three.js uit de map van Racebaas) tekenen mooi, `haven2d.js` klassiek. `indeling` bij een haven kiest een van de vijf havens in `varen.js`.
+- `onderdelen.js` bouwt knoppen, telegraaf, roer en zeekaart (`KM.ui`), met `stijl.css` of `stijl-licht.css`. `schermen.js`: de schermen aan wal. `spel.js`: opstart, menu en geluid.
+- De boten in `beeld/` zijn foto's van de 3D-modellen: verander je een model, maak die dan opnieuw.
+- Wetteren is de start. Het is er ondiep (2,5 m): enkel de drie kleinste boten komen er.
+
 ## Rinkelburcht
 
 Een muntenschuiver in de stijl van Coin Dozer, met eigen naam en tekeningen. Ze wordt nog getest: `test: true` in `GAMES` zet ze onderaan. Is ze goedgekeurd, haal dat dan weg, samen met het lint "In aanbouw" op beide tegels (de gewone in `GAMES`, de klassieke in `KLASSIEK`).

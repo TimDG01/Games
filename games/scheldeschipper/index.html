@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Scheldeschipper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&family=Patrick+Hand&family=Jersey+15&family=Bungee&display=swap" media="print" onload="this.media='all'">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+window.KM={licht:false};try{KM.licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+if(KM.licht)document.documentElement.className='licht';
+</script>
+<link rel="stylesheet" id="stijl-mooi" href="stijl.css?v=19.00">
+<link rel="stylesheet" id="stijl-licht" href="stijl-licht.css?v=19.00">
+<script>{const weg=document.getElementById(KM.licht?'stijl-mooi':'stijl-licht');weg.parentNode.removeChild(weg);}</script>
+<style>
+/* schikking van de schermen; materialen en kleuren staan in stijl.css en stijl-licht.css */
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none}
+.inhoud{flex:1 1 0;min-height:0;display:flex;flex-direction:column;position:relative}
+.overlay{overflow:hidden}
+.overlay .home{position:absolute;z-index:5;left:calc(10px + env(safe-area-inset-left,0px));top:calc(7px + env(safe-area-inset-top,0px))}
+#pic{display:block;width:100%;height:auto;border-radius:4px;background:#2b6f8e}
+.panel>.link{font:600 16px/1.2 var(--tekst,sans-serif);color:#ffd591;background:none;box-shadow:none;padding:12px;margin:-6px 0}
+#s-haven .rol{display:flex;flex-direction:column}
+.inhoud>.geldhoek{top:12px}
+.geldstrook{flex:none;padding:12px calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
+#s-varen{background:#ecdebe url(beeld/papier.webp)}.licht #s-varen{background:#2466b8 url(beeld/licht/zee.png) 0 0/96px}
+#wrap .briefje h2 small,.maatje{white-space:nowrap}
+/* markt */
+#s-markt .rol{grid-auto-rows:max-content}
+.mrbetaald{font-size:17px;line-height:1.12}
+.krijtregel{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.krijttitel{grid-column:1/-1;padding:18px 0 6px}
+.kanniet{grid-column:1/-1;display:flex;flex-wrap:wrap;padding-bottom:10px;font-size:19px}
+.kanniet span{margin:0 14px 8px 0;display:inline-flex;align-items:center;opacity:.75}.kanniet .ware{width:30px;height:30px;object-fit:contain;margin-right:6px}
+/* zeekaart en varen */
+#s-kaart .briefje p{margin-bottom:5px}
+.dagteller{position:absolute;left:0;right:0;top:12px;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.onderweg{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;max-width:460px;margin:0 auto;pointer-events:none}
+.onderweg .briefje{animation:neer .25s ease-out}
+@keyframes neer{from{transform:translateY(14px);opacity:0}}
+.schudt{animation:schudt .35s linear infinite}
+@keyframes schudt{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+.havenbeeld{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none}
+#s-aanmeren{background:#2b86a8}
+#s-aanmeren .balk{z-index:20}
+.opdracht{z-index:12}
+/* een blad papier over het scherm: aankomst, vragen */
+#briefvak{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px calc(6px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px));background:rgba(22,10,2,.62)}
+#briefvak .briefje{width:100%;max-width:440px;max-height:100%;margin:10px 0 0;padding-bottom:16px;display:flex;flex-direction:column}
+#briefvak .lijf{min-height:0;overflow:hidden}
+#briefvak .knoprij2{flex:none;display:flex;margin-top:12px}#briefvak .knoprij2 .knop{flex:1;min-width:0}#briefvak .knoprij2 .knop+.knop{margin-left:10px}
+#briefvak .boot{display:block;width:100%;height:150px;object-fit:contain}
+/* uitleg bij een knop die niet kan, op de houten voet */
+.voet.stapel{flex-direction:column;align-items:stretch}
+.voet.stapel>*+*{margin-top:10px}.voet.stapel{gap:0}
+.waarom{padding:8px 12px;background:#ecdebe;color:#2b1d10;font-size:16px;line-height:1.3;font-weight:600}
+.licht .voet.stapel>*+*{margin-top:10px}.voet.stapel{gap:0}
+.waarom{background:#14182c;color:#f8f8f0;font-weight:400;font-size:20px;line-height:1.05;border:3px solid #f8f8f0}
+@media (max-height:640px){#pic{width:74%;margin:0 auto}}
+@media (max-width:345px){html.licht #wrap .gegevens td:nth-child(2){display:none}}
+@media (max-width:360px){.panel .knoprij .snd{padding-left:8px;padding-right:8px;font-size:13px}}
+@media (orientation:landscape) and (max-height:480px){
+  #pic{display:none}.panel{max-width:470px}
+  #s-werf .werkbank{display:none}#s-werf .rol{padding-top:44px}
+  .onderweg{left:12px;right:auto;width:300px;margin:0}
+  #s-winkel .toonkast{position:-webkit-sticky;position:sticky;top:0;align-self:flex-start;height:calc(100vh - 140px);flex-basis:55%}
+  .voet.stapel{flex-direction:row;align-items:center}.voet.stapel>*{flex:1}.voet.stapel>*+*{margin:0 0 0 10px}
+}
+@media (prefers-reduced-motion:reduce){.schudt,.onderweg .briefje{animation:none}}
+</style>
+</head><body>
+<div id="wrap">
+  <section class="scherm" id="s-haven"></section>
+  <section class="scherm" id="s-markt" hidden></section>
+  <section class="scherm" id="s-tank" hidden></section>
+  <section class="scherm" id="s-werf" hidden></section>
+  <section class="scherm" id="s-winkel" hidden></section>
+  <section class="scherm" id="s-logboek" hidden></section>
+  <section class="scherm" id="s-kaart" hidden></section>
+  <section class="scherm" id="s-varen" hidden></section>
+  <section class="scherm" id="s-aanmeren" hidden></section>
+  <div id="briefvak" role="dialog" aria-modal="true" hidden></div>
+  <div class="overlay" id="start">
+    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+    <div class="panel">
+      <img id="pic" width="840" height="430" alt="">
+      <h1>Scheldeschipper</h1>
+      <p>Koop goedkoop, vaar naar een andere haven en meer zelf aan.</p>
+      <button id="go" type="button" disabled>Even laden…</button>
+      <div class="ver">Versie <span id="ver"></span></div>
+    </div>
+  </div>
+  <div class="overlay" id="paused" hidden>
+    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+    <div class="panel">
+      <h1>Menu</h1>
+      <p id="stand"></p>
+      <button id="verder" type="button">Verder</button>
+      <button id="opnieuw" type="button" class="link">Opnieuw beginnen</button>
+    </div>
+  </div>
+</div>
+<script src="../../version.js?v=19.00"></script>
+<script>window.SITE_VERSION=SITE_VERSION;</script>
+<script src="data.js?v=19.00"></script>
+<script src="regels.js?v=19.00"></script>
+<script src="kaart.js?v=19.00"></script>
+<script src="varen.js?v=19.00"></script>
+<script src="onderdelen.js?v=19.00"></script>
+<script src="schermen.js?v=19.00"></script>
+<script src="spel.js?v=19.00"></script>
+</body></html>

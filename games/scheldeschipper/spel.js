@@ -1,0 +1,179 @@
+/* Scheldeschipper: opstart, menu, geluid, toetsen en het aanmeren. De regels staan in regels.js, de schermen in schermen.js. */
+(function(){ 'use strict';
+const KM=window.KM,K=KM.regels,U=KM.ui,SC=KM.schermen,$=id=>document.getElementById(id);
+const SP=KM.spel={};
+let gestart=false,menuOpen=false;
+if(window.SITE_VERSION)$('ver').textContent=SITE_VERSION;
+$('pic').src='handleiding/'+(KM.licht?'klassiek/':'')+'voorplaat.webp?v='+(window.SITE_VERSION||'');
+
+/* ---------- geluid: echte opnames, zie klank/LICENTIES.txt ---------- */
+let ac=null,stemmen=0;const KLANKEN={},LUS={motor:[.1,6.1],haven:[.1,21.1]},loopt={};
+function haalKlank(){
+  if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  for(const n of['hoorn','hoorn-groot','motor','haven','bons','klap','touw','kassa','munten','tik','krat','tanken','hamer','golf','zeil'])
+    fetch('klank/'+n+'.mp3?v='+(window.SITE_VERSION||'')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ja,nee)=>ac.decodeAudioData(b,ja,nee))).then(b=>{KLANKEN[n]=b;}).catch(()=>{});
+}
+const aan=()=>!window.SITE_SOUND||SITE_SOUND.on;
+KM.klank=(n,v,hoog)=>{
+  if(!aan()||!gestart)return;haalKlank();const b=KLANKEN[n];if(!b||stemmen>7)return;
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=hoog||1;g.gain.value=v===undefined?.7:v;s.connect(g);g.connect(ac.destination);stemmen++;s.onended=()=>{stemmen=Math.max(0,stemmen-1);};s.start();}catch(e){}
+};
+// motor en havengeluid lopen door. Krijgt de pagina een verse AudioContext (version.js), dan begint de klok opnieuw en starten wij ook opnieuw.
+const wil={motor:0,haven:0};let toer=1,klokZag=0;
+function lussen(){
+  const stil=!aan()||!gestart||document.hidden||menuOpen;
+  if(ac&&ac.currentTime<klokZag)for(const n in loopt)delete loopt[n];
+  if(ac)klokZag=ac.currentTime;
+  for(const n in wil){
+    const v=stil?0:wil[n],l=loopt[n];
+    if(v>0&&!l&&KLANKEN[n]&&ac)try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=KLANKEN[n];s.loop=true;s.loopStart=LUS[n][0];s.loopEnd=LUS[n][1];g.gain.value=0;s.connect(g);g.connect(ac.destination);s.start(0,LUS[n][0]);loopt[n]={s,g};}catch(e){}
+    const q=loopt[n];if(!q)continue;
+    try{q.g.gain.setTargetAtTime(v,ac.currentTime,.25);if(n==='motor')q.s.playbackRate.setTargetAtTime(toer,ac.currentTime,.3);if(!v){if((q.uit=(q.uit||0)+1)>6){q.s.stop();delete loopt[n];}}else q.uit=0;}catch(e){delete loopt[n];}
+  }
+}
+setInterval(lussen,250);
+document.addEventListener('visibilitychange',()=>{stemmen=0;lussen();});
+KM.sfeer=n=>{wil.haven=n==='varen'?.12:n==='aanmeren'?.3:.4;wil.motor=n==='varen'?.22:n==='aanmeren'?.16:0;toer=n==='varen'?1:.8;lussen();};
+
+/* ---------- menu, start en vragen ---------- */
+const open_=id=>{const e=$(id);return e&&!e.hidden;};
+// staat er iets over het spel, dan staat het varen stil
+SP.stil=()=>!gestart||menuOpen||document.hidden||!$('briefvak').hidden||open_('nieuw')||open_('nieuwtel')||open_('handleiding');
+SP.menu=()=>{
+  if(menuOpen||!gestart)return;menuOpen=true;K.bewaar();toets={};lussen();
+  const s=KM.S;$('stand').textContent='Dag '+s.dag+'. Je geld, boot en lading zijn samen '+K.kort(K.vermogen())+' waard.';$('paused').hidden=false;$('verder').focus({preventScroll:true});
+};
+const verder=()=>{$('paused').hidden=true;menuOpen=false;lussen();};
+$('verder').onclick=verder;
+let zeker=0;
+$('opnieuw').onclick=()=>{
+  // twee keer tikken: alles is anders weg
+  if(performance.now()-zeker>4000){zeker=performance.now();$('opnieuw').textContent='Zeker? Je boot en je geld zijn dan weg';setTimeout(()=>{$('opnieuw').textContent='Opnieuw beginnen';},4000);return;}
+  if(performance.now()-zeker<400)return;
+  zeker=0;$('opnieuw').textContent='Opnieuw beginnen';K.nieuw();K.bewaar();verder();SP.verder();
+};
+// ga naar waar de speler gebleven was
+SP.verder=()=>{
+  const s=KM.S;
+  if(s.reis){if(s.reis.fase==='aanmeren')SP.naarHaven();else SC.toon('varen');return;}
+  SC.toon('haven');
+  if(s.aankomst)SC.aankomst();else if(!SITE_UITLEG(['haven'],SP.nakijken))SP.nakijken();
+};
+// zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
+SP.nakijken=()=>{
+  const n=K.nood();if(!n||!$('briefvak').hidden||SC.nu!=='haven')return;
+  const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
+  if(n.soort==='werf')SC.brief({titel:'Te veel schade',html:'<p>Met zoveel schade geraak je hier niet weg, en je hebt geen geld voor de werf. De werfbaas lapt ze gratis op'+(n.tot?' tot '+n.tot+' procent schade':'')+'. Dat duurt een dag.</p>',knoppen:[{tekst:'Dank je',soort:'hoofd',doe:geef}]});
+  else SC.brief({titel:'Werk aan de kade',html:'<p>Je hebt te weinig geld om nog uit te varen. De havenmeester heeft werk voor je: een dag laden en lossen voor <b>'+K.euro(n.loon)+'</b>.</p>',knoppen:[{tekst:'Aan het werk',soort:'hoofd',doe:geef}]});
+};
+const oudToon=SC.toon;
+SC.toon=(n,a)=>{oudToon(n,a);if(n==='haven'&&gestart&&!KM.S.aankomst)SP.nakijken();};
+
+/* ---------- aanmeren ---------- */
+let A=null,toets={};   // A: wat er tijdens het aanmeren loopt
+SP.aanmeer=()=>A;   // voor de tester
+let beeldKlaar=null;
+const haal=src=>new Promise((ja,nee)=>{const s=document.createElement('script');s.async=false;s.src=src+'?v='+(window.SITE_VERSION||'');s.onload=ja;s.onerror=()=>nee(new Error(src));document.head.appendChild(s);});
+function haalBeeld(){   // het havenbeeld: 3D in mooi, pixels in klassiek (en als 3D niet lukt)
+  if(beeldKlaar)return beeldKlaar;
+  const plat=()=>haal('haven2d.js');
+  return beeldKlaar=KM.licht?plat():Promise.all(['../racebaas/lib/three-0.149.min.js','boten3d.js','haven3d.js'].map(haal)).catch(e=>{console.warn('3D lukt niet, het lichte beeld neemt over',e);return plat();});
+}
+SP.naarHaven=()=>SC.toon('aanmeren');
+const TIP={varen:n=>'Meer aan bij kade '+n,tevlug:()=>'Te snel: zet de telegraaf op stop',scheef:()=>'Leg je boot langs de kade',vast:()=>'Goed zo, de trossen gaan vast'};
+SC.S.aanmeren={open(el){
+  const s=KM.S,R=s.reis,b=K.actief(),t=K.type(b),h=K.haven(R.naar);
+  $('s-aanmeren').querySelector('.balk .plaat span').textContent=h.naam;
+  el.innerHTML='<div class="havenbeeld"></div><div class="opdracht"><span>Even laden…</span></div>';
+  const q=A={el,H:null,beeld:null,hut:null,klap:0,raf:0,klaar:0,stuur:0,gas:0,weg:false};
+  haalBeeld().then(()=>{
+    if(q.weg)return;
+    const H=q.H=KM.varen.maak({haven:h,boot:t,schade:b.schade,zaad:R.zaad});
+    const prijs=K.sleepPrijs();
+    q.hut=U.stuurhut(el,{prijs:K.kort(prijs),stuur:v=>{if(!toets.l&&!toets.r)H.stuur=v;},gas:v=>{H.gas=q.gas=v;},sleepboot:()=>{
+      if(H.klaar||H.sleept||SP.stil())return;const kan=Math.min(prijs,Math.floor(K.budget()));
+      SC.brief({titel:'Sleepboot roepen?',html:'<p>De sleepboot legt je veilig aan de kade voor <b>'+K.euro(prijs)+'</b>.</p>'+(kan<prijs?'<p>Zoveel heb je niet. De schipper neemt genoegen met '+K.euro(kan)+'.</p>':''),
+        knoppen:[{tekst:'Ja, roep hem',soort:'hoofd',doe:()=>{H.sleepboot();q.hut.zet({gas:0,stuur:0,sleepboot:{uit:true}});KM.klank('hoorn',.6,1.2);}},{tekst:'Zelf varen'}]});
+    }});
+    // zoveel beeld zit onder de balk en de stuurhut
+    q.rand=()=>{const r=q.hut.ruimte(),top=$('s-aanmeren').querySelector('.balk').getBoundingClientRect().height+44;return{boven:top,onder:r.onder,links:r.links,rechts:r.rechts};};
+    const houder=el.querySelector('.havenbeeld');
+    try{q.beeld=KM.haven.open(houder,H,{rand:q.rand()});}catch(e){
+      if(KM.licht)throw e;console.warn('3D lukt niet, het lichte beeld neemt over',e);houder.innerHTML='';
+      haal('haven2d.js').then(()=>{if(!q.weg)q.beeld=KM.haven.open(houder,H,{rand:q.rand()});});
+    }
+    const namen=s.reizen<=1?['aanmeren','stuurhut']:['aanmeren'];SITE_UITLEG(namen);
+    let vorig=performance.now();const tip=el.querySelector('.opdracht span');let oudTip='';
+    const lus=n=>{
+      if(q.weg)return;q.raf=requestAnimationFrame(lus);const dt=Math.min(.1,(n-vorig)/1000);vorig=n;const stil=SP.stil();
+      if(!stil&&!q.klaar){
+        // pijlen links en rechts draaien het wiel mee, loslaten draait het terug
+        const wilS=(toets.r?1:0)-(toets.l?1:0);
+        if(wilS||q.toetste){const v=(wilS?2.2:3)*dt,d=wilS-q.stuur;q.stuur=Math.abs(d)<=v?wilS:q.stuur+Math.sign(d)*v;H.stuur=q.stuur;q.hut.zet({stuur:q.stuur});q.toetste=!!wilS||q.stuur!==0;}else q.stuur=H.stuur;
+        H.stap(dt);toer=.72+Math.abs(H.gas)*.5;wil.motor=.1+Math.abs(H.gas)*.16;
+        const k=H.klappen[H.klappen.length-1];if(k&&k.t!==q.klap){q.klap=k.t;KM.klank('bons',Math.min(1,.45+k.kracht),1.05-k.kracht*.25);if(k.kracht>.3)KM.klank('klap',k.kracht);if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}q.auw=n;}
+        const ts=H.sleept?'De sleepboot brengt je naar kade '+H.kade.nr:n-(q.auw||-9e9)<1800?'Dat kraakte: '+Math.round(H.schade)+' procent schade':TIP[H.toestand()](H.kade.nr);
+        if(ts!==oudTip){oudTip=ts;tip.textContent=ts;}
+        if(H.klaar){q.klaar=n;tip.textContent='Aangemeerd!';wil.motor=0;KM.klank('touw',.9);KM.klank(t.L>60?'hoorn-groot':'hoorn',.45);}
+      }
+      q.hut.zet({knopen:H.knopen});
+      if(q.beeld)q.beeld.teken(stil?0:dt);
+      if(q.klaar&&n-q.klaar>1500&&!stil){K.kom_aan({schade:H.schade,sleepboot:!!H.metSleepboot});K.onthoud();SC.toon('haven');SC.aankomst();}
+    };
+    q.raf=requestAnimationFrame(lus);
+  }).catch(e=>{console.error(e);el.querySelector('.opdracht span').textContent='Het havenbeeld laadt niet. Herlaad het spel.';beeldKlaar=null;});
+},weg(){const q=A;A=null;toets={};if(!q)return;q.weg=true;cancelAnimationFrame(q.raf);if(q.hut)q.hut.weg();if(q.beeld&&q.beeld.weg)q.beeld.weg();}};
+addEventListener('resize',()=>{if(A&&A.beeld&&A.beeld.maat)A.beeld.maat(A.rand());});
+
+/* ---------- toetsen ---------- */
+const GAS=()=>U.STANDEN.map(s=>s.g);   // van vol naar achteruit
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Escape'){if(menuOpen)verder();else if(SC.briefWeg)SC.briefWeg();else if(gestart){if(SC.nu==='haven'||SC.nu==='varen'||SC.nu==='aanmeren')SP.menu();else SC.terug();}return;}
+  if(e.key==='p'&&gestart&&SC.nu!==''){menuOpen?verder():SC.briefWeg||SP.menu();return;}
+  const pijl={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'o',ArrowDown:'n'}[e.key];if(!pijl)return;
+  if(A&&A.H&&!SP.stil()){
+    e.preventDefault();
+    if(pijl==='l'||pijl==='r'){toets[pijl]=true;A.toetste=true;}
+    else if(!e.repeat&&!A.H.klaar&&!A.H.sleept){const g=GAS();let i=0;g.forEach((v,j)=>{if(Math.abs(v-A.gas)<Math.abs(g[i]-A.gas))i=j;});i=Math.max(0,Math.min(g.length-1,i+(pijl==='o'?-1:1)));A.gas=A.H.gas=g[i];A.hut.zet({gas:g[i]});KM.klank('tik',.4);}
+    return;
+  }
+  const r=document.querySelector('.scherm:not([hidden]) .rol');if(r&&gestart&&!menuOpen&&(pijl==='o'||pijl==='n')){e.preventDefault();r.scrollTop+=pijl==='o'?-70:70;}
+});
+addEventListener('keyup',e=>{const p={ArrowLeft:'l',ArrowRight:'r'}[e.key];if(p)toets[p]=false;});
+addEventListener('blur',()=>{toets={};});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){toets={};if(KM.S)K.bewaar();}});
+addEventListener('pagehide',()=>{if(KM.S)K.bewaar();});
+
+/* ---------- opstart ---------- */
+const bestond=K.lees();
+SC.bouw();SC.toon('haven');
+$('go').disabled=false;$('go').textContent=bestond&&KM.S.reizen?'Verder spelen':'Start';
+$('go').onclick=()=>{
+  if(gestart)return;gestart=true;haalKlank();$('start').hidden=true;K.bewaar();SP.verder();
+  haalBeeld().catch(()=>{beeldKlaar=null;});   // alvast ophalen, zodat het er is bij de eerste haven
+};
+SITE_RECORD(()=>gestart&&[K.RECORD,K.vermogen()]);
+
+const P=KM.licht?'klassiek/':'';
+SITE_HELP([
+  ['Zo speel je'],
+  [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
+  [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
+  [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
+  [P+'bank','De bank helpt','Kom je geld te kort, dan schiet de bank een deel van je lading voor. Wat je verkoopt, betaalt eerst die <b>lening</b> af. Er komt elke dag wat rente bij.','breed'],
+  [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een <b>grijze haven</b> kan je boot niet.','breed'],
+  ['Varen en aanmeren'],
+  [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
+  [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
+  ['','De sleepboot','Lukt het niet? De rode knop roept een <b>sleepboot</b>. Die legt je zonder schade aan de kade. De prijs staat op de knop en hangt af van hoe lang je boot is.'],
+  ['','Toetsenbord','Pijl links en rechts draaien het wiel, pijl op en neer zetten de telegraaf een stand hoger of lager. Escape opent het menu.'],
+  ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Je ziet het op de kaart al liggen.'],
+  ['Je boot'],
+  [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
+  [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],
+  [P+'winkel','De botenwinkel','Er zijn <b>11 boten</b>. Een grotere boot laadt meer, maar draait trager en kan niet in elke haven. Je oude boot ruil je in. Elke boot laadt andere waren.','breed'],
+  ['','Zonder geld','Je kunt niet verliezen. Kan je niet meer uitvaren, dan is er werk aan de kade of lapt de werfbaas je boot gratis op.'],
+  ['','Echte prijzen','De boten, waren en brandstof hebben richtprijzen uit 2026. Wat een haven meer of minder betaalt, is voor het spel verzonnen.'],
+]);
+})();

@@ -1,0 +1,19 @@
+Geluiden van Scheldeschipper: echte opnames, allemaal CC0 = vrij, vermelden hoeft niet.
+Opgehaald op 1-1-2027 als voorbeeldbestand (mp3) van freesound.org; de licentie staat op de pagina van elk geluid: freesound.org/s/<nummer>
+
+hoorn        261847  nathanvladimirovich  hoorn van de veerboot naar Staten Island
+hoorn-groot  636075  coalcon              hoorn van het cruiseschip Grand Princess
+motor        264864  AugustSandberg       dieselmotor van een schip (lus)
+haven        829207  bruno.auzet          meeuwen aan de pier van Le Conquet (lus)
+bons         457741  Osiruswaltz          bons tegen een muur
+klap         434146  NeoSpica             klap op een tafel
+touw         145721  Rmutt                meertouw dat spant
+kassa        209578  Zott820              kassa
+munten       684167  AKkingStudio         munten die op een stapel vallen (ook in Rinkelburcht)
+hamer        363169  SamsterBirdies       hameren op een aambeeld
+tanken       451551  WryFighter           benzinepomp
+golf         342155  nathanaellentz       golven op rotsen
+zeil         448975  GeorgeHopkins        wapperende vlag
+krat         667654  DeltaCode            tik op een houten kist
+tik          457037  Breviceps            lichtschakelaar
+Aangepast: ingekort, volume, uitvloeien; motor en haven sluiten op zichzelf aan.

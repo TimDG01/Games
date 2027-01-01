@@ -1,0 +1,238 @@
+/* Scheldeschipper, klassieke lay-out: pixelstijl met vlakke kleuren en harde randen. Zelfde klassen als stijl.css.
+   Lettertype in index.html: https://fonts.googleapis.com/css2?family=Jersey+15&family=Bungee&display=swap
+   Moet werken in Chrome 70: geen inset, geen max/min/clamp, geen grid op knoppen. Ruimte tussen flex-kinderen staat in marges.
+   1 beeldpunt van de tekeningen = 3 px. */
+:root{
+  --nacht:#14182c;--wit:#f8f8f0;--geel:#f8c830;--geel2:#a87a10;--blauw:#2848a0;--zee:#2466b8;--goed:#8ff0a0;--slecht:#ffb8a0;--zacht:#c4c8dc;
+  --pixel:'Jersey 15','Courier New',monospace;--gidskop:var(--pixel);--gidstekst:var(--pixel);--gidsdikte:400;
+  --vt:env(safe-area-inset-top,0px);--vb:env(safe-area-inset-bottom,0px);--vl:env(safe-area-inset-left,0px);--vr:env(safe-area-inset-right,0px)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--nacht);color:var(--wit);font-family:var(--pixel);font-weight:400;font-size:21px;line-height:1.15;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+img{image-rendering:pixelated}
+h1,h2,p{margin:0;font-weight:400}
+b,th{font-weight:400}
+button:focus{outline:none}
+:focus-visible{outline:3px solid var(--geel);outline-offset:3px}
+.scherm{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;overflow:hidden;background:var(--zee) url(beeld/licht/zee.png) 0 0/96px;image-rendering:pixelated}
+.scherm[hidden],[hidden]{display:none!important}
+.rol{flex:1 1 0;min-height:0;overflow:hidden;position:relative;touch-action:none}
+.voet{flex:none;padding:10px 12px;padding:10px calc(12px + var(--vr)) calc(12px + var(--vb)) calc(12px + var(--vl));display:flex;align-items:center;position:relative;z-index:3}
+.voet>.knop{flex:1}.voet>.knop+.knop{margin-left:10px}
+.breed{width:100%}
+.teken{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;flex:none}
+
+.balk{flex:none;position:relative;z-index:20;display:flex;align-items:center;padding:10px;padding:calc(10px + var(--vt)) calc(10px + var(--vr)) 10px calc(10px + var(--vl))}
+.balk .plaat{flex:1;min-width:0;min-height:46px;margin:0 8px;border:3px solid var(--wit)}
+.rond,.balk .sndbtn{flex:none;width:46px;height:46px;padding:0;border:3px solid var(--wit);border-radius:0;display:flex;align-items:center;justify-content:center;background:var(--nacht);color:var(--wit);text-decoration:none}
+.balk .sndbtn{margin-left:8px;font-size:0}
+.rond:active,.balk .sndbtn:active{background:var(--blauw)}
+.sndbtn::before{content:"";width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8f8f0' stroke-width='2.5'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12'/%3E%3C/svg%3E") center/contain no-repeat}
+.sndbtn[aria-pressed=false]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8f8f0' stroke-width='2.5'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'/%3E%3C/svg%3E")}
+
+.plaat{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:2px 12px;background:var(--nacht);color:var(--wit);font-size:23px;line-height:1.05}
+.plaat>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1.plaat{font-size:26px}
+
+.knop{min-height:50px;padding:6px 14px;border:0;background:var(--blauw);box-shadow:inset 0 0 0 3px var(--wit);color:var(--wit);font-size:24px;line-height:1}
+.knop>span{display:block}
+.knop small{display:block;font-size:19px;margin-top:2px}
+.knop.hoofd{min-height:54px;background:var(--geel);color:var(--nacht);box-shadow:inset -3px -3px 0 var(--geel2)}
+.knop.gevaar{min-height:54px;background:#b32616;box-shadow:inset -3px -3px 0 #641208}
+.knop.hoofd:active,.knop.hoofd.in{box-shadow:inset 3px 3px 0 var(--geel2)}
+.knop.gevaar:active{box-shadow:inset 3px 3px 0 #641208}
+.knop:active{background:#1c3478}.knop.hoofd:active{background:#e8b820}.knop.gevaar:active{background:#8f1c10}
+.knop:disabled,.knop:disabled:active{background:#3b4160;color:#b9bdd2;box-shadow:none;cursor:default}
+.knop.klein{min-height:46px;width:46px;height:46px;padding:0;background:var(--geel);color:var(--nacht);box-shadow:inset -3px -3px 0 var(--geel2);font-size:30px}
+.knop.klein:active{box-shadow:inset 3px 3px 0 var(--geel2)}
+.knop.klein:disabled{background:var(--blauw);color:#b4c4f4;box-shadow:none}
+.keuze{display:flex}
+.keuze button{flex:1;min-height:44px;margin-left:6px;padding:0 6px;border:0;background:var(--blauw);color:var(--wit);font-size:21px;line-height:1}
+.keuze button:first-child{margin-left:0}
+.keuze button[aria-pressed=true]{background:var(--geel);color:var(--nacht)}
+
+.geld{display:inline-block;padding:4px 9px;background:var(--geel);color:var(--nacht);font-size:23px;line-height:26px}
+.geld i,.geld u{font-style:normal;text-decoration:none}
+.geld u:first-child{margin-right:6px}
+.geldhoek{position:absolute;left:12px;left:calc(12px + var(--vl));top:72px;top:calc(72px + var(--vt));z-index:12}
+
+span.kaartje{display:inline-block;padding:5px 10px;background:var(--geel);color:var(--nacht);font-size:23px;line-height:1;text-align:center}
+span.kaartje .touwtje{display:none}
+span.kaartje b,span.kaartje small{display:block;white-space:nowrap}
+span.kaartje small{font-size:19px}
+span.kaartje.groot{font-size:30px;padding:7px 14px}
+span.kaartje.mijn{background:#8ff0a0}
+
+.rek{padding:56px 0 20px}
+.plank{position:relative;display:block;width:100%;height:214px;padding:0;border:0;background:none;text-align:left}
+.plankboot{position:absolute;left:0;right:0;bottom:44px;height:162px;text-align:center;pointer-events:none}
+.plankboot .boot{width:360px;height:162px;margin:0 -100px}
+.plankhout{position:absolute;left:12px;right:12px;bottom:6px;min-height:44px;display:flex;align-items:center;background:var(--nacht);border:3px solid var(--wit)}
+.plankhout .plaat{background:none;padding:0 10px;font-size:24px}
+.planksub{flex:1;min-width:0;padding-right:10px;text-align:right;font-size:20px;line-height:1;color:var(--zacht)}
+.plank>span.kaartje{position:absolute;right:12px;top:4px;z-index:2;pointer-events:none}
+.plank:active .plankhout{background:var(--blauw)}
+
+.bootblad{display:flex;flex-direction:column;min-height:100%}
+.toonkast{position:relative;flex:1 0 290px}
+.toonboot{position:absolute;left:0;right:0;top:60px;bottom:56px;display:flex;align-items:flex-end;justify-content:center}
+.toonboot .boot{width:360px;height:162px;flex:none}
+.toonplank{position:absolute;left:0;right:0;bottom:10px;text-align:center}
+.toonplank .plaat{font-size:30px;padding:4px 18px;border:3px solid var(--wit)}
+.toonkast>span.kaartje{position:absolute;right:12px;top:4px;z-index:2}
+.gegevens{width:100%;border-collapse:collapse}
+.gegevens td{padding:8px 0;border-top:3px solid var(--blauw)}
+.gegevens tr:first-child td{border-top:0}
+.gegevens td:last-child{text-align:right;white-space:nowrap}
+.gegevens td:nth-child(2){width:110px;text-align:center}
+.maatje i{display:inline-block;width:16px;height:12px;margin-right:3px;background:var(--blauw)}
+.maatje i.vol{background:var(--geel)}
+
+.briefje{position:relative;margin:12px;padding:14px;background:var(--nacht);border:3px solid var(--wit);box-shadow:6px 6px 0 rgba(10,14,34,.55)}
+.briefje h2{display:flex;justify-content:space-between;align-items:baseline;font-size:30px;line-height:1;margin:0 0 8px}
+.briefje h2 small{font-size:22px;color:var(--zacht)}
+.briefje p{margin:0 0 8px}
+.briefje .plus,.logregel .plus{color:var(--goed)}.briefje .min,.logregel .min{color:var(--slecht)}
+.bon{width:100%;border-collapse:collapse;margin-bottom:10px}
+.bon td{padding:8px 0;border-bottom:3px solid var(--blauw)}
+.bon td:last-child{text-align:right;white-space:nowrap}
+.bon tfoot td{border-bottom:0;color:var(--geel);font-size:24px}
+#s-logboek{background:var(--nacht)}
+.logregel{display:flex;align-items:center;min-height:46px;margin:0 12px;padding:4px 0;border-bottom:3px solid var(--blauw)}
+.logregel>span:nth-child(2){flex:1;min-width:0;padding-right:8px}
+.logdag{flex:none;width:70px;color:var(--zacht)}
+.logregel b{white-space:nowrap}
+
+.peiltekst{display:flex;justify-content:space-between}
+.peiltekst b{text-align:right}
+.stok{height:15px;margin-top:5px;background:var(--blauw)}
+.stok i{display:block;height:15px;background:var(--geel)}
+.peil.schade .stok i{background:#f07058}
+
+#s-markt{background:var(--nacht)}
+#s-markt .balk{background:var(--zee) url(beeld/licht/zee.png) 0 0/96px;border-bottom:3px solid var(--wit)}
+#s-markt .rol{padding:0 12px 20px}
+.krijtkop{flex:none;padding:10px 12px;border-bottom:3px solid var(--blauw)}
+.krijtkop>*+*{margin-top:10px}
+.marktrij{display:flex;align-items:center;min-height:82px;border-bottom:3px solid var(--blauw)}
+.krat{flex:none;width:54px;height:54px;margin-right:12px}
+.krat .ware{display:block;width:54px;height:54px}
+.mrtekst{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.02}
+.mrtekst b{font-size:25px}
+.mrprijs{white-space:nowrap}
+.mrprijs small{font-size:19px;color:var(--zacht)}
+.mrtrend{font-size:20px}
+.mrtrend.goedkoop,.goed{color:var(--goed)}.mrtrend.duur,.slecht{color:var(--slecht)}.mrtrend.gewoon{color:var(--zacht)}
+.mrtel{flex:none;display:flex;align-items:center}
+.mrtel output{min-width:38px;text-align:center;font-size:24px}
+
+.kaartvlak{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border-top:3px solid var(--wit)}
+.zeekaart{position:absolute;top:0;left:0;width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.zkgraden,.zkdiep,.zkkust,.zkland,.passer{display:none}
+.zkvel{position:absolute;background:var(--zee) url(beeld/licht/zee.png) 0 0/96px;image-rendering:pixelated;box-shadow:0 0 0 3px var(--wit)}
+#s-kaart{background:var(--nacht)}#s-kaart .balk{background:var(--zee) url(beeld/licht/zee.png) 0 0/96px}
+.zkpixel{position:absolute;left:0;top:0;image-rendering:pixelated}
+.zkrivier{fill:none;stroke:#2468b8;stroke-linejoin:round}
+.zkroute{fill:none;stroke:var(--wit)}
+.zkboot path{fill:#d83828;stroke:var(--wit);stroke-width:1.5}
+.zkraak{fill:transparent}
+.zkstip{fill:var(--wit);stroke:var(--nacht)}
+.zkhaven{cursor:pointer;outline:none}
+.zkhaven text{font-family:var(--pixel);fill:var(--wit);stroke:var(--nacht);paint-order:stroke;stroke-linejoin:miter}
+.zkhaven.hier .zkstip{fill:#8ff0a0}.zkhaven.hier text{fill:#8ff0a0}
+.zkhaven.doel .zkstip,.zkhaven.doel text{fill:var(--geel)}
+.zkkring{fill:none;stroke:var(--geel);shape-rendering:auto}
+.zkhaven.uit text{fill:#c8ccd8}.zkhaven.uit .zkstip{fill:#a8a8b0}
+#s-kaart .briefje{flex:none;margin:0 12px 14px;margin-bottom:calc(14px + var(--vb))}
+#s-kaart .briefje .knop{width:100%;margin-top:10px}
+
+#s-haven{background:#a8a8b0 url(beeld/licht/steen.png) 0 0/96px}
+.kadezicht{position:absolute;left:0;right:0;top:0;height:320px;overflow:hidden;background:#88c8f0 url(beeld/licht/kade.png) 50% 20px/450px 300px repeat-x}
+.kadelucht,.kadewater{display:none}
+.kadeboot{position:absolute;left:0;right:0;bottom:66px;text-align:center}
+.kadeboot .boot{width:360px;height:162px;margin:0 -100px;vertical-align:bottom}
+.kaderand{position:absolute;left:0;right:0;bottom:0;height:81px;background:url(beeld/licht/kaderand.png) 50% 0/450px 102px repeat-x}
+#s-haven .wegwijzer{margin-top:auto}
+.wegwijzer{flex:none;display:flex;flex-direction:column;padding:0 12px 4px;z-index:1}
+.bord{position:relative;display:flex;align-items:center;width:100%;min-height:54px;margin-top:8px;padding:4px 14px;border:3px solid var(--wit);background:var(--nacht);color:var(--wit);text-align:left}
+.bordhout{display:none}
+.bord>.teken{width:30px;height:30px;margin-right:14px;color:var(--geel)}
+.bordtekst{flex:1;display:flex;align-items:baseline;justify-content:space-between}
+.bordtekst b{font-size:25px;line-height:1;margin-right:10px}
+.bordtekst small{font-size:20px;line-height:1;color:var(--zacht);text-align:right}
+.bord:active{background:var(--blauw)}
+.bord:disabled{color:#b9bdd2;background:#3b4160}
+.werkbank{position:relative;flex:none;height:200px;text-align:center}
+.werkbank .boot{width:360px;height:162px;margin:30px -100px 0}
+#s-werf{background:#a8a8b0 url(beeld/licht/steen.png) 0 0/96px}
+
+/* stuurhut */
+.stuurhut{position:absolute;left:0;right:0;bottom:0;height:238px;height:calc(238px + var(--vb));z-index:15;pointer-events:none;touch-action:none}
+.shblad{position:absolute;left:0;right:0;bottom:0;height:150px;height:calc(150px + var(--vb));background:var(--nacht);border-top:3px solid var(--wit)}
+.shblad.rechts{display:none}
+.shwiel,.shtele,.shsleep,.shmeter{position:absolute;left:50%;pointer-events:auto;touch-action:none}
+.shwiel i,.shtele i,.shmeter i,.shmeter svg,.shplaat{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.shwiel{width:174px;height:174px;margin-left:-191px;bottom:16px;bottom:calc(16px + var(--vb));border-radius:50%;background:radial-gradient(circle,rgba(20,24,44,.78) 0 86px,transparent 87px)}
+.shpaal,.shwielschaduw,.shhendelschaduw{display:none}
+.shwielrad{background:url(beeld/licht/wiel.png) 0 0/100% 100% no-repeat}
+.shtele{width:174px;height:174px;margin-left:18px;bottom:18px;bottom:calc(18px + var(--vb));border-radius:50%;background:radial-gradient(circle,var(--nacht) 0 82px,var(--wit) 83px 86px,transparent 87px)}
+.shplaat{shape-rendering:crispEdges}
+.shplaat .vak{fill:var(--blauw);stroke:var(--nacht);stroke-width:3}
+.shplaat .vak.stop{fill:#a02418}
+.shplaat .vak.aan{fill:var(--geel)}
+.shplaat text{font-family:var(--pixel);font-size:19px;text-anchor:middle;fill:var(--wit)}
+.shplaat text.aan{fill:var(--nacht)}
+.shplaat .merk{display:none}
+.shhendel{background:url(beeld/licht/hendel.png) 0 0/100% 100% no-repeat}
+.shmeter{width:88px;height:62px;margin-left:-44px;bottom:160px;bottom:calc(160px + var(--vb));background:var(--nacht);border:3px solid var(--wit)}
+.shmeter svg,.shnaald{display:none}
+.shtel{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:32px;line-height:30px;color:var(--geel)}
+.shmeter::after{content:"knopen";position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:19px;line-height:20px}
+.shsleep{width:88px;height:116px;margin-left:-50px;bottom:8px;bottom:calc(8px + var(--vb));padding:64px 0 0;border:0;background:none;text-align:center}
+.shsleep i{position:absolute;left:50%;top:2px;width:60px;height:60px;margin-left:-30px;background:url(beeld/licht/sleep.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+.shsleep.in i,.shsleep:active i{background-image:url(beeld/licht/sleep-in.png)}
+.shsleep span{display:block;font-size:20px;line-height:20px}
+.shsleep small{display:block;font-size:20px;color:var(--geel)}
+.shsleep:disabled{opacity:.55}
+@media (max-width:379px){.stuurhut{transform:scale(.84);transform-origin:50% 100%;left:-32px;right:-32px}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .stuurhut{height:100%}
+  .shblad{right:auto;width:200px;width:calc(200px + var(--vl));height:112px;border-right:3px solid var(--wit)}
+  .shblad.rechts{display:block;left:auto;right:0;width:200px;width:calc(200px + var(--vr));border-right:0;border-left:3px solid var(--wit)}
+  .shwiel{left:12px;left:calc(12px + var(--vl));margin:0}
+  .shmeter{left:55px;left:calc(55px + var(--vl));margin:0;bottom:202px}
+  .shtele{left:auto;right:12px;right:calc(12px + var(--vr));margin:0}
+  .shsleep{left:auto;right:55px;right:calc(55px + var(--vr));margin:0;bottom:196px;padding:52px 0 0;height:100px;background:var(--nacht);border:3px solid var(--wit)}
+  .shsleep i{top:2px;width:50px;height:50px;margin-left:-25px}
+  .wegwijzer{flex-direction:row;flex-wrap:wrap}
+  .bord{width:48%;margin-left:1%;min-height:48px}
+  #s-haven .kadezicht{top:-90px}
+  .toonkast{flex-basis:250px}
+  .krijtkop{display:flex;align-items:center}.krijtkop>*{flex:1}.krijtkop>*+*{margin:0 0 0 18px}
+  .gegevens td{padding:4px 0}
+  .kadezicht{height:300px}
+}
+@media (max-width:379px){.balk .plaat{margin:0 6px;padding:0 4px}h1.plaat{font-size:23px}.mrprijs small{display:none}.krat{margin-right:8px}.shplaat text{font-size:20px}}
+@media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.bord{min-height:46px;margin-top:6px}.toonkast{flex-basis:260px}}
+.opdracht{position:absolute;left:0;right:0;top:70px;top:calc(70px + var(--vt));z-index:10;display:flex;justify-content:center;pointer-events:none}
+.opdracht>span{padding:5px 12px;background:var(--nacht);font-size:22px}
+
+@media (min-width:600px){
+  .rek{display:flex;flex-wrap:wrap}.plank{width:50%}
+  #s-markt .rol{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between}.marktrij{width:48.5%}
+  .bootblad{flex-direction:row}.toonkast{flex:1 1 52%}.gegevensblad{flex:1 1 42%;align-self:center}
+  #s-kaart .briefje{position:absolute;right:0;bottom:0;width:360px;margin-right:calc(12px + var(--vr))}
+}
+@media (min-width:1000px){.plank{width:33.3%}}
+
+/* start, pauze en einde: huisstijl van de site */
+.overlay{position:absolute;top:0;right:0;bottom:0;left:0;z-index:50;display:grid;place-items:center;padding:12px 16px;background:rgba(6,9,22,.55)}
+.panel{width:100%;max-width:340px;max-height:100%;display:flex;flex-direction:column;padding:20px 20px 16px;text-align:center;font-family:system-ui,Arial,sans-serif;font-size:17px;color:#f4f0e6;background:#1d2440;border:2px solid #ffb347;border-radius:6px;box-shadow:8px 8px 0 #0b0f1d}
+.panel>*+*{margin-top:12px}
+.panel h1{font-family:Bungee,Impact,sans-serif;font-size:28px;line-height:1.08}
+.panel p{color:#c3c9df;line-height:1.35}
+.panel>button{font-family:Bungee,Impact,sans-serif;font-size:20px;color:#0b0f1d;background:#ffb347;border:0;border-radius:4px;padding:13px 16px;box-shadow:0 5px 0 #b86e14}
+.panel>button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
+.panel>button[disabled]{opacity:.6}
+.panel .ver{font-size:15px;color:#c3c9df}
