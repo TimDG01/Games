@@ -309,6 +309,28 @@ module.exports={
     await teken('koffer',()=>{const c=doek(216,216),h=doek(208,160);const g=c.getContext('2d');g.fillStyle='#27325c';g.fillRect(0,0,216,216);tekenKoffer(h.getContext('2d'),208,160,'goud',0);g.drawImage(h,4,24);return c.toDataURL('image/webp',.85);});
   },
 
+  rinkelburcht:async({p,open,wacht,knip,rond,teken})=>{
+    await open(300);await p.waitForFunction(()=>klaar,null,{timeout:90000});
+    // vooruitspoelen zonder beeld, met alleen wat op het plaatje hoort
+    await p.evaluate(()=>{SCHUIF.haalDag();document.getElementById('go').click();state='pauze';for(let i=0;i<1400;i++){if(i%34===0)SCHUIF.gooi((Math.random()-.5)*5);SCHUIF.stap();}bits=[];rij.length=0;document.getElementById('meld').innerHTML='';});
+    const beeldt=async f=>{await p.evaluate(f||(()=>{}));await p.evaluate(()=>{document.getElementById('meld').innerHTML='';bits=[];tellers();tekenFx(0);beeld.teken(1,0,0);});await p.evaluate(()=>new Promise(k=>{wek();requestAnimationFrame(()=>requestAnimationFrame(k));}));await wacht(150);};
+    const y=await p.evaluate(()=>[beeld.scherm(0,4.6,M.ACHTER).y,beeld.scherm(0,M.DUWH,M.ACHTER).y,beeld.scherm(0,0,M.GOOT).y,beeld.scherm(0,-.9,M.VOOR).y]);
+    await beeldt();await p.evaluate(()=>{for(const e of['boosts','bak','schud'])document.getElementById(e).style.visibility='hidden';document.querySelector('.top').style.visibility='hidden';});
+    await knip('schuif',20,y[1]-60,350,215);await knip('rand',0,y[3]-175,390,205);
+    await p.evaluate(()=>{for(const e of['boosts','bak','schud'])document.getElementById(e).style.visibility='';SCHUIF.B.boost={muur:2,regen:1,reus:1};SCHUIF.B.meter=45;});await beeldt();
+    await rond('bakje','#bak',200,92);await rond('schudden','#schud',200,92);await rond('boosts','#boosts',270,86);
+    // het startscherm en de tegel: de hele kast met enkele beestjes erop
+    await p.setViewportSize({width:800,height:450});await wacht(1200);
+    await p.evaluate(()=>{for(const e of['boosts','bak','schud','fx'])document.getElementById(e).style.visibility='hidden';document.querySelector('.top').style.visibility='hidden';document.getElementById('meld').style.display='none';
+      const g=SCHUIF.dingen.filter(d=>d.k!=='goud'||d.y<-.2).forEach(d=>d.y=d.py=-9);
+      for(const[p,x,y,z,h]of[[1,-1.9,.62,1.9,.5],[17,1.75,.62,2.1,-.5],[9,-.1,.66,1.2,0],[4,-.95,1.35,-1.55,.25],[23,1.1,1.35,-1.6,-.2]])SCHUIF.dingen.push({k:'prijs',p,x,y,z,px:x,py:y,pz:z,q:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)},q0:{x:0,y:Math.sin(h/2),z:0,w:Math.cos(h/2)}});
+      for(const[x,y,z,a]of[[-.9,3.1,-1.2,.9],[.9,2.5,-.6,-.7],[.1,4,-1.6,.5]])SCHUIF.dingen.push({k:'goud',p:-1,x,y,z,px:x,py:y,pz:z,q:{x:Math.sin(a/2),y:0,z:0,w:Math.cos(a/2)},q0:{x:Math.sin(a/2),y:0,z:0,w:Math.cos(a/2)}});
+      beeld.maat(W,H,{boven:20,onder:-20,zij:0,ruim:.5});wek();});
+    await wacht(600);await knip('voorplaat',0,30,800,371,840);if(process.env.TEGEL)await p.screenshot({path:process.env.TEGEL,clip:{x:0,y:0,width:800,height:450}});
+    if(await p.evaluate(()=>licht))return;   // de munten en de prijs zijn voor beide lay-outs dezelfde
+    for(const k of['rood','ster','muur','regen','reus','cadeau'])await teken(k,k=>{const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d');g.fillStyle='#3659b4';g.fillRect(0,0,216,216);TEKEN.munt(g,k,108,108,88);return c.toDataURL('image/webp',.9);},k);
+    await teken('prijs',async()=>{const i=new Image();i.src='prijzen.webp';await i.decode();const c=document.createElement('canvas');c.width=c.height=216;const g=c.getContext('2d');g.fillStyle='#3659b4';g.fillRect(0,0,216,216);g.drawImage(i,0,800,200,200,8,8,200,200);return c.toDataURL('image/webp',.9);});
+  },
   vuurvliegjes:async({p,open,wacht,veld,knip})=>{
     // zet het spel stil met alleen wat op het plaatje hoort, en tekent één beeld
     const beeld=async(n,f)=>{await p.evaluate(([n,f])=>{state='pauze';document.querySelectorAll('.overlay').forEach(e=>e.hidden=true);begin(n);dieren=[];wespen=[];knoppen=[];misten=[];teksten=[];vonken=[];koningin=null;leer=false;

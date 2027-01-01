@@ -12,7 +12,7 @@ const ROOT=path.join(__dirname,'..'),RECEPTEN=require('./handleiding-recepten.js
     fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d||'');});
   }).listen(0,'127.0.0.1');
   await new Promise(k=>server.once('listening',k));
-  const basis=`http://127.0.0.1:${server.address().port}/games/`,browser=await chromium.launch(),klassiek=process.argv.includes('--klassiek'),namen=process.argv.slice(2).filter(a=>a!=='--klassiek');
+  const basis=`http://127.0.0.1:${server.address().port}/games/`,browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),klassiek=process.argv.includes('--klassiek'),namen=process.argv.slice(2).filter(a=>a!=='--klassiek');
   for(const naam of namen.length?namen:Object.keys(RECEPTEN)){
     if(klassiek&&!fs.existsSync(path.join(ROOT,'games',naam,'handleiding/klassiek')))continue;
     const c=await browser.newContext({viewport:{width:390,height:780},deviceScaleFactor:3,hasTouch:true}),p=await c.newPage();

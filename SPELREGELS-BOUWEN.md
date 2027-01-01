@@ -103,3 +103,5 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - **Vlotter maken zonder zichtbaar verschil:** vergelijk oud en nieuw per beeldpunt met vast toeval, en laat tijdens het vergelijken niets uit zichzelf doorlopen (zet `state` stil, wacht op het lettertype), anders zie je verschillen die er niet zijn.
   Geef voorwerpen die elke stap doorrekenen (auto's) meteen al hun velden: komen die er later in wisselende volgorde bij, dan rekent de browser half zo vlug.
 - three.js: een doorschijnende vorm met twee kanten (`DoubleSide`) niet in stukken tekenen, dan veranderen de kleuren waar vlakken over elkaar liggen. Gewone vormen mogen wel in stukken, in dezelfde volgorde.
+- Natuurkunde met Rapier: verwijder een voorwerp pas na de lus over alle voorwerpen. Wie in die lus nog een verwijderd voorwerp aanraakt, legt het hele spel stil met `unreachable`.
+- Geluid van echte dingen (munten, metaal): gebruik opnames, geen berekende tonen (wens van de eigenaar). Knip losse tikken uit een opname en speel ze telkens wat hoger of lager af. Kijk na of een "opname" er echt een is: op een spectrogram heeft een berekend geluid kaarsrechte lijnen.

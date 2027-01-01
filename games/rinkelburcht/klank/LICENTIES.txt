@@ -1,0 +1,10 @@
+Geluiden van Rinkelburcht. Alles komt van Kenney (kenney.nl), licentie CC0 = vrij, vermelden hoeft niet.
+Opgehaald op 1-1-2027 uit het npm-pakket game-sound-effects, dat Kenney en CC0 als bron en licentie vermeldt (kenney.nl zelf was niet bereikbaar).
+
+munt1-7, rinkel1-2   echte munten in de hand, "RPG Audio": handleCoins, handleCoins2. munt1-7 zijn er losse tikken uit.
+stort, schud         dezelfde tikken, veel door elkaar en op andere toonhoogte
+bons                 "Impact Sounds": impactMetal_heavy_000, met muntentikken erbij
+goot                 "Casino Audio": chip-lay-1, lager
+muur                 "RPG Audio": metalLatch, lager
+prijs, level, reeks  "Music Jingles": jingles_PIZZI10, 07 en 16
+Aangepast: ingekort, volume, toonhoogte, uitvloeien.

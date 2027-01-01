@@ -219,6 +219,24 @@ Na elke 100 nieuwe levels ligt er een groot cadeau klaar (`GROOT`, `toonPakje`);
 Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`; `hoed` zegt waar een hoedje komt. Een hoedje staat in `HOED` en `HOEDEN`, een bord in `STIJL`, `tegel`, `grond`,
 `LICHTGROND` en `BORDEN`. De tekenhulpjes (`rond`, `bol`, `vacht`) tekenen vanzelf vlak in de klassieke modus. Er wordt alleen getekend als er iets beweegt: roep `wek()` op als je iets verandert.
 
+## Rinkelburcht
+
+Een muntenschuiver in de stijl van Coin Dozer, met eigen naam en tekeningen. Ze wordt nog getest: `test: true` in `GAMES` zet ze onderaan. Is ze goedgekeurd, haal dat dan weg, samen met het lint "In aanbouw" op de tegel.
+
+- `schuif.js`: de regels, de natuurkunde (Rapier, `lib/`, versie 0.11.2: nieuwere versies werken niet in Chrome 70) en het bewaren (`rinkelburcht-spel`, `rinkelburcht-level`). Tekent niets en meldt alles via `meld(naam, gegevens)`.
+- `mooi.js` (3D, three.js uit de map van Racebaas) en `licht.js` (klassiek) tekenen hetzelfde spel en hebben dezelfde functies. De camera staat in `STAND` in `index.html`, voor beide.
+- `thema.js`: thema's, met kleuren, wandpatroon en landschap. `tekenen.js`: de munten. Een thema erbij is een regel in `LIJST` en een functie in `PLEK`.
+- `prijzen.js`: de 24 beestjes en dingen in 3D; `REEKS` in `schuif.js` zegt welke bij elkaar horen. De opslag bewaart hun plaats in die lijst, dus voeg achteraan toe. Draai na een wijziging `node tools/rinkelburcht-platen.js`, dat maakt `prijzen.webp`.
+- Aanvullen stopt bij `maxMunten` (40, hoger via de reeks Jungle en `bak` in de winkel); wat je wint, mag erboven. Boosts zitten in `B.boost`, de dagbeloning in `S.dag` (één gemiste dag mag, na twee begin je opnieuw).
+- In de winkel betaal je met kroontjes (`B.kronen`), niet met munten, zodat kopen je nooit zonder munten zet.
+- Geluiden zijn opnames, met licenties in `klank/LICENTIES.txt`.
+
+Verander je maten, kansen of beloningen, speel dan na hoeveel een speler terugkrijgt (rond 110 tot 125% in de eerste tien levels):
+
+```
+node tools/rinkelburcht-balans.js 400 1
+```
+
 ## Racebaas
 
 Racemanager op de echte circuits van de Formule 1-kalender van 2027. De 11 teams en 22 rijders van 2027 staan er enkel met hun naam in; gebruik geen echte logo's of beschilderingen. De verzonnen rijders van vroeger zijn invallers.

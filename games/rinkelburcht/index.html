@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rinkelburcht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<script>
+// Eén spel met twee lay-outs. De keuze staat op de landingspagina: mooi, of licht voor tragere toestellen (klassieke modus).
+let licht=false;try{licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
+</script>
+<link rel="stylesheet" href="stijl.css?v=18.02">
+</head><body>
+<div id="wrap">
+  <canvas id="c"></canvas><canvas id="fx"></canvas>
+  <div class="top">
+    <a class="home" href="../../" aria-label="Terug naar alle games">&larr;</a>
+    <button class="sndbtn" aria-label="Geluid aan of uit"></button>
+    <div id="lvl"><i></i><b><span>Level </span>1</b></div>
+    <button class="rond" id="kastknop" aria-label="Prijzenkast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3c0 3-2 5-4.6 5.3A5.5 5.5 0 0 1 13 16v2h3v3H8v-3h3v-2a5.5 5.5 0 0 1-3.400-2.700C5 13 3 11 3 8V5h4zm0 4H5v1c0 1.5.8 2.6 2 3zm10 0v4c1.200-.4 2-1.5 2-3V7z"/></svg></button>
+    <button class="rond" id="winkelknop" aria-label="Winkel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l2 6a2.8 2.8 0 0 1-5 1.5 2.8 2.8 0 0 1-5 0 2.8 2.8 0 0 1-5 0A2.8 2.8 0 0 1 2 10zm0 10h2v4h6v-4h8v7H4z"/></svg></button>
+    <button class="rond" id="pauze" aria-label="Pauze"><i></i></button>
+  </div>
+  <div id="meld" aria-live="polite"></div>
+  <div id="boosts"></div>
+  <div class="onder">
+    <div id="bak"><canvas class="munt" width="150" height="150"></canvas><div><b>50</b><small>munten</small></div></div>
+    <button id="schud"><i></i><span>Schudden<small></small></span></button>
+  </div>
+
+  <div class="overlay" id="start">
+    <div class="panel">
+      <img id="pic" width="840" height="390" alt="">
+      <h1>Rinkelburcht</h1>
+      <p>Laat munten vallen en duw er zoveel je kan over de rand vooraan.</p>
+      <button id="go" disabled>Even laden…</button>
+      <div class="twee"><button data-open="kast">Prijzenkast</button><button data-open="winkel">Winkel</button></div>
+      <div class="ver">Versie <span id="ver"></span></div>
+    </div>
+  </div>
+  <div class="overlay" id="paused" hidden>
+    <div class="panel">
+      <h1>Pauze</h1>
+      <p id="stand"></p>
+      <button id="verder">Verder</button>
+      <div class="twee"><button data-open="kast">Prijzenkast</button><button data-open="winkel">Winkel</button></div>
+    </div>
+  </div>
+  <div class="blad" id="kast" hidden>
+    <header><h2>Prijzenkast</h2><button class="dicht" aria-label="Sluiten">&#10005;</button></header>
+    <div class="rol"></div>
+  </div>
+  <div class="blad" id="winkel" hidden>
+    <header><h2>Winkel</h2><div class="pil"><canvas class="kroon" width="60" height="60"></canvas><span class="kronen">0</span></div><button class="dicht" aria-label="Sluiten">&#10005;</button></header>
+    <div class="rol"></div>
+  </div>
+  <div class="overlay" id="dag" hidden>
+    <div class="panel"><h1 id="dagkop"></h1><div id="dagen"></div><p id="dagtekst"></p><button id="dagok">Haal op</button></div>
+  </div>
+</div>
+
+<script src="../../version.js?v=18.02"></script>
+<script src="schuif.js?v=18.02"></script>
+<script src="tekenen.js?v=18.02"></script>
+<script src="thema.js?v=18.02"></script>
+<script>
+const NAAM=['RINKEL','BURCHT'];   // zo staat de naam op de kast
+const $=id=>document.getElementById(id),cv=$('c'),fxcv=$('fx'),fx=fxcv.getContext('2d'),TAU=Math.PI*2,M=SCHUIF.M;
+$('ver').textContent=SITE_VERSION;
+$('pic').src='handleiding/'+(licht?'klassiek/':'')+'voorplaat.webp?v='+SITE_VERSION;
+
+/* ---------- de camera: één stand voor beide lay-outs ---------- */
+// rand: zoveel beeldpunten zijn boven, onder en opzij bezet door knoppen. Geeft de plek (p), het kijkpunt (k), de hoek en de verschuiving.
+function STAND(w,h,rand){
+  const k=[0,0,-.4],kip=.87,ver=11.5,p=[0,k[1]+Math.sin(kip)*ver,k[2]+Math.cos(kip)*ver],v=[0,-Math.sin(kip),-Math.cos(kip)],o=[0,Math.cos(kip),-Math.sin(kip)];
+  const plek=q=>{const a=q[1]-p[1],b=q[2]-p[2],d=a*v[1]+b*v[2];return[q[0]/d,(a*o[1]+b*o[2])/d];};
+  const X=plek([M.B+rand.ruim,0,M.VOOR])[0],laag=plek([0,-.95,M.VOOR])[1],hoog=plek([0,4.1,M.ACHTER])[1];
+  const F=Math.min((w/2-rand.zij)/X,(h-rand.boven-rand.onder)/(hoog-laag));
+  return{p,k,fov:Math.atan(h/2/F)*360/Math.PI,dy:Math.round(h/2-laag*F-(h-rand.onder))};
+}
+
+/* ---------- geluid: opnames van echte munten, zie klank/LICENTIES.txt ---------- */
+let ac=null,laatst={},stemmen=0;const KLANKEN={};
+// de bestanden komen pas binnen bij de eerste tik; een buffer mag bewaard blijven, een geluidsknoop niet
+function haalKlank(){
+  if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  for(const n of['munt1','munt2','munt3','munt4','munt5','munt6','munt7','rinkel1','rinkel2','stort','schud','bons','goot','muur','prijs','level','reeks'])
+    fetch('klank/'+n+'.mp3?v='+SITE_VERSION).then(r=>r.arrayBuffer()).then(b=>new Promise((ja,nee)=>ac.decodeAudioData(b,ja,nee))).then(b=>{KLANKEN[n]=b;}).catch(()=>{});
+}
+function klink(n,v,hoog,wacht){
+  if(window.SITE_SOUND&&!SITE_SOUND.on)return;haalKlank();const b=KLANKEN[n];if(!b||stemmen>14)return;
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=hoog||1;g.gain.value=v;s.connect(g);g.connect(ac.destination);stemmen++;s.onended=()=>{stemmen=Math.max(0,stemmen-1);};s.start(ac.currentTime+(wacht||0));}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{stemmen=0;});
+const mag=(naam,ms)=>{const n=performance.now();if(n-(laatst[naam]||0)<ms)return false;laatst[naam]=n;return true;};
+const los=()=>'munt'+(1+Math.floor(Math.random()*7)),rnd=(a,b)=>a+Math.random()*(b-a);
+const KLANK={
+  tik:v=>{if(mag('tik',35))klink(los(),Math.min(.5,.05*v),rnd(.88,1.15));},
+  munt:n=>{if(n>1)klink('rinkel1',.8,rnd(.95,1.05));else if(mag('munt',45))klink(Math.random()<.35?'rinkel2':los(),.6,rnd(.92,1.12));},
+  mis:()=>{if(mag('mis',90)){klink('goot',.4,rnd(.9,1.1));klink(los(),.16,.75,.05);}},
+  prijs:()=>klink('prijs',.55),reeks:()=>{klink('reeks',.6);klink('stort',.6,1,.35);},level:()=>{klink('level',.55);klink('stort',.45,1,.2);},
+  bons:()=>klink('bons',1),schud:()=>klink('schud',.9),muur:()=>{klink('muur',.7);klink('muur',.6,.9,.12);},weg:()=>klink('muur',.45,.8),
+  vol:()=>klink('rinkel2',.6,1.2),leeg:()=>klink('goot',.5,.8),regen:()=>klink('stort',.8),
+};
+
+/* ---------- meldingen ---------- */
+const rij=[];let bezig=0;
+const plaat=p=>'<i class="plaat" style="background-position:'+(p%4)/3*100+'% '+Math.floor(p/4)/5*100+'%"></i>';
+function toon(html,ms,soort){if(rij.length<4)rij.push([html,ms||2600,soort||'tekst']);volgende();}
+function volgende(){
+  if(bezig||!rij.length)return;const[h,ms,s]=rij.shift();$('meld').innerHTML='<div class="'+s+'">'+h+'</div>';
+  bezig=setTimeout(()=>{$('meld').innerHTML='';bezig=0;volgende();},ms);
+}
+const grootNaam=p=>SCHUIF.ding(p)[1];
+
+/* ---------- vonken, getallen en vliegende muntjes ---------- */
+let bits=[],schudT=0,feestT=0;
+function vonken(p,k,n,kracht){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(.4+Math.random())*(kracht||130);bits.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,d:.5+Math.random()*.4,k,r:1.5+Math.random()*2.5});}}
+const getalletje=(p,t,k,g)=>bits.push({x:p.x,y:p.y,vx:0,vy:-46,t:0,d:1.1,k,tekst:t,g:g||22});
+function tekenFx(dt){
+  if(!bits.length){if(!fxcv.leeg){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fxcv.width,fxcv.height);fxcv.leeg=true;}return;}
+  fxcv.leeg=false;const D=fxcv.width/W;fx.setTransform(D,0,0,D,0,0);fx.clearRect(0,0,W,H);fx.textAlign='center';fx.textBaseline='middle';
+  for(const b of bits){
+    b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const q=b.t/b.d;if(q>=1)continue;
+    fx.globalAlpha=q<.6?1:(1-q)/.4;
+    if(b.tekst){fx.font='400 '+b.g+'px Bungee,Impact,sans-serif';fx.lineWidth=5;fx.lineJoin='round';fx.strokeStyle='rgba(20,8,30,.85)';fx.strokeText(b.tekst,b.x,b.y);fx.fillStyle=b.k;fx.fillText(b.tekst,b.x,b.y);}
+    else{b.vy+=420*dt;fx.fillStyle=b.k;fx.beginPath();fx.arc(b.x,b.y,b.r*(1-q*.5),0,TAU);fx.fill();}
+  }
+  fx.globalAlpha=1;bits=bits.filter(b=>b.t<b.d);if(bits.length>260)bits.splice(0,bits.length-260);
+}
+
+/* ---------- wat er in het spel gebeurt ---------- */
+const X=(d,y)=>beeld.scherm(Math.max(-M.B-.5,Math.min(M.B+.5,d.x)),y===undefined?-.4:y,M.VOOR+.1);
+let nieuwe=[];   // wat net viel en misschien nog uitgelegd moet worden
+function gebeurt(n,g){
+  if(n==='tik')KLANK.tik(g.v);
+  else if(n==='munt'){const p=X(g.plek),K=TEKEN.KLEUR[g.k];KLANK.munt(g.waarde);getalletje(p,g.k==='ster'?'ster!':'+'+g.waarde,g.k==='goud'?'#ffe08a':K.l,g.waarde>1?30:20);vonken(p,g.k==='goud'?'#ffd873':K.l,g.k==='goud'?4:16);hop();}
+  else if(n==='mis'){KLANK.mis();if(g.k==='prijs')toon('<div><b>Jammer!</b>'+grootNaam(g.p)+' viel opzij</div>',2000);}
+  else if(n==='metervol'){KLANK.vol();nieuwe.push('schudden');}
+  else if(n==='golf'){getalletje({x:W/2,y:X({x:0}).y-60},'Muntenval! +'+g.munten,'#ffe08a',30);KLANK.munt(3);}
+  else if(n==='prijs'){
+    vonken(X(g.plek),SCHUIF.ding(g.p)[2],30,190);const r=SCHUIF.REEKS[g.reeks],af=SCHUIF.B.prijzen.slice(g.reeks*4,g.reeks*4+4),hoeveel=af.filter(v=>v>SCHUIF.vol(g.reeks)).length;
+    toon(plaat(g.p)+'<div><b>'+grootNaam(g.p)+'</b>'+(g.vol?'':r.naam+': '+hoeveel+' van de 4')+'</div>',2600,'prijs');
+    if(g.vol){KLANK.reeks();feestT=3;getalletje({x:W/2,y:H*.45},'+'+g.loon,'#ffe08a',44);toon(plaat(g.p)+'<div><b>Reeks volledig! +'+g.loon+'</b>'+(g.vol<=SCHUIF.TOP?r.voordeel(g.vol)+'.':'Alle vier nog eens gespaard.')+'</div>',4200,'prijs');}else KLANK.prijs();
+  }
+  else if(n==='level'){KLANK.level();feestT=2.5;toon('<div><b>Level '+g.level+'!</b>+'+g.munten+' munten, +'+SCHUIF.KROON.level+' kroontjes'+(g.boost?'<br>Boost erbij: '+SCHUIF.HULP.filter(h=>h.id===g.boost)[0].naam:'')+'</div>',3000);if(g.boost)nieuwe.push('boosts');SCHUIF.bewaar();}
+  else if(n==='val'){if(g.k!=='goud'&&g.k!=='grote')nieuwe.push(g.k);}
+  else if(n==='bons'){KLANK.bons();schudT=.6;}
+  else if(n==='schud'){KLANK.schud();schudT=.7;}
+  else if(n==='muur'){KLANK.muur();toon('<div><b>Muren omhoog!</b>'+SCHUIF.muurTijd()+' seconden valt er niets opzij.</div>');}
+  else if(n==='muurweg')KLANK.weg();
+  else if(n==='regen'){KLANK.regen();toon('<div><b>Muntenregen!</b></div>',1800);}
+  else if(n==='reus')toon('<div><b>De reus komt eraan!</b></div>',1800);
+  else if(n==='cadeau')toon('<div><b>Een cadeautje!</b>Er valt een prijs op de tafel.</div>',2200);
+  else if(n==='bij'&&g.n>4&&state!=='play')wachtMunten+=g.n;
+}
+let wachtMunten=0;
+const hop=()=>{const b=$('bak');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');};
+let oud={};
+const zet=(k,v,f)=>{if(oud[k]!==v){oud[k]=v;f(v);}};
+function tellers(){
+  const B=SCHUIF.B,rest=SCHUIF.bijvullen(),vol=SCHUIF.meterVol();
+  zet('m',B.munten,v=>{$('bak').querySelector('b').textContent=v;$('bak').classList.toggle('leeg',v<1);});
+  zet('r',rest?'+1 over '+Math.ceil(rest)+' s':B.munten>=1?'munten':'',v=>$('bak').querySelector('small').textContent=v);
+  for(const k in B.boost)zet('b'+k,B.boost[k],v=>{const b=$('b-'+k);b.querySelector('span').textContent=v;b.classList.toggle('geen',!v);});
+  zet('w',B.muur>0?Math.ceil(B.muur):0,v=>$('b-muur').querySelector('span').classList.toggle('aan',v>0));
+  zet('k',B.kronen,v=>document.querySelectorAll('.kronen').forEach(e=>e.textContent=v));
+  zet('l',B.level,v=>$('lvl').querySelector('b').innerHTML='<span>Level </span>'+v);
+  zet('x',Math.round(B.xp/SCHUIF.nodig(B.level)*100),v=>$('lvl').querySelector('i').style.width=v+'%');
+  zet('s',Math.min(B.meter,vol)+'/'+vol,v=>{const ja=B.meter>=vol;$('schud').classList.toggle('vol',ja);$('schud').querySelector('i').style.height=Math.min(100,B.meter/vol*100)+'%';$('schud').querySelector('small').textContent=ja?'Tik!':Math.floor(B.meter/vol*100)+'%';});
+}
+
+/* ---------- verloop ---------- */
+// boosts die je bewaart: tik om er een in te zetten
+SCHUIF.HULP.forEach(h=>{const b=document.createElement('button');b.id='b-'+h.id;b.setAttribute('aria-label',h.naam);b.innerHTML='<canvas class="munt" width="120" height="120"></canvas><span></span>';TEKEN.munt(b.firstChild.getContext('2d'),h.id,60,60,57);$('boosts').appendChild(b);
+  b.onclick=()=>{b.blur();if(state!=='play')return;if(!SCHUIF.zet(h.id))toon('<div><b>'+h.naam+'</b>Je hebt er geen meer. In de winkel koop je er met kroontjes.</div>',3000);tellers();};});
+function zetThema(id){const t=THEMA.van(id);SCHUIF.B.thema=t.id;if(beeld)beeld.thema(t);document.body.style.background=t.bord[0];wek();}
+let state='start',beeld=null,W=1,H=1,rest=0,vorig=0,klok=0,vinger=null,wekT=2,bewaarT=0,traagT=0,beelden=0,klaar=false;
+window.wek=()=>{wekT=Math.max(wekT,2);};
+// de grens voor gekanteld staat ook in stijl.css
+const dwars=()=>innerWidth>innerHeight&&innerHeight<=480&&innerWidth>=560;
+function maat(){
+  W=$('wrap').clientWidth;H=$('wrap').clientHeight;const d=dwars(),D=Math.min(licht?1.5:2,window.devicePixelRatio||1);
+  fxcv.width=Math.round(W*D);fxcv.height=Math.round(H*D);fxcv.leeg=true;bits=[];
+  const t=document.querySelector('.top').getBoundingClientRect();
+  if(beeld)beeld.maat(W,H,d?{boven:0,onder:2,zij:150,ruim:1.2}:{boven:t.top+50,onder:H-$('boosts').getBoundingClientRect().top+4,zij:0,ruim:.5});wek();
+}
+function gooi(){
+  if(!vinger||state!=='play')return;
+  // de plek op de schuif onder de vinger
+  const a=beeld.scherm(-1,M.DUWH,M.VAL).x,b=beeld.scherm(1,M.DUWH,M.VAL).x,r=SCHUIF.gooi((vinger.x-(a+b)/2)/(b-a)*2);
+  if(r==='op'&&!vinger.leeg){vinger.leeg=true;KLANK.leeg();toon('<div><b>Je bakje is leeg</b>Elke '+String(SCHUIF.perMunt()).replace('.',',')+' seconden komt er een munt bij, ook als je het spel sluit.</div>',4000);}
+}
+cv.addEventListener('pointerdown',e=>{if(state!=='play'||vinger)return;vinger={id:e.pointerId,x:e.clientX};gooi();});
+addEventListener('pointermove',e=>{if(vinger&&e.pointerId===vinger.id)vinger.x=e.clientX;});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(vinger&&e.pointerId===vinger.id)vinger=null;});
+function beeldje(nu){
+  requestAnimationFrame(beeldje);
+  const dt=Math.min(.1,(nu-vorig)/1000);vorig=nu;if(!klaar)return;
+  if(state==='play'){
+    klok+=dt;rest+=dt;let n=0;
+    while(rest>=SCHUIF.DT&&n<4){rest-=SCHUIF.DT;n++;SCHUIF.stap();}
+    if(n===4)rest=0;
+    if(vinger)gooi();
+    if(nieuwe.length){const l=nieuwe;nieuwe=[];if(SITE_UITLEG(l,()=>{state='play';}))state='uitleg',vinger=null;}
+    schudT=Math.max(0,schudT-dt);feestT=Math.max(0,feestT-dt);beeld.feest=feestT>0;tellers();
+    if((bewaarT+=dt)>5){bewaarT=0;SCHUIF.bewaar();}
+    // een toestel dat niet volgt, krijgt een iets minder scherp beeld
+    beelden++;if((traagT+=dt)>3){if(beelden/traagT<34)beeld.trager();traagT=beelden=0;}
+  }else if(wekT>0)wekT--;else return;
+  beeld.teken(state==='play'?rest/SCHUIF.DT:1,klok,schudT);tekenFx(dt);
+}
+function speel(){
+  state='play';for(const e of['start','paused'])$(e).hidden=true;vorig=performance.now();traagT=beelden=0;
+  if(wachtMunten){toon('<div><b>+'+wachtMunten+' munten</b>Ze kwamen erbij terwijl je weg was.</div>',3000);wachtMunten=0;}
+  if(SITE_UITLEG(['schuif'],()=>{state='play';dagbeloning();}))state='uitleg';else dagbeloning();
+}
+function dagbeloning(){
+  const n=SCHUIF.dag();if(!n||!$('dag').hidden)return;state='dag';vinger=null;
+  $('dagkop').textContent='Dag '+n+' van 7';$('dagen').innerHTML=SCHUIF.DAGEN.map((m,i)=>'<div class="'+(i+1<n?'gehad':i+1===n?'nu':'')+'"><small>Dag '+(i+1)+'</small><b>+'+m+'</b>'+(i===6?'<small>en een beestje of cadeautje</small>':'')+'</div>').join('');
+  $('dagtekst').textContent=n===7?'Morgen begint een nieuwe week.':'Kom morgen terug voor '+SCHUIF.DAGEN[n]+' munten. Eén dag missen mag.';$('dag').hidden=false;
+}
+$('dagok').onclick=()=>{const r=SCHUIF.haalDag();$('dag').hidden=true;state='play';vorig=performance.now();if(r){KLANK.level();getalletje({x:W/2,y:H*.45},'+'+r.munten,'#ffe08a',44);hop();SCHUIF.bewaar();}};
+function pauze(){
+  if(state!=='play')return;state='pauze';vinger=null;SCHUIF.bewaar();
+  const B=SCHUIF.B;$('stand').textContent='Level '+B.level+', nog '+(SCHUIF.nodig(B.level)-B.xp)+' punten tot level '+(B.level+1)+'.';$('paused').hidden=false;
+}
+$('go').onclick=()=>{haalKlank();if(klaar)speel();};$('verder').onclick=speel;$('pauze').onclick=pauze;
+$('schud').onclick=e=>{e.currentTarget.blur();if(state!=='play')return;if(!SCHUIF.schud())toon('<div>De meter vult zich met elke munt die je gooit.</div>',2600);};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.key==='p'){const blad=document.querySelector('.blad:not([hidden])');if(blad)sluit(blad);else if(state==='play')pauze();else if(state==='pauze')speel();}
+});
+
+/* ---------- prijzenkast en winkel ---------- */
+let terug='';
+function open(id){
+  if(!klaar)return;terug='';if(state==='play'){terug='play';state='blad';vinger=null;}
+  (id==='kast'?vulKast:vulWinkel)();tellers();$(id).hidden=false;$(id).querySelector('.rol').scrollTop=0;
+}
+function sluit(b){b.hidden=true;if(terug==='play'){state='play';vorig=performance.now();}}
+function vulKast(){
+  const B=SCHUIF.B;
+  $('kast').querySelector('.rol').innerHTML='<p>Duw beestjes en cadeautjes over de rand vooraan om ze te sparen. Is een reeks van vier volledig, dan krijg je extra munten en een voordeel dat blijft.</p>'+SCHUIF.REEKS.map((r,i)=>{
+    const v=SCHUIF.vol(i),t=Math.min(SCHUIF.TOP,v);
+    return'<div class="reeks"><h3>'+r.naam+(v?'<span>'+v+'× volledig</span>':'')+'</h3><div class="plank">'+r.dingen.map((d,j)=>{const n=B.prijzen[i*4+j];return'<div class="vak'+(n?'':' geen')+'">'+plaat(i*4+j)+'<small>'+d[1]+'</small>'+(n?'<b>×'+n+'</b>':'')+'</div>';}).join('')+'</div>'+
+      '<p>'+(t?'<b>Nu:</b> '+r.voordeel(t)+'.<br>':'')+'<b>Volgende reeks:</b> +'+SCHUIF.loon(v+1)+' munten, +'+SCHUIF.KROON.reeks+' kroontjes'+(t<SCHUIF.TOP?'. '+r.voordeel(t+1)+'.':'.')+'</p></div>';
+  }).join('');
+}
+const kroon='<canvas class="kroon" width="60" height="60"></canvas>';
+function tekenKronen(){document.querySelectorAll('canvas.kroon').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,60,60);g.translate(30,31);g.scale(.56,.56);g.fillStyle='#ffd24a';TEKEN.icoon(g,'grote');});}
+function vulWinkel(){
+  const B=SCHUIF.B,rol=$('winkel').querySelector('.rol');rol.innerHTML='<p>Je krijgt '+SCHUIF.KROON.level+' kroontjes per level, '+SCHUIF.KROON.prijs+' voor elk beestje of cadeautje en '+SCHUIF.KROON.reeks+' extra voor een volledige reeks.</p>';
+  const kop=t=>{const h=document.createElement('h3');h.textContent=t;rol.appendChild(h);},ding=(naam,uitleg,prijs,aan,foto,f)=>{
+    const b=document.createElement('button');b.className='ding'+(aan?' aan':'')+(typeof prijs==='number'&&prijs>B.kronen?' duur':'');b.appendChild(foto);
+    const d=document.createElement('div');d.innerHTML='<b>'+naam+'</b><small>'+uitleg+'</small><span class="prijs">'+(typeof prijs==='number'?kroon+prijs:prijs)+'</span>';b.appendChild(d);
+    b.onclick=()=>{if(glijdt||performance.now()-gekocht<350)return;if(f()){gekocht=performance.now();KLANK.prijs();SCHUIF.bewaar();const y=rol.scrollTop;tellers();vulWinkel();rol.scrollTop=y;}else if(typeof prijs==='number'){KLANK.leeg();const q=d.querySelector('.prijs');q.textContent='Nog '+(prijs-B.kronen)+' kroontjes te kort';}};rol.appendChild(b);};
+  const foto=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c;};
+  kop('Boosts om te bewaren');
+  for(const h of SCHUIF.HULP)ding(h.naam,h.uitleg+' Je hebt er '+B.boost[h.id]+'.',h.prijs,false,foto(160,160,g=>TEKEN.munt(g,h.id,80,80,74)),()=>SCHUIF.koop(h.id));
+  kop('Je bakje');
+  const p=SCHUIF.bakPrijs();ding('Groter bakje',p?'Je munten vullen vanzelf aan tot '+(SCHUIF.maxMunten()+10)+' in plaats van '+SCHUIF.maxMunten()+'.':'Je munten vullen vanzelf aan tot '+SCHUIF.maxMunten()+'.',p||'Volledig',false,foto(160,160,g=>{for(const[x,y]of[[50,104],[110,104],[80,58]])TEKEN.munt(g,'goud',x,y,38);}),()=>p?SCHUIF.koopBak():false);
+  kop("Thema's");
+  for(const t of THEMA.LIJST){const heeft=!t.prijs||B.heeft.indexOf(t.id)>=0,nu=B.thema===t.id;
+    ding(t.naam,'',nu?'Gekozen':heeft?'Kies':t.prijs,nu,foto(320,200,g=>{THEMA.landschap(g,320,400,t);g.fillStyle=t.kast;g.fillRect(0,164,320,36);g.fillStyle=t.schuif[0];g.fillRect(70,170,180,30);g.fillStyle=t.rand;g.fillRect(0,160,320,6);}),()=>{if(nu||!SCHUIF.koopThema(t))return false;zetThema(t.id);return true;});rol.lastChild.classList.add('thema');}
+  tekenKronen();
+}
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));$('kastknop').onclick=()=>open('kast');$('winkelknop').onclick=()=>open('winkel');
+let glijdt=false,gekocht=0;   // glijdt: deze tik stopte een lijst die nog uitgleed, en koopt dus niets
+document.querySelectorAll('.blad').forEach(blad=>{   // schuiven met de vinger en het wiel: version.js houdt gewoon scrollen tegen
+  blad.querySelector('.dicht').onclick=()=>sluit(blad);
+  const rol=blad.querySelector('.rol');let v=null;
+  rol.addEventListener('pointerdown',e=>{glijdt=!!(v&&v.los&&Math.abs(v.s)>.02);v=e.pointerType==='mouse'?null:{id:e.pointerId,y:e.clientY,t:e.timeStamp,s:0};});
+  addEventListener('pointermove',e=>{if(!v||v.los||e.pointerId!==v.id)return;const d=v.y-e.clientY;rol.scrollTop+=d;v.s=v.s*.6+d/Math.max(1,e.timeStamp-v.t)*.4;v.y=e.clientY;v.t=e.timeStamp;});
+  const los=e=>{if(!v||v.los||e.pointerId!==v.id)return;const q=v;q.los=true;let y=rol.scrollTop,l=performance.now();if(e.timeStamp-q.t>80)q.s=0;
+    (function glij(){if(v!==q||blad.hidden){q.s=0;return;}const n=performance.now(),d=Math.min(40,n-l);l=n;y+=q.s*d;q.s*=Math.pow(.997,d);rol.scrollTop=y;if(Math.abs(q.s)>.02)requestAnimationFrame(glij);else q.s=0;})();};
+  addEventListener('pointerup',los);addEventListener('pointercancel',los);rol.addEventListener('wheel',e=>{rol.scrollTop+=e.deltaY;});
+});
+tekenKronen();
+
+/* ---------- laden ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){vinger=null;if(klaar)SCHUIF.bewaar();}});
+addEventListener('pagehide',()=>{if(klaar)SCHUIF.bewaar();});
+addEventListener('resize',maat);
+{const c=$('bak').querySelector('canvas');TEKEN.munt(c.getContext('2d'),'goud',75,75,72);}
+const haal=src=>new Promise((ja,nee)=>{const s=document.createElement('script');s.async=false;s.src=src+'?v='+SITE_VERSION;s.onload=ja;s.onerror=()=>nee(new Error(src));document.head.appendChild(s);});
+async function laad(){
+  SCHUIF.lees();tellers();
+  // alles tegelijk ophalen; async=false houdt de volgorde van uitvoeren gelijk
+  const mooi=licht?null:Promise.all(['../racebaas/lib/three-0.149.min.js','prijzen.js','mooi.js'].map(haal));if(mooi)mooi.catch(()=>{});
+  await haal('lib/rapier3d-0.11.2.min.js');await SCHUIF.start(gebeurt);
+  for(let i=0;i<(SCHUIF.B.gespeeld?1:30);i++)SCHUIF.stap();
+  if(mooi)try{await mooi;beeld=BEELD3D.maak(cv);}catch(e){console.warn('3D lukt niet, het lichte beeld neemt over',e);const n=cv.cloneNode();cv.parentNode.replaceChild(n,cv)}
+  if(!beeld){licht=true;await haal('licht.js');beeld=BEELDLICHT.maak($('c'));}
+  klaar=true;maat();zetThema(SCHUIF.B.thema);
+  // het lettertype komt later binnen: dan de naam op de kast opnieuw schilderen
+  const naam=()=>{if(document.fonts&&document.fonts.load)document.fonts.load('400 96px Bungee','RINKEL').then(l=>{if(l.length){zetThema(SCHUIF.B.thema);maat();}}).catch(()=>{});};
+  document.readyState==='complete'?naam():addEventListener('load',naam);
+  $('go').disabled=false;$('go').textContent=SCHUIF.B.gespeeld?'Verder spelen':'Start';
+}
+SITE_HELP([
+  ['Zo speel je'],
+  [(licht?'klassiek/':'')+'schuif','Munten laten vallen','Tik op de tafel: daar valt een munt. De schuif duwt de stapel vooruit. Hou je vinger op het scherm om te blijven gooien.','breed'],
+  [(licht?'klassiek/':'')+'rand','Over de rand vooraan','Elke munt die vooraan van de tafel valt, krijg je terug. Je verdient er ook punten mee voor het volgende level.','breed'],
+  [(licht?'klassiek/':'')+'bakje','Je bakje','Elke 15 seconden komt er vanzelf een munt bij, tot je er 40 hebt. Dat gaat door als je het spel sluit. Munten die je wint, mogen er altijd bovenop.','breed'],
+  [(licht?'klassiek/':'')+'schudden','Schudden','Elke munt die je gooit, vult de schudmeter. Een munt die links of rechts in het gat valt, ben je kwijt, maar telt voor de meter driedubbel. Is hij vol, tik er dan op: de hele tafel schuift een stuk naar voren.','breed'],
+  ['','Elke dag','Elke dag dat je speelt, liggen er munten klaar: 15 op dag 1 tot 100 op dag 7, met dan ook een beestje of cadeautje. Eén dag missen mag. Mis je er twee na elkaar, dan begin je weer bij dag 1.'],
+  ['Beestjes en cadeautjes'],
+  ['prijs','Sparen','Soms valt er een beestje of een cadeautje op de tafel. Duw het vooraan over de rand en het komt in je <b>prijzenkast</b>. Valt het opzij, dan is het weg.'],
+  ['','Reeksen','Er zijn zes reeksen van vier: boerderij, jungle, zee, brilletjes, speelgoed en snoep. Is een reeks volledig, dan krijg je <b>extra munten</b> en een voordeel dat blijft, zoals een voller bakje. Je kunt elke reeks opnieuw sparen; de eerste vijf keer groeit het voordeel.'],
+  ['','Kroontjes','Je krijgt ze voor levels, beestjes, cadeautjes en volledige reeksen. In de <b>winkel</b> koop je er boosts, een groter bakje en thema\'s mee.'],
+  [(licht?'klassiek/':'')+'boosts','Boosts','Muren, muntenregen en reuzenmunt kun je <b>bewaren</b>. Het cijfer zegt hoeveel je er hebt. Tik erop wanneer jij dat wilt. Je krijgt er een bij elk tweede level, of koopt ze in de winkel.','breed'],
+  ['Bijzondere munten'],
+  ['rood','Rode munt','Duw je haar over de rand, dan krijg je er <b>5 munten</b> voor.'],
+  ['ster','Sterrenmunt','Goed voor <b>25 punten</b> extra, zodat je sneller een level stijgt. Vanaf level 2.'],
+  ['muur','Murenmunt','Links en rechts komen er <b>muren</b> omhoog. Een tijdje valt er niets meer opzij. Vanaf level 3.'],
+  ['regen','Regenmunt','Er vallen <b>14 munten</b> gratis op de schuif. Vanaf level 4.'],
+  ['reus','Reuzenmunt','Er valt een <b>reus</b> op de tafel, en alles springt naar voren. De reus zelf is 10 munten waard. Vanaf level 6.'],
+  ['cadeau','Cadeaumunt','Er valt meteen een <b>prijs</b> op de tafel, met een bijzondere munt erbij. Vanaf level 8.'],
+]);
+requestAnimationFrame(beeldje);
+laad().catch(e=>{console.error(e);$('go').textContent='Laden mislukt';});
+</script>
+</body></html>
