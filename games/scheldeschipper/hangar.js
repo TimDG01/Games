@@ -1,5 +1,5 @@
 /* Scheldeschipper: hangars. In elke streek kan je in een haven naar keuze een hangar kopen om waren te bewaren tot de prijs stijgt.
-   KM.S.hangar={haven:{maat:0..4,ruim:[{ware,ton,prijs,hier}]}}. hier = het deel dat in deze haven gekocht is (daarvoor geldt de toeslag van kleine boten niet).
+   KM.S.hangar={haven:{maat:0..5,ruim:[{ware,ton,prijs,hier}]}}. hier = het deel dat in deze haven gekocht is (daarvoor geldt de toeslag van kleine boten niet).
    Bijstellen: KM.data.HANGARS en KM.data.STREKEN. */
 (function(){ 'use strict';
 const KM=window.KM=window.KM||{},K=KM.regels,D=()=>KM.data,net=t=>+t.toFixed(4);
@@ -27,7 +27,9 @@ function verhuis(a,b,w,ton){   // van lijst a naar lijst b
   q.prijs=(q.prijs*q.ton+r.prijs*ton)/(q.ton+ton);q.kost=ek;q.ton=net(q.ton+ton);q.hier=net((q.hier||0)+hier);r.ton=net(r.ton-ton);r.hier=net((r.hier||0)-hier);if(r.ton<1e-6)a.splice(a.indexOf(r),1);
   K.bewaar();return ton;
 }
-const opslaan=(w,ton)=>{const g=van(KM.S.haven);return g?verhuis(K.actief().ruim,g.ruim,w,Math.min(ton,vrij(g))):0;};
+// olie, diesel en gas horen in een tank; wat er van vroeger nog ligt, kan er wel uit
+const mag=w=>['vloeibaar','gas'].indexOf(K.ware(w).soort)<0;
+const opslaan=(w,ton)=>{const g=van(KM.S.haven);return g&&mag(w)?verhuis(K.actief().ruim,g.ruim,w,Math.min(ton,vrij(g))):0;};
 const inladen=(w,ton)=>{const g=van(KM.S.haven);return g&&K.kanLaden(w)?verhuis(g.ruim,K.actief().ruim,w,Math.min(ton,K.vrij())):0;};
-KM.hangar={alle,van,streek,inStreek,maat,vol,vrij,rij,terug,waarde,nuWaard,kost,koop,verkoop,opslaan,inladen};
+KM.hangar={mag,alle,van,streek,inStreek,maat,vol,vrij,rij,terug,waarde,nuWaard,kost,koop,verkoop,opslaan,inladen};
 })();

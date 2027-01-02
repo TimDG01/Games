@@ -326,7 +326,7 @@ function nieuw(){   // de voordelen van prestige blijven altijd
   KM.S={v:1,dag:1,geld:s.geld,lening:0,gekocht:{},haven:s.haven,boten:[{id:s.boot,nr:1,naam:'',schade:0,tank:s.tank===undefined?t.tank:s.tank,ruim:[]}],actief:1,volgnr:2,prijzen:{},olie:1,
     zaad:1+Math.floor(Math.random()*2147480000),logboek:[],gezien:{},bezocht:{},gehad:{},winst:0,reizen:0,beste:0,bankboek:[],uit:{waren:0,brandstof:0,herstel:0,sleepboot:0},reis:null,aankomst:false,
     // plaats voor later: eigen vloot met kapiteins, hangar, opdrachten, rangen, prestige
-    vloot:[],hangar:{},opdrachten:[],open:{},rang:0,prestige:eer};
+    vloot:[],hangar:{},hangarMaten:6,opdrachten:[],open:{},rang:0,prestige:eer};
   if(eer.keer)KM.S.geld=gave('start',s.geld);
   KM.S.gehad[s.boot]=1;KM.S.bezocht[s.haven]=1;nieuwePrijzen();onthoud();return KM.S;
 }
@@ -343,6 +343,7 @@ function lees(){
   const leeg={gekocht:{},uit:{},bezocht:{},gehad:{},gezien:{},logboek:[],bankboek:[],vloot:[],hangar:{},opdrachten:[],prestige:{keer:0},prijzen:{}};for(const k in leeg)if(!S[k])S[k]=leeg[k];
   ['waren','brandstof','herstel','sleepboot'].forEach(k=>{S.uit[k]=S.uit[k]||0;});
   S.boten.forEach(b=>{b.ruim=b.ruim.filter(r=>ware(r.ware));if(b.nr!==S.actief&&!b.vaart&&!haven(b.haven))b.haven=S.haven;});S.logboek=S.logboek.filter(l=>haven(l.van)&&haven(l.naar)&&type(l.boot));
+  if(!S.hangarMaten){for(const h in S.hangar)if(S.hangar[h].maat>=2)S.hangar[h].maat++;S.hangarMaten=6;}   // in 19.39 kwam er een maat bij op plaats 2
   if(!(S.geld>=0))S.geld=0;nieuwePrijzen();return true;
 }
 function onthoud(){const S=KM.S,v=vermogen();if(v>S.beste)S.beste=v;try{if(v>(+localStorage.getItem(RECORD)||0))localStorage.setItem(RECORD,v);}catch(e){}}

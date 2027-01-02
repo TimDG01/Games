@@ -201,7 +201,19 @@ Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLO
 - Nagerekend (per instelling 2 tot 4 spellen, een rekenspeler): wie alle boten zelf stuurt, doet langer over het spel dan wie vaste lijnen gebruikt (ongeveer 1600 tot 1900 tegen 1300 dagen), want het geld zit in de lading en de boten wachten tussen twee tochten. Per tocht brengt zelf sturen wel meer op. Negen gelijke boten, 100 keer Volgende dag en 400 tot 900 ladingen: per lading 0 tot 7 procent van de prijs van een boot.
 
 ## Hangars
-Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier in Europa, en elke verre haven apart), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
+Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`. Een hangar per streek (vier in Europa, en elke verre haven apart), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
+- Prijzen sinds 19.39 naar echte richtprijzen (wens van de eigenaar). Plaats: ongeveer 6 ton per m², zoals de [bulkloods van Euroports in Gent](https://www.euroports.com/euroports-expands-its-bulk-warehousing-capacity-in-ghent-belgium/) (ruim 120.000 ton op ongeveer 20.000 m²).
+
+| maat | ton | prijs | hoe berekend |
+|---|---|---|---|
+| Berging | 3 | € 1.950 | [nieuwe container van 6 voet](https://containereu.com/nl/opslagcontainer), de middelste prijs; de 3 ton is geschat |
+| Twee containers | 30 | € 3.350 | twee [nieuwe containers van 20 voet](https://containereu.com/nl/opslagcontainer) van € 1.675; 15 ton per container is geschat |
+| Loods | 700 | € 45.300 | [bouwpakket van 10 bij 12 m](https://www.optistaal.nl/kennisbank/wat-kost-een-loods), € 36.250 plus 25 procent montage; zonder fundering |
+| Hangar | 3.000 | € 175.000 | 500 m² maal € 350, het midden van [€ 300 tot € 400 per m²](https://www.visser-dokkum.nl/kennisbank/wat-kost-een-loods-van-1000-m2/) voor een geïsoleerde loods met betonvloer |
+| Grote hangar | 40.000 | € 3.300.000 | € 83 per ton: Euroports stak € 10 mln in een programma rond die loods in Gent, dus de loods zelf kan goedkoper zijn |
+| Havenloods | 200.000 | € 16.700.000 | idem |
+
+- Olie, diesel, zonnebloemolie en vloeibaar gas mogen sinds 19.39 niet meer in een hangar (die horen in een tank). Wat er nog lag, kan er wel uit. Olijfolie zit in flessen en mag wel.
 - Waren uit de hangar moeten via je boot naar de markt. Wat je in die haven zelf kocht, krijgt geen toeslag van kleine boten.
 - Er is geen huur: het nadeel is dat je geld vastzit. Nagerekend (24 spellen): een rekenspeler die bij elke dip een flink deel van zijn geld in de hangar steekt, doet langer over het spel dan een die alles in de handel houdt (919 tegen 654 dagen). De hangar maakt het spel dus niet te makkelijk; ze loont vooral bij een tekort.
 

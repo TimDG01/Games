@@ -176,9 +176,10 @@ D.STAPPEN=[
   nut:'Je krijgt gouden ankers voor wat je rederij waard is. Daarmee koop je voordelen die altijd blijven. Je kiest ook een schip dat voor altijd aan je erekade ligt.',
   begin:'Tik op <b>Kantoor</b> en dan op <b>Prestige</b>. Daar zie je eerst wat je krijgt, wat je houdt en wat je verliest.'}
 ];
-/* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
+/* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Enkel voor wat niet in een tank hoort. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','gent','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen','londen','gdansk','hammerfest']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Zuidoost-Azi\u00eb',havens:['singapore']},{naam:'zuidelijk Afrika',havens:['kaapstad']},{naam:'het Midden-Oosten',havens:['dubai']},{naam:'China',havens:['shanghai']}];
-D.HANGARS=[{naam:'Berging',ton:3,prijs:1500},{naam:'Loods',ton:30,prijs:9000},{naam:'Hangar',ton:3000,prijs:180000},{naam:'Grote hangar',ton:40000,prijs:2400000},{naam:'Havenloods',ton:200000,prijs:14000000}];
+/* Een maat ertussen schuift S.hangar[haven].maat op: zet dan in lees() (regels.js) bewaarde spellen om. Prijzen: zie Hangars in GELD.md. */
+D.HANGARS=[{naam:'Berging',ton:3,prijs:1950},{naam:'Twee containers',ton:30,prijs:3350},{naam:'Loods',ton:700,prijs:45300},{naam:'Hangar',ton:3000,prijs:175000},{naam:'Grote hangar',ton:40000,prijs:3300000},{naam:'Havenloods',ton:200000,prijs:16700000}];
 D.HANGAR_TERUG=.8;
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
    hoogsteDeel = hoogstens dit deel van de handelswinst is voor de speler, slijt = schade per tocht,
