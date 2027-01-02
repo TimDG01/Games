@@ -14,8 +14,8 @@ S.prijzen={open(el,arg){
   const terug=()=>SC.toon(van,van==='kaart'?{haven:arg.haven}:undefined),alles=wereld&&arg.alles;
   const ga=x=>{KM.klank('tik');SC.toon('prijzen',Object.assign({},arg,x));};
   S.prijzen.terug=()=>{if(alles&&arg.ware)ga({ware:''});else terug();return true;};
-  const kiezer=wereld?U.keuze([{id:'een',tekst:'Per haven',aan:!alles},{id:'alles',tekst:'Wereldmarkt',aan:!!alles}],{data:'soort'}):'';
-  const voet='<div class="voet">'+knop('Markt','gewoon',{doe:'markt'})+knop('Zeekaart','hoofd',{doe:'kaart'})+'</div>',noot='<p class="krijt pnoot">Dit zijn de prijzen van vandaag. Terwijl je vaart, gaan ze nog wat omhoog of omlaag.'+(K.meer()>1?' Met je '+esc(t.naam.toLowerCase())+' verkoop je recht aan de klant. Dat is al meegeteld.':'')+'</p>';
+  const kiezer=U.keuze([{id:'een',tekst:'Per haven',aan:!alles},{id:'alles',tekst:'Wereldmarkt',aan:!!alles,uit:!wereld}],{data:'soort'});
+  const voet='<div class="voet">'+knop('Markt','gewoon',{doe:'markt'})+knop('Zeekaart','hoofd',{doe:'kaart'})+'</div>',noot='<p class="krijt pnoot">Dit zijn de prijzen van vandaag. Terwijl je vaart, gaan ze nog wat omhoog of omlaag.'+(K.meer()>1?' Met je '+esc(t.naam.toLowerCase())+' verkoop je recht aan de klant. Dat is al meegeteld.':'')+(wereld?'':' De wereldmarkt komt vrij '+esc(ST.slot('wereld'))+'.')+'</p>';
   const waren=D.WAREN.filter(w=>K.kanLaden(w.id));
   if(!alles){
     const lijst=l.length?l:D.HAVENS.filter(h=>h.id!==s.haven).map(h=>({h,p:K.reisplan(h.id)})),i=Math.max(0,lijst.findIndex(q=>q.h.id===arg.haven)),q=lijst[i],h=q.h;arg.haven=h.id;

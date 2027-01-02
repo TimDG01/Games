@@ -22,7 +22,7 @@ const titel=(n,t)=>{const e=$('s-'+n).querySelector('.balk .plaat span');if(e.te
 SC.toon=(n,arg)=>{
   const oud=SC.nu;if(oud&&S[oud]&&S[oud].weg)S[oud].weg();
   for(const k in TITEL)$('s-'+k).hidden=k!==n;
-  SC.nu=n;const el=$('s-'+n).querySelector('.inhoud');el.innerHTML='';S[n].open(el,arg);
+  SC.nu=n;const el=$('s-'+n).querySelector('.inhoud');el.innerHTML='';zetTabs(n);S[n].open(el,arg);
   const r=el.querySelector('.rol');if(r)U.rol(r);
   if(KM.sfeer)KM.sfeer(n);
 };
@@ -55,22 +55,32 @@ SC.leen=o=>{
 };
 
 /* ---------- haven ---------- */
-const ALTIJD={markt:1,tank:1,werf:1,winkel:1};   // de rest komt er een voor een bij, zie stappen.js
+// Vier groepen: op de kade een bord per groep, binnen een groep tabbladen. Wat nog op slot is, staat er grijs bij met wanneer het vrijkomt.
+const GROEPEN=[{id:'handel',naam:'Handel',icoon:'markt',in:['markt','opdrachten','hangar']},{id:'onderhoud',naam:'Onderhoud',icoon:'werf',in:['tank','werf']},{id:'rederij',naam:'Rederij',icoon:'boot',in:['winkel','vloot']},{id:'kantoor',naam:'Kantoor',icoon:'zaken',in:['bank','logboek']}];
+const KORT={markt:'Markt',opdrachten:'Opdrachten',hangar:'Hangar',tank:'Tanken',werf:'Werf',winkel:'Botenwinkel',vloot:'Vloot',bank:'Bank',logboek:'Logboek'};
+// uitleg bij iets dat nog op slot is
+const opSlot=l=>SC.brief({titel:l.length>1?'Nog op slot':ST.naam(l[0])+': nog op slot',lees:true,html:l.map(id=>{const q=D.STAPPEN.filter(x=>x.id===id)[0];return'<p>'+(l.length>1?'<b>'+esc(q.naam)+'</b><br>':'')+q.wat+'</p><p>Dit komt vrij '+esc(ST.slot(id))+'.</p>';}).join(''),knoppen:[{tekst:'Goed',soort:'hoofd'}]});
+function zetTabs(n){
+  const sec=$('s-'+n),oud=sec.querySelector('.tabs'),g=GROEPEN.filter(q=>q.in.indexOf(n)>=0)[0];if(oud)sec.removeChild(oud);if(!g)return;
+  const d=document.createElement('div');d.innerHTML=U.tabs(g.in.map(id=>({id,naam:KORT[id],slot:ST.slot(id)})),n);const t=d.firstChild;sec.insertBefore(t,sec.querySelector('.inhoud'));
+  t.onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.getAttribute('data-tab');klank('tik');if(ST.slot(id))opSlot([id]);else SC.toon(id);};
+}
 S.haven={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b),h=K.haven(s.haven);titel('haven',h.naam);
-  const aan=K.aanBoord(b),vol=K.vulling(b);
-  el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.wegwijzer([
-    {id:'markt',tekst:'Markt',sub:aan?K.hoeveel(aan)+', '+(vol.deel>=.995?'helemaal vol':Math.max(1,Math.round(vol.deel*100))+' procent vol'):'Je ruim is leeg',icoon:'markt'},
-    {id:'opdrachten',tekst:'Opdrachten',sub:s.opdracht?'Naar '+K.haven(s.opdracht.naar).naam:OP.bord().length+' aan het bord',icoon:'brief'},
-    {id:'tank',tekst:'Tanken',sub:Math.round(b.tank/t.tank*100)+' procent vol',icoon:'tank'},
-    {id:'werf',tekst:'Werf',sub:b.schade>0?'Schade: '+procent(b.schade):'Je boot is in orde',icoon:'werf'},
-    {id:'bank',tekst:'Bank',sub:s.lening>=1?'Lening: '+K.kort(s.lening):'Geen lening',icoon:'bank'},
-    {id:'winkel',tekst:'Botenwinkel',sub:D.BOTEN.length+' boten',icoon:'winkel'},
-    {id:'vloot',tekst:'Vloot',sub:s.boten.length<2?'Je hebt één boot':V.inKas()>=1?'In kas: '+K.kort(V.inKas()):s.boten.length+' boten',icoon:'boot'},
-    {id:'hangar',tekst:'Hangar',sub:HA.van(s.haven)?(HA.vol(HA.van(s.haven))?K.hoeveel(HA.vol(HA.van(s.haven)))+' bewaard':'Leeg'):HA.inStreek(s.haven)?'In '+K.haven(HA.inStreek(s.haven)).naam:'Te koop',icoon:'hangar'},
-    {id:'logboek',tekst:'Logboek',sub:'Dag '+s.dag,icoon:'boek'}].filter(q=>ALTIJD[q.id]||ST.open(q.id)).concat(ST.straks()?{id:'straks',tekst:ST.straks().naam,sub:ST.straks().wat,icoon:'slot',uit:true}:[]))+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
+  const vol=K.vulling(b),aan=K.aanBoord(b),opd=s.opdracht,g=HA.van(s.haven);
+  // per bord één regel: het dringendste eerst
+  const regel={
+    handel:()=>opd?['Opdracht naar '+havenNaam(opd.naar)+', '+termijn(opd),OP.nog(opd)<=1]:aan?[vol.deel>=.995?'Je ruim is vol':'Ruim '+Math.max(1,Math.round(vol.deel*100))+' procent vol']:g&&HA.vol(g)?[K.hoeveel(HA.vol(g))+' in je hangar']:['Je ruim is leeg'],
+    onderhoud:()=>{const tk=Math.round(b.tank/t.tank*100),sch=b.schade>=10;return sch?['Schade: '+procent(b.schade)+(tk<=25?', tank '+tk+' procent':''),true]:['Tank '+tk+' procent vol',tk<=25];},
+    rederij:()=>V.inKas()>=1?[K.kort(V.inKas())+' in de kas']:[s.boten.length<2?'Je hebt één boot':s.boten.length+' boten'],
+    kantoor:()=>[s.lening>=1?'Lening: '+K.kort(s.lening):'Dag '+s.dag]};
+  const groepen=()=>GROEPEN.map(q=>{const dicht=q.in.filter(ST.slot),uit=dicht.length===q.in.length,r=uit?['']:regel[q.id]();
+    return{id:q.id,naam:q.naam,icoon:q.icoon,uit,sub:r[0],let:r[1],sloten:dicht.map(id=>({naam:KORT[id],wat:'Vrij '+ST.slot(id)}))};});
+  el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
   knoppen(el,{kaart:()=>SC.toon('kaart')});
-  el.querySelector('.wegwijzer').addEventListener('click',e=>{const q=e.target.closest('[data-ga]');if(q){klank('tik');SC.toon(q.getAttribute('data-ga'));}});
+  el.querySelector('.groepen').onclick=e=>{const q=e.target.closest('[data-groep]');if(!q)return;klank('tik');const id=q.getAttribute('data-groep'),l=GROEPEN.filter(x=>x.id===id)[0].in,vrij=l.filter(x=>!ST.slot(x));
+    if(!vrij.length)return opSlot(l);
+    SC.toon(id==='onderhoud'&&b.schade>=10&&b.tank>t.tank*.25?'werf':id==='rederij'&&V.inKas()>=1?'vloot':vrij[0]);};
 }};
 
 /* ---------- markt ---------- */
@@ -88,7 +98,7 @@ S.markt={open(el){
     U.keuze([{id:'1',tekst:K.hoeveel(st),aan:keus==='1'},{id:'10',tekst:K.hoeveel(st*10),aan:keus==='10'},{id:'max',tekst:'Alles',aan:keus==='max'}],{data:'stap'})+'</div><div class="rol">'+
     kan.map(w=>U.marktrij({id:w.id,naam:w.naam,prijs:'',per:K.klein()?'per kg':'per ton'})).join('')+
     (niet.length?'<div class="krijt krijttitel">Kan niet in je '+esc(klein(t.naam))+':</div><div class="krijt kanniet">'+niet.map(w=>'<span>'+U.ware(w.id)+esc(w.naam)+'</span>').join('')+'</div>':'')+
-    '</div><div class="voet">'+(ST.open('prijzen')?U.knop('Prijzen elders',{data:{doe:'prijzen'}}):'')+U.knop(ST.open('prijzen')?'Zeekaart':'Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
+    '</div><div class="voet">'+U.knop('Prijzen elders',ST.slot('prijzen')?{uit:true,sub:'Vrij '+ST.slot('prijzen')}:{data:{doe:'prijzen'}})+U.knop('Zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
   const rij={};kan.forEach(w=>{rij[w.id]=el.querySelector('.marktrij[data-ware="'+w.id+'"]');const e=document.createElement('span');e.className='mrbetaald';rij[w.id].querySelector('.mrtekst').appendChild(e);});
   const zet=(e,t2)=>{if(e.innerHTML!==t2)e.innerHTML=t2;};
   const leent=ST.open('bank'),metLening=id=>leent?K.hoogstensKoop(id,true):K.hoogstensKoop(id);   // in het begin leent de bank nog niet op de markt

@@ -122,3 +122,4 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Groeit een spel, laat een beginner dan met weinig knoppen starten en laat de rest een voor een vrijkomen, met een korte uitleg en één bord dat zegt wat volgt. Neem in bestaande spellen nooit iets af.
 - Komt er iets nieuws vrij, leg dan telkens uit wat het is, wat je eraan hebt en hoe je begint, en zet dezelfde tekst in de handleiding.
 - Voorlezen (`SITE_VOORLEES`): lees zin per zin, toon welk stuk gelezen wordt, zet het spelgeluid zachter en zwijg als het venster dichtgaat. Browsers zonder scherm hebben geen stemmen: test met een nagebootste `speechSynthesis`.
+- Meer dan zes knoppen op een scherm is te veel. Maak hoogstens vier groepen met tabbladen, zet het dringendste al op de groep, en toon wat nog op slot is grijs met wanneer het vrijkomt.

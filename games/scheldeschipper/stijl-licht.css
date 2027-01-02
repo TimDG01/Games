@@ -153,16 +153,6 @@ span.kaartje.mijn{background:#8ff0a0}
 .kadeboot{position:absolute;left:0;right:0;bottom:66px;text-align:center}
 .kadeboot .boot{width:360px;height:162px;margin:0 -100px;vertical-align:bottom}
 .kaderand{position:absolute;left:0;right:0;bottom:0;height:81px;background:url(beeld/licht/kaderand.png) 50% 0/450px 102px repeat-x}
-#s-haven .wegwijzer{margin-top:auto}
-.wegwijzer{flex:none;display:flex;flex-direction:column;padding:0 12px 4px;z-index:1}
-.bord{position:relative;display:flex;align-items:center;width:100%;min-height:54px;margin-top:8px;padding:4px 14px;border:3px solid var(--wit);background:var(--nacht);color:var(--wit);text-align:left}
-.bordhout{display:none}
-.bord>.teken{width:30px;height:30px;margin-right:14px;color:var(--geel)}
-.bordtekst{flex:1;display:flex;align-items:baseline;justify-content:space-between}
-.bordtekst b{font-size:25px;line-height:1;margin-right:10px}
-.bordtekst small{font-size:20px;line-height:1;color:var(--zacht);text-align:right}
-.bord:active{background:var(--blauw)}
-.bord:disabled{color:#b9bdd2;background:#3b4160}
 .werkbank{position:relative;flex:none;height:200px;text-align:center}
 .werkbank .boot{width:360px;height:162px;margin:30px -100px 0}
 #s-werf{background:#a8a8b0 url(beeld/licht/steen.png) 0 0/96px}
@@ -205,9 +195,6 @@ span.kaartje.mijn{background:#8ff0a0}
   .shtele{left:auto;right:12px;right:calc(12px + var(--vr));margin:0}
   .shsleep{left:auto;right:55px;right:calc(55px + var(--vr));margin:0;bottom:196px;padding:52px 0 0;height:100px;background:var(--nacht);border:3px solid var(--wit)}
   .shsleep i{top:2px;width:50px;height:50px;margin-left:-25px}
-  .wegwijzer{flex-direction:row;flex-wrap:wrap}
-  .bord{width:24%;margin-left:1%;min-height:52px;padding:2px 8px}.bord>.teken{width:26px;height:26px;margin-right:8px}
-  .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst small{font-size:18px;margin-top:3px}
   #s-haven .kadezicht{top:-150px}
   .toonkast{flex-basis:250px}
   .krijtkop{display:flex;align-items:center}.krijtkop>*{flex:1}.krijtkop>*+*{margin:0 0 0 18px}
@@ -216,12 +203,7 @@ span.kaartje.mijn{background:#8ff0a0}
 }
 @media (max-width:379px){.balk .plaat{margin:0 6px;padding:0 4px}h1.plaat{font-size:23px}.mrprijs small{display:none}.krat{margin-right:8px}.shplaat text{font-size:20px}}
 /* borden twee aan twee, zodat je boot en haar lading zichtbaar blijven */
-@media (max-height:1000px) and (orientation:portrait){
-  .wegwijzer{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.bord{width:49%;min-height:52px;margin-top:6px;padding:2px 8px}.bord>.teken{width:26px;height:26px;margin-right:8px}
-  .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst b{font-size:22px}.bordtekst small{font-size:17px;margin-top:3px}}
-@media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.toonkast{flex-basis:260px}
-  .bord{min-height:38px;margin-top:3px;padding:0 8px}.bordtekst b{font-size:20px}.bordtekst small{font-size:16px;margin-top:1px}.kadeboot{bottom:60px}}
-@media (max-width:359px){.bord>.teken{display:none}}
+@media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.toonkast{flex-basis:260px}.kadeboot{bottom:60px}}
 .opdracht{position:absolute;left:0;right:0;top:70px;top:calc(70px + var(--vt));z-index:10;display:flex;justify-content:center;pointer-events:none}
 .opdracht>span{padding:5px 12px;background:var(--nacht);font-size:22px}
 
@@ -279,7 +261,6 @@ span.kaartje.mijn{background:#8ff0a0}
 .hangarmaat{display:flex;align-items:center}.hmteken{flex:none;width:34px;margin-right:12px}.hmteken .teken{width:34px;height:34px}.hmtekst{flex:1;min-width:0;line-height:1.2}.hmtekst b,.hmtekst small{display:block}.hmtekst b{font-size:23px}.hmtekst small{font-size:18px;color:var(--zacht)}.hangarmaat .knop{flex:none;width:42%;margin:0}
 .hknoppen{display:flex;justify-content:space-between;margin-top:10px}.hknoppen .knop{width:49%;margin:0}.hverkoop{margin:12px 14px}.hverkoop .knop{width:100%}
 #s-hangar .peil{margin-bottom:10px}
-@media (max-height:480px) and (orientation:landscape){.bord{width:19%;min-height:46px}.bord>.teken{display:none}.bordtekst small{font-size:16px}}
 .lijf .voorlees{margin:0 0 8px}
 body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorlees{border-radius:0;font-weight:400;font-size:20px}
 /* ---------- prijzen vergelijken ---------- */
@@ -293,3 +274,18 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .pnoot{margin:12px 0 0;line-height:1.1}.krijtkop .pnoot{margin-bottom:0}
 .wrij{padding:8px 0;border-bottom:3px solid var(--blauw);font-size:24px;line-height:1.05}.wrij>div{display:flex;justify-content:space-between}.wrij b{font-weight:400}.wrij i{display:block;height:8px;margin-top:4px;background:var(--wit)}.wrij small{font-size:19px;color:var(--zacht)}.wrij small.goed{color:var(--goed)}.wrij.hier i{background:var(--goed)}.wrij.uit{color:#a8a8b0}.wrij.uit i{background:#7d808c}
 .kaartknoppen{display:flex}#s-kaart .briefje .kaartknoppen .knop{width:auto;flex:1.6 1 0;min-width:0}#s-kaart .briefje .kaartknoppen .knop:first-child{flex:1 1 0;margin-right:10px}
+/* ---------- de kade: vier borden, en tabbladen binnen een groep ---------- */
+.groepen{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:auto;padding:0 12px 2px;z-index:1}
+.groep{width:49%;width:calc(50% - 4px);margin-bottom:8px;min-height:84px;padding:8px 9px;border:3px solid var(--wit);display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--wit);background:var(--nacht);cursor:pointer}
+.groep:active{background:var(--blauw)}
+.gkop{display:flex;align-items:center}.gkop .teken{flex:none;width:24px;height:24px;margin-right:8px;color:var(--geel)}.gkop b{font-weight:400;font-size:26px;line-height:1}
+.gsub{display:block;margin:3px 0 1px;font-size:20px;line-height:1}.gsub.let{color:var(--slecht)}
+.gslot{display:flex;align-items:flex-start;margin-top:4px;font-size:18px;line-height:1;color:#b9bdd2}.gslot .teken{flex:none;width:15px;height:15px;margin:1px 5px 0 0}.gslot i{display:block;font-style:normal;color:#9fa5c0}.groep.uit .gslot i{color:#b9bdd2}
+.groep.uit{color:#c8ccd8;background:#3b4160;border-color:#a8a8b0}.groep.uit .gkop .teken{color:#c8ccd8}.groep.uit .gslot{color:#c8ccd8}
+.tabs{flex:none;display:flex;padding:8px 10px 0;background:var(--nacht);border-bottom:3px solid var(--geel);position:relative;z-index:3}
+.tabs button{flex:1 1 auto;min-width:0;min-height:44px;margin:0 2px;padding:0 6px;border:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:21px;line-height:1;color:var(--wit);background:var(--blauw);cursor:pointer}
+.tabs button[aria-current]{color:var(--nacht);background:var(--geel)}.tabs button.uit{color:#b9bdd2;background:#3b4160}.tabs .teken{flex:none;width:16px;height:16px;margin-right:5px}
+@media (orientation:landscape) and (max-height:600px){.groep{width:24%;min-height:0;margin-bottom:4px;padding:5px 7px}.gkop b{font-size:22px}.gsub{font-size:18px}.gslot{font-size:16px;margin-top:2px}.tabs{padding-top:4px}.tabs button{min-height:38px}}
+@media (max-width:345px){.gkop b{font-size:22px}.gkop .teken{display:none}.gsub{font-size:18px}.gslot{font-size:16px}.tabs button{font-size:18px;padding:0 3px}}
+.keuze button:disabled{color:#b9bdd2;background:#3b4160;cursor:default}
+@media (max-height:600px) and (orientation:portrait){.kadezicht{height:182px;background-position:50% -118px}}
