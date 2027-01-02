@@ -280,3 +280,5 @@ span.kaartje.mijn{background:#8ff0a0}
 .hknoppen{display:flex;justify-content:space-between;margin-top:10px}.hknoppen .knop{width:49%;margin:0}.hverkoop{margin:12px 14px}.hverkoop .knop{width:100%}
 #s-hangar .peil{margin-bottom:10px}
 @media (max-height:480px) and (orientation:landscape){.bord{width:19%;min-height:46px}.bord>.teken{display:none}.bordtekst small{font-size:16px}}
+.lijf .voorlees{margin:0 0 8px}
+body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorlees{border-radius:0;font-weight:400;font-size:20px}

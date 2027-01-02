@@ -7,6 +7,8 @@ if(window.SITE_VERSION)$('ver').textContent=SITE_VERSION;
 $('pic').src='handleiding/'+(KM.licht?'klassiek/':'')+'voorplaat.webp?v='+(window.SITE_VERSION||'');
 
 /* ---------- geluid: echte opnames, zie klank/LICENTIES.txt ---------- */
+SITE_VOORLEES.aan=true;   // uitleg laten voorlezen; het geluid gaat dan zachter
+let zacht=1;SITE_VOORLEES.bij=b=>{zacht=b?.2:1;lussen();};
 let ac=null,stemmen=0;const KLANKEN={},LUS={motor:[.1,6.1],haven:[.1,21.1]},loopt={};
 function haalKlank(){
   if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
@@ -16,7 +18,7 @@ function haalKlank(){
 const aan=()=>!window.SITE_SOUND||SITE_SOUND.on;
 KM.klank=(n,v,hoog)=>{
   if(!aan()||!gestart)return;haalKlank();const b=KLANKEN[n];if(!b||stemmen>7)return;
-  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=hoog||1;g.gain.value=v===undefined?.7:v;s.connect(g);g.connect(ac.destination);stemmen++;s.onended=()=>{stemmen=Math.max(0,stemmen-1);};s.start();}catch(e){}
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=hoog||1;g.gain.value=(v===undefined?.7:v)*zacht;s.connect(g);g.connect(ac.destination);stemmen++;s.onended=()=>{stemmen=Math.max(0,stemmen-1);};s.start();}catch(e){}
 };
 // motor en havengeluid lopen door. Krijgt de pagina een verse AudioContext (version.js), dan begint de klok opnieuw en starten wij ook opnieuw.
 const wil={motor:0,haven:0};let toer=1,klokZag=0;
@@ -25,7 +27,7 @@ function lussen(){
   if(ac&&ac.currentTime<klokZag)for(const n in loopt)delete loopt[n];
   if(ac)klokZag=ac.currentTime;
   for(const n in wil){
-    const v=stil?0:wil[n],l=loopt[n];
+    const v=stil?0:wil[n]*zacht,l=loopt[n];
     if(v>0&&!l&&KLANKEN[n]&&ac)try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=KLANKEN[n];s.loop=true;s.loopStart=LUS[n][0];s.loopEnd=LUS[n][1];g.gain.value=0;s.connect(g);g.connect(ac.destination);s.start(0,LUS[n][0]);loopt[n]={s,g};}catch(e){}
     const q=loopt[n];if(!q)continue;
     try{q.g.gain.setTargetAtTime(v,ac.currentTime,.25);if(n==='motor')q.s.playbackRate.setTargetAtTime(toer,ac.currentTime,.3);if(!v){if((q.uit=(q.uit||0)+1)>6){q.s.stop();delete loopt[n];}}else q.uit=0;}catch(e){delete loopt[n];}
@@ -63,10 +65,10 @@ SP.verder=()=>{
 SP.nakijken=()=>{
   if(!$('briefvak').hidden||SC.nu!=='haven')return;const n=K.nood();
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
-    if(q)SC.brief({titel:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+q.tekst+'</p>',knoppen:[{tekst:'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.id);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
+    if(q)SC.brief({titel:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
-  if(n.soort==='werf')SC.brief({titel:'Te veel schade',html:'<p>Met zoveel schade geraak je hier niet weg, en je hebt geen geld voor de werf. De werfbaas lapt ze gratis op'+(n.tot?' tot '+n.tot+' procent schade':'')+'. Dat duurt een dag.</p>',knoppen:[{tekst:'Dank je',soort:'hoofd',doe:geef}]});
-  else SC.brief({titel:'Werk aan de kade',html:'<p>Je hebt te weinig geld om nog uit te varen. De havenmeester heeft werk voor je: een dag laden en lossen voor <b>'+K.euro(n.loon)+'</b>.</p>',knoppen:[{tekst:'Aan het werk',soort:'hoofd',doe:geef}]});
+  if(n.soort==='werf')SC.brief({titel:'Te veel schade',html:'<p>Met zoveel schade geraak je hier niet weg, en je hebt geen geld voor de werf. De werfbaas lapt ze gratis op'+(n.tot?' tot '+n.tot+' procent schade':'')+'. Dat duurt een dag.</p>',lees:true,knoppen:[{tekst:'Dank je',soort:'hoofd',doe:geef}]});
+  else SC.brief({titel:'Werk aan de kade',html:'<p>Je hebt te weinig geld om nog uit te varen. De havenmeester heeft werk voor je: een dag laden en lossen voor <b>'+K.euro(n.loon)+'</b>.</p>',lees:true,knoppen:[{tekst:'Aan het werk',soort:'hoofd',doe:geef}]});
 };
 const oudToon=SC.toon;
 SC.toon=(n,a)=>{oudToon(n,a);if(n==='haven'&&gestart&&!KM.S.aankomst)SP.nakijken();};
@@ -167,15 +169,18 @@ const P=KM.licht?'klassiek/':'';
 SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
-  ['','Stap voor stap','Je begint met de markt, tanken, de werf en de botenwinkel. Daarna komen <b>opdrachten</b>, de <b>bank</b>, een <b>vloot</b> en een <b>hangar</b> er een voor een bij. Het bord met het slot zegt wat er als volgende komt.'],
-  ['','Opdrachten','Aan het prikbord bij <b>Opdrachten</b> hangen vrachten van klanten. Breng ze op tijd naar de juiste haven en je krijgt een beloning. De vracht kost niets, maar neemt plaats in je ruim. Te laat? Dan krijg je de helft.'],
   ['','Welke boot laadt wat?','Er zijn <b>21 waren</b>, maar niet elke boot kan alles laden. Met een grotere boot krijg je er meer bij: bananen en zalm met een koelruim, graan en steenkool los in het ruim, olie in een tanker, auto\u2019s en tractoren in een autoschip. In de botenwinkel staat wat elke boot laadt.'],
-  ['','De hangar','In elke streek kan je <b>een hangar</b> kopen, in een haven naar keuze. Bewaar er waren en verkoop ze als de prijs stijgt. De zeekaart zegt hoeveel je hangar in een haven waard is.'],
-  ['','Een tekort','Soms is er ergens te weinig van iets. Die haven betaalt dan enkele dagen <b>meer</b>. Je leest het bij aankomst, op de markt en op de <b>zeekaart</b>, met hoelang het nog duurt.'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
-  [P+'bank','De bank helpt','Is je eigen geld op, dan staat er op de markt <b>Leen</b>. Kies hoeveel je nog koopt: je leent en koopt in één tik. Terugbetalen doe je bij <b>Bank</b>, wanneer je zelf wil. Elke dag komt er rente bij.','breed'],
   [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een haven met een <b>grijze bol</b> kan je boot niet. Zoom met twee vingers, of tik op <b>Alle havens</b>.','breed'],
+  ['Wat er gaandeweg bij komt'],
+  ['','Stap voor stap','Je begint met de markt, tanken, de werf en de botenwinkel. De rest komt er een voor een bij, met uitleg. Het bord met het slot zegt wat er als volgende komt.'],
+  ['','Logboek',KM.stappen.uitleg('logboek','<br>')],
+  ['','Opdrachten',KM.stappen.uitleg('opdrachten','<br>')],
+  [P+'bank','De bank',KM.stappen.uitleg('bank','<br>'),'breed'],
+  ['','Een tekort',KM.stappen.uitleg('tekort','<br>')],
+  ['','Je vloot',KM.stappen.uitleg('vloot','<br>')],
+  ['','De hangar',KM.stappen.uitleg('hangar','<br>')],
   ['Varen en aanmeren'],
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
@@ -188,7 +193,6 @@ SITE_HELP([
   [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],
   [P+'winkel','De botenwinkel','Er zijn <b>11 boten</b>. Een grotere boot laadt meer, maar draait trager en kan niet in elke haven. Je oude boot ruil je in. Elke boot laadt andere waren.','breed'],
-  ['','Je vloot','Koop je een nieuwe boot, dan kan je de <b>oude houden</b>. Zet er een <b>kapitein</b> op en kies een lijn: die vaart heen en weer terwijl jij vaart. Het geld haal je op bij <b>Vloot</b>.'],
   ['','Hoe vol is je boot?','Kijk naar de boot zelf: leeg ligt ze hoog op het water, en hoe meer je koopt, hoe meer <b>lading</b> je aan boord ziet liggen.'],
   ['','Zonder geld','Je kunt niet verliezen. Kan je niet meer uitvaren, dan is er werk aan de kade of lapt de werfbaas je boot gratis op.'],
   ['','Echte prijzen','De boten, waren en brandstof hebben richtprijzen uit 2026. Wat een haven meer of minder betaalt, is voor het spel verzonnen.'],

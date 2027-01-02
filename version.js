@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '19.11';
+const SITE_VERSION = '19.12';
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -374,6 +374,57 @@ window.SITE_SOUND=(function(){
   });
 })();
 
+// Uitleg laten voorlezen, voor wie moeilijk leest. Gebruikt de Nederlandse stem van het toestel; is er geen, dan blijft de knop weg.
+// Staat enkel aan in games die SITE_VOORLEES.aan=true zetten: dan komt de knop vanzelf in de handleiding en op de kaartjes van SITE_UITLEG.
+// Eigen venster: el.appendChild(SITE_VOORLEES.knop(()=>[element,element])). De stukken worden na elkaar gelezen; het stuk dat bezig is krijgt de klasse "leest".
+// SITE_VOORLEES.bij=bezig=>{} laat de game haar geluid zachter zetten. Verdwijnt de knop uit beeld, dan zwijgt de stem.
+const SITE_VOORLEES=(function(){
+  const S=window.speechSynthesis,api={aan:false,bezig:false,bij:null},PRAAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L20 12z"/></svg>Lees voor',STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>Stop';
+  let nu=null,klok=0,stil=0,css=false,knoppen=[];
+  // liefst Vlaams, dan Nederlands; een stem op het toestel zelf gaat voor een stem via internet
+  const stem=()=>{
+    if(!S||!window.SpeechSynthesisUtterance)return null;let best=null,top=-1;
+    [].forEach.call(S.getVoices()||[],v=>{const t=(v.lang||'').replace('_','-').toLowerCase();if(!/^nl(-|$)/.test(t))return;const p=(t==='nl-be'?4:t==='nl-nl'?2:0)+(v.localService?1:0);if(p>top){top=p;best=v;}});return best;
+  };
+  const bijwerken=()=>{const weg=!stem();knoppen=knoppen.filter(b=>document.contains(b));knoppen.forEach(b=>{b.hidden=weg;});};
+  if(S){if(S.addEventListener)S.addEventListener('voiceschanged',bijwerken);else S.onvoiceschanged=bijwerken;try{S.getVoices();}catch(e){}}   // de lijst met stemmen komt vaak pas wat later
+  const tekst=el=>{const k=el.cloneNode(true);[].forEach.call(k.querySelectorAll('br'),b=>b.parentNode.replaceChild(document.createTextNode('\n'),b));return k.textContent.replace(/\u2212/g,'min').replace(/[ \t\u00a0]+/g,' ');};
+  // zin per zin: lange stukken breken sommige browsers halverwege af
+  const zinnen=t=>t.split(/\n|([^.!?]+[.!?]+(?=\s|$))/).map(z=>(z||'').trim()).filter(z=>/[\wÀ-ÿ]/.test(z));
+  function stop(){
+    if(!nu)return;const q=nu;nu=null;clearInterval(klok);api.bezig=false;try{S.cancel();}catch(e){}
+    q.rij.forEach(r=>r.el.classList.remove('leest'));q.knop.innerHTML=PRAAT;q.knop.setAttribute('aria-pressed','false');if(api.bij)api.bij(false);
+  }
+  function volgende(q){
+    if(nu!==q)return;const r=q.rij[q.nr++],vorig=q.rij[q.nr-2];
+    if(vorig&&(!r||vorig.el!==r.el))vorig.el.classList.remove('leest');
+    if(!r)return stop();
+    r.el.classList.add('leest');stil=0;if((!vorig||vorig.el!==r.el)&&q.nr>1)try{r.el.scrollIntoView({block:'nearest'});}catch(e){}
+    const u=q.zin=new SpeechSynthesisUtterance(r.zin);u.voice=q.stem;u.lang=q.stem.lang.replace('_','-');u.rate=.95;   // q.zin bewaart de zin, anders ruimt de browser ze soms op voor ze klaar is
+    let klaar=false;u.onend=()=>{if(!klaar){klaar=true;volgende(q);}};u.onerror=()=>{if(!klaar){klaar=true;if(nu===q)stop();}};
+    try{S.speak(u);}catch(e){stop();}
+  }
+  function start(knop,stukken){
+    stop();const v=stem();if(!v)return bijwerken();
+    const q={knop,stem:v,nr:0,rij:[]};[].forEach.call(stukken(),el=>zinnen(tekst(el)).forEach(zin=>q.rij.push({el,zin})));if(!q.rij.length)return;
+    nu=q;api.bezig=true;knop.innerHTML=STOP;knop.setAttribute('aria-pressed','true');if(api.bij)api.bij(true);
+    try{if(S.speaking||S.pending)S.cancel();if(S.paused)S.resume();}catch(e){}
+    volgende(q);
+    klok=setInterval(()=>{if(!nu)return;if(!document.contains(nu.knop)||!nu.knop.offsetParent&&!nu.knop.getClientRects().length)return stop();stil=S.speaking||S.pending?0:stil+1;if(stil>20)stop();},200);   // venster dicht, of de stem zwijgt al vier seconden
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});addEventListener('pagehide',stop);
+  api.stop=stop;
+  api.knop=stukken=>{
+    if(!css){css=true;const st=document.createElement('style');st.textContent='button.voorlees,#handleiding button.voorlees,#nieuw button.voorlees{display:inline-flex;align-items:center;width:auto;min-height:44px;margin:8px 0 0;padding:6px 14px 6px 10px;border:2px solid currentColor;border-radius:8px;background:none;box-shadow:none;color:inherit;font:600 17px/1.2 var(--gidstekst,Outfit,system-ui,sans-serif);letter-spacing:0;text-transform:none;text-shadow:none;cursor:pointer}'+
+      'button.voorlees[hidden],#handleiding button.voorlees[hidden],#nieuw button.voorlees[hidden]{display:none}.voorlees svg{width:20px;height:20px;margin-right:6px;fill:currentColor;pointer-events:none}.voorlees:focus-visible{outline:3px solid currentColor;outline-offset:2px}'+
+      '.leest{background:rgba(255,190,60,.32);box-shadow:0 0 0 4px rgba(255,190,60,.32);border-radius:2px}';document.head.appendChild(st);}
+    const b=document.createElement('button');b.type='button';b.className='voorlees';b.innerHTML=PRAAT;b.setAttribute('aria-pressed','false');b.hidden=!stem();
+    b.addEventListener('click',e=>{e.stopPropagation();if(nu&&nu.knop===b)stop();else start(b,stukken);});
+    setTimeout(()=>{knoppen.push(b);bijwerken();},0);return b;
+  };
+  return api;
+})();
+
 // Handleiding. Een game roept onderaan SITE_HELP([...]) aan en krijgt dan een knop "Handleiding" op het start- en pauzescherm.
 // Elk stuk is ['Tussenkop'] of [plaatje, titel, tekst] met optioneel 'breed' voor een plaatje over de volle breedte.
 // Een plaatje is de naam van een bestand in handleiding/<naam>.webp naast de game (zie tools/handleiding-platen.js), of ''.
@@ -418,6 +469,7 @@ function SITE_HELP(stukken){
         '<div><b class="kop">'+kop+'</b><p>'+tekst+'</p></div></section>').join('')+
       '</div><footer><button type="button" class="ok">Begrepen</button></footer>';
     document.body.appendChild(blad);
+    if(SITE_VOORLEES.aan)blad.querySelectorAll('section>div').forEach(d=>d.appendChild(SITE_VOORLEES.knop(()=>d.querySelectorAll('.kop,p'))));
     blad.querySelector('.dicht').onclick=blad.querySelector('.ok').onclick=sluit;
     // de game eronder merkt niets van aanrakingen op dit blad
     for(const ev of['click','mousedown','mouseup','pointerup'])blad.addEventListener(ev,e=>e.stopPropagation());
@@ -442,7 +494,7 @@ function SITE_HELP(stukken){
     blad.addEventListener('pointerup',los);blad.addEventListener('pointercancel',los);
   };
   function open(){if(!blad)maak();terug=document.activeElement;vinger=null;blad.hidden=false;blad.querySelector('.rol').scrollTop=0;blad.focus({preventScroll:true});}
-  function sluit(){blad.hidden=true;if(terug&&terug.focus)terug.focus({preventScroll:true});}
+  function sluit(){blad.hidden=true;SITE_VOORLEES.stop();if(terug&&terug.focus)terug.focus({preventScroll:true});}
   // toetsen gaan naar de handleiding en niet naar de game; version.js staat vóór de game, dus deze luistert het eerst
   SITE_HELP.toets=e=>{
     if(!blad||blad.hidden)return;
@@ -489,10 +541,11 @@ const SITE_UITLEG=(function(){
       '#nieuwtel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1500;display:flex;align-items:center;justify-content:center;pointer-events:none;font:var(--gidsdikte,400) 96px/1 var(--gidskop,Bungee,Impact,sans-serif);color:#ffd591;text-shadow:0 4px 0 rgba(0,0,0,.5),0 0 24px rgba(0,0,0,.7)}#nieuwtel[hidden]{display:none}';
     document.head.appendChild(st);
     vel=document.createElement('div');vel.id='nieuw';vel.hidden=true;vel.setAttribute('role','dialog');vel.setAttribute('aria-modal','true');vel.setAttribute('aria-label','Iets nieuws');
-    vel.innerHTML='<div class="kaartje"><div class="beeld"></div><div class="tekst"><div class="soort"></div><h2></h2><p></p><p></p><button type="button">Oké</button></div></div>';
+    vel.innerHTML='<div class="kaartje"><div class="beeld"></div><div class="tekst"><div class="soort"></div><h2></h2><p></p><p></p><button type="button" class="oke">Oké</button></div></div>';
     cijfer=document.createElement('div');cijfer.id='nieuwtel';cijfer.hidden=true;
     document.body.appendChild(vel);document.body.appendChild(cijfer);
-    vel.querySelector('button').onclick=verder;
+    if(SITE_VOORLEES.aan)vel.querySelector('.tekst').insertBefore(SITE_VOORLEES.knop(()=>vel.querySelectorAll('h2,p')),vel.querySelector('.oke'));
+    vel.querySelector('.oke').onclick=verder;
     // de game eronder merkt niets van aanrakingen op het kaartje
     for(const ev of['click','mousedown','mouseup','pointerdown','pointermove','pointerup'])vel.addEventListener(ev,e=>e.stopPropagation());
     // ligt er na het aftellen al een vinger op het veld, dan geven we die door, zodat hij niet eerst weer omhoog moet
@@ -508,13 +561,13 @@ const SITE_UITLEG=(function(){
     q('.beeld').innerHTML=s[1]?'<img alt="" src="handleiding/'+s[1]+'.webp?v='+SITE_VERSION+'">':'';
     q('h2').textContent=s[2];p[0].innerHTML=s[3];p[1].textContent=opt.erbij||'';
     const k=q('.kaartje');k.style.animation='none';void k.offsetWidth;k.style.animation='';
-    vel.hidden=false;open=performance.now();q('button').focus({preventScroll:true});
+    SITE_VOORLEES.stop();vel.hidden=false;open=performance.now();q('.oke').focus({preventScroll:true});
   };
   function verder(){
     if(vel.hidden||performance.now()-open<500)return;   // wie net nog op het spel aan het tikken was, tikt het kaartje niet per ongeluk weg
     gezien[rij[nr][0]]=1;try{localStorage.setItem(sleutel,JSON.stringify(Object.keys(gezien)))}catch(e){}
     if(++nr<rij.length)return toon();
-    vel.hidden=true;vel.querySelector('button').blur();
+    vel.hidden=true;SITE_VOORLEES.stop();vel.querySelector('.oke').blur();
     if(opt.tel){vinger=null;aftellen();}else af();
   }
   function aftellen(){
@@ -540,6 +593,7 @@ const SITE_UITLEG=(function(){
   api.toets=e=>{
     if(!klaar||e.type!=='keydown'||e.ctrlKey||e.metaKey||e.altKey)return;
     e.stopImmediatePropagation();
+    if(e.key!=='Escape'&&document.activeElement&&document.activeElement.className==='voorlees')return;
     if(['Enter',' ','Escape'].indexOf(e.key)>=0){e.preventDefault();if(!e.repeat&&!vel.hidden)verder();}
   };
   // een spel dat opnieuw begint terwijl er nog een kaartje openstaat

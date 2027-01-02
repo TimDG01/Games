@@ -37,6 +37,7 @@ const leen=()=>KM.S.lening>=1?'Je leent '+euro(KM.S.lening)+' van de bank.':'';
 SC.brief=o=>{
   const v=$('briefvak');let dicht=false;const sinds=performance.now();
   v.innerHTML=U.briefje('<div class="lijf">'+o.html+'</div><div class="knoprij2">'+o.knoppen.map((k,i)=>U.knop(k.tekst,{soort:k.soort||'gewoon',sub:k.sub,data:{nr:i}})).join('')+'</div>',{titel:o.titel,rechts:o.rechts});
+  if(o.lees){const l=v.querySelector('.lijf'),lb=SITE_VOORLEES.knop(()=>[v.querySelector('h2')].concat([].slice.call(l.querySelectorAll('p'))));l.insertBefore(lb,l.firstChild);}
   v.hidden=false;U.rol(v.querySelector('.lijf'));
   const doe=i=>{if(dicht||performance.now()-sinds<300)return;dicht=true;v.hidden=true;v.innerHTML='';SC.briefWeg=null;if(o.knoppen[i].doe)o.knoppen[i].doe();if(o.na)o.na();};
   v.onclick=e=>{const b=e.target.closest('[data-nr]');if(b)doe(+b.getAttribute('data-nr'));};
@@ -49,7 +50,7 @@ const renteDag=k=>{const r=k*K.bank().rente;return r<.01?'minder dan 1 cent':eur
 SC.leen=o=>{
   const s=KM.S,tekort=o.kost-s.geld;if(tekort<=.005){o.leen();return;}
   const bedrag=euro(Math.ceil(tekort));
-  SC.brief({titel:'Niet genoeg geld',html:'<p>'+esc(o.wat)+' kost <b>'+euro(Math.ceil(o.kost))+'</b>. Je hebt zelf <b>'+euro(Math.floor(s.geld))+'</b>.</p><p>De bank kan je <b>'+bedrag+'</b> lenen. Dat kost '+renteDag(tekort)+' rente per dag.</p>'+(s.lening>=1?'<p>Je leende al '+euro(s.lening)+'.</p>':''),
+  SC.brief({titel:'Niet genoeg geld',lees:true,html:'<p>'+esc(o.wat)+' kost <b>'+euro(Math.ceil(o.kost))+'</b>. Je hebt zelf <b>'+euro(Math.floor(s.geld))+'</b>.</p><p>De bank kan je <b>'+bedrag+'</b> lenen. Dat kost '+renteDag(tekort)+' rente per dag.</p>'+(s.lening>=1?'<p>Je leende al '+euro(s.lening)+'.</p>':''),
     knoppen:[{tekst:'Leen '+bedrag,soort:'hoofd',doe:o.leen},o.eigen||{tekst:'Niet lenen'}]});
 };
 

@@ -91,6 +91,8 @@ node tools/handleiding-platen.js --klassiek <naam>   # voor de klassieke modus, 
 
 ## Uitleg bij iets nieuws
 
+`SITE_VOORLEES.aan=true` (bovenaan het script van de game) zet een knop **Lees voor** bij de handleiding en de kaartjes, met de Nederlandse stem van het toestel. Zonder zo'n stem blijft de knop weg. Nu enkel aan in Scheldeschipper.
+
 `SITE_UITLEG(['wesp','jager'],klaar,{erbij:'…',tel:true})` in `version.js` toont een kaartje met een knop Oké voor alles uit die lijst wat de speler nog nooit zag, en roept daarna `klaar` aan.
 De naam is die van het plaatje in de handleiding: titel en tekst komen daaruit, dus een nieuw element heeft een stuk met een plaatje in `SITE_HELP` nodig.
 Geeft het `true` terug, zet het spel dan zelf stil (`state='uitleg'`). In de actiespellen kijkt `nieuws()` elk beeld of er iets nieuws in beeld is.
