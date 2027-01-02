@@ -325,3 +325,6 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .vlok{display:inline-block;width:19px;height:19px;margin-left:5px;vertical-align:-4px;color:#8fd8ff}.vlok .teken{display:block;width:100%;height:100%;stroke-width:2.2}
 .krat{position:relative}.krat .vlok{position:absolute;right:-5px;top:-5px;width:22px;height:22px;margin:0;padding:3px;box-sizing:border-box;border-radius:0;background:#14182c;box-shadow:0 0 0 1.5px #8fd8ff}
 .vloknoot{margin:0;padding:0 0 10px;font-size:17px}.vloknoot .vlok{margin:0 3px 0 0}
+/* basishaven */
+.bdeel{display:flex;align-items:center;padding:6px 0}.hmtekst .btrap{display:block;margin:0;font-weight:500;color:var(--zacht)}.hmtekst .bnieuw{color:#8dfa9c}.bklaar{flex:none;color:#8dfa9c;padding:0 10px;font-weight:400}
+#briefvak .bon td:last-child{white-space:normal}

@@ -166,6 +166,15 @@ Rekenwerk in `stappen.js`, getallen in `KM.data.STAPPEN` (wens van de eigenaar: 
 - Spellen van voor 19.10 hebben alles al open.
 - Nagerekend (24 spellen): 605 dagen tot het einde tegen 588 zonder stappen; de roeiboot duurt even lang (9 reizen).
 
+**Regel van de eigenaar:** alles moet je kunnen vrijspelen, maar pas op een later niveau. Het begin is een simpel basisspel. Een laat onderdeel krijgt `stil:true`: zolang het op slot is, staat het nergens, ook niet grijs.
+
+## Basishaven
+Rekenwerk in `basis.js`, getallen in `KM.data.BASIS`, bedacht voor het spel. Vrij met drie boten, waarvan een kustvaarder of groter. Een per rederij, in de haven waar je ligt.
+- Een pot voor de hele vloot betaalt brandstof (bij vertrek) en herstellingen. Zonder basishaven betaalt elke boot dat uit haar eigen kas, zoals voordien. Is de pot leeg, dan krijgt een boot `stil` en blijft ze liggen; ze verliest niets en vertrekt meteen als je bijvult.
+- Tankplaats en werf geven korting aan de vloot, en aan je eigen boot als die in de basishaven ligt. Het pakhuis laat kapiteins voller laden, ligplaatsen laten meer dan 10 boten toe, en het kantoor vult de pot bij uit de kassen van de boten, nooit uit het geld van de speler.
+- Verkopen geeft 80 procent van alles terug, plus de pot.
+- Nagerekend (24 spellen, met vloot en opdrachten): klaar na 1191/1347/1450 dagen, zonder basishaven 1120/1248/1418.
+
 ## Prijzen vergelijken
 `prijzen.js`. Per haven na 1 reis, de wereldmarkt vanaf de kustvaarder. Getoond worden de prijzen van vandaag; onderweg verschuiven ze nog.
 - Nagerekend (24 spellen per geval): 603 dagen tot het einde zonder, 590 met de wereldmarkt vanaf de kustvaarder, 596 als ze er meteen was. Het spel wordt dus amper korter.

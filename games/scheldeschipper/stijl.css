@@ -417,3 +417,8 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .vlok{display:inline-block;width:19px;height:19px;margin-left:5px;vertical-align:-4px;color:#1d6f9c}.vlok .teken{display:block;width:100%;height:100%;stroke-width:2.2}
 .krat{position:relative}.krat .vlok{position:absolute;right:-5px;top:-5px;width:22px;height:22px;margin:0;padding:3px;box-sizing:border-box;border-radius:50%;background:#f4fbff;box-shadow:0 0 0 1.5px #1d6f9c}
 .vloknoot{margin:0;padding:0 0 10px;font-size:17px}.vloknoot .vlok{margin:0 3px 0 0}
+/* basishaven */
+.bdeel{display:flex;align-items:center;padding:6px 0}.hmtekst .btrap{display:block;margin:0;font-weight:500;color:#6b5232}.hmtekst .bnieuw{color:#1d5c2c}.bklaar{flex:none;color:#1d5c2c;padding:0 10px}.hmtekst .bnieuw,.hmtekst small{font-size:15px}
+#s-basis{background:var(--hout)}
+@media (max-width:345px){.tabs button{font-size:15px;padding-left:3px;padding-right:3px}}
+#briefvak .bon td:last-child{white-space:normal}

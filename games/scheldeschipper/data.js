@@ -122,6 +122,10 @@ D.STAPPEN=[
   wat:'Je kiest vooraf naar welke haven je wil varen.',
   nut:'Je ziet dan op \u00e9\u00e9n plek welke opdrachten naar die haven gaan en welke waren er winst opleveren. Op de markt en op het opdrachtenbord staan die bovenaan.',
   begin:'Tik op de zeekaart op een haven en dan op <b>Kies als bestemming</b>. Je kan ze altijd wijzigen of wissen. Kom je ergens aan, dan is ze weg.'},
+ {id:'basis',naam:'Je basishaven',boot:'kust',boten:3,stil:true,
+  wat:'Je koopt een eigen haven voor je rederij. Ze heeft een pot die de brandstof en de herstellingen van je vloot betaalt.',
+  nut:'Je breidt ze uit met een tankplaats, een werf, een pakhuis, ligplaatsen en een kantoor. Daardoor kost je vloot minder en brengt ze meer op.',
+  begin:'Vaar naar de haven waar je wil blijven, tik op <b>Rederij</b> en dan op <b>Basishaven</b>. Vul na het kopen eerst de pot. Is die leeg, dan blijven je boten wachten; je verliest niets.'},
  {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
   wat:'Je schip is sterk genoeg voor de oceaan. Er komen vier verre havens bij: New York, Santos, Abidjan en Singapore.',
   nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
@@ -361,6 +365,14 @@ D.weg=function(a,b,boot){
 };
 
 D.BRANDSTOF={benzine:2421,mgo:934,vlsfo:624}; /* euro per ton */
+/* Basishaven (basis.js). deel[n] = wat het onderdeel op trap n doet: tank en werf = korting, pakhuis = hoe vol kapiteins laden, plaats = hoogste aantal boten.
+   De pot waarschuwt onder zoveel dagen; een kantoor vult ze bij onder bijVanaf dagen, tot bijTot. Alle prijzen bedacht voor het spel. */
+D.BASIS={prijs:150000,waarschuw:10,bijVanaf:15,bijTot:40,delen:['tank','werf','pakhuis','plaats','kantoor'],
+ tank:{naam:'Tankplaats',icoon:'tank',prijs:[25000,150000,900000],deel:[0,.15,.3,.5]},
+ werf:{naam:'Eigen werf',icoon:'werf',prijs:[20000,120000,750000],deel:[0,.2,.35,.5]},
+ pakhuis:{naam:'Pakhuis',icoon:'hangar',prijs:[75000,750000,7000000],deel:[.6,.66,.72,.8]},
+ plaats:{naam:'Ligplaatsen',icoon:'boot',prijs:[100000,1000000,8000000],deel:[10,12,14,16]},
+ kantoor:{naam:'Kantoor',icoon:'zaken',prijs:[200000],deel:[0,1]}};
 D.START={geld:1500,haven:'wetteren',boot:'roei'};
 /* Vrachtkrediet: schuld (S.lening) hoogstens opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde. Rente per dag. Zie GELD.md. */
 D.BANK={opVracht:.8,opBoot:.3,rente:.0002};

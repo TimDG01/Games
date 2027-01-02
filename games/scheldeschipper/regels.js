@@ -125,7 +125,9 @@ function vulling(b){
 }
 
 /* ---------- tanken ---------- */
-const brandstofPrijs=(b,h)=>D().BRANDSTOF[type(b||actief()).brandstof]*(haven(h||KM.S.haven).brandstof||1)*(KM.S.olie||1);
+// zonder b: de prijs voor je eigen boot, met de korting van je basishaven als je daar ligt
+const thuis=id=>KM.basis&&KM.basis.is()&&KM.basis.hier()?KM.basis.deel(id):0;
+const brandstofPrijs=(b,h)=>(b||h?1:1-thuis('tank'))*D().BRANDSTOF[type(b||actief()).brandstof]*(haven(h||KM.S.haven).brandstof||1)*(KM.S.olie||1);
 function hoogstensTank(){const b=actief(),p=brandstofPrijs();return Math.max(0,Math.min(type(b).tank-b.tank,budget()/p));}
 function tank(ton){const S=KM.S,b=actief();ton=Math.min(ton,hoogstensTank());if(!(ton>0))return 0;const k=ton*brandstofPrijs();b.tank+=ton;if(type(b).tank-b.tank<1e-6)b.tank=type(b).tank;betaal(k);S.uit.brandstof+=k;bewaar();return k;}
 
@@ -134,7 +136,8 @@ function tank(ton){const S=KM.S,b=actief();ton=Math.min(ton,hoogstensTank());if(
 function werfbon(b,punten){
   b=b||actief();const w=D().WERF.boten[b.id],p=punten===undefined?b.schade:Math.min(punten,b.schade);if(!(p>0))return{uren:0,loon:0,mat:0,dok:0,samen:0,zelf:w.zelf};
   const uren=Math.max(w.minst,Math.ceil(w.uren*p-1e-9)),loon=w.zelf?0:uren*D().WERF.uurloon,mat=Math.ceil(w.mat*p-1e-9);
-  return{uren:uren,loon:loon,mat:mat,dok:w.dok,samen:loon+mat+w.dok,zelf:w.zelf};
+  const som=loon+mat+w.dok,korting=b===actief()?Math.floor(som*thuis('werf')):0;
+  return{uren:uren,loon:loon,mat:mat,dok:w.dok,korting:korting,samen:som-korting,zelf:w.zelf};
 }
 const herstelKost=(b,punten)=>werfbon(b,punten).samen;
 // hoeveel punten schade je met zoveel geld kan laten herstellen
@@ -149,7 +152,7 @@ function herstel(punten){   // zonder getal: alles, of zoveel je kan betalen
 }
 const ruilwaarde=b=>{b=b||actief();return Math.max(0,Math.round(type(b).prijs*G('ruilDeel')-herstelKost(b)));};
 const ladingWaarde=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton*r.prijs,0);
-const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduce((s,b)=>s+ruilwaarde(b)+ladingWaarde(b)+(b.kas||0),0)+(KM.hangar?KM.hangar.waarde():0));};
+const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduce((s,b)=>s+ruilwaarde(b)+ladingWaarde(b)+(b.kas||0),0)+(KM.hangar?KM.hangar.waarde():0)+(KM.basis?KM.basis.waarde():0));};
 
 /* ---------- boten ---------- */
 // mag je deze boot hier kopen? {ok, reden, betaal}
