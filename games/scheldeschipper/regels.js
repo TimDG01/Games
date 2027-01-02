@@ -90,7 +90,9 @@ const budget=()=>KM.S.geld+Math.max(0,ruimte());        // wat je nog kan uitgev
 const laadBudget=()=>Math.max(KM.S.geld,(KM.S.geld+ruimte())/(1-bank().opVracht));   // voor waren leent de bank mee op wat je koopt
 
 /* ---------- ruim ---------- */
-const aanBoord=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton,0);
+// de vracht van een opdracht ligt altijd in de boot waar je zelf mee vaart
+const vracht=b=>{const S=KM.S,o=S.opdracht;return o&&(!b||b.nr===S.actief)?o:null;};
+const aanBoord=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton,vracht(b)?vracht(b).ton:0);
 const vrij=b=>Math.max(0,type(b||actief()).lading-aanBoord(b));
 // kleinste hoeveelheid die je koopt: een mooi getal, ongeveer een dertigste van het ruim
 function stap(b){const q=type(b||actief()).lading/30,m=Math.pow(10,Math.floor(Math.log(q)/Math.LN10+1e-9));return +(q/m>=5?5*m:q/m>=2?2*m:m).toFixed(6);}
@@ -117,7 +119,7 @@ function verkoop(w,ton){
 // hoe vol ligt de boot? {deel: 0 tot 1, niveau: 0 tot 4 (voor de plaatjes), soort: wat je erop ziet liggen}
 const ZICHT={kust:['graan','erts'],binnen:['graan','erts'],bulk:['graan','erts'],tanker:['olie','diesel']};
 function vulling(b){
-  b=b||actief();const deel=Math.min(1,aanBoord(b)/type(b).lading),meeste=b.ruim.slice().sort((x,y)=>y.ton-x.ton)[0],z=ZICHT[b.id];
+  b=b||actief();const deel=Math.min(1,aanBoord(b)/type(b).lading),meeste=b.ruim.concat(vracht(b)||[]).sort((x,y)=>y.ton-x.ton)[0],z=ZICHT[b.id];
   return{deel:deel,niveau:deel>0?klem(Math.round(deel*4),1,4):0,soort:z&&meeste&&z.indexOf(meeste.ware)>=0?meeste.ware:''};
 }
 
@@ -146,7 +148,8 @@ function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft 
   if(oud.id===id&&!houden)r.reden='Dit is je eigen boot.';
   else if(houden&&KM.vloot.vol())r.reden='Je hebt al '+S.boten.length+' boten. Verkoop er eerst een.';
   else if(!past(S.haven,id))r.reden='Deze boot steekt '+nl(t.diep)+' m diep. Ze kan niet in '+haven(S.haven).naam+' liggen ('+nl(haven(S.haven).diep)+' m). Koop ze in een diepere haven.';
-  else if(aanBoord()>t.lading)r.reden='Je lading past niet in deze boot. Verkoop eerst wat.';
+  else if(aanBoord()>t.lading)r.reden=vracht()?'Je lading past niet in deze boot. Lever eerst je opdracht af.':'Je lading past niet in deze boot. Verkoop eerst wat.';
+  else if(vracht()&&!kanLaden(vracht().ware,id))r.reden='Deze boot kan de vracht van je opdracht niet meenemen. Lever ze eerst af.';
   else if(oud.ruim.some(q=>!kanLaden(q.ware,id)))r.reden='Deze boot kan je lading niet meenemen. Verkoop ze eerst.';
   else if(!D().HAVENS.some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven aan de rivier.';
   else if(betaal>saldo()&&betaal<=S.geld)r.reden='Betaal eerst je lening terug. Daarna heb je nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
@@ -210,9 +213,9 @@ function sleepPrijs(boot){const t=type(boot||actief()),s=D().SLEEPBOOT;let k;
 function kom_aan(o){
   const S=KM.S,R=S.reis,b=actief();if(!R)return null;if(R.fase==='varen')voorHaven();o=o||{};
   const sch=+(o.schade||0).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
-  b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;
+  b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const op=KM.opdrachten?KM.opdrachten.lever():null;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
-    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:0,vloot:Math.round(S.vlootWinst||0)};S.vlootWinst=0;
+    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op};S.vlootWinst=0;
   S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;onthoud();bewaar();return l;
 }
 
@@ -277,7 +280,7 @@ function hoeveel(t,b){return klein(b)||t>0&&t<1?nl(Math.round(t*1000))+' kg':nl(
 function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton';}
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
-KM.regels={G,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
+KM.regels={G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
   brandstofPrijs,hoogstensTank,tank,herstelKost,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

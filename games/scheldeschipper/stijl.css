@@ -332,3 +332,20 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .zkhaven .zkextra{fill:#1d6b3c;font-weight:700}
 @media (max-height:480px){#s-kaart .briefje .nieuws{margin:4px 0;padding:3px 8px}#s-kaart .briefje{padding-top:12px}#s-kaart .nieuws+.waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.zoomknop{right:auto;left:12px;left:calc(12px + var(--vl))}}
+
+/* ---------- opdrachten ---------- */
+#s-opdrachten{background:#5f3419 url(beeld/hout.webp) 0 0/512px}
+.opkop{display:flex;align-items:center;gap:12px;margin-bottom:6px}.opkop b,.opkop span{display:block;line-height:1.25}.opkop b{font-size:20px}.opkop .krat{flex:none;width:60px;height:60px}.opkop .krat .ware{width:44px;height:44px}
+.opdrachtje .knop{width:100%;margin-top:12px}.opdrachtje.mijn{box-shadow:inset 0 0 0 3px #1d5a35,0 7px 12px -2px rgba(30,12,2,.55)}
+.opnee{margin-top:8px;color:#9b2216;font-weight:600}
+.opdeel{margin:16px 18px 0;color:#f6e7c4;font-family:var(--plaatletter);font-size:22px;line-height:1.1}
+/* staand: de borden hangen twee aan twee aan de paal, elk wijst naar zijn kant */
+@media (orientation:portrait){
+  .wegwijzer{flex-flow:row wrap;justify-content:space-between;gap:8px 0;padding:12px 8px 10px}
+  .bord,.bord.links{width:49.500%;min-height:58px;margin:0;gap:8px}
+  .bord{padding:3px 6px 3px 26px}.bord.links{padding:3px 26px 3px 12px}
+  .bord .bordhout{transform:scaleX(-1)}.bord.links .bordhout{transform:none}
+  .bordhout{clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%,4px 60%)}
+  .bord>.teken{flex:none;width:25px;height:25px}.bordtekst{min-width:0}.bordtekst b{font-size:20px}.bordtekst small{font-size:14.500px;line-height:1.15}
+}
+@media (max-width:345px){.bord>.teken{display:none}}

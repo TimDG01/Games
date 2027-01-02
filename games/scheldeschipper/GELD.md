@@ -110,3 +110,9 @@ Getallen in `KM.data.TEKORT`, bedacht voor het spel. Hoogstens een tekort tegeli
 - De opslag is 55 procent van het gewone verschil tussen de duurste en de goedkoopste haven: koffie ongeveer 24 procent, auto's 4 procent. Zo blijft het voor elke boot een mooie, geen gekke winst.
 - Het duurt tot 3 a 8 dagen nadat de speler er kan zijn. De zeekaart zegt het als de reis te lang duurt.
 - Nagerekend (30 spellen): wie de tekorten volgt is klaar na 602 dagen, wie ze negeert na 623 (middelste spel).
+
+## Opdrachten
+Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het spel. Drie briefjes per haven, een opdracht tegelijk, enkel naar havens en met waren die de boot aankan.
+- De vracht is van de klant en vult 15 tot 36 procent van het ruim. De beloning is 0,9 keer wat dat deel van het ruim op de beste route per dag verdient, maal het aantal dagen varen; bij haast 1,35 keer zoveel. Te laat: de helft.
+- Het loont omdat de vracht niets kost om te kopen, vooral als je nog weinig geld hebt of toch die kant op vaart.
+- Nagerekend (24 spellen): per boot ongeveer 10 tot 25 procent minder reizen tot de volgende boot, en ongeveer evenveel dagen in het hele spel. Met 1,3 in plaats van 0,9 ging het spel merkbaar te snel.

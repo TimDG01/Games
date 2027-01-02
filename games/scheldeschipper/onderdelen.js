@@ -81,6 +81,7 @@ const TEKENS={
  winkel:'<path d="M3 20h18M3 12h18M5 12c0 3 1 4 2 4h9c1 0 3-2 3-4M9 12V6h4v6M3 4v16M21 4v16"/>',
  bank:'<path d="M3 9l9-5 9 5zM5 9v8M9.500 9v8M14.500 9v8M19 9v8M3 20h18M4 17h16"/>',
  boek:'<path d="M5 4h13v16H5zM5 8H3M5 12H3M5 16H3M9 8h6M9 12h6"/>',
+ brief:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M12 2v4"/>',
  boot:'<path d="M3 14h18l-3 6H6zM8 14V7h6v7M11 7V3"/>',
  sleutel:'<path d="M14 7l3-3 4 4-3 3zM15.500 9.500L5 20"/>'};
 ui.icoon=n=>'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true">'+(TEKENS[n]||'')+'</svg>';

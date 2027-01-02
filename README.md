@@ -224,6 +224,7 @@ Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`
 Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere boot kopen. Wordt nog getest: `test: true` in `GAMES`, met het lint "In aanbouw" op beide tegels.
 
 - `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
+- `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`).
 - `vloot.js`: de andere boten van de speler, met kapitein, vaste lijn en kas per boot; `regels.js` roept elke dag `KM.vloot.dag()` op.
 - `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).
 - `haven3d.js` en `boten3d.js` (three.js uit de map van Racebaas) tekenen mooi, `haven2d.js` klassiek. `indeling` bij een haven kiest een van de vijf havens in `varen.js`.

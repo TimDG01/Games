@@ -216,7 +216,7 @@ span.kaartje.mijn{background:#8ff0a0}
 }
 @media (max-width:379px){.balk .plaat{margin:0 6px;padding:0 4px}h1.plaat{font-size:23px}.mrprijs small{display:none}.krat{margin-right:8px}.shplaat text{font-size:20px}}
 /* borden twee aan twee, zodat je boot en haar lading zichtbaar blijven */
-@media (max-height:900px) and (orientation:portrait){
+@media (max-height:1000px) and (orientation:portrait){
   .wegwijzer{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.bord{width:49%;min-height:52px;margin-top:6px;padding:2px 8px}.bord>.teken{width:26px;height:26px;margin-right:8px}
   .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst b{font-size:22px}.bordtekst small{font-size:17px;margin-top:3px}}
 @media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.toonkast{flex-basis:260px}
@@ -268,3 +268,9 @@ span.kaartje.mijn{background:#8ff0a0}
 .zkhaven .zkextra{fill:var(--geel)}
 @media (max-height:480px){#s-kaart .briefje .nieuws{margin:4px 0;padding:3px 8px}#s-kaart .briefje{padding-top:12px}#s-kaart .nieuws+.waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.zoomknop{right:auto;left:12px;left:calc(12px + var(--vl))}}
+
+/* ---------- opdrachten ---------- */
+.opkop{display:flex;align-items:center;margin-bottom:6px}.opkop .krat{flex:none;margin-right:12px}.opkop b,.opkop span{display:block;line-height:1.15}.opkop b{font-size:24px}
+.opdrachtje .knop{width:100%;margin-top:12px}.opdrachtje.mijn{border-color:var(--geel)}
+.opnee{margin-top:8px;color:#ffb0a0}
+.opdeel{margin:14px 14px 0;color:var(--wit);font-size:24px;line-height:1.1}

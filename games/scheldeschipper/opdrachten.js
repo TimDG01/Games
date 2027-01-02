@@ -1,0 +1,43 @@
+/* Scheldeschipper: opdrachten. Aan het prikbord van elke haven hangen vrachten van klanten: breng ze op tijd naar een andere haven en je krijgt een beloning.
+   De vracht is van de klant: ze kost niets, maar neemt plaats in je ruim (regels.js telt ze mee in aanBoord). Een opdracht tegelijk: KM.S.opdracht.
+   Te laat is niet erg: dan krijg je nog een deel. Bijstellen: KM.data.OPDRACHT. */
+(function(){ 'use strict';
+const KM=window.KM=window.KM||{},K=KM.regels,D=()=>KM.data,O=n=>D().OPDRACHT[n];
+const KLANT={koffie:'Een koffiebrander',koper:'Een elektricien',olijfolie:'Een delicatessenzaak',zalm:'Een viswinkel',sinaas:'Een fruithandelaar',staal:'Een bruggenbouwer',hout:'Een schrijnwerkerij',graan:'Een bakkerij',erts:'Een hoogoven',olie:'Een raffinaderij',diesel:'Een busbedrijf',auto:'Een autohandel'};
+// wat deze boot hier op een goede dag verdient met zelf handelen, als ze vol is
+function dagwinst(a){
+  let best=0;const b=K.actief(),T=K.type(b),q={id:b.id,schade:0};
+  D().HAVENS.forEach(h=>{if(!bereikbaar(a,h.id))return;let vrij=T.lading,w=-K.brandstofNodig(a,h.id,q)*K.brandstofPrijs(b,a);
+    D().WAREN.filter(x=>K.verhandeld(a,x.id)&&K.verhandeld(h.id,x.id)&&K.kanLaden(x.id)).map(x=>({x:x,m:K.gewoon(h.id,x.id)*K.meer()-K.gewoon(a,x.id)})).filter(c=>c.m>0).sort((e,f)=>f.m-e.m).forEach(c=>{const t=Math.min(vrij,c.x.voorraad||Infinity);vrij-=t;w+=t*c.m;});
+    best=Math.max(best,w/K.dagen(a,h.id,q));});
+  return best;
+}
+function bereikbaar(a,d){const b=K.actief(),q={id:b.id,schade:0};return a!==d&&K.past(d)&&!!K.weg(a,d)&&K.brandstofNodig(a,d,q)<=K.type(b).tank;}
+function mooi(x){const m=Math.pow(10,Math.max(0,Math.floor(Math.log(x)/Math.LN10)-1));return Math.round(x/m)*m;}
+// het prikbord van deze haven, een keer per bezoek opgemaakt
+function bord(){
+  const S=KM.S,b=K.actief();if(S.aanbod&&S.aanbod.haven===S.haven&&S.aanbod.reis===S.reizen&&S.aanbod.boot===b.id)return S.aanbod.lijst;
+  const T=K.type(b),st=K.stap(),per=dagwinst(S.haven),lijst=[],hs=D().HAVENS.filter(h=>bereikbaar(S.haven,h.id)).map(h=>h.id),ws=D().WAREN.filter(w=>K.kanLaden(w.id)).map(w=>w.id),trek=l=>l.splice(Math.floor(K.toeval()*l.length),1)[0];
+  for(let i=0;i<O('aantal')&&hs.length&&ws.length;i++){
+    const naar=trek(hs),ware=trek(ws),deel=O('deelMin')+K.toeval()*(O('deelMax')-O('deelMin')),ton=+(Math.max(1,Math.round(T.lading*deel/st))*st).toFixed(4),d=K.dagen(S.haven,naar,{id:b.id,schade:0}),spoed=K.toeval()<O('kansSpoed');
+    const geld=mooi(Math.max(20,ton/T.lading*per*d*O('sterk')*(spoed?O('spoed'):1)));
+    lijst.push({van:S.haven,naar:naar,ware:ware,ton:ton,geld:geld,spoed:spoed,tot:S.dag+d+(spoed?0:1+Math.round(d*.4)+Math.floor(K.toeval()*2))});
+  }
+  lijst.sort((x,y)=>x.geld-y.geld);S.aanbod={haven:S.haven,reis:S.reizen,boot:b.id,lijst:lijst};K.bewaar();return lijst;
+}
+// {ok,reden}
+function mag(o){
+  const S=KM.S;if(S.opdracht)return{ok:false,reden:'Lever eerst je andere opdracht af.'};
+  if(S.dag+K.dagen(S.haven,o.naar)>o.tot)return{ok:false,reden:K.actief().schade>0?'Met deze schade ben je te traag. Ga eerst naar de werf.':'Dat haal je niet meer op tijd.'};
+  if(K.vrij()<o.ton-1e-6)return{ok:false,reden:'Maak eerst plaats: je hebt nog '+K.hoeveel(K.vrij())+' vrij.'};
+  return{ok:true,reden:''};
+}
+function neem(i){const S=KM.S,o=bord()[i];if(!o||!mag(o).ok)return false;S.aanbod.lijst.splice(i,1);S.opdracht=o;K.bewaar();return true;}
+function geefTerug(){KM.S.opdracht=null;K.bewaar();}
+// regels.js roept dit op als de boot in een haven aankomt: {ware,ton,geld,laat} of null
+function lever(){
+  const S=KM.S,o=S.opdracht;if(!o||o.naar!==S.haven)return null;const laat=S.dag>o.tot,geld=Math.round(o.geld*(laat?O('laat'):1));
+  S.opdracht=null;S.geld+=geld;S.winst+=geld;S.opdrachtenKlaar=(S.opdrachtenKlaar||0)+1;return{ware:o.ware,ton:o.ton,geld:geld,laat:laat};
+}
+KM.opdrachten={bord:bord,mag:mag,neem:neem,geefTerug:geefTerug,lever:lever,klant:w=>KLANT[w]||'Een klant',nog:o=>o.tot-KM.S.dag};
+})();
