@@ -54,6 +54,7 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - [ ] Test elk paneel ook gekanteld, op 844×390 en 667×375, en op 568×320 in klassiek.
 - [ ] Draaien tijdens een potje: alles meet opnieuw. Safari meldt het soms te vroeg; `version.js` stuurt dan een tweede `resize`.
 - [ ] Roep `matchMedia` telkens opnieuw aan, of gebruik `innerWidth` en `innerHeight`. Een bewaard antwoord klopt tijdens het draaien niet in Safari.
+- [ ] Gaat er een venster open, gebruik dan `SITE_FOCUS(knop, venster)` uit `version.js` en niet `knop.focus()`: een iPhone tekent anders een rand om de knop, ook na een tik.
 - [ ] Hou knoppen weg van de veilige randen, en de grens voor gekanteld gelijk in stijl en script.
 - [ ] Sleep je iets dat boven de vinger hangt, controleer dan of de onderste rij haalbaar is met de vinger binnen het scherm. Met een muis zie je dat niet: test met `pointerType` `touch`.
 - [ ] Versleep je een element in een lijst, verplaats dan de andere eromheen en laat het gesleepte in de pagina staan. Anders kan Safari de vinger kwijtraken.

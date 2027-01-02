@@ -1,5 +1,13 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '19.43';
+const SITE_VERSION = '19.44';
+
+// Een venster dat opengaat, zet de focus op een knop, en een iPhone tekent daar een rand omheen, ook na een tik.
+// Daarom krijgt de knop de focus enkel bij wie het toetsenbord gebruikt; anders gaat ze naar het venster zelf, zonder rand.
+const SITE_FOCUS=(()=>{
+  let getikt=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  addEventListener('pointerdown',()=>{getikt=true;},true);addEventListener('keydown',()=>{getikt=false;},true);
+  return(knop,vak)=>{if(getikt){vak.tabIndex=-1;vak.style.outline='none';vak.style.boxShadow='none';knop=vak;}knop.focus({preventScroll:true});};
+})();
 
 // Staat er online al een nieuwere versie? Dan meteen de verse pagina laden, één keer per versie.
 // Elke pagina kijkt bij het openen. De landingspagina kijkt ook telkens als je terugkomt naar de app: een iPhone houdt
@@ -561,7 +569,7 @@ const SITE_UITLEG=(function(){
     q('.beeld').innerHTML=s[1]?'<img alt="" src="handleiding/'+s[1]+'.webp?v='+SITE_VERSION+'">':'';
     q('h2').textContent=s[2];p[0].innerHTML=s[3];p[1].textContent=opt.erbij||'';
     const k=q('.kaartje');k.style.animation='none';void k.offsetWidth;k.style.animation='';
-    SITE_VOORLEES.stop();vel.hidden=false;open=performance.now();q('.oke').focus({preventScroll:true});
+    SITE_VOORLEES.stop();vel.hidden=false;open=performance.now();SITE_FOCUS(q('.oke'),vel);
   };
   function verder(){
     if(vel.hidden||performance.now()-open<500)return;   // wie net nog op het spel aan het tikken was, tikt het kaartje niet per ongeluk weg

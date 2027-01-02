@@ -45,7 +45,7 @@ SC.brief=o=>{
   const doe=i=>{if(dicht||performance.now()-sinds<300)return;dicht=true;v.hidden=true;v.innerHTML='';SC.briefWeg=null;if(o.knoppen[i].doe)o.knoppen[i].doe();if(o.na)o.na();};
   v.onclick=e=>{const b=e.target.closest('[data-nr]');if(b)doe(+b.getAttribute('data-nr'));};
   SC.briefWeg=()=>doe(o.knoppen.length-1);
-  const b=v.querySelectorAll('.knop');b[b.length-1].focus({preventScroll:true});
+  const b=v.querySelectorAll('.knop');SITE_FOCUS(b[b.length-1],v);
 };
 
 // je eigen geld is niet genoeg: eerst vragen, dan pas lenen. o = {titel, wat, kost, leen(), eigen:{tekst,doe}}
@@ -129,9 +129,9 @@ function naarBoot(nr){
 function uitvaren(d,anders){
   const q=K.reisplan(d),w=V.wachtend();if(!w.length||!q.past||!q.weg||q.ver||q.schade)return gaVaren(d,anders);
   const b=K.actief(),p=V.alleenPlan(d),o=K.vracht(),kl=V.klaar(),vol=b.ruim.length>0,te=o&&o.naar===d?Math.round(o.geld*(KM.S.dag+q.dagen>o.tot?D.OPDRACHT.laat:1)):0,
-    jou=x=>(x+te<0?'Jij verliest ':'Voor jou ')+'\u00b1\u00a0'+K.kort(Math.round(Math.abs(x+te))),bed=x=>'\u00b1 '+euro(Math.round(Math.abs(x)));
-  SC.brief({titel:'De '+V.naam(b)+' naar '+havenNaam(d),rechts:dagenTekst(q.dagen),html:U.bon((vol?[[(p.handel<0?'Verlies':'Winst')+' op je lading',bed(p.handel)]]:[['Lading','leeg ruim']]).concat([['Brandstof','\u2212 '+euro(Math.round(p.brandstof))]],te?[['Je opdracht',euro(te)]]:[]),null)+
-      '<p style="margin-top:10px"><b>Klaarzetten:</b> ze vertrekt samen met je volgende boot en vaart alleen. Je krijgt '+procent(p.deel*100)+' van de winst.</p><p><b>Nu uitvaren:</b> je vaart er zelf mee en alles is voor jou. '+(w.length===1?'De '+esc(V.naam(w[0]))+' blijft':w.length+' andere boten blijven')+' liggen.'+(kl.length?' De '+esc(som(kl.map(V.naam)))+(kl.length>1?' vertrekken':' vertrekt')+' mee.':'')+'</p>',
+    jou=x=>(x+te<0?'Verlies ':'Winst ')+'\u00b1\u00a0'+K.kort(Math.round(Math.abs(x+te))),bed=x=>'\u00b1\u00a0'+euro(Math.round(Math.abs(x)));
+  SC.brief({titel:'De '+V.naam(b)+' naar '+havenNaam(d),rechts:dagenTekst(q.dagen),html:U.bon((vol?[[(p.handel<0?'Verlies':'Winst')+' op je lading',bed(p.handel)]]:[['Lading','leeg ruim']]).concat([['Brandstof','\u2212 '+euro(Math.round(p.brandstof))]],p.loon>=.5?[['Loon bemanning bij Klaarzetten',bed(p.loon).replace('\u00b1','\u2212')]]:[],te?[['Je opdracht',euro(te)]]:[]),null)+
+      '<p style="margin-top:10px"><b>Klaarzetten:</b> ze vertrekt samen met je volgende boot en vaart alleen. '+(p.kost>=1?'Bij aankomst krijg je de '+euro(Math.round(p.kost))+' van je lading terug'+(p.jij>0?', plus de winst':'')+'.':'')+'</p><p><b>Nu uitvaren:</b> je vaart er zelf mee en betaalt geen loon. '+(w.length===1?'De '+esc(V.naam(w[0]))+' blijft':w.length+' andere boten blijven')+' liggen.'+(kl.length?' De '+esc(som(kl.map(V.naam)))+(kl.length>1?' vertrekken':' vertrekt')+' mee.':'')+'</p>',
     knoppen:[{tekst:'Klaarzetten',soort:'hoofd',sub:jou(p.jij),doe:()=>gaVaren(d,anders,true)},{tekst:'Nu uitvaren',sub:jou(p.samen),doe:()=>gaVaren(d,anders)},{tekst:'Toch niet',klas:'heel'}]});
 }
 function gaVaren(d,anders,klaar){
@@ -266,7 +266,7 @@ r.querySelector('[data-verkoop]').disabled=!(er&&open);
 // welke boten zijn aangekomen sinds je laatst keek
 SC.vlootpost=()=>{
   const l=(KM.S.post||[]).filter(q=>V.vind(q.nr));KM.S.post=[];if(!l.length)return false;K.bewaar();klank('munten',.6);
-  SC.brief({titel:l.length>1?l.length+' boten zijn aangekomen':'De '+V.naam(V.vind(l[0].nr))+' is aangekomen',html:U.bon(l.map(q=>['De '+V.naam(V.vind(q.nr))+' in '+havenNaam(q.naar),(q.winst<0?'\u2212 ':'+ ')+euro(Math.abs(q.winst))]).concat(l.filter(q=>q.opdracht).map(q=>['Opdracht afgeleverd in '+havenNaam(q.naar),'+ '+euro(q.opdracht)])),null)+'<p style="margin-top:10px">'+(l.length>1?'Ze wachten':'Ze wacht')+' op een nieuwe lading. Je vindt '+(l.length>1?'ze':'haar')+' boven in de haven.</p>'+(l.some(q=>q.rest)?'<p>Niet alles was er te verkopen. De rest ligt nog aan boord.</p>':''),
+  SC.brief({titel:l.length>1?l.length+' boten zijn aangekomen':'De '+V.naam(V.vind(l[0].nr))+' is aangekomen',html:U.bon((l.length===1?(l[0].terug?[['Lading en brandstof terug','+ '+euro(l[0].terug)]]:[]).concat([[l[0].winst<0?'Verlies':'Winst',(l[0].winst<0?'\u2212 ':'+ ')+euro(Math.abs(l[0].winst))]]):l.map(q=>['De '+V.naam(V.vind(q.nr))+' in '+havenNaam(q.naar),(q.winst<0?'\u2212 ':'+ ')+euro(Math.abs(q.winst))])).concat(l.filter(q=>q.opdracht).map(q=>['Opdracht afgeleverd in '+havenNaam(q.naar),'+ '+euro(q.opdracht)])),null)+'<p style="margin-top:10px">'+(l[0].loon&&l.length===1?'De bemanning kreeg '+euro(l[0].loon)+' loon. ':'')+(l.length>1?'Dit is je winst. Wat je ladingen en brandstof kostten, '+euro(l.reduce((s,q)=>s+(q.terug||0),0))+', kreeg je ook terug. ':'')+(l.length>1?'Ze wachten':'Ze wacht')+' op een nieuwe lading. Je vindt '+(l.length>1?'ze':'haar')+' boven in de haven.</p>'+(l.some(q=>q.rest)?'<p>Niet alles was er te verkopen. De rest ligt nog aan boord.</p>':''),
     knoppen:l.length>1?[{tekst:'Goed',soort:'hoofd'}]:[{tekst:'Aan boord',soort:'hoofd',doe:()=>{if(V.stapOver(l[0].nr))SC.toon('haven');}},{tekst:'Later'}],na:()=>KM.spel.nakijken()});return true;
 };
 

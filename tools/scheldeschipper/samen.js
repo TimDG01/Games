@@ -12,13 +12,13 @@ ok(await E(()=>!KM.S.op&&KM.S.actief===2&&KM.S.haven==='antwerpen'&&KM.vloot.vin
 await p.click('#go');await f('uitleg');await t('Naar de haven');await f('haven');
 await p.locator('.botenrij [data-boot="1"]').click();await f('boot2');ok(await E(()=>KM.S.haven==='rotterdam'&&KM.S.actief===1),'gewisseld');
 await t('Handel');await f('markt');await t('Prijzen elders');await f('prijzen');await t('Markt');await E(()=>{KM.regels.koop('koffie',.5);KM.schermen.toon('kaart',{haven:'antwerpen'});});await f('kaart');
-await t('uitvaren');await f('kies');const geld=await E(()=>KM.S.geld);await t('Klaarzetten');await f('klaar');
+await t('uitvaren');await f('kies');ok(await E(()=>document.activeElement.id==='briefvak'),'geen knop met een rand');const plan=await E(()=>{const p=KM.vloot.alleenPlan('antwerpen');return[p.samen,p.loon,p.jij];});ok(plan[1]===(plan[0]>0?plan[0]*.25:0),'loon '+plan);await t('Klaarzetten');await f('klaar');
 ok(await E(()=>KM.S.actief===2&&KM.vloot.klaar().length===1&&KM.vloot.vind(1).klaar.naar==='antwerpen'),'klaargezet');
 await p.locator('.botenrij [data-boot="1"]').click();await f('klaarbrief');await t('Laat ze klaarstaan');
 await p.reload();await p.waitForTimeout(500);await p.click('#go');await p.waitForTimeout(400);await E(()=>{const n=document.getElementById('nieuw');if(n)n.remove();});ok(await E(()=>KM.vloot.klaar().length===1),'klaar na herladen');
 await E(()=>{KM.S.geld+=5000;KM.schermen.toon('kaart',{haven:'hamburg'});});await f('kaart2');await p.locator('#s-kaart [data-doe=vaar],#s-kaart [data-doe=tankvaar]').first().click();await p.waitForTimeout(400);
 ok(await E(()=>!!KM.S.reis&&!!KM.vloot.vind(1).vaart&&!KM.vloot.klaar().length&&KM.regels.inRuim('koffie',KM.vloot.vind(1)).hier===0),'allebei onderweg');await f('onderweg');
-await E(()=>{const K=KM.regels;K.voorHaven();K.kom_aan({schade:0});KM.S.aankomst=false;KM.schermen.toon('haven');});ok(await E(()=>KM.vloot.vind(1).haven==='antwerpen'&&!KM.S.opdracht&&!KM.vloot.vind(1).ruim.length),'allebei aangekomen');await f('post');
+await E(()=>{const K=KM.regels;K.voorHaven();K.kom_aan({schade:0});KM.S.aankomst=false;KM.schermen.toon('haven');});ok(await E(()=>KM.vloot.vind(1).haven==='antwerpen'&&!KM.S.opdracht&&!KM.vloot.vind(1).ruim.length),'allebei aangekomen');ok(/Lading en brandstof terug/.test(await p.locator('#briefvak').innerText()),'geld terug op het briefje');await f('post');
 await t('Aan boord');ok(await E(()=>KM.S.actief===1&&KM.S.haven==='antwerpen'),'aan boord na bericht');
 // zes boten, waarvan een met een kapitein
 await E(()=>{const S=KM.S,K=KM.regels;S.geld=3e6;S.opdracht=null;S.post=[];const B=(id,nr,haven,o)=>Object.assign({id,nr,naam:'',schade:0,tank:K.type(id).tank,ruim:[],haven,kas:0},o);S.haven='antwerpen';S.actief=2;S.volgnr=8;
