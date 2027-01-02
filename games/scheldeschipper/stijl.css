@@ -1,8 +1,8 @@
 /* Scheldeschipper, mooie lay-out: "de stuurhut". Klassiek staat in stijl-licht.css met dezelfde klassen.
    Lettertypes (in index.html laden):
    https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&family=Patrick+Hand&family=Bungee&display=swap
-   Materialen per plek: #s-aanmeren stuurhut, #s-markt en #s-prijzen effen blad, #s-kaart zeekaart, #s-winkel houten rek, #s-werf hout,
-   #s-logboek blad, #s-haven vier bladen op hout (zie "hout, rustiger" onderaan). Alleen .overlay .panel volgt de huisstijl van de site.
+   Materialen per plek: #s-aanmeren stuurhut, #s-markt krijtbord, #s-kaart zeekaart, #s-winkel houten rek, #s-werf werkbank,
+   #s-logboek papier, #s-haven wegwijzer. Alleen .overlay .panel volgt de huisstijl van de site.
    Lagen: scherm 0, balk 20, stuurhut 15, overlay 50. */
 :root{
   --inkt:#2b1d10;--inkt2:#5a4128;--papier:#ecdebe;--krijt:#f3f1e6;--bord:#29342f;--messing:#d9ad55;
@@ -337,50 +337,23 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .pnoot{margin:12px 0 0;font-size:19px;line-height:1.25}.krijtkop .pnoot{margin:0}
 .wrij{padding:9px 0;border-bottom:1.5px solid rgba(243,241,230,.3);font-family:var(--hand);color:var(--krijt);font-size:22px}.wrij>div{display:flex;justify-content:space-between}.wrij b{font-weight:400}.wrij i{display:block;height:7px;margin-top:4px;background:#f3f1e6;border-radius:3px;opacity:.85}.wrij small{font-size:17px}.wrij.hier i{background:var(--goed)}.wrij.uit{color:#a9b0a6}.wrij.uit i{background:#8d8d8f}
 .kaartknoppen{display:flex}#s-kaart .briefje .kaartknoppen .knop{width:auto;flex:1.6 1 0;min-width:0}#s-kaart .briefje .kaartknoppen .knop:first-child{flex:1 1 0;margin-right:10px}
-/* ---------- de kade: vier borden, en tabbladen binnen een groep ---------- */
-.groepen{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;padding:12px calc(12px + var(--vr)) 4px calc(12px + var(--vl));background:#c9bca0 url(beeld/steen.webp) 50% 0/480px}
-.groep{width:calc(50% - 5px);margin-bottom:10px;min-height:96px;padding:11px 12px 10px;border:0;border-radius:5px;display:flex;flex-direction:column;text-align:left;font:inherit;color:#2f1a08;background:linear-gradient(rgba(255,240,205,.5),transparent 3px,transparent calc(100% - 4px),rgba(60,30,5,.45)),#c99a62 url(beeld/bord.webp) 0 -10px/640px;box-shadow:0 4px 6px rgba(20,8,0,.45);cursor:pointer}
-.groep:nth-child(even){background-position:0 0,-210px -40px}.groep:active{transform:translateY(2px)}
-.gkop{display:flex;align-items:center}.gkop .teken{flex:none;width:26px;height:26px;margin-right:8px}.gkop b{font-family:var(--plaatletter);font-weight:700;font-size:23px;line-height:1.1;text-shadow:0 1px 0 rgba(255,240,205,.55)}
-.gsub{display:block;margin:3px 0 2px;font-size:16px;font-weight:600;line-height:1.2}.gsub.let{color:#8d1a10}
-.gslot{display:flex;align-items:flex-start;margin-top:4px;font-size:14.500px;line-height:1.2;color:#4f443a}.gslot .teken{flex:none;width:15px;height:15px;margin:1px 5px 0 0}.gslot i{display:block;font-style:normal;font-weight:400;opacity:.9}.gslot{font-weight:600}
-.groep.uit{filter:grayscale(.85);color:#3f3a35}.groep.uit .gslot{font-size:15.500px;color:#3f3a35}
+/* ---------- de kade: vier pijlborden aan een paal, en tabbladen binnen een groep ---------- */
+.groepen{position:relative;flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;padding:12px calc(8px + var(--vr)) 4px calc(8px + var(--vl));background:#c9bca0 url(beeld/steen.webp) 50% 0/480px}
+.groepen::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,220,170,.25) 35%,rgba(0,0,0,.5)),#6b4326 url(beeld/wand.webp) 0 0/300px}
+.groep{position:relative;z-index:0;width:49.500%;margin-bottom:9px;min-height:92px;padding:9px 8px 8px 29px;border:0;display:flex;flex-direction:column;justify-content:center;text-align:left;font:inherit;color:#2f1a08;background:none;filter:drop-shadow(0 4px 3px rgba(20,8,0,.5));cursor:pointer}
+.groep:nth-child(even){padding:9px 27px 8px 13px}
+.groep::before{content:"";position:absolute;z-index:-1;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(255,240,205,.5),transparent 3px,transparent calc(100% - 4px),rgba(60,30,5,.45)),#c99a62 url(beeld/bord.webp) 0 -10px/640px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,4px 60%)}
+.groep:nth-child(odd)::before{transform:scaleX(-1)}.groep:nth-child(even)::before{background-position:0 0,-210px -40px}
+.groep:active{transform:translateY(2px)}
+.gkop{display:flex;align-items:center}.gkop .teken{flex:none;width:25px;height:25px;margin-right:7px}.gkop b{font-family:var(--plaatletter);font-weight:700;font-size:23px;line-height:1.1;text-shadow:0 1px 0 rgba(255,240,205,.55)}
+.gin{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.2}.gin i{font-style:normal;opacity:.62}
+.gsub{display:block;margin-top:3px;font-size:15px;font-weight:700;line-height:1.2;color:#174a33}.gsub.let{color:#8d1a10}
+.gslot{display:flex;align-items:flex-start;margin-top:3px;font-size:14.500px;font-weight:600;line-height:1.2;color:#4f3c28}.gslot .teken{flex:none;width:14px;height:14px;margin:1px 4px 0 0}
+.groep.uit{filter:grayscale(.8) drop-shadow(0 3px 2px rgba(20,8,0,.4));color:#33302c}.groep.uit .gslot{color:#33302c}.groep.uit .gin i{opacity:.85}
 .tabs{flex:none;display:flex;padding:8px calc(10px + var(--vr)) 0 calc(10px + var(--vl));background:#4b2c16 url(beeld/hout.webp) 0 -60px/512px;position:relative;z-index:3}
 .tabs button{flex:1 1 auto;min-width:0;min-height:46px;margin:0 2px;padding:0 6px;border:0;border-radius:7px 7px 0 0;display:flex;align-items:center;justify-content:center;font-family:var(--plaatletter);font-weight:700;font-size:18px;color:#f0dfbb;background:rgba(20,8,0,.45);cursor:pointer}
 .tabs button[aria-current]{color:#2e1c05;background:#d9ad55}.tabs button.uit{color:#b9aea0;background:rgba(70,66,62,.75)}.tabs .teken{flex:none;width:17px;height:17px;margin-right:5px}
-@media (orientation:landscape) and (max-height:600px){.groepen{padding-top:8px}.groep{width:calc(25% - 6px);min-height:0;margin-bottom:6px;padding:7px 9px}.gkop b{font-size:20px}.gsub{font-size:15px}.gslot{font-size:13.500px;margin-top:2px}.groep.uit .gslot{font-size:14px}.tabs{padding-top:4px}.tabs button{min-height:40px}}
-@media (max-width:345px){.gkop b{font-size:20px}.gkop .teken{width:20px;height:20px;margin-right:5px}.groep{padding:8px}.tabs button{font-size:16px;padding:0 3px}}
+@media (orientation:landscape) and (max-height:600px){.groepen{padding-top:8px}.groepen::before{display:none}.groep{width:calc(25% - 4px);min-height:74px;margin-bottom:6px;padding:5px 6px 5px 24px}.groep:nth-child(even){padding:5px 22px 5px 10px}.gkop b{font-size:20px}.gin{font-size:14px}.gsub{font-size:14px;margin-top:1px}.gslot{font-size:13.500px;margin-top:1px}.tabs{padding-top:4px}.tabs button{min-height:40px}}
+@media (max-width:345px){.gkop b{font-size:20px}.gkop .teken{width:20px;height:20px;margin-right:5px}.groep{padding:6px 5px 6px 25px;min-height:84px}.groep:nth-child(even){padding:6px 23px 6px 9px}.gin,.gsub{font-size:14px}.gslot{font-size:13.500px}.tabs button{font-size:16px;padding:0 3px}}
 .keuze button:disabled{filter:grayscale(1);opacity:.55;cursor:default}
 .mrwaarom{font-size:17px;color:#d5d9cd}.mrwaarom.let{color:#ffd86b}.mrwaarom b{font-size:inherit}.mrwaarom:empty{display:none}
-
-/* ---------- hout, rustiger (keuze van de eigenaar): overal hetzelfde stille hout, boven en onder, met effen bladen erop ---------- */
-:root{--hout:linear-gradient(rgba(122,76,42,.62),rgba(122,76,42,.62)),#7a4c2a url(beeld/hout.webp) 0 0/900px;--blad:#f0e2c4}
-.scherm,#s-vloot,#s-opdrachten,#s-hangar,#s-kaart,#s-werf,#s-haven,#s-markt,#s-prijzen,#s-logboek{background:var(--hout)}
-.balk,.tabs,#s-haven .voet,#s-markt .voet,#s-prijzen .voet,.voet{background:var(--hout)}
-.balk{border-bottom:0;box-shadow:0 3px 7px rgba(35,16,4,.35)}
-.voet,#s-haven .voet,#s-markt .voet,#s-prijzen .voet{box-shadow:0 -3px 7px rgba(35,16,4,.3)}
-.briefje,#s-kaart .briefje{background:var(--blad);border-radius:5px;box-shadow:0 2px 0 #b58f5c,0 5px 9px rgba(35,14,2,.35)}
-.briefje::before{display:none}
-.tabs{box-shadow:none;padding-top:9px}.tabs button{background:rgba(40,20,6,.42);color:#f6e8cc}.tabs button[aria-current]{background:var(--blad);color:#33200f}
-/* de kade */
-.groepen{background:var(--hout);padding-top:14px;box-shadow:0 -5px 12px rgba(40,18,4,.35);position:relative;z-index:2}
-.groep,.groep:nth-child(even){background:var(--blad);border-radius:5px;padding:13px 13px 11px;color:#33200f;box-shadow:0 2px 0 #b58f5c,0 5px 9px rgba(35,14,2,.35)}
-.gkop b{text-shadow:none;font-size:24px}.gkop .teken{color:#1c5b46;width:28px;height:28px}
-.gsub{font-weight:500;font-size:16.500px}.gsub.let{font-weight:600}.gslot{color:#62553f}
-.groep.uit{filter:none;background:#cfc5b2;color:#5c5346;box-shadow:0 2px 0 #a89a80}.groep.uit .gkop .teken{color:#6f6658}.groep.uit .gslot{color:#5c5346}
-/* markt en prijzen: geen zwart krijtbord meer, maar hetzelfde blad */
-#s-markt,#s-prijzen{--krijt:#33200f;--goed:#1d5c2c;--slecht:#9b2216;--hand:var(--tekst)}
-#s-markt .inhoud,#s-prijzen .inhoud{background:var(--blad)}
-#s-markt .krijtkop .peiltekst,#s-prijzen .krijt,#s-markt .krijt{font-size:18px}.krijtkop{border-bottom-color:rgba(90,65,40,.45)}
-.marktrij,.wrij{border-bottom-color:rgba(90,65,40,.28)}
-#s-markt .mrtekst b,#s-prijzen .mrtekst b{font-weight:700;font-size:20px}#s-markt .mrtekst,#s-prijzen .prijsrij .mrtekst{font-size:17px;line-height:1.2}#s-markt .mrprijs{font-size:17px}#s-markt .mrprijs small,#s-markt .mrtrend{font-size:16px}.mrtrend.gewoon,.paan,.pverschil small{color:#5a4128}
-.krijt.geldop{color:#7a4d00;font-weight:600}.mrtel output{font-size:21px;font-weight:700}
-.pverschil{font-size:20px;font-weight:700}.pverschil small{font-size:15px;font-weight:500}#s-prijzen .phaven b{font-weight:700;font-size:23px}.phaven small{font-size:16px}#s-prijzen .pnoot{font-size:16.500px}
-.wrij{font-size:18px}.wrij b{font-weight:700}.wrij small{font-size:15.500px}.wrij i{background:#b98a4e}.wrij.uit{color:#756a58}.wrij.uit i{background:#a8a196}
-#s-logboek .inhoud{background:var(--blad)}#s-logboek .rol{margin-left:0;border-left:0;background:none}
-.logregel{font-family:var(--tekst);font-size:17px;border-bottom:1.500px solid rgba(90,65,40,.22);padding:6px 16px}.logregel b{font-weight:700}
-@media (max-height:720px) and (orientation:portrait){.groepen{padding-top:10px}.groep,.groep:nth-child(even){padding:10px 11px 8px}}
-@media (max-width:345px){.gkop b{font-size:20px}.gkop .teken{width:22px;height:22px;margin-right:5px}.groep,.groep:nth-child(even){padding:8px}.gsub{font-size:15.500px}.pverschil{font-size:18px}}
-@media (orientation:landscape) and (max-height:600px){.groepen{padding-top:8px}.groep,.groep:nth-child(even){padding:7px 9px}.gkop b{font-size:20px}.gkop .teken{width:22px;height:22px}.gsub{font-size:15px}.tabs{padding-top:4px}}
-.mrwaarom{color:#5a4128;font-size:16px}.mrwaarom.let{color:#8d1a10;font-weight:600}
-@media (max-width:345px){#s-markt .mrtekst b{font-size:18px}#s-markt .mrtekst,#s-markt .mrprijs,#s-markt .mrtrend,#s-markt .mrprijs small,#s-markt .mrwaarom{font-size:15px}#s-markt .marktrij .krat{width:48px;height:48px}#s-markt .krat .ware{width:36px;height:36px}#s-markt .krijtkop .peiltekst{font-size:16px}#s-markt .mrtel output{min-width:28px}#s-markt .marktrij{gap:7px}}

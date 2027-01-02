@@ -36,7 +36,7 @@
    KM.ui.peil(deel,{naam,tekst,soort}) houten peilstok, deel 0..1; soort 'ruim'|'tank'|'schade'
    KM.ui.briefje(html,{titel,rechts,klas}) papieren blad met een messing punaise
    KM.ui.bon([['Romp','€ 1.200'],...],['Samen','€ 1.200'])  werkbon of rekening
-   KM.ui.groepen([{id,naam,sub,let,icoon,sloten:[{naam,wat}],uit}])  de borden in de haven; let = dringend, sloten = wat er nog niet is, uit = heel de groep op slot
+   KM.ui.groepen([{id,naam,icoon,inhoud:[{naam,slot}],sub,let,slot,uit}])  de pijlborden in de haven; inhoud = wat erin zit, sub = nieuws (let = dringend), slot = wat er het eerst vrijkomt, uit = heel de groep op slot
    KM.ui.tabs([{id,naam,slot}],nu)  tabbladen binnen een groep: <button data-tab="id">
    KM.ui.kade(bootid)                  uitzicht op de kade met die boot in het water, voor #s-haven
    KM.ui.werkbank(bootid)              de boot op de werkbank, voor #s-werf
@@ -108,7 +108,7 @@ ui.keuze=(l,o)=>'<div class="keuze" role="group">'+l.map(k=>'<button type="butto
 ui.peil=(d,o)=>{o=o||{};d=Math.max(0,Math.min(1,+d||0));return'<div class="peil '+(o.soort||'ruim')+'"><div class="peiltekst"><span>'+esc(o.naam||'')+'</span><b>'+esc(o.tekst||'')+'</b></div><div class="stok"><i style="width:'+(d*100).toFixed(1)+'%"></i></div></div>'};
 ui.briefje=(h,o)=>{o=o||{};return'<section class="briefje '+(o.klas||'')+'">'+(o.titel?'<h2>'+esc(o.titel)+(o.rechts?'<small>'+esc(o.rechts)+'</small>':'')+'</h2>':'')+h+'</section>'};
 ui.bon=(r,s)=>'<table class="bon"><tbody>'+r.map(q=>'<tr><td>'+esc(q[0])+'</td><td>'+esc(q[1])+'</td></tr>').join('')+'</tbody>'+(s?'<tfoot><tr><td>'+esc(s[0])+'</td><td>'+esc(s[1])+'</td></tr></tfoot>':'')+'</table>';
-ui.groepen=l=>'<nav class="groepen">'+l.map(k=>'<button type="button" class="groep'+(k.uit?' uit':'')+'" data-groep="'+esc(k.id)+'"><span class="gkop">'+ui.icoon(k.icoon)+'<b>'+esc(k.naam)+'</b></span>'+(k.sub?'<span class="gsub'+(k.let?' let':'')+'">'+esc(k.sub)+'</span>':'')+k.sloten.map(q=>'<span class="gslot">'+ui.icoon('slot')+'<span>'+esc(q.naam)+'<i>'+esc(q.wat)+'</i></span></span>').join('')+'</button>').join('')+'</nav>';
+ui.groepen=l=>'<nav class="groepen">'+l.map(k=>'<button type="button" class="groep'+(k.uit?' uit':'')+'" data-groep="'+esc(k.id)+'"><span class="gkop">'+ui.icoon(k.icoon)+'<b>'+esc(k.naam)+'</b></span><span class="gin">'+k.inhoud.map((q,i)=>{const n=i?q.naam.toLowerCase():q.naam;return q.slot?'<i>'+esc(n)+'</i>':esc(n);}).join(', ')+'</span>'+(k.sub?'<span class="gsub'+(k.let?' let':'')+'">'+esc(k.sub)+'</span>':k.slot?'<span class="gslot">'+ui.icoon('slot')+'<span>'+esc(k.slot)+'</span></span>':'')+'</button>').join('')+'</nav>';
 ui.tabs=(l,nu)=>'<nav class="tabs">'+l.map(k=>'<button type="button" data-tab="'+esc(k.id)+'"'+(k.id===nu?' aria-current="page"':'')+(k.slot?' class="uit"':'')+'>'+(k.slot?ui.icoon('slot'):'')+'<span>'+esc(k.naam)+'</span></button>').join('')+'</nav>';
 const plaatje=(n,kl)=>'<img class="'+kl+'" alt="" draggable="false" src="'+ui.map+(isLicht()?'licht/'+esc(n)+'.png':esc(n)+'.webp')+versie()+'">';
 ui.kade=(id,beeld)=>'<div class="kadezicht"><div class="kadelucht"></div><div class="kadewater"></div><div class="kadeboot">'+plaatje(beeld||'zee-'+id,'boot')+'</div><div class="kaderand"></div></div>';

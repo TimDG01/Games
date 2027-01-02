@@ -67,15 +67,16 @@ function zetTabs(n){
 }
 S.haven={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b),h=K.haven(s.haven);titel('haven',h.naam);
-  const vol=K.vulling(b),aan=K.aanBoord(b),opd=s.opdracht,g=HA.van(s.haven);
-  // per bord één regel: het dringendste eerst
-  const regel={
-    handel:()=>opd?['Opdracht naar '+havenNaam(opd.naar)+', '+termijn(opd),OP.nog(opd)<=1]:aan?[vol.deel>=.995?'Je ruim is vol':'Ruim '+Math.max(1,Math.round(vol.deel*100))+' procent vol']:g&&HA.vol(g)?[K.hoeveel(HA.vol(g))+' in je hangar']:['Je ruim is leeg'],
-    onderhoud:()=>{const tk=Math.round(b.tank/t.tank*100),sch=b.schade>=10;return sch?['Schade: '+procent(b.schade)+(tk<=25?', tank '+tk+' procent':''),true]:['Tank '+tk+' procent vol',tk<=25];},
-    rederij:()=>V.inKas()>=1?[K.kort(V.inKas())+' in de kas']:[s.boten.length<2?'Je hebt één boot':s.boten.length+' boten'],
-    kantoor:()=>[s.lening>=1?'Lening: '+K.kort(s.lening):'Dag '+s.dag]};
-  const groepen=()=>GROEPEN.map(q=>{const dicht=q.in.filter(ST.slot),uit=dicht.length===q.in.length,r=uit?['']:regel[q.id]();
-    return{id:q.id,naam:q.naam,icoon:q.icoon,uit,sub:r[0],let:r[1],sloten:dicht.map(id=>({naam:KORT[id],wat:'Vrij '+ST.slot(id)}))};});
+  const vol=K.vulling(b),opd=s.opdracht,g=HA.van(s.haven);
+  // op elk bord: de naam, klein eronder wat erin zit, en hoogstens één regel nieuws. Het dringendste eerst, anders wat er het eerst vrijkomt
+  const nieuws1={
+    handel:()=>opd?['Naar '+havenNaam(opd.naar)+': '+termijn(opd),OP.nog(opd)<=1]:g&&HA.vol(g)?[K.hoeveel(HA.vol(g))+' in je hangar']:null,
+    onderhoud:()=>{const tk=Math.round(b.tank/t.tank*100);return b.schade>=10?['Schade: '+procent(b.schade),true]:tk<=25?['Tank '+tk+' procent vol',true]:null;},
+    rederij:()=>V.inKas()>=1?[K.kort(V.inKas())+' in de kas']:null,
+    kantoor:()=>null};
+  const eerst=id=>D.STAPPEN.findIndex(x=>x.id===id);
+  const groepen=()=>GROEPEN.map(q=>{const dicht=q.in.filter(ST.slot).sort((x,y)=>eerst(x)-eerst(y)),uit=dicht.length===q.in.length,r=uit?null:nieuws1[q.id]();
+    return{id:q.id,naam:q.naam,icoon:q.icoon,uit,inhoud:q.in.map(id=>({naam:KORT[id],slot:dicht.indexOf(id)>=0})),sub:r?r[0]:'',let:r&&r[1],slot:!r&&dicht.length?KORT[dicht[0]]+' '+ST.slot(dicht[0]):''};});
   el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
   knoppen(el,{kaart:()=>SC.toon('kaart')});
   el.querySelector('.groepen').onclick=e=>{const q=e.target.closest('[data-groep]');if(!q)return;klank('tik');const id=q.getAttribute('data-groep'),l=GROEPEN.filter(x=>x.id===id)[0].in,vrij=l.filter(x=>!ST.slot(x));
