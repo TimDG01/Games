@@ -5,7 +5,7 @@ const KM=window.KM,K=KM.regels,U=KM.ui,D=KM.data,SC=KM.schermen,ST=KM.stappen,S=
 const per=()=>K.klein()?'per kg':'per ton',stuk=p=>K.klein()?euro(p/1000,2):euro(p),dagen=n=>n+(n===1?' dag':' dagen')+' varen';
 // waar je boot heen kan, dichtste eerst
 const mag=h=>!h.ver||K.type(K.actief()).oceaan;   // verre havens pas tonen als je boot er mag komen
-const bereik=()=>D.HAVENS.filter(h=>h.id!==KM.S.haven).map(h=>({h,p:K.reisplan(h.id)})).filter(q=>q.p.past&&q.p.weg&&!q.p.ver).sort((a,b)=>a.p.mijl-b.p.mijl);
+const bereik=()=>K.havens().filter(h=>h.id!==KM.S.haven).map(h=>({h,p:K.reisplan(h.id)})).filter(q=>q.p.past&&q.p.weg&&!q.p.ver).sort((a,b)=>a.p.mijl-b.p.mijl);
 // wat ze je in haven h vandaag geven voor die waar; een tekort telt enkel mee als het er bij aankomst nog is
 const krijg=(h,w,n)=>K.prijs(h,w)/K.tekort(h,w)*K.tekort(h,w,KM.S.dag+n)*K.meer();
 const verschil=(v,klas)=>'<span class="pverschil '+(v>0?'goed':v<0?'slecht':'')+'">'+(v>0?'+ ':v<0?'\u2212 ':'')+stuk(Math.abs(v))+(klas||'')+'</span>';
@@ -20,7 +20,7 @@ KM.bestemming={id:bestId,waren:rijenNaar,keuze:bereik,brengt};
 /* De wereldmarkt: bladeren per haven, met per waar de prijs daar en de winst per ton als je ze koopt waar je nu ligt. Geen totaal, geen volgorde naar winst en geen "beste" haven: dat zoekt de speler zelf uit (wens van de eigenaar). */
 function wereldmarkt(el,arg){
   document.querySelector('#s-prijzen .balk .plaat span').textContent='Wereldmarkt';const s=KM.S,l=bereik(),kan={};l.forEach(q=>{kan[q.h.id]=q;});
-  const lijst=l.map(q=>q.h).concat(D.HAVENS.filter(h=>h.id!==s.haven&&mag(h)&&!kan[h.id])),i=Math.max(0,lijst.findIndex(h=>h.id===(arg.haven||bestId()))),h=lijst[i],q=kan[h.id],ga=id=>{KM.klank('tik');SC.toon('prijzen',Object.assign({},arg,{haven:id}));};
+  const lijst=l.map(q=>q.h).concat(K.havens().filter(h=>h.id!==s.haven&&mag(h)&&!kan[h.id])),i=Math.max(0,lijst.findIndex(h=>h.id===(arg.haven||bestId()))),h=lijst[i],q=kan[h.id],ga=id=>{KM.klank('tik');SC.toon('prijzen',Object.assign({},arg,{haven:id}));};
   const waren=D.WAREN.filter(w=>K.kanLaden(w.id)&&K.verhandeld(h.id,w.id)),n=q?q.p.dagen||1:0;
   const winst=(w,daar)=>{if(!q)return'';if(!K.verhandeld(s.haven,w.id))return'<small class="wwinst">Hier niet te koop</small>';const v=daar-K.prijs(s.haven,w.id);return'<small class="wwinst '+(v>0?'goed':'slecht')+'">'+(v>0?'Winst ':'Verlies ')+stuk(Math.abs(v))+'</small>';};
   el.innerHTML='<div class="krijtkop"><div class="phaven">'+U.knop('\u2039',{soort:'klein',label:'Vorige haven',uit:lijst.length<2,data:{stap:-1}})+'<div class="krijt"><b>'+esc(h.naam)+'</b><small>'+(q?dagen(q.p.dagen):'Je boot kan er niet heen')+'</small></div>'+U.knop('\u203a',{soort:'klein',label:'Volgende haven',uit:lijst.length<2,data:{stap:1}})+'</div></div><div class="rol">'+
@@ -37,7 +37,7 @@ S.prijzen={open(el,arg){
   if(ST.open('wereld'))return wereldmarkt(el,arg);
   const s=KM.S,l=bereik(),t=K.type(K.actief()),ga=x=>{KM.klank('tik');SC.toon('prijzen',Object.assign({},arg,x));};
   const voet='<div class="voet">'+knop('Markt','gewoon',{doe:'markt'})+knop('Zeekaart','hoofd',{doe:'kaart'})+'</div>',noot='<p class="krijt pnoot">Dit zijn de prijzen van vandaag. Terwijl je vaart, gaan ze nog wat omhoog of omlaag.'+(K.meer()>1?' Met je '+esc(t.naam.toLowerCase())+' verkoop je recht aan de klant. Dat is al meegeteld.':'')+' De wereldmarkt komt vrij '+esc(ST.slot('wereld'))+'.</p>';
-  const lijst=l.length?l:D.HAVENS.filter(h=>h.id!==s.haven&&mag(h)).map(h=>({h,p:K.reisplan(h.id)})),i=Math.max(0,lijst.findIndex(q=>q.h.id===arg.haven)),q=lijst[i],h=q.h;arg.haven=h.id;
+  const lijst=l.length?l:K.havens().filter(h=>h.id!==s.haven&&mag(h)).map(h=>({h,p:K.reisplan(h.id)})),i=Math.max(0,lijst.findIndex(q=>q.h.id===arg.haven)),q=lijst[i],h=q.h;arg.haven=h.id;
   const rijen=rijenNaar(h.id,q.p.dagen);
     el.innerHTML='<div class="krijtkop"><div class="phaven">'+U.knop('\u2039',{soort:'klein',label:'Vorige haven',uit:lijst.length<2,data:{stap:-1}})+'<div class="krijt"><b>'+esc(h.naam)+'</b><small>'+(q.p.dagen?dagen(q.p.dagen):'')+'</small></div>'+U.knop('\u203a',{soort:'klein',label:'Volgende haven',uit:lijst.length<2,data:{stap:1}})+'</div>'+'</div><div class="rol">'+
       rijen.map(r=>'<div class="marktrij prijsrij">'+U.krat(r.w.id)+'<div class="mrtekst"><b>'+esc(r.w.naam)+'</b><span>'+(r.open?'Hier ':'Betaald ')+stuk(r.koop)+'</span><span>Daar '+stuk(r.daar)+(K.tekort(h.id,r.w.id,s.dag+q.p.dagen)>1?' <span class="goed">tekort</span>':'')+'</span>'+(r.er?'<span class="paan">Je hebt '+K.hoeveel(r.er.ton)+' aan boord</span>':'')+'</div>'+verschil(r.v,'<small>'+per()+'</small>')+'</div>').join('')+

@@ -221,7 +221,7 @@ r.querySelector('[data-verkoop]').disabled=!(er&&open);
 /* ---------- tanken ---------- */
 const BRANDNAAM={benzine:'Benzine',mgo:'Scheepsdiesel',vlsfo:'Stookolie'};
 const literPrijs=()=>{const d=K.type(K.actief()).brandstof==='benzine'?.745:.84,p=K.brandstofPrijs();return K.type(K.actief()).tank<=10?euro(p*d/1000,2)+' per liter':euro(p)+' per ton';};
-function bereikbaar(tank){const s=KM.S,b=K.actief();return D.HAVENS.filter(h=>h.id!==s.haven&&K.weg(s.haven,h.id)&&K.brandstofNodig(s.haven,h.id)<=(tank===undefined?b.tank:tank)+1e-9);}
+function bereikbaar(tank){const s=KM.S,b=K.actief();return K.havens().filter(h=>h.id!==s.haven&&K.weg(s.haven,h.id)&&K.brandstofNodig(s.haven,h.id)<=(tank===undefined?b.tank:tank)+1e-9);}
 // de tank zelf is de schuif: schuif tot waar je wil tanken. Een streepje toont wat je nodig hebt voor je bestemming (wens van de eigenaar)
 S.tank={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b),vol=t.tank-b.tank,pr=K.brandstofPrijs(),kan=K.hoogstensTank(),isVol=vol<=t.tank*1e-4,best=KM.bestemming.id(),nodig=best?Math.min(t.tank,K.reisplan(best).nodig*1.001):0,deel=b.tank/t.tank;
@@ -478,7 +478,7 @@ S.logboek={open(el){
 }};
 
 /* ---------- zeekaart ---------- */
-const EUROPA=[-13,32,19,62];
+const EUROPA=[-13,32,20.5,62];
 const mercator=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 /* De kaart is groter dan het vlak (zoom: 1 = net alles bedekt) en schuift mee met de vinger of met de boot. */
 function kaartvlak(vlak,o,zoomOp,volg,bedekt){
@@ -489,7 +489,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   const deel=p=>[(p[0]-GEBIED[0])/B,(mercator(GEBIED[3])-mercator(p[1]))/H],grens=(P,i)=>{const a=P.map(z=>z[i]);return[Math.min.apply(null,a),Math.max.apply(null,a)];};
   // zoomOp: punten die samen in beeld moeten passen
   // eigen: de zoom die de speler koos (0 = vanzelf). heel: zo klein dat alle havens samen passen
-  let eigen=0,nu=0;const ALLE=(volg?D.HAVENS.filter(h=>W||!h.ver):o.havens).map(h=>deel([h.lon,h.lat]));
+  let eigen=0,nu=0;const ALLE=(volg?K.havens().filter(h=>W||!h.ver):o.havens).map(h=>deel([h.lon,h.lat]));
   const heel=()=>{const gx=grens(ALLE,0),gy=grens(ALLE,1),b=breed(),c=vlak.clientHeight;return Math.min((b-70)/((gx[1]-gx[0])*B),(c-64)/((gy[1]-gy[0])*H));};
   const meest=()=>Math.max(heel(),Math.min(2400/B,heel()*6));
   const passen=()=>{
@@ -502,7 +502,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   const zet=(a,c)=>{const b=breed(),d=vlak.clientHeight;x=w<b?(b-w)/2:Math.max(b-w,Math.min(0,a));y=h<d?(d-h)/2:Math.max(d-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
   const midden=(a,c)=>zet(breed()/2-a*w,vlak.clientHeight/2-c*h);
   const naar=P=>{const q=P.map(deel),gx=grens(q,0),gy=grens(q,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);};
-  passen();const z=U.zeekaart(houder,Object.assign({land:W?KM.wereld.LAND:KM.kaart.LAND,gebied:GEBIED,rivieren:W?[]:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k]),vloot:vlootPunten()},o));
+  passen();const z=U.zeekaart(houder,Object.assign({land:W?KM.wereld.LAND:KM.kaart.LAND,gebied:GEBIED,rivieren:W?[]:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].concat(ST.open('gent')?['gent-wetteren','antwerpen-gent']:[]).map(k=>D.RIVIER_ROUTE[k]),vloot:vlootPunten()},o));
   const op=()=>{passen();zet(x,y);};addEventListener('resize',op);
   // zoom tot q, met het punt (px,py) van het vlak op zijn plaats
   const zoom=(q,px,py)=>{const fx=(px-x)/w,fy=(py-y)/h;eigen=q;passen();zet(px-fx*w,py-fy*h);if(k.opZoom)k.opZoom();};
@@ -532,7 +532,7 @@ S.kaart={open(el,arg){
   if(!arg&&KM.bestemming.id())arg={haven:KM.bestemming.id()};   // je bestemming staat al klaar
   const s=KM.S,b=K.actief(),t=K.type(b),ver=!!K.haven(s.haven).ver;doel='';
   // twee kaarten: Europa, en de wereld met de verre havens (en waar je ligt)
-  const W=!!(arg&&arg.haven?K.haven(arg.haven).ver:arg&&arg.wereld!==undefined?arg.wereld:ver),hoort=h=>!!h.ver===W||W&&h.id===s.haven,OPK=D.HAVENS.filter(hoort);
+  const W=!!(arg&&arg.haven?K.haven(arg.haven).ver:arg&&arg.wereld!==undefined?arg.wereld:ver),hoort=h=>!!h.ver===W||W&&h.id===s.haven,OPK=K.havens().filter(hoort);
   const anders=w=>{klank('tik');SC.toon('kaart',{wereld:w,om:!(arg&&arg.om)});};
   S.kaart.terug=()=>{if(arg&&arg.om)anders(!W);else if(SC.kaartVan)SC.toon(SC.kaartVan);else return false;return true;};
   const plan={};D.HAVENS.forEach(h=>{if(h.id!==s.haven)plan[h.id]=K.reisplan(h.id);});

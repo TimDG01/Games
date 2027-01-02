@@ -119,6 +119,7 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Een hindernis op een willekeurige plek: laat een proefstuurman ze eerst varen en leg ze anders niet.
 - Vervang je iets dat al in bewaarde spellen zit (een boot, een ware), houd dan het oude id en verander enkel naam en beeld. Open daarna een spel van de vorige versie.
 - Laat een buurschip of ander decor ook echt in beeld komen tijdens de test: een fout daarin zet de hele haven ongemerkt op het lichte beeld.
+- Maak je kaarten of andere gegevens opnieuw met een script, bekijk dan het beeld. Een ontbrekend stuk land geeft geen enkele fout in de console.
 - Groeit een spel, laat een beginner dan met weinig knoppen starten en laat de rest een voor een vrijkomen, met een korte uitleg en één bord dat zegt wat volgt. Neem in bestaande spellen nooit iets af.
 - Komt er iets nieuws vrij, leg dan telkens uit wat het is, wat je eraan hebt en hoe je begint, en zet dezelfde tekst in de handleiding.
 - Voorlezen (`SITE_VOORLEES`): lees zin per zin, toon welk stuk gelezen wordt, zet het spelgeluid zachter en zwijg als het venster dichtgaat. Browsers zonder scherm hebben geen stemmen: test met een nagebootste `speechSynthesis`.

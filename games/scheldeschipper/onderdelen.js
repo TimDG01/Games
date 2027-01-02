@@ -217,7 +217,7 @@ const my=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,30.2,19.9,63.7],K=20,X=l=>(l-G[0])*K,Y=b=>(my(G[3])-my(b))*K,B=(G[2]-G[0])*K,H=Y(G[1]);
  const pad=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
  // het land is in kaart.js afgeknipt op de rand: trek die rand buiten het vel, anders loopt er een kustlijn
- const uit=p=>o.wereld?p:[p[0]>19.98?26:p[0],p[1]>63.98?68:p[1]<30.02?24:p[1]];
+ const uit=p=>o.wereld?p:[p[0]>27.98?34:p[0],p[1]>72.98?76:p[1]<30.02?24:p[1]];
  const vel=document.createElement('div');vel.className='zkvel';houder.appendChild(vel);
  const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','zeekaart');svg.setAttribute('viewBox','0 0 '+B.toFixed(0)+' '+H.toFixed(0));svg.setAttribute('preserveAspectRatio','xMidYMid slice');
  let s='<g class="zkgraden">';const st=o.wereld?15:5;for(let l=Math.ceil(G[0]/st)*st;l<=G[2];l+=st)s+='<path d="M'+X(l)+' 0V'+H.toFixed(0)+'"/>';for(let b=Math.ceil(G[1]/st)*st;b<=G[3];b+=st)s+='<path d="M0 '+Y(b).toFixed(1)+'H'+B+'"/>';s+='</g>';

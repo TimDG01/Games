@@ -23,6 +23,8 @@ const klok=()=>(toeval()+toeval()+toeval()+toeval()-2)*1.73;   // ongeveer norma
 
 /* ---------- opzoeken ---------- */
 const type=b=>zoek(D().BOTEN,typeof b==='string'?b:b.id),ware=id=>zoek(D().WAREN,id),haven=id=>zoek(D().HAVENS,id);
+// de havens die al vrij zijn: sommige komen er later bij (stap, zie D.STAPPEN)
+const havens=()=>D().HAVENS.filter(h=>!h.stap||KM.stappen.open(h.stap));
 const actief=()=>{const S=KM.S;for(let i=0;i<S.boten.length;i++)if(S.boten[i].nr===S.actief)return S.boten[i];return S.boten[0];};
 // de weg van a naar b voor deze boot, over zee of over de rivier: {nm,route,rivier} of null als het niet kan
 const weg=(a,b,boot)=>D().weg(a,b,type(boot||actief()));
@@ -47,7 +49,7 @@ function nieuwTekort(){
   if(S.tekort||S.reizen<3||S.boten.length<2&&S.boten[0].id===D().START.boot||S.dag-(S.tekortUit||0)<T.rust||toeval()>=T.kans)return;
   // enkel een haven waar je boot naartoe kan, en een waar die je kan kopen waar je nu ligt of aankomt
   const b=actief(),hier=S.reis?S.reis.naar:S.haven,keus=[];
-  D().HAVENS.forEach(h=>{if(h.id===hier||!past(h.id)||!weg(hier,h.id)||brandstofNodig(hier,h.id)>type(b).tank)return;
+  havens().forEach(h=>{if(h.id===hier||!past(h.id)||!weg(hier,h.id)||brandstofNodig(hier,h.id)>type(b).tank)return;
     D().WAREN.forEach(w=>{if(!kanLaden(w.id)||!verhandeld(h.id,w.id)||!verhandeld(hier,w.id))return;const f=D().HAVENS.filter(x=>!x.ver).map(x=>x.factor[w.id]).filter(Boolean),deel=Math.max(T.minst,+((Math.max.apply(null,f)-Math.min.apply(null,f))*T.sterk).toFixed(2));
       if(gewoon(h.id,w.id)*(1+deel)>gewoon(hier,w.id)*1.03)keus.push({haven:h.id,ware:w.id,deel:deel});});});
   if(!keus.length)return;const k=keus[Math.floor(toeval()*keus.length)];k.sinds=S.dag;
@@ -211,7 +213,7 @@ function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft 
   else if(aanBoord()>t.lading)r.reden=vracht()?'Je lading past niet in deze boot. Lever eerst je opdracht af.':'Je lading past niet in deze boot. Verkoop eerst wat.';
   else if(vracht()&&!kanLaden(vracht().ware,id))r.reden='Deze boot kan de vracht van je opdracht niet meenemen. Lever ze eerst af.';
   else if(oud.ruim.some(q=>!kanLaden(q.ware,id)))r.reden='Deze boot kan je lading niet meenemen. Verkoop ze eerst.';
-  else if(!D().HAVENS.some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven '+(haven(S.haven).ver?'in Europa':'aan de rivier')+'.';
+  else if(!havens().some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven '+(haven(S.haven).ver?'in Europa':'aan de rivier')+'.';
   else if(betaal>saldo()&&betaal<=S.geld)r.reden='Betaal eerst je lening terug. Daarna heb je nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
   else if(betaal>saldo())r.reden='Je hebt nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
   else r.ok=true;
@@ -299,7 +301,7 @@ function nood(){
   let min=Infinity,dicht='',tot=b.schade;
   const keuzes=(b.schade>G('maxVertrek')?[]:[b.schade]).concat([G('noodTot'),40,20,0].filter(v=>v<b.schade));
   for(let i=0;i<keuzes.length&&min===Infinity;i++){tot=keuzes[i];const q={id:b.id,schade:tot};
-    D().HAVENS.forEach(h=>{if(h.id===S.haven||!weg(S.haven,h.id))return;const n=brandstofNodig(S.haven,h.id,q);const v=bijvullen(type(b),n);if(!v.kan)return;const k=Math.max(0,n-v.ton-b.tank)*brandstofPrijs()+v.kost;if(k<min){min=k;dicht=h.id;}});}
+    havens().forEach(h=>{if(h.id===S.haven||!weg(S.haven,h.id))return;const n=brandstofNodig(S.haven,h.id,q);const v=bijvullen(type(b),n);if(!v.kan)return;const k=Math.max(0,n-v.ton-b.tank)*brandstofPrijs()+v.kost;if(k<min){min=k;dicht=h.id;}});}
   if(min===Infinity)return null;
   const herst=tot<b.schade?herstelKost(b,b.schade-tot):0;
   if(herst&&herst>los)return{soort:'werf',tot:tot};
@@ -353,7 +355,7 @@ function hoeveel(t,b){return klein(b)||t>0&&t<1?nl(Math.round(t*1000))+' kg':nl(
 function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton';}
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
-KM.regels={slepers,starter,pand,teveel,genoeg,schaarste,deelTot,vlot,alVerkocht,partij,eldersKost,ligtEr,G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
+KM.regels={slepers,starter,pand,teveel,genoeg,schaarste,deelTot,vlot,alVerkocht,partij,eldersKost,ligtEr,G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,havens,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
   koud,koelruim,brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

@@ -34,7 +34,7 @@ function lijnPlan(b,a,d){
     kost=(x.brandstof+y.brandstof)*deel(b)*(1-KM.basis.deel('tank'))+K.herstelKost({id:b.id,schade:G('herstelVanaf')})/G('herstelVanaf')*(G('slijt')*2+2*G('kansStorm')*6.5)*(1-KM.basis.deel('werf')),w=(x.handel+y.handel)*deel(b)-kost;
   return{dagen:dagen,kost:kost/dagen,winst:w,perDag:w/dagen,heen:x.lading.map(l=>l.ware),terug:y.lading.map(l=>l.ware)};
 }
-function lijnen(b){const a=plek(b);return D().HAVENS.filter(h=>kanHeen(b,a,h.id)).map(h=>Object.assign({naar:h.id},lijnPlan(b,a,h.id))).sort((x,y)=>y.perDag-x.perDag);}
+function lijnen(b){const a=plek(b);return K.havens().filter(h=>kanHeen(b,a,h.id)).map(h=>Object.assign({naar:h.id},lijnPlan(b,a,h.id))).sort((x,y)=>y.perDag-x.perDag);}
 
 function vertrek(b){
   const S=KM.S;if(b.vaart||!b.kapitein||!b.lijn)return;const a=b.haven,d=b.lijn[0]===a?b.lijn[1]:b.lijn[0];if(!kanHeen(b,a,d)){b.lijn=null;return;}

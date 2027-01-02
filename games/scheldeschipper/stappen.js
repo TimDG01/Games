@@ -4,9 +4,11 @@
 const KM=window.KM=window.KM||{},K=KM.regels,D=()=>KM.data;
 const rang=id=>D().BOTEN.findIndex(b=>b.id===id);
 const grootste=()=>KM.S.boten.reduce((m,b)=>Math.max(m,rang(b.id)),0);
+// een haven waar je al ligt of waar een boot van je is
+const daar=id=>KM.S.haven===id||KM.S.boten.some(b=>b.haven===id);
 // wat je al gebruikt, blijft altijd open
-const gebruikt={basis:()=>!!KM.S.basis,bank:()=>KM.S.lening>=1,vloot:()=>KM.S.boten.length>1,opdrachten:()=>!!KM.S.opdracht,hangar:()=>Object.keys(KM.S.hangar||{}).length>0};
-const klaar=s=>s.als==='tekort'?!!KM.S.tekort&&KM.S.tekort.tot>=KM.S.dag:(s.reizen?KM.S.reizen>=s.reizen:grootste()>=rang(s.boot)&&KM.S.boten.length>=(s.boten||0))||!!(gebruikt[s.id]&&gebruikt[s.id]());
+const gebruikt={gent:()=>daar('gent'),londen:()=>daar('londen'),gdansk:()=>daar('gdansk'),basis:()=>!!KM.S.basis,bank:()=>KM.S.lening>=1,vloot:()=>KM.S.boten.length>1,opdrachten:()=>!!KM.S.opdracht,hangar:()=>Object.keys(KM.S.hangar||{}).length>0};
+const klaar=s=>s.als==='tekort'?!!KM.S.tekort&&KM.S.tekort.tot>=KM.S.dag:(KM.S.reizen>=(s.reizen||0)&&(!s.boot||grootste()>=rang(s.boot)&&KM.S.boten.length>=(s.boten||0)))||!!(gebruikt[s.id]&&gebruikt[s.id]());
 function bij(){const o=KM.S.open||(KM.S.open={});let n=0;D().STAPPEN.forEach(s=>{if(!o[s.id]&&klaar(s)){o[s.id]=1;n++;}});if(n)K.bewaar();}
 const open=id=>{bij();return!!KM.S.open[id];};
 const nieuws=()=>{bij();return D().STAPPEN.filter(s=>KM.S.open[s.id]===1)[0]||null;};

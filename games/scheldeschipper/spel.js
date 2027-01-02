@@ -65,7 +65,7 @@ SP.verder=()=>{
 SP.nakijken=()=>{
   if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht())return;const n=K.nood();
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
-    if(q)SC.brief({titel:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
+    if(q)SC.brief({titel:q.haven?'Nieuwe haven: '+q.haven:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
   if(n.soort==='werf')SC.brief({titel:'Te veel schade',html:'<p>Met zoveel schade geraak je hier niet weg, en je hebt geen geld voor de werf. De werfbaas lapt ze gratis op'+(n.tot?' tot '+n.tot+' procent schade':'')+'. Dat duurt een dag.</p>',lees:true,knoppen:[{tekst:'Dank je',soort:'hoofd',doe:geef}]});
   else SC.brief({titel:'Werk aan de kade',html:'<p>Je hebt te weinig geld om nog uit te varen. De havenmeester heeft werk voor je: een dag laden en lossen voor <b>'+K.euro(n.loon)+'</b>.</p>',lees:true,knoppen:[{tekst:'Aan het werk',soort:'hoofd',doe:geef}]});

@@ -7,7 +7,7 @@ const KLANT={koffie:'Een koffiebrander',koper:'Een elektricien',olijfolie:'Een d
 // wat deze boot hier op een goede dag verdient met zelf handelen, als ze vol is
 function dagwinst(a){
   let best=0;const b=K.actief(),T=K.type(b),q={id:b.id,schade:0};
-  D().HAVENS.forEach(h=>{if(!bereikbaar(a,h.id))return;let vrij=T.lading,w=-K.brandstofNodig(a,h.id,q)*K.brandstofPrijs(b,a);
+  K.havens().forEach(h=>{if(!bereikbaar(a,h.id))return;let vrij=T.lading,w=-K.brandstofNodig(a,h.id,q)*K.brandstofPrijs(b,a);
     D().WAREN.filter(x=>K.verhandeld(a,x.id)&&K.verhandeld(h.id,x.id)&&K.kanLaden(x.id)).map(x=>({x:x,m:K.gewoon(h.id,x.id)*K.meer()-K.gewoon(a,x.id)})).filter(c=>c.m>0).sort((e,f)=>f.m-e.m).forEach(c=>{const t=Math.min(vrij,K.vlot(c.x.id));vrij-=t;w+=t*c.m;});
     best=Math.max(best,w/K.dagen(a,h.id,q));});
   return best;
@@ -17,7 +17,7 @@ function mooi(x){const m=Math.pow(10,Math.max(0,Math.floor(Math.log(x)/Math.LN10
 // het prikbord van deze haven, een keer per bezoek opgemaakt
 function bord(){
   const S=KM.S,b=K.actief();if(S.aanbod&&S.aanbod.haven===S.haven&&S.aanbod.reis===S.reizen&&S.aanbod.boot===b.id)return S.aanbod.lijst;
-  const T=K.type(b),st=K.stap(),per=dagwinst(S.haven),lijst=[],hs=D().HAVENS.filter(h=>bereikbaar(S.haven,h.id)).map(h=>h.id),ws=D().WAREN.filter(w=>K.kanLaden(w.id)).map(w=>w.id),trek=l=>l.splice(Math.floor(K.toeval()*l.length),1)[0];
+  const T=K.type(b),st=K.stap(),per=dagwinst(S.haven),lijst=[],hs=K.havens().filter(h=>bereikbaar(S.haven,h.id)).map(h=>h.id),ws=D().WAREN.filter(w=>K.kanLaden(w.id)).map(w=>w.id),trek=l=>l.splice(Math.floor(K.toeval()*l.length),1)[0];
   for(let i=0;i<O('aantal')&&hs.length&&ws.length;i++){
     const naar=trek(hs),ware=trek(ws),deel=O('deelMin')+K.toeval()*(O('deelMax')-O('deelMin')),ton=+(Math.max(1,Math.round(T.lading*deel/st))*st).toFixed(4),d=K.dagen(S.haven,naar,{id:b.id,schade:0}),spoed=K.toeval()<O('kansSpoed');
     const geld=mooi(Math.max(20,ton/T.lading*per*(d>8?8+(d-8)*.25:d)*   /* op een verre reis telt elke dag na de achtste minder */
