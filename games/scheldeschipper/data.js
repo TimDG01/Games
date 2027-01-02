@@ -62,6 +62,9 @@ D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS'
 
 /* factor: onder 1 = goedkoop (het gebied maakt of verdeelt het), boven 1 = duur. Ontbreekt = daar niet te koop en niet te verkopen.
    brandstof = factor op de brandstofprijs. indeling = de vaarweg in varen.js (elke haven een eigen), spiegel = links en rechts omgewisseld, kade = het nummer, baken = het bekende bouwwerk. */
+/* Tekorten: af en toe betaalt een haven tijdelijk meer voor een waar. kans = per dag, rust = zoveel dagen na het vorige, sterk = zoveel keer
+   het gewone verschil tussen de duurste en de goedkoopste haven, extra = zoveel dagen [van,tot] nadat je er kan zijn. Bedacht voor het spel. */
+D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
    hoogsteDeel = hoogstens dit deel van de handelswinst is voor de speler, slijt = schade per tocht,
    kansStorm = per tocht, herstelVanaf = bij zoveel schade naar de werf, hoogstens = boten samen met die van de speler. Bedacht voor het spel. */

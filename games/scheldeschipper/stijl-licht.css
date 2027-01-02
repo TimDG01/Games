@@ -264,3 +264,7 @@ span.kaartje.mijn{background:#8ff0a0}
 .vlootknoppen{display:flex;flex-wrap:wrap;justify-content:space-between;margin:10px 12px}.vlootknoppen .knop{width:49%;margin-bottom:8px}
 .zkvloot path{fill:#f8c830;stroke:#14182c;stroke-width:3;paint-order:stroke}
 .gegevens .stippen+td{white-space:nowrap}
+.nieuws{margin:8px 0;padding:8px 10px;border:3px solid var(--geel)}
+.zkhaven .zkextra{fill:var(--geel)}
+@media (max-height:480px){#s-kaart .briefje .nieuws{margin:4px 0;padding:3px 8px}#s-kaart .briefje{padding-top:12px}#s-kaart .nieuws+.waarin{display:none}}
+@media (max-height:480px) and (orientation:landscape){.zoomknop{right:auto;left:12px;left:calc(12px + var(--vl))}}

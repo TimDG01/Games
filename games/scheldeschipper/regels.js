@@ -38,7 +38,21 @@ const past=(h,boot)=>type(boot||actief()).diep<=haven(h).diep;
 /* ---------- prijzen ---------- */
 const verhandeld=(h,w)=>!!haven(h).factor[w];
 const gewoon=(h,w)=>ware(w).prijs*(haven(h).factor[w]||0);          // wat deze haven er gewoonlijk voor rekent
-function prijs(h,w){const S=KM.S,p=S.prijzen[h]&&S.prijzen[h][w];return gewoon(h,w)*(p||1);}
+function prijs(h,w){const S=KM.S,p=S.prijzen[h]&&S.prijzen[h][w];return gewoon(h,w)*(p||1)*tekort(h,w);}
+/* Een tekort: S.tekort={haven,ware,deel,tot}. Tot en met dag tot betaal je er (deel) meer voor die waar. */
+const tekort=(h,w,dag)=>{const t=KM.S.tekort;return t&&t.haven===h&&t.ware===w&&(dag||KM.S.dag)<=t.tot?1+t.deel:1;};
+const verwacht=(h,w,dag)=>gewoon(h,w)*tekort(h,w,dag);   // de gewone prijs, met het tekort dat er dan nog is
+function nieuwTekort(){
+  const S=KM.S,T=D().TEKORT;if(S.tekort&&S.dag>S.tekort.tot){S.tekortUit=S.dag;S.tekort=null;}
+  if(S.tekort||S.reizen<3||S.dag-(S.tekortUit||0)<T.rust||toeval()>=T.kans)return;
+  // enkel een haven waar je boot naartoe kan, en een waar die je kan kopen waar je nu ligt of aankomt
+  const b=actief(),hier=S.reis?S.reis.naar:S.haven,keus=[];
+  D().HAVENS.forEach(h=>{if(h.id===hier||!past(h.id)||!weg(hier,h.id)||brandstofNodig(hier,h.id)>type(b).tank)return;
+    D().WAREN.forEach(w=>{if(!kanLaden(w.id)||!verhandeld(h.id,w.id)||!verhandeld(hier,w.id))return;const f=D().HAVENS.map(x=>x.factor[w.id]).filter(Boolean),deel=Math.max(T.minst,+((Math.max.apply(null,f)-Math.min.apply(null,f))*T.sterk).toFixed(2));
+      if(gewoon(h.id,w.id)*(1+deel)>gewoon(hier,w.id)*1.03)keus.push({haven:h.id,ware:w.id,deel:deel});});});
+  if(!keus.length)return;const k=keus[Math.floor(toeval()*keus.length)];k.sinds=S.dag;
+  k.tot=S.dag+(S.reis?S.reis.dagen:0)+dagen(hier,k.haven)+T.extra[0]+Math.floor(toeval()*(T.extra[1]-T.extra[0]+1));S.tekort=k;
+}
 // een kleine boot verkoopt op de kade zelf aan de man en krijgt daar wat meer voor (meer); niet voor wat je hier net kocht
 const meer=b=>type(b||actief()).meer||1;
 const verkoopPrijs=(h,w,b)=>prijs(h,w)*meer(b);
@@ -53,6 +67,7 @@ function nieuweDag(){
   D().HAVENS.forEach(h=>{const p=S.prijzen[h.id];for(const w in h.factor){const W=ware(w);if(!W)continue;
     p[w]=+klem(p[w]+(1-p[w])*G('terug')+klok()*W.schommel*G('ruis'),1-W.schommel*2.2,1+W.schommel*2.6).toFixed(4);}});
   if(S.lening>0){const r=S.lening*bank().rente;S.lening+=r;boek('rente',r);}
+  nieuwTekort();
   if(KM.vloot)KM.vloot.dag();
   S.olie=+klem((S.olie||1)+(1-(S.olie||1))*.08+klok()*.02,.8,1.25).toFixed(4);
 }
@@ -153,7 +168,7 @@ function reisplan(naar){
   const r={naar:naar,mijl:w?w.nm:0,rivier:!!(w&&w.rivier),weg:!!w,dagen:dagen(S.haven,naar),nodig:nodig,tank:b.tank,past:past(naar),ver:nodig>t.tank*1.0001,verDoorSchade:nodig>t.tank*1.0001&&brandstofNodig(S.haven,naar,{id:b.id,schade:0})<=t.tank,schade:b.schade>G('maxVertrek')};
   r.kosten=nodig*brandstofPrijs();r.tekort=Math.max(0,nodig-b.tank);r.ok=r.past&&r.weg&&!r.ver&&!r.schade&&r.tekort<=1e-9&&naar!==S.haven;
   // wat je lading er gewoonlijk opbrengt
-  r.opbrengst=b.ruim.reduce((s,q)=>s+(verhandeld(naar,q.ware)?q.ton*gewoon(naar,q.ware)*meer():0),0);
+  r.opbrengst=b.ruim.reduce((s,q)=>s+(verhandeld(naar,q.ware)?q.ton*verwacht(naar,q.ware,S.dag+r.dagen)*meer():0),0);
   return r;
 }
 function vertrek(naar){
@@ -262,7 +277,7 @@ function hoeveel(t,b){return klein(b)||t>0&&t<1?nl(Math.round(t*1000))+' kg':nl(
 function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton';}
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
-KM.regels={G,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
+KM.regels={G,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
   brandstofPrijs,hoogstensTank,tank,herstelKost,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

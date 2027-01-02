@@ -165,6 +165,7 @@ const P=KM.licht?'klassiek/':'';
 SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
+  ['','Een tekort','Soms is er ergens te weinig van iets. Die haven betaalt dan enkele dagen <b>meer</b>. Je leest het bij aankomst, op de markt en op de <b>zeekaart</b>, met hoelang het nog duurt.'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
   [P+'bank','De bank helpt','Is je eigen geld op, dan staat er op de markt <b>Leen</b>. Kies hoeveel je nog koopt: je leent en koopt in één tik. Terugbetalen doe je bij <b>Bank</b>, wanneer je zelf wil. Elke dag komt er rente bij.','breed'],

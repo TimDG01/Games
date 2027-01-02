@@ -98,6 +98,7 @@ S.markt={open(el){
       else{zet(r.querySelector('.mrprijs'),'<small>Niet te koop hier</small>');tr.className='mrtrend gewoon';zet(tr,'en ook niet te verkopen');}
       const e=r.querySelector('.mrbetaald');
       if(er){const w2=open?K.opbrengst(w.id,er.ton)-er.prijs*er.ton:0;zet(e,'betaald '+perStuk(er.prijs)+(open&&Math.abs(w2)>=1?', <span class="'+(w2>0?'goed':'slecht')+'">'+(w2>0?'winst ':'verlies ')+K.kort(Math.abs(w2))+'</span>':''));}
+      else if(nieuws()&&nieuws().t.ware===w.id&&nieuws().t.haven!==s.haven)zet(e,'<span class="goed">tekort in '+esc(nieuws().h.naam)+': +'+nieuws().pct+'%</span>');
       else zet(e,open&&w.voorraad&&t.lading>K.voorraad(w.id)?(K.voorraad(w.id)>0?'nog '+K.hoeveel(K.voorraad(w.id))+' te koop':'uitverkocht'):'');
       e.className='mrbetaald';
       r.querySelector('output').textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));
@@ -277,7 +278,7 @@ const vlootPunten=()=>V.vloot().map(b=>{if(!b.vaart){const h=K.haven(b.haven);re
   for(let i=1;i<P.length;i++)if(L[i]>=d){const u=(d-L[i-1])/((L[i]-L[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u];}return P[P.length-1];}).filter(Boolean);
 
 /* ---------- logboek ---------- */
-const GEB={storm:'storm',wind:'gunstige wind',kist:'kist opgevist',lading:'een stukje lading verloren'};
+const GEB={storm:'storm',wind:'gunstige wind',kist:'kist opgevist',lading:'ruwe zee, een stukje lading verloren',ruw:'ruwe zee'};
 S.logboek={open(el){
   const s=KM.S,l=s.logboek;
   el.innerHTML='<div class="rol">'+U.logregel(s.dag,'Geld, boot en lading samen: '+euro(K.vermogen())+(s.beste>K.vermogen()?' (ooit '+euro(s.beste)+')':''))+
@@ -334,6 +335,9 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   return k;
 }
 let doel='';
+// een tekort dat nu loopt: {t, pct, w, h, nog}
+const nieuws=()=>{const t=KM.S.tekort;return t&&t.tot>=KM.S.dag?{t,w:K.ware(t.ware),h:K.haven(t.haven),pct:Math.round(t.deel*100),nog:t.tot-KM.S.dag}:null;};
+const nieuwsZin=n=>'<b>Tekort aan '+esc(klein(n.w.naam))+' in '+esc(n.h.naam)+'.</b> Ze betalen er '+n.pct+' procent meer, '+(n.nog?'nog '+(n.nog===1?'1 dag':n.nog+' dagen'):'enkel vandaag')+'.';
 S.kaart={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b);doel='';
   const plan={};D.HAVENS.forEach(h=>{if(h.id!==s.haven)plan[h.id]=K.reisplan(h.id);});
@@ -343,7 +347,7 @@ S.kaart={open(el){
   S.kaart.k=null;
   const plekVan=h=>[h.lon,h.lat],dicht=[K.haven(s.haven)].concat(D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id]))).map(plekVan);
   vulLeeg();
-  const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{havens:D.HAVENS.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,uit:h.id!==s.haven&&!kan(plan[h.id])})),hier:s.haven,doel:'',route:[],
+  const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{havens:D.HAVENS.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,extra:nieuws()&&nieuws().t.haven===h.id?'+'+nieuws().pct+'%':'',uit:h.id!==s.haven&&!kan(plan[h.id])})),hier:s.haven,doel:'',route:[],
     kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
   k.naar(dicht);
   // alle havens tonen, of terug naar waar je nu kan komen
@@ -357,10 +361,10 @@ S.kaart={open(el){
   }
   function vulLeeg(){
       const n=D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id])).length;
-      brief.innerHTML=U.briefje('<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1?'<p>Naar de grijze havens kan je '+esc(klein(t.naam))+' niet. Daarvoor heb je een grotere boot nodig.</p>':''),{titel:'Waarheen?'});
+      const q=nieuws();brief.innerHTML=U.briefje((q?'<p class="nieuws">'+nieuwsZin(q)+'</p>':'')+'<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1&&!q?'<p>Naar de grijze havens kan je '+esc(klein(t.naam))+' niet. Daarvoor heb je een grotere boot nodig.</p>':''),{titel:'Waarheen?'});
   }
   function vulHaven(){
-    const aan=K.aanBoord()>0,p=plan[doel]=K.reisplan(doel),h=K.haven(doel),duur=waar(doel,f=>f>1.03),goed=waar(doel,f=>f<.97);
+    const aan=K.aanBoord()>0,p=plan[doel]=K.reisplan(doel),h=K.haven(doel),duur=waar(doel,f=>f>1.03),goed=waar(doel,f=>f<.97).filter(x=>!(nieuws()&&nieuws().t.haven===doel&&klein(nieuws().w.naam)===x));
     let r='',knop='';
     if(!p.past)r='<p class="min"><b>Te ondiep voor je '+esc(klein(t.naam))+'.</b> Ze steekt '+K.nl(t.diep)+' m diep en in deze haven staat '+K.nl(h.diep)+' m water.</p>';
     else if(!p.weg)r='<p class="min"><b>Daar kan je '+esc(klein(t.naam))+' niet komen.</b> '+(t.enkelRivier?'Ze vaart enkel over de rivieren, niet op zee.':h.rivier?'Deze haven ligt aan een rivier, en die is niets voor zeeschepen.':'')+'</p>';
@@ -368,8 +372,9 @@ S.kaart={open(el){
     else if(p.ver)r='<p class="min"><b>Te ver voor je '+esc(klein(t.naam))+'.</b> Je hebt '+K.liter(p.nodig)+' nodig en in je tank past '+K.liter(t.tank)+'.</p>';
     if(r){brief.innerHTML=U.briefje(r+knop,{titel:h.naam,rechts:h.land});return;}
     const kosten=Math.ceil(p.tekort*K.brandstofPrijs()),ok=kosten<=K.budget();
-    r=(duur.length||goed.length?'<p>'+(duur.length?'Betaalt veel voor '+som(duur)+'. ':'')+(goed.length?hoofdletter(som(goed))+(goed.length>1?' zijn er':' is er')+' goedkoop.':'')+'</p>':'')+
-      (aan?'<p>'+(p.opbrengst>0?'Je lading brengt er gewoonlijk <b>'+K.kort(p.opbrengst)+'</b> op. Je betaalde '+K.kort(K.ladingWaarde())+'.':'<b class="min">Je lading kan je er niet verkopen.</b>')+'</p>':'<p>Je vaart met een leeg ruim.</p>')+
+    const q=nieuws(),laat=q&&s.dag+p.dagen>q.t.tot;
+    r=(q&&q.t.haven===doel?'<p class="nieuws">'+(laat?'<b>Te laat voor het tekort</b> aan '+esc(klein(q.w.naam))+'.':'<b>Tekort aan '+esc(klein(q.w.naam))+'</b>: +'+q.pct+'%, '+(q.nog?'nog '+(q.nog===1?'1 dag':q.nog+' dagen'):'enkel vandaag')+'.')+'</p>':'')+(duur.length||goed.length?'<p class="waarin">'+(duur.length?'Betaalt veel voor '+som(duur)+'. ':'')+(goed.length?hoofdletter(som(goed))+(goed.length>1?' zijn er':' is er')+' goedkoop.':'')+'</p>':'')+
+      (aan?'<p>'+(p.opbrengst>0?'Je lading brengt er '+(q&&q.t.haven===doel&&!laat&&K.inRuim(q.t.ware)?'nu ongeveer':'gewoonlijk')+' <b>'+K.kort(p.opbrengst)+'</b> op. Je betaalde '+K.kort(K.ladingWaarde())+'.':'<b class="min">Je lading kan je er niet verkopen.</b>')+'</p>':'<p>Je vaart met een leeg ruim.</p>')+
       U.peil(Math.min(1,p.nodig/t.tank),{soort:'tank',naam:'Brandstof nodig',tekst:K.liter(p.nodig)+', je hebt '+K.liter(b.tank)});
     if(p.schade){r+='<p class="min" style="margin-top:6px"><b>Te veel schade om uit te varen.</b> Ga eerst naar de werf.</p>';knop=U.knop('Naar de werf',{soort:'hoofd',data:{doe:'werf'}});}
     else if(p.tekort>1e-9){r+='<p class="min" style="margin-top:6px"><b>Je tank is te leeg voor deze reis.</b></p>';knop=ok?U.knop('Bijtanken en uitvaren',{soort:'hoofd',sub:'Tanken kost '+euro(kosten),data:{doe:'tankvaar'}}):U.knop('Te weinig geld om te tanken',{soort:'hoofd',uit:true});}
@@ -431,7 +436,7 @@ SC.aankomst=()=>{
   if(Math.abs(l.vloot||0)>=1)r.push(['Je vloot verdiende',(l.vloot>0?'+ ':'')+euro(l.vloot)]);
   r.push(l.metSleepboot?['Sleepboot',euro(l.sleepboot)]:['Zelf aangemeerd',l.schade>=1?procent(l.schade)+' schade':l.schade>0?'bijna geen schade':'zonder een krasje']);
   const waarde=K.actief().ruim.reduce((a,q)=>a+(K.verhandeld(s.haven,q.ware)?K.opbrengst(q.ware,q.ton):0),0);
-  SC.brief({titel:'Aangekomen in '+K.haven(s.haven).naam,rechts:'dag '+s.dag,html:U.bon(r,waarde>0?['Je lading is hier waard',K.kort(waarde)]:null),
-    knoppen:[{tekst:'Naar de markt',soort:'hoofd',doe:()=>SC.toon('markt')},{tekst:'Naar de kade'}],na:()=>{s.aankomst=false;K.bewaar();KM.spel.nakijken();}});
+  SC.brief({titel:'Aangekomen in '+K.haven(s.haven).naam,rechts:'dag '+s.dag,html:U.bon(r,waarde>0?['Je lading is hier waard',K.kort(waarde)]:null)+(nieuws()&&nieuws().t.haven===s.haven?'<p class="nieuws">'+nieuwsZin(nieuws())+'</p>':nieuws()&&!(nieuws().t.gemeld)?'<p class="nieuws">'+nieuwsZin(nieuws())+'</p>':''),
+    knoppen:[{tekst:'Naar de markt',soort:'hoofd',doe:()=>SC.toon('markt')},{tekst:'Naar de kade'}],na:()=>{s.aankomst=false;if(s.tekort)s.tekort.gemeld=1;K.bewaar();KM.spel.nakijken();}});
 };
 })();

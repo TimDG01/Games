@@ -104,3 +104,9 @@ Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het s
 - Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende een garnalenkotter zichzelf in 4 dagen terug.
 - Brandstof, slijtage (0,3 procent per tocht), soms storm en de werf vanaf 30 procent schade gaan van de kas af. De kas kan even onder nul; de speler betaalt nooit bij en leent nooit ongemerkt.
 - Nagerekend (30 spellen van een rekenspeler): altijd houden en een kapitein zetten duurt tot het einde 652 dagen, altijd inruilen 650 dagen (middelste spel).
+
+## Tekorten
+Getallen in `KM.data.TEKORT`, bedacht voor het spel. Hoogstens een tekort tegelijk, pas na drie reizen, in een haven waar de boot kan komen en voor een waar die te koop is waar de speler ligt of aankomt.
+- De opslag is 55 procent van het gewone verschil tussen de duurste en de goedkoopste haven: koffie ongeveer 24 procent, auto's 4 procent. Zo blijft het voor elke boot een mooie, geen gekke winst.
+- Het duurt tot 3 a 8 dagen nadat de speler er kan zijn. De zeekaart zegt het als de reis te lang duurt.
+- Nagerekend (30 spellen): wie de tekorten volgt is klaar na 602 dagen, wie ze negeert na 623 (middelste spel).
