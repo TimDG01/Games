@@ -15,7 +15,7 @@ const NAMEN=['Zwaluw','Meerkoet','Wilde Gans','Aalscholver','Stormvogel','Kluut'
 const vloot=()=>{const S=KM.S;return S.boten.filter(b=>b.nr!==S.actief);};
 const vind=nr=>KM.S.boten.filter(b=>b.nr===nr)[0]||null;
 const naam=b=>b.naam||NAMEN[(b.nr-1)%NAMEN.length]+(b.nr>NAMEN.length?' '+(1+Math.floor((b.nr-1)/NAMEN.length)):'');
-const plek=b=>b.vaart?b.vaart.naar:KM.S.op&&KM.S.op.nr===b.nr?KM.S.op.haven:b.haven;          // waar ze ligt, of waar ze aankomt
+const plek=b=>b.vaart?b.vaart.naar:b.haven;          // waar ze ligt, of waar ze aankomt
 const kanHeen=(b,a,d)=>a!==d&&K.past(a,b)&&K.past(d,b)&&!!K.weg(a,d,b)&&K.brandstofNodig(a,d,{id:b.id,schade:0})<=K.type(b).tank;
 
 // een tocht: wat neemt de kapitein mee, en wat blijft er over? prijs = prijs in de vertrekhaven, in de andere haven rekent de kapitein met het gewone
@@ -72,8 +72,6 @@ function legNeer(){
   const S=KM.S,o=S.op,b=vind(S.actief);if(!o)return;for(const w in S.gekocht)if(S.gekocht[w]>0)K.telOp('opgekocht',S.haven,w,S.gekocht[w]);
   b.doel=S.doel;S.actief=o.nr;S.haven=o.haven;S.doel=o.doel;S.gekocht=o.gekocht;S.op=null;K.bewaar();
 }
-// de reis voor de boot die je nu laadt: met veel schade gaat ze vanzelf eerst naar de werf
-function plan(d){const b=K.actief(),oud=b.schade;if(KM.S.op&&oud>=G('herstelVanaf'))b.schade=0;const q=K.reisplan(d);b.schade=oud;return q;}
 // wat de tocht kost en ongeveer opbrengt, voor de boot die je nu laadt
 function zelfPlan(d){
   const b=K.actief(),oud=b.schade,werf=oud>=G('herstelVanaf')?K.herstelKost(b)*(1-KM.basis.deel('werf')):0;if(werf)b.schade=0;
@@ -123,5 +121,5 @@ function stapOver(nr){   // zelf verder met een andere boot, daar waar ze ligt; 
   if(b.haven!==S.haven){for(const w in S.gekocht)if(S.gekocht[w]>0)K.telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};}
   oud.doel=S.doel||'';S.doel=b.doel||'';oud.haven=S.haven;oud.kas=0;oud.vaart=null;oud.lijn=null;oud.kapitein='';oud.stuur=false;b.kapitein='';b.lijn=null;b.stuur=false;S.haven=b.haven;b.haven='';S.actief=b.nr;K.onthoud();K.bewaar();return true;
 }
-KM.vloot={plan,deelZelf,kanLaden,neemRoer,legNeer,zelfPlan,stuur,onderweg,wachtend,volgendeDag,zelfSturen,naarBank,verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
+KM.vloot={deelZelf,kanLaden,neemRoer,legNeer,zelfPlan,stuur,onderweg,wachtend,volgendeDag,zelfSturen,naarBank,verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
 })();
