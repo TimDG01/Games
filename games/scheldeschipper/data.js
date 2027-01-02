@@ -83,14 +83,18 @@ D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,la
 /* Simpel beginnen: dit komt er een voor een bij, na zoveel reizen, vanaf die boot of (tekort) als het voor het eerst voorvalt.
    Bij elk onderdeel hoort uitleg: wat is het, wat heb je eraan, hoe begin je. Die staat ook in de handleiding. Markt, tanken, werf en botenwinkel zijn er altijd. */
 D.STAPPEN=[
- {id:'logboek',naam:'Logboek',reizen:1,
-  wat:'Een lijst van al je reizen: waar je voer, wat je aan boord had en wat de reis opbracht.',
-  nut:'Je ziet welke reizen goed opbrengen, en hoeveel je geld, boot en lading samen waard zijn.',
-  begin:'Tik aan de kade op <b>Logboek</b> en bekijk je eerste reis.'},
+ {id:'prijzen',naam:'Prijzen vergelijken',reizen:1,knop:'Bekijk de prijzen',
+  wat:'Je ziet nu al in de haven wat een andere haven betaalt voor je waren.',
+  nut:'Je weet voor je koopt waar je er winst op maakt. Terwijl je vaart, veranderen de prijzen nog een beetje.',
+  begin:'Tik op de markt op <b>Prijzen elders</b>, of tik op de zeekaart op een haven en dan op <b>Prijzen</b>. Groen is winst, rood is verlies. Bovenaan kies je een andere haven.'},
  {id:'opdrachten',naam:'Opdrachten',reizen:2,
   wat:'In elke haven hangt een prikbord met vrachten van klanten. Je brengt zo\u2019n vracht op tijd naar een andere haven.',
   nut:'Je krijgt een vaste beloning en hoeft de vracht niet zelf te kopen. Ze neemt wel plaats in je ruim. Te laat? Dan krijg je nog de helft.',
   begin:'Tik op <b>Opdrachten</b>, kies een vracht en tik op <b>Aannemen</b>. Vul de rest van je ruim met eigen waren en vaar naar de haven op het briefje. Je kan \u00e9\u00e9n opdracht tegelijk doen.'},
+ {id:'logboek',naam:'Logboek',reizen:3,
+  wat:'Een lijst van al je reizen: waar je voer, wat je aan boord had en wat de reis opbracht.',
+  nut:'Je ziet welke reizen goed opbrengen, en hoeveel je geld, boot en lading samen waard zijn.',
+  begin:'Tik aan de kade op <b>Logboek</b> en bekijk je eerste reis.'},
  {id:'bank',naam:'Bank',reizen:4,
   wat:'De bank leent je geld als je eigen geld op is. Hoeveel, hangt af van je boot en je lading.',
   nut:'Je vult je ruim voller en verdient dus meer per reis. Elke dag komt er een beetje rente bij.',
@@ -106,7 +110,11 @@ D.STAPPEN=[
  {id:'hangar',naam:'Hangar',boot:'visser',
   wat:'Een hangar is een loods in een haven, waar je waren kan bewaren. Je kan er \u00e9\u00e9n per streek kopen, met eigen geld.',
   nut:'Je koopt waren als ze goedkoop zijn en verkoopt ze als de prijs stijgt. Zo moet je ze niet meteen kwijt.',
-  begin:'Kies een haven waar je vaak komt en tik op <b>Hangar</b>. Begin met de kleinste: uitbreiden kan later. Leg er waren uit je ruim in en haal ze terug als de prijs goed is.'}
+  begin:'Kies een haven waar je vaak komt en tik op <b>Hangar</b>. Begin met de kleinste: uitbreiden kan later. Leg er waren uit je ruim in en haal ze terug als de prijs goed is.'},
+ {id:'wereld',naam:'Wereldmarkt',boot:'kust',ga:'prijzen',arg:{alles:true},
+  wat:'Een overzicht van alle waren die je boot kan laden, met de prijs in alle havens.',
+  nut:'Je ziet meteen waar iets het goedkoopst is en waar ze er het meest voor betalen.',
+  begin:'Tik op de markt op <b>Prijzen elders</b> en kies bovenaan <b>Wereldmarkt</b>. Tik op een waar om alle havens te zien.'}
 ];
 /* Hangars: een per streek, in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']}];

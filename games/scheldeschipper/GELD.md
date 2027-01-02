@@ -136,7 +136,11 @@ Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, be
 - Er is geen huur: het nadeel is dat je geld vastzit. Nagerekend (24 spellen): een rekenspeler die bij elke dip een flink deel van zijn geld in de hangar steekt, doet langer over het spel dan een die alles in de handel houdt (919 tegen 654 dagen). De hangar maakt het spel dus niet te makkelijk; ze loont vooral bij een tekort.
 
 ## Simpel beginnen
-Rekenwerk in `stappen.js`, getallen in `KM.data.STAPPEN` (wens van de eigenaar: een makkelijke instap). Markt, tanken, werf en botenwinkel zijn er altijd. Logboek na 1 reis, opdrachten na 2, bank en lenen op de markt na 4, vloot en tekorten (uitleg bij het eerste tekort) vanaf de werksloep, hangar vanaf de vrachtboot.
+Rekenwerk in `stappen.js`, getallen in `KM.data.STAPPEN` (wens van de eigenaar: een makkelijke instap). Markt, tanken, werf en botenwinkel zijn er altijd. Prijzen vergelijken na 1 reis, opdrachten na 2, logboek na 3, bank en lenen op de markt na 4, vloot en tekorten (uitleg bij het eerste tekort) vanaf de werksloep, hangar vanaf de vrachtboot, wereldmarkt vanaf de kustvaarder.
 - Tanken en herstellen mag altijd met een lening, anders kan een beginner vastzitten; de bank gaat dan meteen open.
 - Spellen van voor 19.10 hebben alles al open.
 - Nagerekend (24 spellen): 605 dagen tot het einde tegen 588 zonder stappen; de roeiboot duurt even lang (9 reizen).
+
+## Prijzen vergelijken
+`prijzen.js`. Per haven na 1 reis, de wereldmarkt vanaf de kustvaarder. Getoond worden de prijzen van vandaag; onderweg verschuiven ze nog.
+- Nagerekend (24 spellen per geval): 603 dagen tot het einde zonder, 590 met de wereldmarkt vanaf de kustvaarder, 596 als ze er meteen was. Het spel wordt dus amper korter.

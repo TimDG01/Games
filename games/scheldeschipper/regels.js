@@ -261,7 +261,7 @@ function lees(){
   KM.S=S;
   // velden die er later bij kwamen, en waren of havens die niet meer bestaan
   if(!(S.lening>=0))S.lening=0;
-  if(!S.open){S.open={};D().STAPPEN.forEach(q=>{S.open[q.id]=2;});}   // een spel van voor 19.10: niets afnemen wat de speler al had
+  if(!S.open){S.open={};['logboek','opdrachten','bank','tekort','vloot','hangar'].forEach(q=>{S.open[q]=2;});}   // een spel van voor 19.10: niets afnemen wat de speler al had
   if(!S.open.tekort&&S.open.hangar===2)S.open.tekort=2;   // kwam er in 19.12 bij; wie al zo ver is, kent het
   const leeg={gekocht:{},uit:{},bezocht:{},gehad:{},gezien:{},logboek:[],bankboek:[],vloot:[],hangar:{},opdrachten:[],prestige:{keer:0},prijzen:{}};for(const k in leeg)if(!S[k])S[k]=leeg[k];
   ['waren','brandstof','herstel','sleepboot'].forEach(k=>{S.uit[k]=S.uit[k]||0;});
