@@ -13,6 +13,7 @@
 
 - `README.md`: hoe de repo in elkaar zit, met per grote game een overzicht van haar bestanden.
 - `games/scheldeschipper/GELD.md`: alle prijzen en regels van Scheldeschipper, met bron, en wat geschat is. Lees dit voor je een getal verandert.
+- `games/scheldeschipper/VERLOOP.md`: wat wanneer vrijkomt in Scheldeschipper, nu en gepland. Lees dit voor je iets nieuws toevoegt.
 - `tools/scheldeschipper/LEESMIJ.md`: de testscripts van Scheldeschipper. Draai wat past na elke wijziging.
 - `tools/scheldeschipper/tekenen/LEESMIJ.md`: de tekenscripts (boten, lading, kaart, routes), met de stappen voor een nieuwe boot of haven.
 - `tools/rinkelburcht-*.js`, `tools/racebaas-*.js`, `tools/beestenboel-*.js`: hulpscripts van die games; bovenaan elk script staat wat het doet.
