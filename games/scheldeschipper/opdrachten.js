@@ -20,7 +20,8 @@ function bord(){
   const T=K.type(b),st=K.stap(),per=dagwinst(S.haven),lijst=[],hs=D().HAVENS.filter(h=>bereikbaar(S.haven,h.id)).map(h=>h.id),ws=D().WAREN.filter(w=>K.kanLaden(w.id)).map(w=>w.id),trek=l=>l.splice(Math.floor(K.toeval()*l.length),1)[0];
   for(let i=0;i<O('aantal')&&hs.length&&ws.length;i++){
     const naar=trek(hs),ware=trek(ws),deel=O('deelMin')+K.toeval()*(O('deelMax')-O('deelMin')),ton=+(Math.max(1,Math.round(T.lading*deel/st))*st).toFixed(4),d=K.dagen(S.haven,naar,{id:b.id,schade:0}),spoed=K.toeval()<O('kansSpoed');
-    const geld=mooi(Math.max(20,ton/T.lading*per*d*O('sterk')*(spoed?O('spoed'):1)));
+    const geld=mooi(Math.max(20,ton/T.lading*per*(d>8?8+(d-8)*.25:d)*   /* op een verre reis telt elke dag na de achtste minder */
+      O('sterk')*(spoed?O('spoed'):1)));
     lijst.push({van:S.haven,naar:naar,ware:ware,ton:ton,geld:geld,spoed:spoed,tot:S.dag+d+(spoed?0:1+Math.round(d*.4)+Math.floor(K.toeval()*2))});
   }
   lijst.sort((x,y)=>x.geld-y.geld);S.aanbod={haven:S.haven,reis:S.reizen,boot:b.id,lijst:lijst};K.bewaar();return lijst;

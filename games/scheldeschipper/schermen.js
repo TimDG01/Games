@@ -350,31 +350,31 @@ S.logboek={open(el){
 }};
 
 /* ---------- zeekaart ---------- */
-const GEBIED=[-13,32,19,62];
+const EUROPA=[-13,32,19,62];
 const mercator=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 /* De kaart is groter dan het vlak (zoom: 1 = net alles bedekt) en schuift mee met de vinger of met de boot. */
 function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   // op een breed scherm ligt het briefje over de kaart: enkel het deel links ervan telt
   const breed=()=>{const b=vlak.clientWidth;if(!bedekt||!bedekt.firstChild)return b;const l=bedekt.firstChild.getBoundingClientRect().left-vlak.getBoundingClientRect().left;return l>b*.35?l:b;};
   const houder=document.createElement('div');houder.className='kaartschuif';houder.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0';vlak.appendChild(houder);
-  const B=GEBIED[2]-GEBIED[0],H=mercator(GEBIED[3])-mercator(GEBIED[1]);let w=0,h=0,x=0,y=0;
+  const W=!!o.wereld,GEBIED=W?KM.wereld.GEBIED:EUROPA,B=GEBIED[2]-GEBIED[0],H=mercator(GEBIED[3])-mercator(GEBIED[1]);let w=0,h=0,x=0,y=0;
   const deel=p=>[(p[0]-GEBIED[0])/B,(mercator(GEBIED[3])-mercator(p[1]))/H],grens=(P,i)=>{const a=P.map(z=>z[i]);return[Math.min.apply(null,a),Math.max.apply(null,a)];};
   // zoomOp: punten die samen in beeld moeten passen
   // eigen: de zoom die de speler koos (0 = vanzelf). heel: zo klein dat alle havens samen passen
-  let eigen=0,nu=0;const ALLE=D.HAVENS.map(h=>deel([h.lon,h.lat]));
+  let eigen=0,nu=0;const ALLE=(volg?D.HAVENS.filter(h=>W||!h.ver):o.havens).map(h=>deel([h.lon,h.lat]));
   const heel=()=>{const gx=grens(ALLE,0),gy=grens(ALLE,1),b=breed(),c=vlak.clientHeight;return Math.min((b-70)/((gx[1]-gx[0])*B),(c-64)/((gy[1]-gy[0])*H));};
   const meest=()=>Math.max(heel(),Math.min(2400/B,heel()*6));
   const passen=()=>{
     const b=breed(),c=vlak.clientHeight,basis=Math.max(vlak.clientWidth/B,c/H);let q=basis;
     if(eigen)q=eigen=Math.max(heel(),Math.min(meest(),eigen));
     else if(zoomOp&&zoomOp.length>1){const P=zoomOp.map(deel),gx=grens(P,0),gy=grens(P,1),dx=(gx[1]-gx[0])*B,dy=(gy[1]-gy[0])*H;
-      q=Math.max(basis,Math.min(basis*3.2,1900/B,Math.max(b*.4,b-210)/Math.max(.1,dx),(c-130)/Math.max(.1,dy)));}
+      q=Math.min(basis*3.2,1900/B,Math.max(b*.4,b-(W?110:210))/Math.max(.1,dx),(c-130)/Math.max(.1,dy));q=Math.max(W?Math.min(basis,heel()):basis,q);}   // wereld: liever heel de route dan een gevuld vlak
     nu=q;w=B*q;h=H*q;houder.style.width=w.toFixed(1)+'px';houder.style.height=h.toFixed(1)+'px';
   };
   const zet=(a,c)=>{const b=breed(),d=vlak.clientHeight;x=w<b?(b-w)/2:Math.max(b-w,Math.min(0,a));y=h<d?(d-h)/2:Math.max(d-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
   const midden=(a,c)=>zet(breed()/2-a*w,vlak.clientHeight/2-c*h);
   const naar=P=>{const q=P.map(deel),gx=grens(q,0),gy=grens(q,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);};
-  passen();const z=U.zeekaart(houder,Object.assign({land:KM.kaart.LAND,gebied:GEBIED,rivieren:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k]),vloot:vlootPunten()},o));
+  passen();const z=U.zeekaart(houder,Object.assign({land:W?KM.wereld.LAND:KM.kaart.LAND,gebied:GEBIED,rivieren:W?[]:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k]),vloot:vlootPunten()},o));
   const op=()=>{passen();zet(x,y);};addEventListener('resize',op);
   // zoom tot q, met het punt (px,py) van het vlak op zijn plaats
   const zoom=(q,px,py)=>{const fx=(px-x)/w,fy=(py-y)/h;eigen=q;passen();zet(px-fx*w,py-fy*h);if(k.opZoom)k.opZoom();};
@@ -401,34 +401,40 @@ let doel='';
 const nieuws=()=>{const t=KM.S.tekort;return t&&t.tot>=KM.S.dag?{t,w:K.ware(t.ware),h:K.haven(t.haven),pct:Math.round(t.deel*100),nog:t.tot-KM.S.dag}:null;};
 const nieuwsZin=n=>'<b>Tekort aan '+esc(klein(n.w.naam))+' in '+esc(n.h.naam)+'.</b> Ze betalen er '+n.pct+' procent meer, '+(n.nog?'nog '+(n.nog===1?'1 dag':n.nog+' dagen'):'enkel vandaag')+'.';
 S.kaart={open(el,arg){
-  const s=KM.S,b=K.actief(),t=K.type(b);doel='';
+  const s=KM.S,b=K.actief(),t=K.type(b),ver=!!K.haven(s.haven).ver;doel='';
+  // twee kaarten: Europa, en de wereld met de verre havens (en waar je ligt)
+  const W=!!(arg&&arg.haven?K.haven(arg.haven).ver:arg&&arg.wereld!==undefined?arg.wereld:ver),hoort=h=>!!h.ver===W||W&&h.id===s.haven,OPK=D.HAVENS.filter(hoort);
+  const anders=w=>{klank('tik');SC.toon('kaart',{wereld:w});};
   const plan={};D.HAVENS.forEach(h=>{if(h.id!==s.haven)plan[h.id]=K.reisplan(h.id);});
   const kan=p=>p.past&&p.weg&&!p.ver;
   el.innerHTML='<div class="kaartvlak"></div><div class="kaartbrief"></div>';
   const brief=el.querySelector('.kaartbrief');
   S.kaart.k=null;
-  const plekVan=h=>[h.lon,h.lat],dicht=[K.haven(s.haven)].concat(D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id]))).map(plekVan);
+  const plekVan=h=>[h.lon,h.lat],dicht=OPK.filter(h=>h.id===s.haven||kan(plan[h.id])).map(plekVan);if(W&&ver)dicht.push([5,50]);if(!dicht.length)OPK.forEach(h=>dicht.push(plekVan(h)));
   vulLeeg();
-  const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{havens:D.HAVENS.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,extra:(s.opdracht&&s.opdracht.naar===h.id?'\u2691 ':'')+(nieuws()&&nieuws().t.haven===h.id?'+'+nieuws().pct+'%':''),uit:h.id!==s.haven&&!kan(plan[h.id])})),hier:s.haven,doel:'',route:[],
-    kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
-  k.naar(dicht);
+  const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{wereld:W,havens:OPK.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,extra:(s.opdracht&&s.opdracht.naar===h.id?'\u2691 ':'')+(nieuws()&&nieuws().t.haven===h.id?'+'+nieuws().pct+'%':''),uit:h.id!==s.haven&&!kan(plan[h.id])})).concat(W&&ver?[{id:'europa',naam:'Europa',lon:5,lat:50}]:[]),hier:s.haven,doel:'',route:[],
+    kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;if(id==='europa'){anders(false);return;}klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
+  if(W)k.heel();else k.naar(dicht);
   // alle havens tonen, of terug naar waar je nu kan komen
   const zk=document.createElement('button');zk.type='button';zk.className='zoomknop';el.querySelector('.kaartvlak').appendChild(zk);
   k.opZoom=()=>{zk.textContent=k.alles()?'Dichterbij':'Alle havens';};k.opZoom();
   zk.onclick=()=>{klank('tik');if(k.alles())k.dicht(doel&&plan[doel].weg?K.route(s.haven,doel):dicht);else k.heel();k.opZoom();};
+  // naar de andere kaart; een vlagje als je opdracht of het tekort daar ligt
+  if(s.reizen>=3||ST.open('oceaan')){const wk=document.createElement('button'),daar=id=>!hoort(K.haven(id));wk.type='button';wk.className='zoomknop wereldknop';wk.textContent=(W?'Europa':'Wereldkaart')+(s.opdracht&&daar(s.opdracht.naar)||nieuws()&&daar(nieuws().t.haven)?' \u2691':'');wk.onclick=()=>anders(!W);el.querySelector('.kaartvlak').appendChild(wk);}
   const waar=(id,f)=>D.WAREN.filter(w=>K.verhandeld(id,w.id)&&K.kanLaden(w.id)&&f(K.haven(id).factor[w.id])).sort((a,c)=>{const q=K.haven(id).factor;return Math.abs(q[c.id]-1)-Math.abs(q[a.id]-1);}).slice(0,4).map(w=>klein(w.naam));
   const hoofdletter=x=>x.charAt(0).toUpperCase()+x.slice(1);
   function vul(){
     if(doel)vulHaven();else vulLeeg();
   }
   function vulLeeg(){
-      const n=D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id])).length;
-      const q=nieuws();brief.innerHTML=U.briefje((s.opdracht?'<p class="nieuws"><b>Opdracht:</b> '+esc(vrachtZin(s.opdracht))+', '+termijn(s.opdracht)+'.</p>':'')+(q?'<p class="nieuws">'+nieuwsZin(q)+'</p>':'')+'<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1?'<p>Naar de havens met een <b>grijze bol</b> kan je '+esc(klein(t.naam))+' niet.'+(q||s.opdracht?'':' Tik erop om te zien waarom.')+'</p>':''),{titel:'Waarheen?'});
+      const L=OPK.filter(h=>h.id!==s.haven),n=L.filter(h=>kan(plan[h.id])).length;
+      const q=nieuws();brief.innerHTML=U.briefje((s.opdracht?'<p class="nieuws"><b>Opdracht:</b> '+esc(vrachtZin(s.opdracht))+', '+termijn(s.opdracht)+'.</p>':'')+(q?'<p class="nieuws">'+nieuwsZin(q)+'</p>':'')+'<p>Je ligt in '+esc(K.haven(s.haven).naam)+'.'+(W&&!t.oceaan?' Dit zijn de verre havens. Daar geraak je met een koelschip of een groter zeeschip.':' Tik op een haven om te zien hoe ver het is en wat ze er betalen.')+'</p>'+(n<L.length&&(!W||t.oceaan)?'<p>Naar de havens met een <b>grijze bol</b> kan je '+esc(klein(t.naam))+' niet.'+(q||s.opdracht?'':' Tik erop om te zien waarom.')+'</p>':''),{titel:'Waarheen?'});
   }
   function vulHaven(){
     const aan=b.ruim.length>0,p=plan[doel]=K.reisplan(doel),h=K.haven(doel),duur=waar(doel,f=>f>1.03),goed=waar(doel,f=>f<.97).filter(x=>!(nieuws()&&nieuws().t.haven===doel&&klein(nieuws().w.naam)===x));
     let r='',knop='';
-    if(!p.past)r='<p class="min"><b>Te ondiep voor je '+esc(klein(t.naam))+'.</b> Ze steekt '+K.nl(t.diep)+' m diep en in deze haven staat '+K.nl(h.diep)+' m water.</p>';
+    if(!p.past&&!(h.ver&&!t.oceaan))r='<p class="min"><b>Te ondiep voor je '+esc(klein(t.naam))+'.</b> Ze steekt '+K.nl(t.diep)+' m diep en in deze haven staat '+K.nl(h.diep)+' m water.</p>';
+    else if(h.ver&&!t.oceaan)r='<p class="min"><b>Te ver voor je '+esc(klein(t.naam))+'.</b> Deze haven ligt aan de overkant van de oceaan. Daar geraak je met een koelschip of een groter zeeschip.</p>';
     else if(!p.weg)r='<p class="min"><b>Daar kan je '+esc(klein(t.naam))+' niet komen.</b> '+(t.enkelRivier?'Ze vaart enkel over de rivieren, niet op zee.':h.rivier?'Deze haven ligt aan een rivier, en die is niets voor zeeschepen.':'')+'</p>';
     else if(p.verDoorSchade){r='<p class="min"><b>Te ver met zoveel schade.</b> Je boot is trager en verbruikt daardoor meer. Na herstel geraak je er wel.</p>';knop=U.knop('Naar de werf',{soort:'hoofd',data:{doe:'werf'}});}
     else if(p.ver)r='<p class="min"><b>Te ver voor je '+esc(klein(t.naam))+'.</b> Je hebt '+K.liter(p.nodig)+' nodig en in je tank past '+K.liter(t.tank)+'.</p>';
@@ -463,7 +469,7 @@ S.varen={open(el){
   el.innerHTML='<div class="kaartvlak"></div><div class="dagteller"><span class="plaat"><span></span></span></div><div class="onderweg"></div>';
   const vlak=el.querySelector('.kaartvlak'),dag=el.querySelector('.dagteller span span'),bericht=el.querySelector('.onderweg');
   const weg=K.route(R.van,R.naar,b);
-  const k=kaartvlak(vlak,{havens:D.HAVENS.filter(h=>h.id===R.van||h.id===R.naar).map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat})),hier:R.van,doel:R.naar,route:weg},weg,true);
+  const k=kaartvlak(vlak,{wereld:!!(K.haven(R.van).ver||K.haven(R.naar).ver),havens:D.HAVENS.filter(h=>h.id===R.van||h.id===R.naar).map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat})),hier:R.van,doel:R.naar,route:weg},weg,true);
   const svg=k.houder.querySelector('svg'),pad=svg.querySelector('.zkroute'),g=R.gebeurtenis,lengte=pad.getTotalLength();
   let teken=null;const bootje=svg.querySelector('.zkboot');
   const zetTeken=()=>{if(!g||g.klaar&&g.soort==='kist')return;if(!teken){teken=document.createElementNS('http://www.w3.org/2000/svg','g');teken.innerHTML=g.soort==='ruw'||g.soort==='lading'?RUW+(g.klaar&&g.soort==='lading'?TEKENING.lading:''):TEKENING[g.soort];if(g.soort==='ruw'||g.soort==='lading')svg.insertBefore(teken,bootje);else svg.appendChild(teken);}const p=pad.getPointAtLength(g.op*lengte);teken.setAttribute('transform','translate('+p.x+' '+(p.y-(g.soort==='storm'?16:0)*(+bootje.getAttribute('data-u')))+') scale('+(1.15*bootje.getAttribute('data-u')).toFixed(3)+')');};

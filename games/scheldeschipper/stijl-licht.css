@@ -291,3 +291,5 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .keuze button:disabled{color:#b9bdd2;background:#3b4160;cursor:default}
 @media (max-height:600px) and (orientation:portrait){.kadezicht{height:182px;background-position:50% -118px}}
 .mrwaarom{font-size:19px;color:var(--zacht)}.mrwaarom.let{color:var(--geel)}.mrwaarom b{font-size:inherit}.mrwaarom:empty{display:none}
+.zoomknop.wereldknop{top:60px}
+@media (max-height:480px) and (orientation:landscape){.zoomknop.wereldknop{top:10px;left:150px;left:calc(150px + var(--vl))}}

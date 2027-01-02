@@ -48,7 +48,7 @@ function nieuwTekort(){
   // enkel een haven waar je boot naartoe kan, en een waar die je kan kopen waar je nu ligt of aankomt
   const b=actief(),hier=S.reis?S.reis.naar:S.haven,keus=[];
   D().HAVENS.forEach(h=>{if(h.id===hier||!past(h.id)||!weg(hier,h.id)||brandstofNodig(hier,h.id)>type(b).tank)return;
-    D().WAREN.forEach(w=>{if(!kanLaden(w.id)||!verhandeld(h.id,w.id)||!verhandeld(hier,w.id))return;const f=D().HAVENS.map(x=>x.factor[w.id]).filter(Boolean),deel=Math.max(T.minst,+((Math.max.apply(null,f)-Math.min.apply(null,f))*T.sterk).toFixed(2));
+    D().WAREN.forEach(w=>{if(!kanLaden(w.id)||!verhandeld(h.id,w.id)||!verhandeld(hier,w.id))return;const f=D().HAVENS.filter(x=>!x.ver).map(x=>x.factor[w.id]).filter(Boolean),deel=Math.max(T.minst,+((Math.max.apply(null,f)-Math.min.apply(null,f))*T.sterk).toFixed(2));
       if(gewoon(h.id,w.id)*(1+deel)>gewoon(hier,w.id)*1.03)keus.push({haven:h.id,ware:w.id,deel:deel});});});
   if(!keus.length)return;const k=keus[Math.floor(toeval()*keus.length)];k.sinds=S.dag;
   k.tot=S.dag+(S.reis?S.reis.dagen:0)+dagen(hier,k.haven)+T.extra[0]+Math.floor(toeval()*(T.extra[1]-T.extra[0]+1));S.tekort=k;
@@ -151,7 +151,7 @@ function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft 
   else if(aanBoord()>t.lading)r.reden=vracht()?'Je lading past niet in deze boot. Lever eerst je opdracht af.':'Je lading past niet in deze boot. Verkoop eerst wat.';
   else if(vracht()&&!kanLaden(vracht().ware,id))r.reden='Deze boot kan de vracht van je opdracht niet meenemen. Lever ze eerst af.';
   else if(oud.ruim.some(q=>!kanLaden(q.ware,id)))r.reden='Deze boot kan je lading niet meenemen. Verkoop ze eerst.';
-  else if(!D().HAVENS.some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven aan de rivier.';
+  else if(!D().HAVENS.some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven '+(haven(S.haven).ver?'in Europa':'aan de rivier')+'.';
   else if(betaal>saldo()&&betaal<=S.geld)r.reden='Betaal eerst je lening terug. Daarna heb je nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
   else if(betaal>saldo())r.reden='Je hebt nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
   else r.ok=true;

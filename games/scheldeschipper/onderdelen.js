@@ -41,7 +41,7 @@
    KM.ui.kade(bootid)                  uitzicht op de kade met die boot in het water, voor #s-haven
    KM.ui.werkbank(bootid)              de boot op de werkbank, voor #s-werf
    KM.ui.logregel(dag,tekst,bedrag)    regel in het logboek
-   KM.ui.zeekaart(houder,{land,havens:[{id,naam,lon,lat,uit}],hier,doel,route:[[lon,lat]],kies:f(id),gebied:[w,z,o,n]})
+   KM.ui.zeekaart(houder,{wereld:true = de wereldkaart,land,havens:[{id,naam,lon,lat,uit}],hier,doel,route:[[lon,lat]],kies:f(id),gebied:[w,z,o,n]})
         element: getekende papieren zeekaart (SVG). Zonder gebied passen alle havens vanzelf in beeld,
         ook naast een briefje dat erover ligt. Met gebied vult dat stuk kaart de houder helemaal (om zelf te schuiven en te zoomen).
         Roep het pas aan als het scherm zichtbaar is. -> {zet({doel,route,boot:0..1}), weg()}
@@ -209,10 +209,10 @@ const my=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,30.2,19.9,63.7],K=20,X=l=>(l-G[0])*K,Y=b=>(my(G[3])-my(b))*K,B=(G[2]-G[0])*K,H=Y(G[1]);
  const pad=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
  // het land is in kaart.js afgeknipt op de rand: trek die rand buiten het vel, anders loopt er een kustlijn
- const uit=p=>[p[0]>19.98?26:p[0],p[1]>63.98?68:p[1]<30.02?24:p[1]];
+ const uit=p=>o.wereld?p:[p[0]>19.98?26:p[0],p[1]>63.98?68:p[1]<30.02?24:p[1]];
  const vel=document.createElement('div');vel.className='zkvel';houder.appendChild(vel);
  const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','zeekaart');svg.setAttribute('viewBox','0 0 '+B.toFixed(0)+' '+H.toFixed(0));svg.setAttribute('preserveAspectRatio','xMidYMid slice');
- let s='<g class="zkgraden">';const st=5;for(let l=Math.ceil(G[0]/st)*st;l<=G[2];l+=st)s+='<path d="M'+X(l)+' 0V'+H.toFixed(0)+'"/>';for(let b=Math.ceil(G[1]/st)*st;b<=G[3];b+=st)s+='<path d="M0 '+Y(b).toFixed(1)+'H'+B+'"/>';s+='</g>';
+ let s='<g class="zkgraden">';const st=o.wereld?15:5;for(let l=Math.ceil(G[0]/st)*st;l<=G[2];l+=st)s+='<path d="M'+X(l)+' 0V'+H.toFixed(0)+'"/>';for(let b=Math.ceil(G[1]/st)*st;b<=G[3];b+=st)s+='<path d="M0 '+Y(b).toFixed(1)+'H'+B+'"/>';s+='</g>';
  const land=(o.land||[]).map(r=>pad(r.map(uit))+'Z').join('');
  s+='<clipPath id="zkknip"><rect width="'+B+'" height="'+H.toFixed(1)+'"/></clipPath><g clip-path="url(#zkknip)"><path class="zkdiep" d="'+land+'"/><path class="zkkust" d="'+land+'"/><path class="zkland" d="'+land+'"/></g>';
  s+='<path class="zkrivier" d="'+(o.rivieren||[]).map(pad).join('')+'"/>';
@@ -221,10 +221,11 @@ ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,
  // klassiek: het land als echte beeldpunten van 3 px op een eigen laag
  let px=null;if(isLicht()){px=document.createElement('canvas');px.className='zkpixel';houder.insertBefore(px,svg)}
  const pixels=sch=>{const w=Math.ceil(svg.clientWidth/3),h=Math.ceil(svg.clientHeight/3);if(!w||!h||px._k===w+' '+h+' '+sch.toFixed(4))return;px.width=w;px.height=h;px._k=w+' '+h+' '+sch.toFixed(4);px.style.width=w*3+'px';px.style.height=h*3+'px';
-  const g=px.getContext('2d'),k=sch/3,ox=-vx*k,oy=-vy*k;g.beginPath();g.rect(Math.round(ox),Math.round(oy),Math.round(B*k),Math.round(H*k));g.clip();g.fillStyle='#000';(o.land||[]).forEach(r=>{g.beginPath();r.forEach((q,i)=>{const p=uit(q);g[i?'lineTo':'moveTo'](X(p[0])*k+ox,Y(p[1])*k+oy)});g.fill()});
-  const im=g.getImageData(0,0,w,h),d=im.data,L=new Uint8Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4+3]>127?1:0;const is=(x,y)=>x<0||y<0||x>=w||y>=h||L[y*w+x],zuid=(Y(37.3)*k+oy),zand=(Y(43)*k+oy),oost=X(0)*k+ox;
+  const g=px.getContext('2d'),k=sch/3,ox=-vx*k,oy=-vy*k;g.beginPath();g.rect(Math.round(ox),Math.round(oy),Math.round(B*k),Math.round(H*k));g.clip();g.fillStyle='#000';if(o.wereld)g.beginPath();(o.land||[]).forEach(r=>{if(!o.wereld)g.beginPath();r.forEach((q,i)=>{const p=uit(q);g[i?'lineTo':'moveTo'](X(p[0])*k+ox,Y(p[1])*k+oy)});if(o.wereld)g.closePath();else g.fill()});if(o.wereld)g.fill('evenodd');
+  const im=g.getImageData(0,0,w,h),d=im.data,L=new Uint8Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4+3]>127?1:0;const is=(x,y)=>x<0||y<0||x>=w||y>=h||L[y*w+x],zuid=(Y(37.3)*k+oy),wx=X(22)*k+ox,wy=Y(24.5)*k+oy,wb=44*K*k,wh=(Y(13.5)-Y(35.5))/2*k,zand=(Y(43)*k+oy),oost=X(0)*k+ox;
   const verf=(i,r,a,b)=>{d[i*4]=r;d[i*4+1]=a;d[i*4+2]=b;d[i*4+3]=255};
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(L[i]){const rand=!is(x-1,y)||!is(x+1,y)||!is(x,y-1)||!is(x,y+1),z=y>zuid;if(z)rand?verf(i,220,168,104):verf(i,232,204,128);else if(rand)verf(i,63,140,60);else if(y>zand&&x<oost&&(x+y)%3===0)verf(i,232,204,128);else if((x*7+y*13)%61===0)verf(i,63,140,60);else verf(i,88,168,72)}else if(is(x-1,y-2)&&x>0&&y>1)verf(i,40,72,160);else d[i*4+3]=0}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(L[i]){const rand=!is(x-1,y)||!is(x+1,y)||!is(x,y-1)||!is(x,y+1),z=o.wereld?Math.pow((x-wx)/wb,2)+Math.pow((y-wy)/wh,2)<1:y>zuid;   // wereld: enkel de woestijn is zand
+   if(z)rand?verf(i,220,168,104):verf(i,232,204,128);else if(rand)verf(i,63,140,60);else if(!o.wereld&&y>zand&&x<oost&&(x+y)%3===0)verf(i,232,204,128);else if((x*7+y*13)%61===0)verf(i,63,140,60);else verf(i,88,168,72)}else if(is(x-1,y-2)&&x>0&&y>1)verf(i,40,72,160);else d[i*4+3]=0}
   g.putImageData(im,0,0)};
  // uitsnede: alle havens passen altijd in beeld, naast een briefje dat over de kaart ligt (gekanteld)
  let vx=0,vy=0;const uitsnede=()=>{const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h||o.gebied||!(o.havens||[]).length){const q=Math.max(w/B,h/H)||1;vx=(B-w/q)/2;vy=(H-h/q)/2;svg._vrij=w;vel.style.left=-vx*q+'px';vel.style.top=-vy*q+'px';vel.style.width=B*q+'px';vel.style.height=H*q+'px';return q}

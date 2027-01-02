@@ -5,7 +5,7 @@
 const D=KM.data={};
 
 /* kan = welke soorten waren de boot laadt, of het id van een losse ware (een bulkschip neemt ook staal en hout mee).
-   lading = ton in het ruim, tank = ton brandstof, verbruik = ton per dag varen. Volgorde = prijs. */
+   oceaan = mag naar de verre havens (ver:true). lading = ton in het ruim, tank = ton brandstof, verbruik = ton per dag varen. Volgorde = prijs. */
 D.BOTEN=[
  {id:'roei',naam:'Roeiboot met motor',prijs:3999,lading:.3,knopen:5,tank:.06,verbruik:.03,brandstof:'benzine',
   L:3.7,B:1.6,diep:.3,gas:10,draai:10,kan:['stuk'],rivier:true,meer:1.25,
@@ -23,22 +23,22 @@ D.BOTEN=[
  {id:'binnen',naam:'Binnenschip',prijs:2375000,lading:3103,knopen:8,tank:40,verbruik:4,brandstof:'mgo',
   L:110,B:11.4,diep:3.5,gas:4,draai:4,kan:['bulk','stuk'],rivier:true,enkelRivier:true,
   zin:'Lang en laag: vaart enkel over de rivieren, niet op zee.',bron:'https://gallemakelaars.nl/scheepsaanbod/vrachtschip',geschat:['B','diep','knopen','tank','verbruik']},
- {id:'koel',naam:'Koelschip',prijs:5503000,lading:2000,knopen:12,tank:150,verbruik:6,brandstof:'mgo',
+ {id:'koel',naam:'Koelschip',prijs:5503000,oceaan:true,lading:2000,knopen:12,tank:150,verbruik:6,brandstof:'mgo',
   L:75.8,B:12,diep:5,gas:7,draai:6,kan:['koel','vis'],rivier:false,
   zin:'Vlot en koud: zalm naar het zuiden, sinaasappels naar het noorden.',bron:'https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship',geschat:['diep','knopen','tank','verbruik']},
- {id:'bulk',naam:'Bulkschip',prijs:23356000,lading:38000,knopen:14,tank:1500,verbruik:26,brandstof:'vlsfo',
+ {id:'bulk',naam:'Bulkschip',prijs:23356000,oceaan:true,lading:38000,knopen:14,tank:1500,verbruik:26,brandstof:'vlsfo',
   L:180,B:29.8,diep:10.5,gas:3,draai:3,kan:['bulk','staal','hout'],rivier:false,
   zin:'Een drijvende graanschuur: log, maar met een reusachtig ruim.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',bron2:'https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf',geschat:['tank']},
- {id:'container',naam:'Containerschip',prijs:42040000,lading:30000,knopen:19,tank:3000,verbruik:47,brandstof:'vlsfo',
+ {id:'container',naam:'Containerschip',prijs:42040000,oceaan:true,lading:30000,knopen:19,tank:3000,verbruik:47,brandstof:'vlsfo',
   L:195,B:32,diep:11.5,gas:6,draai:3,kan:['stuk','koel'],rivier:false,
   zin:'Snel: kisten, staal, hout en fruit in één keer.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',bron2:'https://man-es.com/docs/default-source/document-sync/propulsion-of-2-200---3-000-teu-container-vessels-eng.pdf',geschat:['lading','tank']},
- {id:'tanker',naam:'Tanker',prijs:50448000,lading:51000,knopen:14,tank:1400,verbruik:26,brandstof:'vlsfo',
+ {id:'tanker',naam:'Tanker',prijs:50448000,oceaan:true,lading:51000,knopen:14,tank:1400,verbruik:26,brandstof:'vlsfo',
   L:183,B:32.2,diep:12,gas:2,draai:2,kan:['vloeibaar'],rivier:false,
   zin:'Zwaar en traag in de bocht: rem op tijd.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',geschat:['diep','knopen','tank','verbruik']},
- {id:'auto',naam:'Autoschip',prijs:125654000,lading:11200,knopen:18,tank:3500,verbruik:45,brandstof:'vlsfo',
+ {id:'auto',naam:'Autoschip',prijs:125654000,oceaan:true,lading:11200,knopen:18,tank:3500,verbruik:45,brandstof:'vlsfo',
   L:200,B:38,diep:10,gas:5,draai:3,kan:['auto'],rivier:false,
   zin:'Een varende parkeergarage voor 7.000 auto\u2019s, of voor tractoren.',bron:'https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493',bron2:'https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity',geschat:['lading','diep','tank','verbruik']},
- {id:'reus',naam:'Megacontainerschip',prijs:209268000,lading:200000,knopen:20,tank:12000,verbruik:150,brandstof:'vlsfo',
+ {id:'reus',naam:'Megacontainerschip',prijs:209268000,oceaan:true,lading:200000,knopen:20,tank:12000,verbruik:150,brandstof:'vlsfo',
   L:400,B:61,diep:15,gas:1,draai:1,kan:['stuk','koel'],rivier:false,
   zin:'400 meter staal: past maar in de diepste havens.',bron:'https://container-news.com/fresh-containership-orders-span-1800-to-22000-teu/',bron2:'https://en.wikipedia.org/wiki/HMM_Algeciras',geschat:['lading','diep','knopen','tank','verbruik']}
 ];
@@ -114,10 +114,14 @@ D.STAPPEN=[
  {id:'wereld',naam:'Wereldmarkt',boot:'kust',ga:'prijzen',arg:{alles:true},
   wat:'Een overzicht van alle waren die je boot kan laden, met de prijs in alle havens.',
   nut:'Je ziet meteen waar iets het goedkoopst is en waar ze er het meest voor betalen.',
-  begin:'Tik op de markt op <b>Prijzen elders</b> en kies bovenaan <b>Wereldmarkt</b>. Tik op een waar om alle havens te zien.'}
+  begin:'Tik op de markt op <b>Prijzen elders</b> en kies bovenaan <b>Wereldmarkt</b>. Tik op een waar om alle havens te zien.'},
+ {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
+  wat:'Je schip is sterk genoeg voor de oceaan. Er komen vier verre havens bij: New York, Santos, Abidjan en Singapore.',
+  nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
+  begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is ze te ver voor je tank, vaar dan eerst naar een haven die dichter ligt.'}
 ];
-/* Hangars: een per streek, in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
-D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']}];
+/* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
+D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Azi\u00eb',havens:['singapore']}];
 D.HANGARS=[{naam:'Berging',ton:3,prijs:1500},{naam:'Loods',ton:30,prijs:9000},{naam:'Hangar',ton:3000,prijs:180000},{naam:'Grote hangar',ton:40000,prijs:2400000},{naam:'Havenloods',ton:200000,prijs:14000000}];
 D.HANGAR_TERUG=.8;
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
@@ -146,7 +150,16 @@ D.HAVENS=[
  {id:'barcelona',naam:'Barcelona',land:'Spanje',lat:41.35,lon:2.17,diep:16.5,brandstof:1.01,indeling:4,spiegel:-1,kade:3,baken:'kabelbaan',
   factor:{koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97,wijn:.88,cacao:1.1,aluminium:1.07,bananen:1.08,suiker:1.07,kunstmest:1.03,zonolie:.96,tractor:1.015}},
  {id:'napels',naam:'Napels',land:'Italië',lat:40.83,lon:14.27,diep:14,brandstof:1.02,indeling:3,spiegel:1,kade:2,baken:'kasteel',
-  factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03,wijn:.9,cacao:1.16,aluminium:1.1,bananen:1.14,suiker:1.06,kolen:1.12,kunstmest:1.04,zonolie:1.01,tractor:1.01}}
+  factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03,wijn:.9,cacao:1.16,aluminium:1.1,bananen:1.14,suiker:1.06,kolen:1.12,kunstmest:1.04,zonolie:1.01,tractor:1.01}},
+ /* ver = aan de overkant van de oceaan: enkel voor boten met oceaan, staat op de wereldkaart (wereld.js) */
+ {id:'newyork',naam:'New York',land:'Verenigde Staten',lat:40.67,lon:-74.04,diep:15.2,brandstof:1.02,indeling:1,spiegel:-1,kade:5,baken:'vrijheid',ver:true,
+  factor:{koffie:1.14,koper:.98,olijfolie:1.3,zalm:1.16,sinaas:1.1,staal:1.06,hout:.94,graan:.9,erts:1.08,olie:.985,diesel:.985,auto:1.03,wijn:1.3,cacao:1.18,aluminium:1.1,bananen:1.12,suiker:1.14,kolen:.9,kunstmest:1.05,zonolie:1.06,tractor:.975}},
+ {id:'santos',naam:'Santos',land:'Brazili\u00eb',lat:-23.98,lon:-46.31,diep:15,brandstof:1.05,indeling:7,spiegel:-1,kade:6,baken:'koffiebeurs',ver:true,
+  factor:{koffie:.64,koper:1.06,olijfolie:1.3,zalm:1.2,sinaas:.7,staal:.95,hout:1.04,graan:.92,erts:.84,olie:.975,diesel:1.055,auto:1.035,wijn:1.22,aluminium:.98,bananen:.84,suiker:.78,kolen:1.2,kunstmest:1.09,zonolie:1.07,tractor:1.03}},
+ {id:'abidjan',naam:'Abidjan',land:'Ivoorkust',lat:5.28,lon:-4.02,diep:16,brandstof:1.08,indeling:0,spiegel:-1,kade:8,baken:'piramide',ver:true,
+  factor:{koffie:.72,koper:1.12,olijfolie:1.26,zalm:1.18,staal:1.07,hout:.94,graan:1.12,olie:.985,diesel:1.06,auto:1.035,wijn:1.24,cacao:.62,aluminium:1.1,bananen:.72,suiker:1.12,kunstmest:1.07,zonolie:1.07,tractor:1.035}},
+ {id:'singapore',naam:'Singapore',land:'Singapore',lat:1.25,lon:103.75,diep:18,brandstof:.96,indeling:9,spiegel:-1,kade:9,baken:'torens',ver:true,
+  factor:{koffie:1.1,koper:1.14,olijfolie:1.34,zalm:1.28,sinaas:1.3,staal:.95,hout:1.1,graan:1.12,erts:1.18,olie:1.065,diesel:.955,auto:1.035,wijn:1.34,cacao:1.2,aluminium:.92,bananen:.8,suiker:1.14,kolen:1.18,kunstmest:1.06,zonolie:.94,tractor:1.03}}
 ];
 
 /* Afstand in zeemijl en route als [lengte, breedte]; sleutel = de twee havens op alfabet. Gebruik liever D.weg(). */
@@ -186,7 +199,49 @@ D.AFSTAND={
  'hamburg-rotterdam':305,
  'lissabon-napels':1306,
  'lissabon-rotterdam':1103,
- 'napels-rotterdam':2379
+ 'napels-rotterdam':2379,
+ 'abidjan-antwerpen':3953,
+ 'abidjan-barcelona':3467,
+ 'abidjan-bergen':4467,
+ 'abidjan-bilbao':3469,
+ 'abidjan-casablanca':2785,
+ 'abidjan-hamburg':4236,
+ 'abidjan-lissabon':2897,
+ 'abidjan-napels':3925,
+ 'abidjan-newyork':4468,
+ 'abidjan-rotterdam':3951,
+ 'abidjan-santos':3292,
+ 'abidjan-singapore':9917,
+ 'antwerpen-newyork':3413,
+ 'antwerpen-santos':5629,
+ 'antwerpen-singapore':8371,
+ 'barcelona-newyork':3729,
+ 'barcelona-santos':5143,
+ 'barcelona-singapore':6659,
+ 'bergen-newyork':3928,
+ 'bergen-santos':6144,
+ 'bergen-singapore':8886,
+ 'bilbao-newyork':3177,
+ 'bilbao-santos':5145,
+ 'bilbao-singapore':7887,
+ 'casablanca-newyork':3210,
+ 'casablanca-santos':4462,
+ 'casablanca-singapore':7179,
+ 'hamburg-newyork':3696,
+ 'hamburg-santos':5912,
+ 'hamburg-singapore':8655,
+ 'lissabon-newyork':2968,
+ 'lissabon-santos':4574,
+ 'lissabon-singapore':7298,
+ 'napels-newyork':4187,
+ 'napels-santos':5601,
+ 'napels-singapore':6178,
+ 'newyork-rotterdam':3412,
+ 'newyork-santos':5018,
+ 'newyork-singapore':10179,
+ 'rotterdam-santos':5628,
+ 'rotterdam-singapore':8370,
+ 'santos-singapore':11593
 };
 D.ROUTE={
  'antwerpen-barcelona':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[-0.45,37.4],[0.5,38.75],[2.3,41.25],[2.17,41.35]],
@@ -224,7 +279,49 @@ D.ROUTE={
  'hamburg-rotterdam':[[9.93,53.53],[9.66,53.63],[9.6,53.68],[9.47,53.73],[9.35,53.825],[9.2,53.88],[8.9,53.89],[8.3,54.03],[6,53.85],[4.2,53.2],[3.85,52.02],[4.05,51.95]],
  'lissabon-napels':[[-9.15,38.7],[-9.35,38.63],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[7.6,38.6],[8.5,38.45],[9.8,38.75],[13.9,40.6],[14.27,40.83]],
  'lissabon-rotterdam':[[-9.15,38.7],[-9.35,38.63],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.85,52.02],[4.05,51.95]],
- 'napels-rotterdam':[[14.27,40.83],[13.9,40.6],[9.8,38.75],[8.5,38.45],[7.6,38.6],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-9.3,36.85],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.85,52.02],[4.05,51.95]]
+ 'napels-rotterdam':[[14.27,40.83],[13.9,40.6],[9.8,38.75],[8.5,38.45],[7.6,38.6],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-9.3,36.85],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.85,52.02],[4.05,51.95]],
+ 'abidjan-antwerpen':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.42,51.46],[3.7,51.407],[3.95,51.413],[4.1,51.405],[4.35,51.27]],
+ 'abidjan-barcelona':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-13.1,32.4],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[-0.45,37.4],[0.5,38.75],[2.3,41.25],[2.17,41.35]],
+ 'abidjan-bergen':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.35,51.75],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[5.3,60.4]],
+ 'abidjan-bilbao':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-7.9,44.05],[-5.8,43.95],[-3.15,43.6],[-3.05,43.35]],
+ 'abidjan-casablanca':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-7.7,33.8],[-7.6,33.61]],
+ 'abidjan-hamburg':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.35,51.75],[4.2,53.2],[6,53.85],[8.3,54.03],[8.9,53.89],[9.2,53.88],[9.35,53.825],[9.47,53.73],[9.6,53.68],[9.66,53.63],[9.93,53.53]],
+ 'abidjan-lissabon':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.35,38.63],[-9.15,38.7]],
+ 'abidjan-napels':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-13.1,32.4],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[7.6,38.6],[8.5,38.45],[9.8,38.75],[13.9,40.6],[14.27,40.83]],
+ 'abidjan-newyork':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-26,13],[-32.5,18.5],[-39.4,23.8],[-46.8,28.8],[-55,33.3],[-64,37.3],[-73.9,40.45],[-74.04,40.67]],
+ 'abidjan-rotterdam':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.85,52.02],[4.05,51.95]],
+ 'abidjan-santos':[[-4.02,5.28],[-8,3.9],[-16.6,-0.1],[-25.3,-4.1],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'abidjan-singapore':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-13.1,32.4],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'antwerpen-newyork':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-17.8,48.8],[-29.3,47.6],[-40.2,45.2],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'antwerpen-santos':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'antwerpen-singapore':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'barcelona-newyork':[[2.17,41.35],[2.3,41.25],[0.5,38.75],[-0.45,37.4],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-16.3,38.9],[-27.1,41.1],[-38.5,42.1],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'barcelona-santos':[[2.17,41.35],[2.3,41.25],[0.5,38.75],[-0.45,37.4],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-13.1,32.4],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'barcelona-singapore':[[2.17,41.35],[2.3,41.25],[7.6,38.6],[8.5,38.45],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'bergen-newyork':[[5.3,60.4],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-17.8,48.8],[-29.3,47.6],[-40.2,45.2],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'bergen-santos':[[5.3,60.4],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'bergen-singapore':[[5.3,60.4],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'bilbao-newyork':[[-3.05,43.35],[-3.15,43.6],[-5.8,43.95],[-7.9,44.05],[-9.7,43.4],[-19.8,44.4],[-30.1,44.5],[-40.3,43.7],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'bilbao-santos':[[-3.05,43.35],[-3.15,43.6],[-5.8,43.95],[-7.9,44.05],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'bilbao-singapore':[[-3.05,43.35],[-3.15,43.6],[-5.8,43.95],[-7.9,44.05],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'casablanca-newyork':[[-7.6,33.61],[-7.7,33.8],[-9.3,36.85],[-18.8,39.5],[-28.9,41.2],[-39.4,42.1],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'casablanca-santos':[[-7.6,33.61],[-7.7,33.8],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'casablanca-singapore':[[-7.6,33.61],[-7.7,33.8],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'hamburg-newyork':[[9.93,53.53],[9.66,53.63],[9.6,53.68],[9.47,53.73],[9.35,53.825],[9.2,53.88],[8.9,53.89],[8.3,54.03],[6,53.85],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-17.8,48.8],[-29.3,47.6],[-40.2,45.2],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'hamburg-santos':[[9.93,53.53],[9.66,53.63],[9.6,53.68],[9.47,53.73],[9.35,53.825],[9.2,53.88],[8.9,53.89],[8.3,54.03],[6,53.85],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'hamburg-singapore':[[9.93,53.53],[9.66,53.63],[9.6,53.68],[9.47,53.73],[9.35,53.825],[9.2,53.88],[8.9,53.89],[8.3,54.03],[6,53.85],[4.2,53.2],[3.35,51.75],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'lissabon-newyork':[[-9.15,38.7],[-9.35,38.63],[-9.65,38.68],[-19.2,40.8],[-29.3,42.1],[-39.7,42.5],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'lissabon-santos':[[-9.15,38.7],[-9.35,38.63],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'lissabon-singapore':[[-9.15,38.7],[-9.35,38.63],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'napels-newyork':[[14.27,40.83],[13.9,40.6],[9.8,38.75],[8.5,38.45],[7.6,38.6],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-16.3,38.9],[-27.1,41.1],[-38.5,42.1],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'napels-santos':[[14.27,40.83],[13.9,40.6],[9.8,38.75],[8.5,38.45],[7.6,38.6],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-13.1,32.4],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'napels-singapore':[[14.27,40.83],[15.3,38.5],[15.62,38.22],[15.75,37.6],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'newyork-rotterdam':[[-74.04,40.67],[-73.9,40.45],[-69.5,40.2],[-59.9,41.5],[-50,42],[-40.2,45.2],[-29.3,47.6],[-17.8,48.8],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[3.85,52.02],[4.05,51.95]],
+ 'newyork-santos':[[-74.04,40.67],[-73.9,40.45],[-67.6,36.1],[-62,31.5],[-55.5,24.5],[-49.7,17.3],[-44.4,9.9],[-39.3,2.5],[-34.2,-5],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'newyork-singapore':[[-74.04,40.67],[-73.9,40.45],[-69.5,40.2],[-59.9,41.5],[-50,42],[-38.5,42.1],[-27.1,41.1],[-16.3,38.9],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'rotterdam-santos':[[4.05,51.95],[3.85,52.02],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'rotterdam-singapore':[[4.05,51.95],[3.85,52.02],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]],
+ 'santos-singapore':[[-46.31,-23.98],[-46.2,-24.2],[-41,-23.7],[-37.4,-15.9],[-34,-8],[-29.2,-0.3],[-24.4,7.4],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-13.1,32.4],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]]
 };
 D.RIVIER_AFSTAND={
  'antwerpen-wetteren':34,
@@ -248,7 +345,7 @@ D.RIVIER_ROUTE={
 D.weg=function(a,b,boot){
  if(a===b)return null;
  const h={};D.HAVENS.forEach(function(x){h[x.id]=x;});
- if(!h[a]||!h[b]||boot&&(boot.diep>h[a].diep||boot.diep>h[b].diep))return null;
+ if(!h[a]||!h[b]||boot&&!boot.oceaan&&(h[a].ver||h[b].ver)||boot&&(boot.diep>h[a].diep||boot.diep>h[b].diep))return null;
  const k=a<b?a+'-'+b:b+'-'+a,om=a>b;
  const zee=!(boot&&boot.enkelRivier)&&D.AFSTAND[k],riv=(!boot||boot.rivier)&&D.RIVIER_AFSTAND[k];
  if(!zee&&!riv)return null;

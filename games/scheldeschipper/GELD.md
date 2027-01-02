@@ -93,6 +93,8 @@ Benzine € 1,804 per liter ([België, 1-1-2027](https://www.fuel-prices.eu/live
 
 [Antwerpen](https://www.portofantwerpbruges.com/en/shipping/maritime-services/nautical-draught-and-tides) 16 m met het tij, [Rotterdam](https://www.findaport.com/port-of-rotterdam) 19,6 (containers), [Hamburg](https://www.hafen-hamburg.de/en/portofhamburg/fairway-adjustment/) 15,4 met het tij, [Bergen](https://www.findaport.com/port-of-bergen) 12,2, [Bilbao](https://www.findaport.com/port-of-bilbao) 21, [Lissabon](https://shipnext.com/port/58266f8eda72a50108cc7076) 14, [Casablanca](https://www.findaport.com/port-of-casablanca) 12,5 (bulk), [Barcelona](https://findaport.com/port-of-barcelona) 16,5, [Napels](https://www.findaport.com/port-of-naples) 14. [Duisburg](https://www.findaport.com/port-of-duisburg-ruhrort) 3,5 (grootste toegelaten diepgang). Eén getal per haven is een vereenvoudiging: elke kade is anders.
 
+Verre havens (19.18): [New York](https://en.wikipedia.org/wiki/Port_of_New_York_City) 15,2 (50 voet), [Santos](https://agenciainfra.com/blog/?p=18000) 15 (officieel, enkel bij gunstig water), [Abidjan](https://www.apmterminals.com/en/cit/about/our-terminal) 16 (nieuwe containerterminal), [Singapore](https://www.globalpsa.com/wp-content/uploads/2026/04/PSA-SINGAPORE.pdf) 18 (in de bron staan terminals van 15 tot 23 m).
+
 Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep en vrachtboot er komen; grotere boten koop je in Antwerpen.
 
 ## Kaart en routes
@@ -101,11 +103,18 @@ Wetteren ligt op 51°00′ N 3°53′ O ([Wikipedia](https://en.wikipedia.org/wi
 
 Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punten, de kortste weg is berekend. Gecontroleerd elke halve zeemijl: geen route over land op meer dan 20 mijl van de haven, behalve 21 punten op de Elbe voor Hamburg, die smaller is dan de kaart kan tonen. `RIVIER_ROUTE` loopt bewust over land (kanaal en Rijn); de rivierafstand is geschat (lijn × 1,15).
 
+### De wereldkaart en de verre havens
+
+New York, Santos, Abidjan en Singapore hebben `ver:true`. Enkel boten met `oceaan:true` (vanaf het koelschip) komen er; `D.weg` geeft anders `null`. Dat is een spelkeuze. Ze staan op een eigen kaart (`wereld.js`, Natural Earth 1:50m).
+De afstanden zijn **berekend, niet opgezocht**: met de hand gezette punten op zee, daartussen de kortste lijn over de bol. Naar Singapore gaat het door het Suezkanaal (zonder tol in het spel). Nagekeken elke 2 zeemijl: geen land, behalve bij kanalen, de Straat van Messina en het binnenlopen van havens. Opnieuw maken: `ver.js` in de werkmap.
+De prijsfactoren daar zijn ook een spelkeuze. Opdrachten betalen vanaf de negende dag varen nog een kwart per dag, anders zou een briefje naar Singapore te veel opbrengen.
+
 ## Balans
 
 `node speel.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
 Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
 Met opdrachten, tekorten en de 21 waren van 19.09 (30 spellen): 588 dagen tot het einde tegen 654 met 12 waren, en per boot 8 tot 18 reizen. De noodregeling was niet nodig.
+Met de verre havens (19.18, 24 spellen, een rekenspeler die altijd de reis met de meeste winst kiest): zonder vloot en opdrachten evenveel reizen per boot als voordien. Met vloot en opdrachten zijn het er bij de grote boten ongeveer een tiende tot de helft minder, omdat de kapiteins tijdens een lange reis doorvaren. Het aantal dagen in het spel verdubbelt ongeveer.
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 
 Lading verlies je enkel bij ruwe zee (`kansRuw`), die je als hoge golven op de kaart ziet: nooit op de rivier en met minstens drie reizen ertussen. In de helft van de gevallen (`kansLading`) gaat dan 2 tot 5 procent van een van je waren overboord. Op de eerste reis gebeurt er nooit iets.
@@ -131,7 +140,7 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 - Nagerekend (24 spellen): per boot ongeveer 10 tot 25 procent minder reizen tot de volgende boot, en ongeveer evenveel dagen in het hele spel. Met 1,3 in plaats van 0,9 ging het spel merkbaar te snel.
 
 ## Hangars
-Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier streken), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
+Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier in Europa, en elke verre haven apart), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
 - Waren uit de hangar moeten via je boot naar de markt. Wat je in die haven zelf kocht, krijgt geen toeslag van kleine boten.
 - Er is geen huur: het nadeel is dat je geld vastzit. Nagerekend (24 spellen): een rekenspeler die bij elke dip een flink deel van zijn geld in de hangar steekt, doet langer over het spel dan een die alles in de handel houdt (919 tegen 654 dagen). De hangar maakt het spel dus niet te makkelijk; ze loont vooral bij een tekort.
 
