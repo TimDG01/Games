@@ -227,7 +227,7 @@ Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere 
 
 - `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
 - `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`).
-- `prijzen.js`: prijzen van andere havens en de wereldmarkt.
+- `prijzen.js`: prijzen van andere havens, de wereldmarkt (bladeren per haven) en wat een reis ongeveer opbrengt (`KM.bestemming.verdien`).
 - `stappen.js`: wat er wanneer vrijkomt (`KM.S.open`).
 - `hangar.js`: hangars per streek om waren te bewaren (`KM.S.hangar`).
 - `basis.js`: de basishaven met de pot en de gebouwen (`KM.S.basis`).

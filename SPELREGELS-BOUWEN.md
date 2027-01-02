@@ -128,3 +128,4 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Een harde grens ("maar 12 ton te koop") voelt als een fout zodra de speler een groot schip heeft. Test een handelsspel met de kleinste en de grootste boot, en hou het evenwicht met de prijs in plaats van met een lage voorraad.
 - Wat een speler samen nodig heeft voor een keuze (prijs hier, prijs daar, opdracht, vertrekken), hoort op een scherm. Tel de schermen en tikken van een gewone beurt na, en haal weg wat op twee plaatsen staat.
 - Maak je een nieuwe plek bereikbaar (verder varen, een extra halte), laat dan ook de noodregeling weten hoe je er weer weg raakt. Laat daarna duizenden willekeurige reizen naspelen en tel of er iemand vastloopt.
+- Laat het spel geen kant-en-klare beste zet tonen ("koop hier, verkoop daar"). Geef de cijfers per keuze als de speler ernaar vraagt, zodat vergelijken zelf het spel blijft.

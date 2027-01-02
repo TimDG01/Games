@@ -188,8 +188,13 @@ Rekenwerk in `basis.js`, getallen in `KM.data.BASIS`, bedacht voor het spel. Vri
 - Nagerekend (24 spellen, met vloot en opdrachten): klaar na 1191/1347/1450 dagen, zonder basishaven 1120/1248/1418.
 
 ## Prijzen vergelijken
-`prijzen.js`. Per haven na 1 reis, de wereldmarkt vanaf de kustvaarder. Getoond worden de prijzen van vandaag; onderweg verschuiven ze nog.
-- Nagerekend (24 spellen per geval): 603 dagen tot het einde zonder, 590 met de wereldmarkt vanaf de kustvaarder, 596 als ze er meteen was. Het spel wordt dus amper korter.
+`prijzen.js`. De speler zoekt zelf de beste reis: het spel stelt geen routes voor en zegt nergens welke haven de beste is (wens van de eigenaar, sinds 19.32).
+
+- **Na 1 reis:** per haven de prijs hier en daar, met het verschil.
+- **Vanaf de werksloep** (`kansen`): tik op de zeekaart op een haven en je ziet wat je er ongeveer kan verdienen. `KM.bestemming.verdien(haven)` vult het vrije ruim zo goed mogelijk met je eigen geld en trekt brandstof en bijvullen af. Welke waren dat zijn, staat er niet bij.
+- **Vanaf de kustvaarder** (`wereld`): de wereldmarkt. Je bladert door de havens en ziet enkel de prijs van vandaag en de voorraad.
+
+Getoond worden de prijzen van vandaag; onderweg verschuiven ze nog.
 
 ## Tanken met een schuif
 
