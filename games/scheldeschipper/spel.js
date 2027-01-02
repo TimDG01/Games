@@ -64,6 +64,8 @@ SP.verder=()=>{
 // zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
 SP.nakijken=()=>{
   if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht()||SC.vlootpost()||SC.rangbericht())return;const n=K.nood();
+  // wie al een basishaven had voor ze meer opbracht (19.47), krijgt het een keer uitgelegd
+  if(!n&&KM.basis.is()&&!KM.S.voordeelGezien){const B=KM.data.BASIS,p=x=>Math.round(x*100)+' procent';SC.brief({titel:'Je basishaven brengt meer op',html:'<p>Breng je waren van elders naar <b>'+K.haven(KM.S.basis.haven).naam+'</b>, dan krijg je er voortaan <b>'+p(B.thuis)+' meer</b> voor.</p><p>De bemanning van een boot die je klaarzet, krijgt nog <b>'+p(B.loon)+'</b> van de winst in plaats van '+p(KM.data.VLOOT.loon)+'.</p>',lees:true,knoppen:[{tekst:'Oké',soort:'hoofd',doe:()=>{KM.S.voordeelGezien=true;K.bewaar();}}],na:()=>{if(KM.S.voordeelGezien)SP.nakijken();}});return;}
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
     if(q)SC.brief({titel:q.haven?'Nieuwe haven: '+q.haven:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};

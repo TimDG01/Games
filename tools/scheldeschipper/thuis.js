@@ -1,0 +1,18 @@
+// de basishaven brengt meer op: kopen, uitleg, markt, wereldmarkt, klaarzetten en het aankomstbriefje: node thuis.js mooi|licht w h
+const {start}=require('./t.js');(async()=>{const [,,l,w,h]=process.argv,T=`${l}-${w}`;let N=0;const ok=(v,t)=>{if(!v){console.error(T,'FOUT',t);process.exitCode=1;}};
+const s=await start({licht:l==='licht',w:+w,h:+h,s:1}),p=s.p,E=(f,a)=>p.evaluate(f,a),brief=()=>p.locator('#briefvak').innerText();
+const f=async n=>{await p.waitForTimeout(350);await p.screenshot({path:`/tmp/th-${T}-${++N}${n}.png`});const o=await E(()=>{const r=[];document.querySelectorAll('.scherm:not([hidden]) *,#briefvak:not([hidden]) *').forEach(x=>{const q=x.getBoundingClientRect();if(q.width&&q.right>innerWidth+1&&!x.closest('svg,canvas,.boot'))r.push(x.className||x.tagName);});return r.slice(0,5);});ok(!o.length,n+' te breed: '+o);};
+await p.click('#go');await E(()=>{SITE_UITLEG.uit=true;const S=KM.S,K=KM.regels,B=(id,nr,haven)=>({id,nr,naam:'',schade:0,tank:K.type(id).tank,ruim:[],haven,kas:0});KM.data.STAPPEN.forEach(q=>{S.open[q.id]=2;});S.reizen=40;S.geld=2e6;S.haven='antwerpen';S.boten=[B('kust',1),B('kust',2,'rotterdam'),B('binnen',3,'rotterdam')];S.actief=1;S.volgnr=4;document.getElementById('briefvak').hidden=true;KM.schermen.toon('basis');});
+await f('kopen');await p.click('[data-doe=koop]:visible');await f('koopbrief');ok(/7 procent/.test(await brief()),'thuisvoordeel bij kopen');await p.click('#briefvak [data-nr="0"]');await f('gekocht');
+await E(()=>{document.querySelector('#s-basis .rol').scrollTop=1e5;});await f('onder');
+// van Rotterdam naar huis, klaargezet
+await E(()=>{const K=KM.regels;KM.vloot.stapOver(2);['koffie','staal'].forEach(x=>K.koop(x,x==='koffie'?30:400));KM.schermen.toon('prijzen',{haven:'antwerpen'});});await f('wereldmarkt');ok(/7 procent meer/.test(await p.locator('#s-prijzen').innerText()),'wereldmarkt');
+await E(()=>KM.schermen.toon('kaart',{haven:'antwerpen'}));await p.locator('button:visible',{hasText:/uitvaren/i}).first().click();await f('klaarzetten');const b=await brief();ok(/Extra in je basishaven/.test(b)&&/20 procent/.test(b),'briefje '+b);
+const plan=await E(()=>KM.vloot.alleenPlan('antwerpen'));ok(plan.thuis>0&&Math.abs(plan.loon-plan.samen*.2)<.01,'plan '+JSON.stringify(plan));
+await p.locator('#briefvak button',{hasText:'Klaarzetten'}).click();await p.waitForTimeout(400);await E(()=>{for(let i=0;i<9&&!(KM.S.post||[]).length;i++)KM.vloot.volgendeDag();KM.schermen.toon('haven');});await f('aankomst');ok(/In je basishaven bracht/.test(await brief()),'aankomst '+await brief());
+// op de markt thuis, met waren van elders en van hier
+await E(()=>{const S=KM.S,K=KM.regels;document.getElementById('briefvak').hidden=true;S.post=[];KM.vloot.stapOver(1);K.actief().ruim=[{ware:'koffie',ton:20,prijs:K.prijs('antwerpen','koffie')*.97,hier:0}];K.koop('staal',100);KM.schermen.toon('markt');});await f('markt');
+ok(/je krijgt/.test(await p.locator('.marktrij[data-ware=koffie]').innerText())&&!/je krijgt/.test(await p.locator('.marktrij[data-ware=staal]').innerText()),'markt');
+// wie al een basishaven had, krijgt een keer uitleg
+await E(()=>{KM.S.voordeelGezien=false;KM.schermen.toon('haven');});await f('uitleg');ok(/brengt meer op/.test(await brief()),'uitleg');await p.locator('#briefvak button',{hasText:'Oké'}).click();await p.waitForTimeout(300);ok(await E(()=>KM.S.voordeelGezien&&!/brengt meer op/.test(document.getElementById('briefvak').innerText)||document.getElementById('briefvak').hidden),'uitleg weg');
+console.log(T,'klaar; fouten',s.fout.filter(x=>!/ReadPixels|willRead|Canvas2D|GL Driver/.test(x)).join('\n')||'geen');await s.dicht()})().catch(e=>{console.error(process.argv.slice(2).join(),e.stack.slice(0,700));process.exit(1)});

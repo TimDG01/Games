@@ -152,8 +152,8 @@ D.STAPPEN=[
   nut:'Je ziet dan op \u00e9\u00e9n plek welke opdrachten naar die haven gaan en welke waren er winst opleveren. Op de markt en op het opdrachtenbord staan die bovenaan.',
   begin:'Tik op de markt op <b>Waar wil je heen?</b>, of tik op de zeekaart op een haven en dan op <b>Kies als bestemming</b>. Je ziet dan bij elke waar de prijs hier, de prijs daar en je winst. Je kan ze altijd wijzigen of wissen. Kom je ergens aan, dan is ze weg.'},
  {id:'basis',naam:'Je basishaven',boot:'kust',boten:3,stil:true,
-  wat:'Je koopt een eigen haven voor je rederij. Ze heeft een pot die de brandstof en de herstellingen van je vloot betaalt.',
-  nut:'Je breidt ze uit met een tankplaats, een werf, een pakhuis, ligplaatsen en een kantoor. Daardoor kost je vloot minder en brengt ze meer op.',
+  wat:'Je koopt een eigen haven voor je rederij. Ze heeft een pot die de brandstof en de herstellingen van je vloot betaalt. Wat je van elders meebrengt en er verkoopt, brengt 7 procent meer op. En de bemanning van een boot die je klaarzet, krijgt 20 procent van de winst in plaats van 25.',
+  nut:'Je breidt ze uit met een tankplaats, een werf, een pakhuis, ligplaatsen en een kantoor.',
   begin:'Vaar naar de haven waar je wil blijven, tik op <b>Rederij</b> en dan op <b>Basishaven</b>. Vul na het kopen eerst de pot. Is die leeg, dan blijven je boten wachten; je verliest niets.'},
  {id:'samen',naam:'Varen met meer boten',boot:'sloep',boten:2,stil:true,ga:'haven',knop:'Naar de haven',
   wat:'Boven in de haven staan je boten. Tik op een boot en je bent aan boord, ook als ze in een andere haven ligt. Alles werkt dan zoals altijd: de markt, de prijzen, tanken en de kaart.',
@@ -667,9 +667,9 @@ D.weg=function(a,b,boot){
 };
 
 D.BRANDSTOF={benzine:2421,mgo:934,vlsfo:624}; /* euro per ton */
-/* Basishaven (basis.js). deel[n] = wat het onderdeel op trap n doet: tank en werf = korting, pakhuis = hoe vol kapiteins laden, plaats = hoogste aantal boten.
+/* Basishaven (basis.js). Meteen na het kopen: thuis = zoveel meer voor wat je van elders in je basishaven verkoopt, loon = deel van de winst voor de bemanning bij Klaarzetten (zonder basishaven VLOOT.loon). deel[n] = wat het onderdeel op trap n doet: tank en werf = korting, pakhuis = hoe vol kapiteins laden, plaats = hoogste aantal boten.
    De pot waarschuwt onder zoveel dagen; een kantoor vult ze bij onder bijVanaf dagen, tot bijTot. Alle prijzen bedacht voor het spel. */
-D.BASIS={prijs:150000,waarschuw:10,bijVanaf:15,bijTot:40,delen:['tank','werf','pakhuis','plaats','kantoor'],
+D.BASIS={prijs:150000,thuis:.07,loon:.2,waarschuw:10,bijVanaf:15,bijTot:40,delen:['tank','werf','pakhuis','plaats','kantoor'],
  tank:{naam:'Tankplaats',icoon:'tank',prijs:[25000,150000,900000],deel:[0,.15,.3,.5]},
  werf:{naam:'Eigen werf',icoon:'werf',prijs:[20000,120000,750000],deel:[0,.2,.35,.5]},
  pakhuis:{naam:'Pakhuis',icoon:'hangar',prijs:[75000,750000,7000000],deel:[.6,.66,.72,.8]},

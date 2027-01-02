@@ -21,9 +21,3 @@ De volgorde is zo gekozen dat niets twee keer gemaakt moet worden. Ze is een voo
 8. **Zelf laden met de kraan** *(voorstel, groot)*: kisten en containers netjes in het ruim zetten voor een kleine premie. Overslaan mag altijd. *Komt vrij: na 150 reizen, rond het containerschip.*
 9. **Boten vergelijken met echte foto's.** Enkel foto's met een vrije licentie. Staat los van de rest en kan er op elk moment tussen. *Komt vrij: na 100 reizen.*
 
-- **Meer verdienen met een basishaven** (idee van de eigenaar): los van de lijst hierboven, want het zijn enkel spelregels en geen tekenwerk; het kan dus op elk moment.
-   - Waarom: volgens de meting in `GELD.md` duurt het spel met een basishaven nu iets langer (1347 dagen in het midden) dan zonder (1248). Ze brengt dus minder op dan ze kost.
-   - *(voorstel)* Geen belastingen toevoegen: die zijn er nu niet, en korting op iets nieuws voelt niet als winst.
-   - *(voorstel)* Minder loon voor de bemanning van boten die je klaarzet: 20 in plaats van 25 procent (`VLOOT.loon`).
-   - *(voorstel)* Een paar procent meer voor wat je in je eigen haven verkoopt. Enkel voor waren uit een andere haven, anders koop en verkoop je ter plaatse voor gratis geld (zoals bij `meer` van de roeiboot).
-   - Na het bouwen narekenen met `BASIS=1 node balans.js`: met basishaven moet iets sneller gaan dan zonder, niet veel.

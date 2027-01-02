@@ -9,6 +9,15 @@ K.koop('koffie',.1);const a=JSON.stringify(KM.S);ok(K.lees()&&JSON.stringify(KM.
 // zware schade maakt de sloep in Bergen te dorstig voor elke haven: dan helpt de werf
 [82,79,65].forEach(s=>{K.nieuw();const S=KM.S,b=K.actief();Object.assign(b,{id:'sloep',schade:s,tank:.01,ruim:[]});S.haven='bergen';S.geld=0;S.lening=K.krediet()*1;for(let i=0;i<3&&K.nood();i++)K.helpUitNood();
  const weg=D.HAVENS.some(h=>{if(h.id==='bergen')return false;const p=K.reisplan(h.id);return p.past&&p.weg&&!p.ver&&!p.schade&&p.tekort*K.brandstofPrijs()<=K.budget();});ok(weg||K.herstel()>0,'bergen '+s);});
+// basishaven: meer voor wat van elders komt, niets extra voor wat je er zelf kocht, ook niet na een rondje of langs de hangar
+{K.nieuw();const S=KM.S,b=K.actief();Object.assign(b,{id:'kust',tank:K.type('kust').tank,ruim:[]});S.haven='antwerpen';S.geld=5e6;ok(KM.basis.koop(),'basis kopen');const p=()=>K.prijs('antwerpen','koffie'),keer=1+D.BASIS.thuis;
+ const r0=S.geld;K.koop('koffie',2);K.verkoop('koffie',2);ok(Math.abs(S.geld-r0)<.02,'thuis rondje ter plaatse');
+ K.koop('koffie',2);const ga=d=>{b.tank=K.type(b).tank;b.schade=0;ok(K.vertrek(d),'vertrek '+d);S.reis.gebeurtenis=null;K.voorHaven();K.kom_aan({schade:0});};ga('rotterdam');K.koop('koffie',1);ga('antwerpen');
+ const r=K.inRuim('koffie');ok(r.eigen===2&&r.ton===3,'eigen '+JSON.stringify(r));r.prijs=1;
+ ok(Math.abs(K.opbrengst('koffie',1)/p()-keer)<.001,'van elders');ok(Math.abs(K.opbrengst('koffie',3)/p()/3-(1+D.BASIS.thuis/3))<.001,'gemengd');
+ K.verkoop('koffie',1);ok(r.eigen===2&&Math.abs(K.opbrengst('koffie',2)/p()/2-1)<.001,'eigen waar geeft niets extra');
+ KM.hangar.koop(1);KM.hangar.opslaan('koffie',2);KM.hangar.inladen('koffie',2);ok(K.inRuim('koffie').eigen===2,'eigen door de hangar');
+ ok(KM.vloot.loon(100)===D.BASIS.loon*100,'loon met basis');KM.basis.verkoop();ok(KM.vloot.loon(100)===D.VLOOT.loon*100&&K.thuisMeer('antwerpen')===1,'na verkoop');}
 // willekeurige spelers, ook heel domme: nooit vast
 let stil=0,hulp=0,reizen=0;const boten={};
 for(let i=0;i<400;i++){K.nieuw();KM.S.zaad=i*977+5;const R=()=>K.toeval();if(i%2){const bt=K.actief(),t=D.BOTEN[i%11];bt.id=t.id;bt.tank=0;KM.S.geld=0;KM.S.haven=t.enkelRivier?'rotterdam':'rotterdam';}

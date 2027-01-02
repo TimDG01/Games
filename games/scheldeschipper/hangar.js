@@ -23,6 +23,7 @@ function verkoop(){const S=KM.S,g=van(S.haven);if(!g||vol(g)>1e-6)return 0;const
 function verhuis(a,b,w,ton){   // van lijst a naar lijst b
   const r=rij(a,w);if(!r)return 0;ton=net(Math.min(ton,r.ton));if(!(ton>0))return 0;const deel=ton/r.ton,hier=net((r.hier||0)*deel);
   let q=rij(b,w);if(!q){q={ware:w,ton:0,prijs:0,hier:0};b.push(q);}
+  const eigen=Math.min(r.eigen||0,net((r.eigen||0)*deel));if(eigen){r.eigen=net(r.eigen-eigen);q.eigen=net((q.eigen||0)+eigen);}
   const ea=ton-hier,eb=q.ton-(q.hier||0),ek=ea+eb>1e-9?(K.eldersKost(r)*ea+K.eldersKost(q)*eb)/(ea+eb):0;
   q.prijs=(q.prijs*q.ton+r.prijs*ton)/(q.ton+ton);q.kost=ek;q.ton=net(q.ton+ton);q.hier=net((q.hier||0)+hier);r.ton=net(r.ton-ton);r.hier=net((r.hier||0)-hier);if(r.ton<1e-6)a.splice(a.indexOf(r),1);
   K.bewaar();return ton;

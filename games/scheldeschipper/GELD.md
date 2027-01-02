@@ -202,7 +202,7 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 Rekenwerk in `vloot.js` (`alleenPlan`, `klaarzet`, `vertrekKlaar`, `zelfAan`), getallen in `KM.data.VLOOT`. Sinds 19.43 (wens van de eigenaar, in plaats van "Zelf sturen" en "Overstappen"), vanaf twee boten.
 - Boven in de haven kiest de speler een boot zonder kapitein, in welke haven ze ook ligt. Dat is gratis. Alles werkt dan zoals bij de eerste boot, want ze is gewoon `K.actief()`. De vorige boot blijft liggen met haar lading, bestemming en opdracht (`opdracht.boot`).
 - **Klaarzetten**: de boot (`b.klaar`) vertrekt zodra de speler uitvaart of een dag wacht, en vaart alleen. De speler zit altijd op een boot die niet klaarstaat, dus de laatste boot vaart hij zelf of hij wacht.
-- **Loon van de bemanning** (19.44, vraag van de eigenaar): een boot die alleen vaart, geeft een kwart van haar winst aan de bemanning (`VLOOT.loon`), bij elke soort boot. Wat lading en brandstof kostten, krijg je bij aankomst volledig terug, en driekwart van de winst komt erbij. Bij verlies is er geen loon en draag je het hele verlies. Een opdracht is helemaal voor de speler. Wie zelf meevaart, betaalt geen loon. Vroeger was je deel drie keer dat van een vaste lijn, bij de vrachtboot maar 17 procent. Kapiteins op een vaste lijn houden hun eigen deel.
+- **Loon van de bemanning** (19.44, vraag van de eigenaar): een boot die alleen vaart, geeft een kwart van haar winst aan de bemanning (`VLOOT.loon`; met een basishaven een vijfde), bij elke soort boot. Wat lading en brandstof kostten, krijg je bij aankomst volledig terug, en driekwart van de winst komt erbij. Bij verlies is er geen loon en draag je het hele verlies. Een opdracht is helemaal voor de speler. Wie zelf meevaart, betaalt geen loon. Vroeger was je deel drie keer dat van een vaste lijn, bij de vrachtboot maar 17 procent. Kapiteins op een vaste lijn houden hun eigen deel.
 - **Tanken en herstellen** doet de speler zelf, zoals bij elke boot. Bijvullen onderweg betaal je bij het klaarzetten; haal je ze weer van klaar, dan krijg je dat terug.
 - **Volgende dag** geeft geen gratis geld: kapiteins op een vaste lijn rusten dan, in de haven waar je ligt blijven prijs en voorraad gelijk, en de knop werkt enkel als er een boot klaarstaat of alleen onderweg is. Rente, tekorten en de termijn van je opdracht lopen wel door. Vijf keer telt voor de bank als een reis (`bankdagen`).
 - **Even aan boord** (19.45): stap je op een boot die klaarstaat en daarna weer op een andere, dan staat ze vanzelf weer klaar (`b.was`, `weerKlaar`). Enkel niet als je haar leegmaakte, een andere bestemming koos of ze er niet meer geraakt; het spel zegt dat dan.
@@ -242,7 +242,17 @@ Rekenwerk in `basis.js`, getallen in `KM.data.BASIS`, bedacht voor het spel. Vri
 - Een pot voor de hele vloot betaalt brandstof (bij vertrek) en herstellingen. Zonder basishaven betaalt elke boot dat uit haar eigen kas, zoals voordien. Is de pot leeg, dan krijgt een boot `stil` en blijft ze liggen; ze verliest niets en vertrekt meteen als je bijvult.
 - Tankplaats en werf geven korting aan de vloot, en aan je eigen boot als die in de basishaven ligt. Het pakhuis laat kapiteins voller laden, ligplaatsen laten meer dan 10 boten toe, en het kantoor vult de pot bij uit de kassen van de boten, nooit uit het geld van de speler.
 - Verkopen geeft 80 procent van alles terug, plus de pot.
-- Nagerekend (24 spellen, met vloot en opdrachten): klaar na 1191/1347/1450 dagen, zonder basishaven 1120/1248/1418.
+- **Meteen na het kopen** (19.47, wens van de eigenaar): wat je van elders in je basishaven verkoopt, brengt 7 procent meer op (`BASIS.thuis`), ook bij klaargezette boten en kapiteins. En de bemanning van een klaargezette boot krijgt 20 in plaats van 25 procent van de winst (`BASIS.loon`).
+- Waren die je in de basishaven zelf kocht, brengen er niets extra op, ook niet na een rondje langs een andere haven of de hangar (`r.eigen` = zoveel ton in de partij). Zonder die regel bracht rondvaren met dezelfde lading bij dure waren evenveel op als echt handelen. Een opdracht verandert niet.
+- Nagerekend op 02-01-2027, het midden van het aantal dagen tot het einde:
+
+| speler | zonder basishaven | basishaven vroeger | 5 procent | 7 procent (nu) |
+|---|---|---|---|---|
+| met kapiteins, 24 spellen (`VLOOT=1 OPDR=1 STAP=1 BASIS=1`) | 1302 | 1458 | 1320 | 1202 |
+| met kapiteins en hangar, 24 spellen (ook `HANG=1`) | 2022 | 2276 | 2043 | 1763 |
+| klaarzetten, 8 spellen (`STUUR=.1 RUST=3 BOUW=tank,werf`) | 1733 | 1832 | 1554 | 1542 |
+
+  Met 5 procent kwam een speler met kapiteins maar net gelijk; met 7 gaat het ongeveer een tiende sneller. De klaarzetter bouwt hier enkel tankplaats en werf: pakhuis en kantoor helpen enkel kapiteins. Bouwt hij toch alles, dan is hij trager dan zonder basishaven (1922).
 
 ## Prijzen vergelijken
 `prijzen.js`. De speler zoekt zelf de beste reis: het spel stelt geen routes voor en zegt nergens welke haven de beste is (wens van de eigenaar, sinds 19.32).

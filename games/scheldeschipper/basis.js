@@ -10,7 +10,8 @@ const gebouwd=()=>D().delen.reduce((s,id)=>s+D()[id].prijs.slice(0,stand(id)).re
 const terug=()=>b()?Math.round((D().prijs+gebouwd())*KM.data.HANGAR_TERUG):0;
 const waarde=()=>b()?terug()+b().pot:0;
 const klaar=()=>{K.onthoud();K.bewaar();return true;};
-function koop(){const S=KM.S;if(b()||S.geld<D().prijs)return false;S.geld-=D().prijs;S.basis={haven:S.haven,pot:0};D().delen.forEach(id=>{S.basis[id]=0;});return klaar();}
+function koop(){const S=KM.S;if(b()||S.geld<D().prijs)return false;S.geld-=D().prijs;S.basis={haven:S.haven,pot:0};S.voordeelGezien=true;D().delen.forEach(id=>{S.basis[id]=0;});
+  S.boten.map(x=>x.ruim).concat(Object.keys(S.hangar||{}).map(h=>S.hangar[h].ruim)).forEach(l=>l.forEach(r=>{delete r.eigen;}));return klaar();}   // wat je in een vroegere basishaven kocht, komt nu van elders
 const kost=id=>D()[id].prijs[stand(id)];                                  // undefined = helemaal uitgebouwd
 function bouw(id){const S=KM.S,k=kost(id);if(!b()||k===undefined||S.geld<k)return false;S.geld-=k;b()[id]=stand(id)+1;return klaar();}
 function verkoop(){const S=KM.S,k=waarde();if(!b())return 0;S.geld+=k;S.basis=null;S.boten.forEach(x=>{x.stil=false;});klaar();return k;}
@@ -26,7 +27,9 @@ function dag(){
   if(!b()||!stand('kantoor'))return;const p=perDag();if(!(p>0)||b().pot>=p*D().bijVanaf)return;const l=KM.vloot.vloot().filter(x=>x.kas>0),som=l.reduce((s,x)=>s+x.kas,0),n=Math.min(som,p*D().bijTot-b().pot);
   if(n>0){l.forEach(x=>{x.kas-=n*x.kas/som;});b().pot+=n;}
 }
-KM.basis={stand,deel,hier,terug,waarde,koop,kost,bouw,verkoop,perDag,dagen,vul,betaal,dag,is:()=>!!b(),
+// twee voordelen die je meteen hebt, zonder iets te bouwen: meer voor wat je hier van elders verkoopt, en minder loon voor boten die alleen varen
+const thuis=h=>b()&&b().haven===h?1+D().thuis:1,loon=()=>b()?D().loon:KM.data.VLOOT.loon;
+KM.basis={thuis,loon,stand,deel,hier,terug,waarde,koop,kost,bouw,verkoop,perDag,dagen,vul,betaal,dag,is:()=>!!b(),
   // is er nog maar voor enkele dagen geld, terwijl er kapiteins varen?
   bijnaLeeg:()=>!!b()&&perDag()>0&&dagen()<D().waarschuw};
 })();
