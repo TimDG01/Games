@@ -134,7 +134,7 @@ ui.bootblad=b=>'<div class="bootblad"><div class="toonkast"><div class="toonboot
  ui.briefje((b.zin?'<p>'+esc(b.zin)+'</p>':'')+'<table class="gegevens"><tbody>'+(b.rijen||[]).map(r=>'<tr><td>'+esc(r[0])+(r[3]?ui.vlok():'')+'</td>'+(r[2]==null?'<td colspan="2">':'<td class="stippen"><span class="maatje" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(r[2]>=i*2-1?' class="vol"':'')+'></i>').join('')+'</span></td><td>')+esc(r[1])+'</td></tr>').join('')+'</tbody></table>',{klas:'gegevensblad'})+'</div>';
 
 /* ---------- markt ---------- */
-ui.marktrij=w=>{const t=w.trend||'gewoon';return'<div class="marktrij" data-ware="'+esc(w.id)+'">'+ui.krat(w.id)+'<div class="mrtekst"><b>'+esc(w.naam)+'</b><span class="mrprijs">'+esc(prijs(w.prijs))+'<small> '+esc(w.per||'per ton')+'</small></span><span class="mrtrend '+t+'">'+esc(w.wat||t)+'</span></div>'+
+ui.marktrij=w=>{const t=w.trend||'gewoon';return'<div class="marktrij" data-ware="'+esc(w.id)+'">'+ui.krat(w.id)+'<div class="mrtekst"><b>'+esc(w.naam)+'</b><span class="mrprijs">'+esc(prijs(w.prijs))+' <small>'+esc(w.per||'per ton')+'</small></span><span class="mrtrend '+t+'">'+esc(w.wat||t)+'</span></div>'+
  '<div class="mrtel">'+ui.knop('−',{soort:'klein',label:w.naam+' verkopen',uit:w.verkoop===false,data:{verkoop:w.id}})+'<output data-aantal="'+esc(w.id)+'">'+esc(w.aantal==null?0:w.aantal)+'</output>'+ui.knop('+',{soort:'klein',label:w.naam+' kopen',uit:w.koop===false,data:{koop:w.id}})+'</div></div>'};
 
 /* ---------- schuiven en tikken ---------- */

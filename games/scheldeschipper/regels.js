@@ -356,12 +356,15 @@ function nl(v,d){const s=Math.abs(v).toFixed(d===undefined?(v%1?1:0):d).split('.
 const euro=(v,d)=>{const a=Math.abs(v);return(v<0?'-':'')+'€\u00a0'+nl(a,d===undefined?0:d);};
 // grote bedragen kort: € 47 mln
 const kort=v=>Math.abs(v)>=1e7?(v<0?'-':'')+'€\u00a0'+nl(Math.abs(v)/1e6,Math.abs(v)>=1e8?0:1)+'\u00a0mln':euro(v);
-const klein=b=>type(b||actief()).lading<3;   // kleine boot: reken in kilo
-function hoeveel(t,b){return klein(b)||t>0&&t<1?nl(Math.round(t*1000))+' kg':nl(t,t<100&&t%1?1:0)+' ton';}
+const inTon=()=>!!KM.S&&KM.S.boten.some(b=>type(b).lading>=3);   // wie een grotere boot heeft, ziet overal ton, ook aan boord van een kleine
+const klein=b=>type(b||actief()).lading<3&&!inTon();   // enkel kleine boten: reken in kilo
+const fijn=t=>{const v=t>=100?Math.round(t):+t.toFixed(t<.01?3:2);return nl(v,(String(v).split('.')[1]||'').length);};   // 0,05 ton, 2,5 ton, 340 ton
+const aantal=(t,b)=>klein(b)?nl(Math.round(t*1000)):fijn(t);
+const hoeveel=(t,b)=>aantal(t,b)+(klein(b)?' kg':' ton');
 function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton';}
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
 KM.regels={telOp,bankKijkt,slepers,starter,pand,teveel,genoeg,schaarste,deelTot,vlot,alVerkocht,partij,eldersKost,ligtEr,G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,havens,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,betaal,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
   koud,koelruim,brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
-  nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
+  nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,aantal,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

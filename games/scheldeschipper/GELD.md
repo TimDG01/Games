@@ -21,6 +21,7 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
    - vermogen = geld + boot + lading − lening. Een nieuwe boot kopen: `geld − lening ≥ bijbetalen`.
    - nooit vast: zolang er ruimte is, kan je tanken. De noodregeling `nood()` blijft voor de rest; tel daar de ruimte mee.
 6. De werf rekent sinds 19.21 met `D.WERF` (zie "De werf"); `herstelDeel` bestaat niet meer.
+7. **Kg of ton** (wens van de eigenaar, 19.46): zodra een boot in de vloot 3 ton of meer laadt, staat alles per ton, ook aan boord van een kleine boot. Met enkel kleine boten blijft het kg. Gebruik altijd `klein()`, `hoeveel()` en `aantal()`, nooit zelf omrekenen.
 
 
 ## Formules

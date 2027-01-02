@@ -146,8 +146,8 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .krat .ware{width:54px;height:54px;object-fit:contain}
 .mrtekst{flex:1;min-width:0;font-family:var(--hand);color:var(--krijt);display:flex;flex-direction:column;line-height:1.12}
 .mrtekst b{font-weight:400;font-size:23px}
-.mrprijs{font-size:20px;white-space:nowrap}
-.mrprijs small{font-size:17px}
+.mrprijs{font-size:20px;white-space:normal}
+.mrprijs small{font-size:17px;display:inline-block;white-space:nowrap}
 .mrtrend{font-size:18px}
 .mrtrend.goedkoop,.mrtrend.verkoop,.krijt .goed{color:var(--goed)}.mrtrend.duur,.krijt .slecht{color:var(--slecht)}.mrtrend.gewoon{color:#d5d9cd}
 .mrtel{flex:none;display:flex;align-items:center;gap:2px}

@@ -171,7 +171,6 @@ function kiesDoel(na){
 
 /* ---------- markt ---------- */
 const goedkoop=(p,g)=>p<g*.97?'goedkoop':p>g*1.03?'duur':'gewoon';
-const maat=()=>K.klein()?1000:1;   // kleine boten rekenen in kilo
 const perStuk=p=>K.klein()?euro(p/1000,2):euro(p);
 let keus='1';
 S.markt={open(el){
@@ -201,7 +200,7 @@ S.markt={open(el){
     if(best){const q=K.reisplan(best),w=Math.round(q.opbrengst-K.ladingWaarde()),k=el.querySelector('[data-doe=uit] small');zet(el.querySelector('.bijvul'),q.bunker?bijvulTekst(q):'');if(q.bunker)zet(k,'Minstens\u00a0'+euro(minstens(q)));else zet(k,aan>0&&K.actief().ruim.length?(w<0?'Verlies':'Winst')+'\u00a0'+K.kort(Math.abs(w)):aan>0?'Met je opdracht':'Leeg ruim');}
     kan.forEach(w=>{
       const r=rij[w.id],er=K.inRuim(w.id),p=K.prijs(s.haven,w.id),open=K.verhandeld(s.haven,w.id),hoog=open?K.hoogstensKoop(w.id):0,leen=open&&!(hoog>0)&&metLening(w.id)>0,tr=r.querySelector('.mrtrend');
-      if(open){const g0=goedkoop(p,w.prijs),g=g0==='duur'&&er&&K.opbrengst(w.id,er.ton)>er.prijs*er.ton?'verkoop':g0;zet(r.querySelector('.mrprijs'),esc(perStuk(p))+'<small> '+(K.klein()?'per kg':'per ton')+'</small>');tr.className='mrtrend '+g;zet(tr,g==='gewoon'?g:(g==='verkoop'?'goed om te verkopen':g)+'<br>normaal '+perStuk(w.prijs));}
+      if(open){const g0=goedkoop(p,w.prijs),g=g0==='duur'&&er&&K.opbrengst(w.id,er.ton)>er.prijs*er.ton?'verkoop':g0;zet(r.querySelector('.mrprijs'),esc(perStuk(p))+' <small>'+(K.klein()?'per kg':'per ton')+'</small>');tr.className='mrtrend '+g;zet(tr,g==='gewoon'?g:(g==='verkoop'?'goed om te verkopen':g)+'<br>normaal '+perStuk(w.prijs));}
       else{zet(r.querySelector('.mrprijs'),'<small>Niet te koop hier</small>');tr.className='mrtrend gewoon';zet(tr,'en ook niet te verkopen');}
       const e=r.querySelector('.mrbetaald');
       if(er){const w2=open?K.opbrengst(w.id,er.ton)-er.prijs*er.ton:0;zet(e,'betaald '+perStuk(er.prijs)+(open&&K.meer()>1&&er.ton-(er.hier||0)>1e-6?', je krijgt '+perStuk(p*K.meer()):'')+(open&&Math.abs(w2)>=1?', <span class="'+(w2>0?'goed':'slecht')+'">'+(w2>0?'winst ':'verlies ')+K.kort(Math.abs(w2))+'</span>':''));}
@@ -210,7 +209,7 @@ S.markt={open(el){
       else zet(e,'');
       if(best){   // met een bestemming telt enkel: prijs hier, prijs daar, en wat het verschil is
         const q=daar[w.id],mee=er?er.ton-(er.hier||0):0;
-        if(open)zet(r.querySelector('.mrprijs'),'Hier '+esc(perStuk(p))+'<small> '+(K.klein()?'per kg':'per ton')+'</small>');
+        if(open)zet(r.querySelector('.mrprijs'),'Hier '+esc(perStuk(p))+' <small>'+(K.klein()?'per kg':'per ton')+'</small>');
         tr.className='mrtrend gewoon';zet(tr,q?'Daar '+perStuk(q.daar):'Daar niet te verkopen');
         const tot=er&&q?Math.round(KM.bestemming.brengt(best,w.id)-er.prijs*er.ton):0,v=q?q.daar-(er?er.prijs:p):0,gem=tot&&w.vlot?KM.bestemming.brengt(best,w.id)/er.ton:0;   // heb je ze al aan boord, dan telt wat je betaalde
         zet(e,(er&&open&&!KM.bestemming.nul(er.prijs-p)?'Betaald '+perStuk(er.prijs)+'<br>':'')+(q?KM.bestemming.nul(v)?'<b>Evenveel</b>':'<b class="'+(v>0?'goed':'slecht')+'">'+(v>0?'Winst ':'Verlies ')+perStuk(Math.abs(v))+'</b>':'')+(tot?'<br>Samen: <span class="'+(tot>0?'goed':'slecht')+'">'+(tot>0?'+ ':'\u2212 ')+K.kort(Math.abs(tot))+'</span>':'')+(gem&&gem<q.daar*.995?'<br>Grote partij: gemiddeld '+perStuk(gem):''));
@@ -223,7 +222,7 @@ S.markt={open(el){
       // een grote partij brengt per ton minder op; zeg het voor je verkoopt
       if(er&&open&&w.vlot&&!best){const mee=er.ton-(er.hier||0),vol2=p*K.meer();if(mee>0&&vol2>K.eldersKost(er)){const krijg=K.partij(s.haven,w.id,mee,vol2,K.eldersKost(er))/mee;if(krijg<vol2*.995)waarom+='<br>Grote partij: je krijgt gemiddeld '+perStuk(krijg);}}
       z.className='mrwaarom'+is;zet(z,waarom);
-      const uit=r.querySelector('output');uit.textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));uit.className=uit.textContent.length>6?'lang':'';
+      const uit=r.querySelector('output');uit.textContent=K.aantal(er?er.ton:0);uit.className=uit.textContent.length>6?'lang':'';
       const plus=r.querySelector('[data-koop]');plus.disabled=!(hoog>0||leen);
       if(leen!==!!plus.leen){if(plus.leen===undefined)plus.plus=plus.innerHTML;plus.leen=leen;plus.sinds=performance.now();plus.classList[leen?'add':'remove']('leen');plus.innerHTML=leen?'<span>Leen</span>':plus.plus;plus.setAttribute('aria-label',w.naam+(leen?' kopen met een lening':' kopen'));}
 r.querySelector('[data-verkoop]').disabled=!(er&&open);
