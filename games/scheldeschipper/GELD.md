@@ -192,6 +192,14 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 - Het loont omdat de vracht niets kost om te kopen, vooral als je nog weinig geld hebt of toch die kant op vaart.
 - Nagerekend (24 spellen): per boot ongeveer 10 tot 25 procent minder reizen tot de volgende boot, en ongeveer evenveel dagen in het hele spel. Met 1,3 in plaats van 0,9 ging het spel merkbaar te snel.
 
+## Zelf je vloot sturen
+
+Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLOOT`. Komt vrij met drie boten vanaf het binnenschip (19.38, wens van de eigenaar). Een boot vaart op een vaste lijn of je stuurt ze zelf: dan laad je ze op de gewone markt, betaal je lading en brandstof vooraf, en komt het geld bij aankomst vanzelf terug.
+- **Jouw deel** van winst en verlies is drie keer het deel van een vaste lijn (`zelf`), hoogstens 90 procent (`zelfMax`). Herstellen betaal je helemaal zelf.
+- **Volgende dag** geeft geen gratis geld: kapiteins op een vaste lijn rusten dan, in de haven waar je ligt blijven prijs en voorraad gelijk, en de knop werkt enkel als er een zelf gestuurde boot onderweg is. Rente, tekorten en de termijn van je opdracht lopen wel door. Vijf keer telt voor de bank als een reis (`bankdagen`).
+- Waren die je nog niet verscheepte, verkoop je nooit voor meer dan je ervoor betaalde, ook niet na een paar dagen.
+- Nagerekend (per instelling 2 tot 4 spellen, een rekenspeler): wie alle boten zelf stuurt, doet langer over het spel dan wie vaste lijnen gebruikt (ongeveer 1600 tot 1900 tegen 1300 dagen), want het geld zit in de lading en de boten wachten tussen twee tochten. Per tocht brengt zelf sturen wel meer op. Negen gelijke boten, 100 keer Volgende dag en 400 tot 900 ladingen: per lading 0 tot 7 procent van de prijs van een boot.
+
 ## Hangars
 Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier in Europa, en elke verre haven apart), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
 - Waren uit de hangar moeten via je boot naar de markt. Wat je in die haven zelf kocht, krijgt geen toeslag van kleine boten.

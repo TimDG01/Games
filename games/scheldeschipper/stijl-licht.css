@@ -314,7 +314,7 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .wrij[data-haven]{cursor:pointer}
 @media (max-height:600px) and (orientation:portrait){#s-kaart .briefje .waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.kaartbalk{justify-content:flex-start;padding-top:5px;padding-bottom:5px}}
-.heel{white-space:nowrap}.krijttitel{grid-column:1/-1}
+.heel{white-space:nowrap}.krijttitel,.bijvul{grid-column:1/-1}
 #s-kaart .briefje .kaartknoppen.metbest .knop,#s-kaart .briefje .kaartknoppen.metbest .knop:first-child{flex:1 1 0}
 @media (max-height:480px) and (orientation:landscape){#s-kaart .briefje .waarin{display:none}}
 @media (max-width:345px){.cijfers span{font-size:15px}.cijfers b{font-size:18px}.cijfers>div+div{padding-left:5px}#s-kaart .briefje .kaartknoppen.metbest .knop{font-size:17px;padding-left:4px;padding-right:4px}#s-markt .mrtrend{font-size:17px}}
@@ -346,3 +346,6 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .marktrij output.lang{font-size:14px;letter-spacing:0}
 .wereldrij .pverschil{color:#fff}.pverschil .wwinst{white-space:nowrap}.pverschil .wwinst.goed{color:#7fe08a}.pverschil .wwinst.slecht{color:#ffb0a0}
 .brandbalk{display:flex;align-items:center}.brandbalk .teken{flex:none;width:26px;height:26px;margin:0 7px 7px 0}.brandbalk .stok{flex:1 1 0;min-width:0}
+/* markt van een boot uit je vloot: twee knoppen naast elkaar */
+#s-markt .voet>.knop.terugknop{margin:0}#s-markt .voet>.knop.terugknop+.knop{margin:0 10px 0 0}
+@media (orientation:landscape) and (max-height:480px){#s-markt .voet>.knop.terugknop{margin:0 10px 0 0}#s-markt .voet>.knop.terugknop+.knop{margin:0}}

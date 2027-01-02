@@ -155,6 +155,10 @@ D.STAPPEN=[
   wat:'Je koopt een eigen haven voor je rederij. Ze heeft een pot die de brandstof en de herstellingen van je vloot betaalt.',
   nut:'Je breidt ze uit met een tankplaats, een werf, een pakhuis, ligplaatsen en een kantoor. Daardoor kost je vloot minder en brengt ze meer op.',
   begin:'Vaar naar de haven waar je wil blijven, tik op <b>Rederij</b> en dan op <b>Basishaven</b>. Vul na het kopen eerst de pot. Is die leeg, dan blijven je boten wachten; je verliest niets.'},
+ {id:'sturen',naam:'Zelf je vloot sturen',boot:'binnen',boten:3,stil:true,ga:'vloot',knop:'Naar je vloot',
+  wat:'Je kiest per boot hoe ze vaart. Op een <b>vaste lijn</b> doet de kapitein alles, zoals nu. Bij <b>zelf sturen</b> kies jij de lading en de haven, en dan vertrekt ze.',
+  nut:'Je mag het ruim helemaal vullen en krijgt per tocht een groter deel van de winst. Daar staat tegenover dat jij de lading betaalt, en dat de boot na elke tocht op jou wacht.',
+  begin:'Tik op een boot in je vloot en dan op <b>Zelf sturen</b>. Koop lading, kies een haven en tik op <b>Vertrek</b>. Met <b>Volgende dag</b> wacht je tot ze aankomt. Boten op een vaste lijn varen enkel als jij zelf vaart.'},
  {id:'gdansk',naam:'De haven van Gdansk',haven:'Gdansk',reizen:20,boot:'kust',stil:true,ga:'kaart',arg:{haven:'gdansk'},knop:'Toon op de zeekaart',
   wat:'Gdansk staat nu op je zeekaart. De haven ligt in Polen, aan de Oostzee: je vaart helemaal rond Denemarken.',
   nut:'Er is veel graan, hout, kolen en koper, en voor fruit en wijn betalen ze er goed.',
@@ -179,7 +183,8 @@ D.HANGAR_TERUG=.8;
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
    hoogsteDeel = hoogstens dit deel van de handelswinst is voor de speler, slijt = schade per tocht,
    kansStorm = per tocht, herstelVanaf = bij zoveel schade naar de werf, hoogstens = boten samen met die van de speler. Bedacht voor het spel. */
-D.VLOOT={vul:.6,terug:55,hoogsteDeel:.75,slijt:.3,kansStorm:.04,herstelVanaf:30,hoogstens:10};
+/* zelf = zoveel keer het gewone deel krijg je van een tocht die je zelf stuurt, zelfMax = hoogstens dit deel; bankdagen = zoveel keer Volgende dag telt voor de bank als een reis */
+D.VLOOT={vul:.6,zelf:3,zelfMax:.9,bankdagen:5,terug:55,hoogsteDeel:.75,slijt:.3,kansStorm:.04,herstelVanaf:30,hoogstens:10};
 D.HAVENS=[
  {id:'wetteren',naam:'Wetteren',land:'België',lat:51.005,lon:3.885,diep:2.5,brandstof:1.02,indeling:5,spiegel:-1,kade:1,baken:'kerk',rivier:true,
   factor:{koffie:1.12,koper:.93,olijfolie:1.16,staal:1.01,hout:1.02,graan:.95,wijn:1.14,cacao:1.14}},

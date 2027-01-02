@@ -407,7 +407,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .wrij[data-haven]{cursor:pointer}
 @media (max-height:600px) and (orientation:portrait){#s-kaart .briefje .waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.kaartbalk{justify-content:flex-start;padding-top:5px;padding-bottom:5px}}
-.heel{white-space:nowrap}.krijttitel{grid-column:1/-1}
+.heel{white-space:nowrap}.krijttitel,.bijvul{grid-column:1/-1}
 #s-kaart .briefje .kaartknoppen.metbest .knop,#s-kaart .briefje .kaartknoppen.metbest .knop:first-child{flex:1 1 0}
 @media (max-height:480px) and (orientation:landscape){#s-kaart .briefje .waarin{display:none}}
 @media (max-width:345px){.cijfers span{font-size:13px}.cijfers b{font-size:15.5px}.cijfers>div+div{padding-left:5px}#s-kaart .briefje .kaartknoppen.metbest .knop{font-size:17px;padding-left:4px;padding-right:4px}}

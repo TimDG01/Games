@@ -63,7 +63,7 @@ SP.verder=()=>{
 };
 // zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
 SP.nakijken=()=>{
-  if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht())return;const n=K.nood();
+  if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht()||SC.vlootpost())return;const n=K.nood();
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
     if(q)SC.brief({titel:q.haven?'Nieuwe haven: '+q.haven:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
