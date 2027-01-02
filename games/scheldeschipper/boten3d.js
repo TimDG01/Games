@@ -1,4 +1,4 @@
-/* Scheldeschipper: de veertien boten in 3D (enkel in de mooie lay-out, na three.js).
+/* Scheldeschipper: de vijftien boten in 3D (enkel in de mooie lay-out, na three.js).
    KM.boten3d.maak(id,{naam,vol,lading,kleur}) -> THREE.Group   boeg naar +x, y=0 is de waterlijn, maten in meter (L en B uit KM.data.BOTEN)
       group.userData = {L,B,diep,hoog};  vol = hoe vol het ruim is, 0 tot 1: zoveel lading ligt er zichtbaar
    aan boord en zo diep ligt het schip (zonder vol: de gewone boot uit de winkel). lading = graan, erts, kolen, suiker, olie, diesel of leeg (kisten en containers)
@@ -171,8 +171,8 @@ const HOOP={graan:['#e3b64a','#c99431'],erts:['#54403c','#3d2e2c'],olie:['#15171
 function hoop(b,x,y,l,br,h,soort){const k=HOOP[soort]||HOOP.graan;b.blok(l,h*.3,br,x,y,0,k[1]);b.zet(boogluik(l*.96,br*.94,h),k[0],'verf',b.op(x,y+h*.2,0));for(const q of[-.28,.02,.3])b.bol(h*.5,x+l*q,y+h*.72,br*q*.35,k[0],0,1.9,.8,1.5);}
 
 // ---- de boten ----
-const NAAM={roei:'Pier',sloep:'Wulp',visser:'Noordzon',kotter:'Garnaal',kust:'Scheldewind',binnen:'Volharding',koel:'Winterkoning',bulk:'Graanjutter',tanker:'Goudvis',container:'Westenwind',auto:'Zeepaard',reus:'Scheldeschipper',spits:'Nooitgedacht',feeder:'Zeezwaluw',aframax:'Rode Arend'};
-const MAAT={roei:[4,1.5],sloep:[10,3.4],visser:[18,5.5],kotter:[18,5.5],kust:[82,12.5],binnen:[110,11.4],koel:[140,21],bulk:[180,30],tanker:[183,32],container:[222,30],auto:[200,35],reus:[400,61],spits:[39,5.1],feeder:[140,22],aframax:[244,42]};
+const NAAM={roei:'Pier',sloep:'Wulp',visser:'Noordzon',kotter:'Garnaal',kust:'Scheldewind',binnen:'Volharding',koel:'Winterkoning',bulk:'Graanjutter',tanker:'Goudvis',container:'Westenwind',auto:'Zeepaard',reus:'Scheldeschipper',spits:'Nooitgedacht',feeder:'Zeezwaluw',aframax:'Rode Arend',gas:'Noorderlicht'};
+const MAAT={roei:[4,1.5],sloep:[10,3.4],visser:[18,5.5],kotter:[18,5.5],kust:[82,12.5],binnen:[110,11.4],koel:[140,21],bulk:[180,30],tanker:[183,32],container:[222,30],auto:[200,35],reus:[400,61],spits:[39,5.1],feeder:[140,22],aframax:[244,42],gas:[290,46]};
 const WERF={
 roei(b,L,B,o,R){
   const h=romp(b,{L,B,D:.16,T:.22,boeg:.52,vol:2.1,rake:L*.07,V0:.36,ops:.16,V1:.42,Vz:.5,opv:.35,hek:.84,hekW:.7,kleur:'#1f7f86',rand:'#f4f1e7',onder:'#e9e4d6',streep:'#f0a437',dek:'#c99a63',binnen:'#dfe6e2',boord:'#b9763c',dik:.09,bulb:0,y1:.05,streepH:.035,flare:.6,n:40});
@@ -291,6 +291,15 @@ tanker(b,L,B,o,R){const k=L/183,K=B/32,d=6.6*k,af=o.soort==='aframax',N=af?9:7,b
   for(let i=0;i<6;i++){const x=(-5.5+i*2.2)*k;b.staaf([x,d+2*k,-B*.42],[x,d+2*k,B*.42],.75*k,['#c8352c','#e0b23c','#c8352c','#e0b23c','#3a7fb5','#c8352c'][i],0,1);for(const s of[1,-1]){b.zet(new T.CylinderGeometry(.75*k,.75*k,.35*k,12),'#33383d','verf',b.op(x,d+2*k,s*B*.42,PI/2,0,0));b.blok(.35*k,2*k,.35*k,x,d,s*B*.38,balk);}}for(const s of[1,-1])b.blok(15*k,.5*k,3*K,0,d+.3*k,s*B*.42,'#5d656b');
   kraan(b,10*k,d,0,{h:13*k,len:13*k,a:PI-.25,k:'#eda31d',op:.06,voet:'#eceeea'});
   voordek(b,h,L*.437,9*k);reling(b,h,.01,.86,1.3*k);bolders(b,h,[.03,.28,.6,.85],.55*k);h.opdruk(letters(o.naam,'#f6f5f0'),.885,.958,.85,1.2);if(af)h.opdruk(letters('SCHELDE TANKERS','#f6f5f0',800),.36,.68,.3,.8);return h;},
+gas(b,L,B,o,R){const k=L/290,K=B/46,d=11*k,P='#dfe4e4';
+  const h=romp(b,{L,B,D:d,T:15*k,boeg:.15,vol:2.5,rake:7*k,V0:.05*k,V1:2.4*k,ops:3.5*k,opv:.88,opm:.7,hek:.9,kleur:'#1f6b5c',rand:'#1f6b5c',streep:'#f6f5f0',dek:'#8f4438',boord:'#f6f5f0',bulb:3.6*k});
+  dekhuis(b,-L*.395,d,{dx:17*k,br:31*K,lagen:8,h:3.3*k,vleugel:B*1.02,trap:.4*k});b.blok(15*k,9*k,22*K,-L*.457,d,0,'#f6f5f0');schoorsteen(b,-L*.462,d+8.6*k,0,9*k,17*k,10*K,'#e8951c');redding(b,-L*.487,d+10.4*k,12*K,10*k,.62);
+  // vier bollen: oranje als er gas in zit, lichtgrijs als ze leeg zijn
+  const r=19.2*K,los=o.vol===undefined?{0:1,1:1,2:1,3:1}:o.vol>0?gevuld(4,o.vol):{};for(let i=0;i<4;i++){const x=L*(-.258+i*.163),c=los[i]?'#eda31d':P,y=d+3.4*k;b.buis(r*1.03,r*1.06,5.4*k,x,d-1*k,0,'#f6f5f0',0,40);b.zet(new T.SphereGeometry(r,40,20,0,6.2832,0,1.72),c,'huid',b.op(x,y,0));b.buis(r*.2,r*.24,2.2*k,x,y+r*.965,0,'#f6f5f0',0,18);b.zet(new T.TorusGeometry(r*.86,.3*k,8,40),los[i]?'#c9801a':'#b4bcbe','verf',b.op(x,y+r*.51,0,PI/2,0,0));}
+  // loopbrug en leidingen over de bollen, met steunen ertussen
+  const x0=-L*.35,x1=L*.33,yb=d+3.4*k+r*1.07;b.blok(x1-x0,.5*k,3*K,(x0+x1)/2,yb,0,'#7fb0a0');for(const s of[1,-1]){hekje(b,[[x0,yb+.5*k,s*1.5*K],[x1,yb+.5*k,s*1.5*K]],1.6*k,'#f6f5f0');b.staaf([x0,yb+.9*k,s*2.6*K],[x1,yb+.9*k,s*2.6*K],1*k,'#c9d0d2','metaal',1);}for(let i=0;i<5;i++){const x=L*(-.34+i*.163);for(const s of[1,-1])b.staaf([x,d,s*7*K],[x,yb,s*1.6*K],.9*k,'#f6f5f0');}
+  for(let i=0;i<5;i++){const x=(3-5*i*.0+(i-2)*3)*k+L*-.013;b.staaf([x,d+3.2*k,-B*.44],[x,d+3.2*k,B*.44],1*k,i===2?'#3a7fb5':'#c9d0d2',0,1);}for(const s of[1,-1]){b.blok(20*k,1*k,3*K,L*-.01,d+.4*k,s*B*.44,'#5d656b');b.staaf([-L*.34,d+1.4*k,s*B*.46],[L*.36,d+1.4*k,s*B*.46],.6*k,'#e0b23c',0,1);}
+  voordek(b,h,L*.435,13*k);reling(b,h,.01,.86,1.6*k);bolders(b,h,[.03,.28,.6,.85],.7*k);h.opdruk(letters(o.naam,'#f6f5f0'),.885,.958,.85,1.2);h.opdruk(letters('SCHELDE LNG','#f6f5f0',800),.38,.66,.25,.78);return h;},
 aframax(b,L,B,o,R){return WERF.tanker(b,L,B,Object.assign({},o,{soort:'aframax'}),R);},
 feeder(b,L,B,o,R){const k=L/140,K=B/22,d=6.4*k;
   const h=romp(b,{L,B,D:d,T:8.5*k,boeg:.24,vol:2.1,rake:6*k,V0:.05*k,V1:1.8*k,ops:2.8*k,opv:.82,opm:1,hek:.94,hekW:.4,kleur:'#d9701f',rand:'#d9701f',streep:'#f6f5f0',dek:'#7d4038',boord:'#f6f5f0',bulb:2.2*k});

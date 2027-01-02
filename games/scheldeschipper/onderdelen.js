@@ -129,7 +129,7 @@ ui.rek=l=>'<div class="rek">'+l.map(b=>'<button type="button" class="plank'+(b.m
  '<span class="plankboot">'+ui.boot(b.id)+'</span>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:b.mijn?'mijn':''})+
  '<span class="plankhout">'+ui.plaat(b.naam)+'<span class="planksub">'+esc(b.sub||'')+(b.koel?ui.vlok():'')+'</span></span></button>').join('')+'</div>';
 // de foto's in het rek tonen kleine boten kleiner; op de bootpagina vult elk model de breedte
-const GROOT={roei:1.62,sloep:1.42,visser:1.22,spits:1.14,feeder:1.04,aframax:1,kust:1.2,binnen:1.08,koel:1.12,bulk:1.06,container:1.04,tanker:1.04,auto:1.02};
+const GROOT={roei:1.62,sloep:1.42,visser:1.22,spits:1.14,feeder:1.04,aframax:1,gas:1,kust:1.2,binnen:1.08,koel:1.12,bulk:1.06,container:1.04,tanker:1.04,auto:1.02};
 ui.bootblad=b=>'<div class="bootblad"><div class="toonkast"><div class="toonboot"><div'+(isLicht()||!GROOT[b.id]?'':' style="transform:scale('+GROOT[b.id]+')"')+'>'+ui.boot(b.id)+'</div></div>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:'groot'})+'<div class="toonplank">'+ui.plaat(b.naam,{tag:'h2'})+'</div></div>'+
  ui.briefje((b.zin?'<p>'+esc(b.zin)+'</p>':'')+'<table class="gegevens"><tbody>'+(b.rijen||[]).map(r=>'<tr><td>'+esc(r[0])+(r[3]?ui.vlok():'')+'</td>'+(r[2]==null?'<td colspan="2">':'<td class="stippen"><span class="maatje" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(r[2]>=i*2-1?' class="vol"':'')+'></i>').join('')+'</span></td><td>')+esc(r[1])+'</td></tr>').join('')+'</tbody></table>',{klas:'gegevensblad'})+'</div>';
 
@@ -217,7 +217,7 @@ const my=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,30.2,19.9,63.7],K=20,X=l=>(l-G[0])*K,Y=b=>(my(G[3])-my(b))*K,B=(G[2]-G[0])*K,H=Y(G[1]);
  const pad=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
  // het land is in kaart.js afgeknipt op de rand: trek die rand buiten het vel, anders loopt er een kustlijn
- const uit=p=>o.wereld?p:[p[0]>27.98?34:p[0],p[1]>72.98?76:p[1]<30.02?24:p[1]];
+ const uit=p=>o.wereld?p[1]>73.9?[p[0],80]:p:[p[0]>32.98?38:p[0],p[1]>75.98?79:p[1]<30.02?24:p[1]];
  const vel=document.createElement('div');vel.className='zkvel';houder.appendChild(vel);
  const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','zeekaart');svg.setAttribute('viewBox','0 0 '+B.toFixed(0)+' '+H.toFixed(0));svg.setAttribute('preserveAspectRatio','xMidYMid slice');
  let s='<g class="zkgraden">';const st=o.wereld?15:5;for(let l=Math.ceil(G[0]/st)*st;l<=G[2];l+=st)s+='<path d="M'+X(l)+' 0V'+H.toFixed(0)+'"/>';for(let b=Math.ceil(G[1]/st)*st;b<=G[3];b+=st)s+='<path d="M0 '+Y(b).toFixed(1)+'H'+B+'"/>';s+='</g>';
@@ -251,10 +251,10 @@ ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,
   (o.route||[]).forEach((p,i,r)=>{if(i)for(let t=.17;t<1;t+=.165){const x=X(r[i-1][0]+(p[0]-r[i-1][0])*t),y=Y(r[i-1][1]+(p[1]-r[i-1][1])*t);bezet.push([x-2*u,y-2*u,x+2*u,y+2*u,1.5])}});
   lijst.sort((a,b)=>(b.h.id===doel)-(a.h.id===doel));
   hg.innerHTML=lijst.map(q=>{const r=(q.h.id===doel?19:q.h.id===o.hier?15:12)*u,ops=[['start',q.x+r,q.y],['end',q.x-r,q.y],['middle',q.x,q.y-19*u],['middle',q.x,q.y+19*u],['start',q.x+r,q.y+14*u],['end',q.x-r,q.y+14*u],['start',q.x+r,q.y-14*u],['end',q.x-r,q.y-14*u],['start',q.x+r,q.y+27*u],['end',q.x-r,q.y+27*u],['start',q.x+r,q.y-27*u],['end',q.x-r,q.y-27*u]];let best=null,bs=1e9;
-   ops.forEach((p,i)=>{const x0=p[0]==='start'?p[1]:p[0]==='end'?p[1]-q.w:p[1]-q.w/2,k=[x0,p[2]-q.hoog/2,x0+q.w,p[2]+q.hoog/2];let f=i*.1;bezet.forEach(z=>{if(k[0]<z[2]&&k[2]>z[0]&&k[1]<z[3]&&k[3]>z[1])f+=z[4]||5});if(k[0]<links+4*u||k[2]>rand-4*u)f+=200;if(f<bs){bs=f;best=[p,k]}});best[1][4]=12;bezet.push(best[1]);
+   ops.forEach((p,i)=>{const x0=p[0]==='start'?p[1]:p[0]==='end'?p[1]-q.w:p[1]-q.w/2,k=[x0,p[2]-q.hoog/2,x0+q.w,p[2]+q.hoog/2];let f=i*.1;bezet.forEach(z=>{if(k[0]<z[2]&&k[2]>z[0]&&k[1]<z[3]&&k[3]>z[1])f+=z[4]||5});if(k[0]<links+4*u||k[2]>rand-4*u)f+=200;if(f<bs){bs=f;best=[p,k]}});const naamloos=bs>=12&&bs<200&&q.h.id!==doel&&q.h.id!==o.hier;best[1][4]=12;if(!naamloos)bezet.push(best[1]);   // geen plek vrij: liever geen naam dan twee over elkaar
    const p=best[0],kl=q.h.id===o.hier?' hier':q.h.id===doel?' doel':q.h.uit?' uit':'';
    return'<g class="zkhaven'+kl+(q.h.uit&&kl===' doel'?' uit':'')+'" data-haven="'+esc(q.h.id)+'" role="button" tabindex="0" aria-label="'+esc(q.h.naam)+(q.h.uit?', daar kan je boot niet naartoe':'')+'"><circle class="zkraak" cx="'+q.x+'" cy="'+q.y+'" r="'+24*u+'"/>'+(kl===' doel'?'<path class="zkkring" stroke-width="'+2.4*u+'" d="M'+(q.x-13*u)+' '+(q.y+3*u)+'c'+-3*u+' '+-20*u+' '+26*u+' '+-23*u+' '+28*u+' '+-3*u+'c'+u+' '+19*u+' '+-28*u+' '+19*u+' '+-29*u+' '+-1*u+'c0 '+-9*u+' '+5*u+' '+-14*u+' '+12*u+' '+-15*u+'"/>':'')+
-   '<circle class="zkstip" cx="'+q.x+'" cy="'+q.y+'" r="'+(kl===' hier'?6.5:5.5)*u+'" stroke-width="'+2*u+'"/><text x="'+p[1]+'" y="'+(p[2]+5.5*u)+'" text-anchor="'+p[0]+'" font-size="'+(kl===' doel'||kl===' hier'?19:17)*lt*u+'" stroke-width="'+4.5*u+'">'+esc(q.h.naam)+(q.h.extra?'<tspan class="zkextra"> '+esc(q.h.extra)+'</tspan>':'')+'</text></g>'}).join('');
+   '<circle class="zkstip" cx="'+q.x+'" cy="'+q.y+'" r="'+(kl===' hier'?6.5:5.5)*u+'" stroke-width="'+2*u+'"/><text x="'+p[1]+'" y="'+(p[2]+5.5*u)+'" text-anchor="'+p[0]+'" font-size="'+(kl===' doel'||kl===' hier'?19:17)*lt*u+'" stroke-width="'+4.5*u+'">'+(naamloos?'':esc(q.h.naam))+(q.h.extra?'<tspan class="zkextra"> '+esc(q.h.extra)+'</tspan>':'')+'</text></g>'}).join('');
   $('.zkvloot').innerHTML=(o.vloot||[]).map(p=>'<path transform="translate('+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+') scale('+u+')" d="M-10 1H10L7 7H-7ZM-6 1V-4H0V1M2 1V-9L9 1Z"/>').join('');
   $('.zkrivier').setAttribute('stroke-width',4*u);route.setAttribute('stroke-width',3*u);route.setAttribute('stroke-dasharray',9*u+' '+6*u);boot.setAttribute('data-u',u);
   [].forEach.call(hg.children,g=>ui.tik(g,e=>{if(o.kies)o.kies(dichtst(e)||g.getAttribute('data-haven'))}))};

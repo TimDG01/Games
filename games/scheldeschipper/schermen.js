@@ -478,14 +478,14 @@ S.logboek={open(el){
 }};
 
 /* ---------- zeekaart ---------- */
-const EUROPA=[-13,32,20.5,62];
+const EUROPA=()=>ST.open('hammerfest')?[-13,32,30,73.6]:[-13,32,20.5,62];   // Hammerfest ligt veel noordelijker
 const mercator=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;
 /* De kaart is groter dan het vlak (zoom: 1 = net alles bedekt) en schuift mee met de vinger of met de boot. */
 function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   // op een breed scherm ligt het briefje over de kaart: enkel het deel links ervan telt
   const breed=()=>{const b=vlak.clientWidth;if(!bedekt||!bedekt.firstChild)return b;const l=bedekt.firstChild.getBoundingClientRect().left-vlak.getBoundingClientRect().left;return l>b*.35?l:b;};
   const houder=document.createElement('div');houder.className='kaartschuif';houder.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0';vlak.appendChild(houder);
-  const W=!!o.wereld,GEBIED=W?KM.wereld.GEBIED:EUROPA,B=GEBIED[2]-GEBIED[0],H=mercator(GEBIED[3])-mercator(GEBIED[1]);let w=0,h=0,x=0,y=0;
+  const W=!!o.wereld,noord=ST.open('hammerfest'),GEBIED=W?noord?KM.wereld.GEBIED.slice(0,3).concat(75):KM.wereld.GEBIED:EUROPA(),B=GEBIED[2]-GEBIED[0],H=mercator(GEBIED[3])-mercator(GEBIED[1]);let w=0,h=0,x=0,y=0;
   const deel=p=>[(p[0]-GEBIED[0])/B,(mercator(GEBIED[3])-mercator(p[1]))/H],grens=(P,i)=>{const a=P.map(z=>z[i]);return[Math.min.apply(null,a),Math.max.apply(null,a)];};
   // zoomOp: punten die samen in beeld moeten passen
   // eigen: de zoom die de speler koos (0 = vanzelf). heel: zo klein dat alle havens samen passen
@@ -496,7 +496,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
     const b=breed(),c=vlak.clientHeight,basis=Math.max(vlak.clientWidth/B,c/H);let q=basis;
     if(eigen)q=eigen=Math.max(heel(),Math.min(meest(),eigen));
     else if(zoomOp&&zoomOp.length>1){const P=zoomOp.map(deel),gx=grens(P,0),gy=grens(P,1),dx=(gx[1]-gx[0])*B,dy=(gy[1]-gy[0])*H;
-      q=Math.min(basis*3.2,1900/B,Math.max(b*.4,b-(W?110:210))/Math.max(.1,dx),(c-130)/Math.max(.1,dy));q=Math.max(W?Math.min(basis,heel()):basis,q);}   // wereld: liever heel de route dan een gevuld vlak
+      q=Math.min(basis*3.2,1900/B,Math.max(b*.4,b-(W?110:210))/Math.max(.1,dx),(c-130)/Math.max(.1,dy));q=Math.max(W||noord&&zoomOp.some(r=>r[1]>63)?Math.min(basis,heel()):basis,q);}   // wereld: liever heel de route dan een gevuld vlak
     nu=q;w=B*q;h=H*q;houder.style.width=w.toFixed(1)+'px';houder.style.height=h.toFixed(1)+'px';
   };
   const zet=(a,c)=>{const b=breed(),d=vlak.clientHeight;x=w<b?(b-w)/2:Math.max(b-w,Math.min(0,a));y=h<d?(d-h)/2:Math.max(d-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
@@ -507,7 +507,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   // zoom tot q, met het punt (px,py) van het vlak op zijn plaats
   const zoom=(q,px,py)=>{const fx=(px-x)/w,fy=(py-y)/h;eigen=q;passen();zet(px-fx*w,py-fy*h);if(k.opZoom)k.opZoom();};
   let los=()=>{};const k={z,houder,naar,midden,knepen:0,weg(){removeEventListener('resize',op);los();z.weg();},
-    alles:()=>nu<=heel()*1.02,heel(){eigen=heel();passen();const gx=grens(ALLE,0),gy=grens(ALLE,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);},dicht(P){eigen=0;passen();naar(P);}};
+    alles:()=>nu<=heel()*1.02,heel(){eigen=heel();passen();const gx=grens(ALLE,0),gy=grens(ALLE,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);},dicht(P,nieuw){eigen=0;if(nieuw)zoomOp=nieuw;passen();naar(P);}};
   if(!volg){const vingers={};let kneep=null;vlak.style.touchAction='none';
     const plek=e=>{const r=vlak.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,x0:e.clientX,y0:e.clientY};},lijst=()=>Object.keys(vingers).map(i=>vingers[i]);
     const begin=()=>{const a=lijst();kneep=a.length===2?{d:Math.max(20,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,f:1,nx:0,ny:0}:null;if(kneep){kneep.nx=kneep.mx;kneep.ny=kneep.my;k.knepen=performance.now();}};
@@ -540,10 +540,10 @@ S.kaart={open(el,arg){
   el.innerHTML='<div class="kaartbalk"></div><div class="kaartvlak"></div><div class="kaartbrief"></div>';
   const brief=el.querySelector('.kaartbrief');
   S.kaart.k=null;
-  const plekVan=h=>[h.lon,h.lat],dicht=OPK.filter(h=>h.id===s.haven||kan(plan[h.id])).map(plekVan);if(W&&ver)dicht.push([5,50]);if(!dicht.length)OPK.forEach(h=>dicht.push(plekVan(h)));
+  const plekVan=h=>[h.lon,h.lat],NOORD='hammerfest',dicht=OPK.filter(h=>h.id===s.haven||kan(plan[h.id])&&(W||h.id!==NOORD)).map(plekVan);let ver2=false;const naarDoel=()=>{const P=doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht,v=!W&&doel===NOORD;if(v||ver2)k.dicht(P,v?P:dicht);else k.naar(P);ver2=v;};   // Hammerfest ligt zo ver noordelijk dat de kaart er even voor uitzoomtif(W&&ver)dicht.push([5,50]);if(!dicht.length)OPK.forEach(h=>dicht.push(plekVan(h)));
   vulLeeg();
   const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{wereld:W,havens:OPK.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,extra:(s.opdracht&&s.opdracht.naar===h.id?'\u2691 ':'')+(nieuws()&&nieuws().t.haven===h.id?'+'+nieuws().pct+'%':''),uit:h.id!==s.haven&&!kan(plan[h.id])})).concat(W&&ver?[{id:'europa',naam:'Europa',lon:5,lat:50}]:[]),hier:s.haven,doel:'',route:[],
-    kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;if(id==='europa'){anders(false);return;}klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
+    kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;if(id==='europa'){anders(false);return;}klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();naarDoel();}},dicht,false,brief);
   if(W)k.heel();else k.naar(dicht);
   // alle havens tonen, of terug naar waar je nu kan komen
   const zk=document.createElement('button');zk.type='button';zk.className='zoomknop';el.querySelector('.kaartbalk').appendChild(zk);
@@ -584,7 +584,7 @@ S.kaart={open(el,arg){
     brief.innerHTML=U.briefje(r+knop,{titel:h.naam,rechts:p.dagen+(p.dagen===1?' dag varen':' dagen varen')});
   }
   const vaar=()=>uitvaren(doel,vul);
-  if(arg&&arg.haven&&plan[arg.haven]){doel=arg.haven;k.z.zet({doel,route:K.route(s.haven,doel)});vul();k.naar(plan[doel].weg?K.route(s.haven,doel):[plekVan(K.haven(doel))]);k.opZoom();}   // terug van de prijzen
+  if(arg&&arg.haven&&plan[arg.haven]){doel=arg.haven;k.z.zet({doel,route:K.route(s.haven,doel)});vul();naarDoel();k.opZoom();}   // terug van de prijzen
   const naarPrijzen=()=>SC.toon('prijzen',{haven:doel,van:'kaart'});
   knoppen(el,{prijzen:naarPrijzen,bestem:()=>{s.doel=doel;K.bewaar();klank('tik');SC.toon('markt');},werf:()=>SC.toon('werf',{kaart:doel}),vaar,tankvaar:vaar});
   SITE_UITLEG(['kaart']);

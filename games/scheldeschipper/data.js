@@ -44,6 +44,9 @@ D.BOTEN=[
  {id:'aframax',naam:'Grote olietanker',prijs:75700000,oceaan:true,lading:115000,knopen:14,tank:2500,verbruik:42,brandstof:'vlsfo',
   L:244,B:42,diep:14.5,gas:1,draai:1,kan:['vloeibaar'],rivier:false,
   zin:'Twee tankers in \u00e9\u00e9n. Enkel diepe havens kunnen haar ontvangen.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',geschat:['L','B','diep','knopen','tank','verbruik']},
+ {id:'gas',naam:'Gastanker',prijs:121420000,oceaan:true,lading:72000,knopen:19,tank:5000,verbruik:95,brandstof:'vlsfo',
+  L:290,B:46,diep:12,gas:2,draai:2,kan:['gas'],rivier:false,
+  zin:'Vier reusachtige bollen vol vloeibaar gas uit Noorwegen. Leeg terug varen hoort erbij.',bron:'https://cygnus-energy.com/wp-content/uploads/2026/10/Cygnus-Energy-LNG-News-Weekly-29th-August-2026.pdf',bron2:'https://naviecapitani.it/gallerie%20navi/gassiere/Schede/A/Arctic%20Princess.htm',geschat:['lading','L','B','diep','knopen','tank','verbruik']},
  {id:'auto',naam:'Autoschip',prijs:125654000,oceaan:true,lading:11200,knopen:18,tank:3500,verbruik:45,brandstof:'vlsfo',
   L:200,B:38,diep:10,gas:5,draai:3,kan:['auto'],rivier:false,
   zin:'Een varende parkeergarage voor 7.000 auto\u2019s, of voor tractoren.',bron:'https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493',bron2:'https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity',geschat:['lading','diep','tank','verbruik']},
@@ -76,7 +79,8 @@ D.WAREN=[
  {id:'kolen',naam:'Steenkool',prijs:92,soort:'bulk',schommel:.03,bron:'PINK'},
  {id:'kunstmest',naam:'Kunstmest',prijs:748,soort:'bulk',schommel:.015,vlot:6000,rest:0.35,bron:'PINK'},
  {id:'zonolie',naam:'Zonnebloemolie',prijs:1467,soort:'vloeibaar',schommel:.01,vlot:12000,rest:0.3,bron:'https://www.tridge.com/prices/sunflower-oil'},
- {id:'tractor',naam:'Tractoren',prijs:18508,soort:'auto',schommel:.005,vlot:3000,rest:0.3,bron:'https://www.landwirt.com/en/detail/john-deere-6m-125-7460773'}
+ {id:'tractor',naam:'Tractoren',prijs:18508,soort:'auto',schommel:.005,vlot:3000,rest:0.3,bron:'https://www.landwirt.com/en/detail/john-deere-6m-125-7460773'},
+ {id:'gas',naam:'Vloeibaar gas',prijs:1093,soort:'gas',schommel:.02,bron:'https://globallnghub.com/natural-gas-prices-weekly-update-jkm-ttf-and-henry-hub-21-december-2026/'}
 ];
 const PINK='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf',COMPASS='https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf';
 D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS')w.bron=COMPASS;});
@@ -159,13 +163,17 @@ D.STAPPEN=[
   wat:'Je schip is sterk genoeg voor de oceaan. Er komen zeven verre havens bij: New York, Santos, Abidjan, Singapore, Kaapstad, Dubai en Shanghai.',
   nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
   begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is je tank te klein voor de reis? Dan vult een tankschip je onderweg bij. Dat is duurder dan tanken in de haven, en je ziet de prijs voor je vertrekt.'},
+ {id:'hammerfest',naam:'De haven van Hammerfest',haven:'Hammerfest',boot:'gas',stil:true,ga:'kaart',arg:{haven:'hammerfest'},knop:'Toon op de zeekaart',
+  wat:'Hammerfest ligt helemaal in het noorden van Noorwegen. Daar wordt gas uit de zee zo koud gemaakt dat het vloeibaar wordt. Enkel een gastanker kan het meenemen.',
+  nut:'Sommige havens hebben een terminal voor gas en betalen er goed voor. Van daar vaar je leeg terug, of met een opdracht van een klant.',
+  begin:'Vaar met je gastanker naar <b>Hammerfest</b> en vul de tanks. Zoek dan zelf welke haven het meeste betaalt, op de wereldmarkt of op de zeekaart.'},
  {id:'prestige',naam:'Prestige',boot:'reus',stil:true,
   wat:'Je kan je hele rederij verkopen en opnieuw beginnen met de roeiboot. Dat hoeft niet, en je kiest zelf wanneer.',
   nut:'Je krijgt gouden ankers voor wat je rederij waard is. Daarmee koop je voordelen die altijd blijven. Je kiest ook een schip dat voor altijd aan je erekade ligt.',
   begin:'Tik op <b>Kantoor</b> en dan op <b>Prestige</b>. Daar zie je eerst wat je krijgt, wat je houdt en wat je verliest.'}
 ];
 /* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
-D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','gent','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen','londen','gdansk']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Zuidoost-Azi\u00eb',havens:['singapore']},{naam:'zuidelijk Afrika',havens:['kaapstad']},{naam:'het Midden-Oosten',havens:['dubai']},{naam:'China',havens:['shanghai']}];
+D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','gent','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen','londen','gdansk','hammerfest']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Zuidoost-Azi\u00eb',havens:['singapore']},{naam:'zuidelijk Afrika',havens:['kaapstad']},{naam:'het Midden-Oosten',havens:['dubai']},{naam:'China',havens:['shanghai']}];
 D.HANGARS=[{naam:'Berging',ton:3,prijs:1500},{naam:'Loods',ton:30,prijs:9000},{naam:'Hangar',ton:3000,prijs:180000},{naam:'Grote hangar',ton:40000,prijs:2400000},{naam:'Havenloods',ton:200000,prijs:14000000}];
 D.HANGAR_TERUG=.8;
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
@@ -178,7 +186,7 @@ D.HAVENS=[
  {id:'antwerpen',naam:'Antwerpen',land:'België',lat:51.27,lon:4.35,diep:16,brandstof:1,indeling:2,spiegel:1,kade:7,baken:'havenhuis',
   factor:{koffie:.78,koper:1.12,olijfolie:1.18,zalm:1.06,sinaas:1.16,staal:.97,hout:.965,graan:.9,erts:1.04,olie:1.025,diesel:.94,auto:.995,wijn:1.12,cacao:.86,aluminium:1.01,bananen:.84,suiker:.93,kolen:.92,kunstmest:.97,zonolie:1.02,tractor:.985}},
  {id:'rotterdam',naam:'Rotterdam',land:'Nederland',lat:51.95,lon:4.05,diep:19.6,brandstof:.98,indeling:1,spiegel:1,kade:4,baken:'euromast',
-  factor:{koffie:.88,koper:1.08,olijfolie:1.18,zalm:1.05,sinaas:1.14,staal:.98,hout:.955,graan:.92,erts:.9,olie:1.01,diesel:.93,auto:1.02,wijn:1.13,cacao:.82,aluminium:.98,bananen:.88,suiker:.95,kolen:.88,kunstmest:.99,zonolie:1.02,tractor:.99}},
+  factor:{gas:1.02,koffie:.88,koper:1.08,olijfolie:1.18,zalm:1.05,sinaas:1.14,staal:.98,hout:.955,graan:.92,erts:.9,olie:1.01,diesel:.93,auto:1.02,wijn:1.13,cacao:.82,aluminium:.98,bananen:.88,suiker:.95,kolen:.88,kunstmest:.99,zonolie:1.02,tractor:.99}},
  {id:'duisburg',naam:'Duisburg',land:'Duitsland',lat:51.44,lon:6.73,diep:3.5,brandstof:1.04,indeling:6,spiegel:1,kade:3,baken:'hoogoven',rivier:true,
   factor:{koffie:1.2,koper:.86,olijfolie:1.22,sinaas:1.2,staal:.925,hout:1.07,graan:1,erts:1.2,diesel:1.05,wijn:1.16,cacao:1.12,aluminium:1.07,bananen:1.14,suiker:1.04,kolen:1.2,kunstmest:1.03}},
  {id:'hamburg',naam:'Hamburg',land:'Duitsland',lat:53.53,lon:9.93,diep:15.4,brandstof:1.03,indeling:7,spiegel:1,kade:8,baken:'concertzaal',
@@ -186,22 +194,24 @@ D.HAVENS=[
  {id:'bergen',naam:'Bergen',land:'Noorwegen',lat:60.40,lon:5.30,diep:12.2,brandstof:1.05,indeling:8,spiegel:-1,kade:2,baken:'bryggen',
   factor:{koffie:1.22,koper:1.1,olijfolie:1.28,zalm:.78,sinaas:1.28,staal:1.045,hout:.935,graan:1.1,erts:.86,olie:.92,diesel:1.035,auto:1.03,wijn:1.25,cacao:1.2,aluminium:.89,bananen:1.25,suiker:1.1,kunstmest:1.05,zonolie:1.045,tractor:1.02}},
  {id:'bilbao',naam:'Bilbao',land:'Spanje',lat:43.35,lon:-3.05,diep:21,brandstof:1.03,indeling:9,spiegel:1,kade:5,baken:'zweefbrug',
-  factor:{koffie:1.06,koper:1.05,olijfolie:.92,zalm:1.08,sinaas:.96,staal:.95,hout:1.005,graan:1.07,erts:1.12,olie:1.045,diesel:.965,auto:.972,wijn:.87,cacao:1.08,aluminium:1.05,bananen:1.06,suiker:1.05,kolen:1.08,kunstmest:1.03,zonolie:.99,tractor:1.015}},
+  factor:{gas:1.035,koffie:1.06,koper:1.05,olijfolie:.92,zalm:1.08,sinaas:.96,staal:.95,hout:1.005,graan:1.07,erts:1.12,olie:1.045,diesel:.965,auto:.972,wijn:.87,cacao:1.08,aluminium:1.05,bananen:1.06,suiker:1.05,kolen:1.08,kunstmest:1.03,zonolie:.99,tractor:1.015}},
  {id:'lissabon',naam:'Lissabon',land:'Portugal',lat:38.70,lon:-9.15,diep:14,brandstof:1.03,indeling:0,spiegel:1,kade:6,baken:'belem',
   factor:{koffie:1.05,koper:.97,olijfolie:.82,zalm:1.11,sinaas:.88,staal:1.015,hout:.98,graan:1.1,olie:1.055,diesel:1.035,auto:.975,wijn:.84,cacao:1.05,aluminium:1.06,bananen:1.05,suiker:1.06,kolen:1.05,kunstmest:1.01,zonolie:1,tractor:1.02}},
  {id:'casablanca',naam:'Casablanca',land:'Marokko',lat:33.61,lon:-7.60,diep:12.5,brandstof:1.08,indeling:10,spiegel:-1,kade:9,baken:'minaret',
   factor:{koffie:1.14,koper:1.07,olijfolie:.85,sinaas:.8,staal:1.05,hout:1.06,graan:1.14,diesel:1.08,auto:.97,wijn:1.1,aluminium:1.09,bananen:1.12,suiker:1.12,kolen:1.16,kunstmest:.96,zonolie:1.04,tractor:1.03}},
  {id:'barcelona',naam:'Barcelona',land:'Spanje',lat:41.35,lon:2.17,diep:16.5,brandstof:1.01,indeling:4,spiegel:-1,kade:3,baken:'kabelbaan',
-  factor:{koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97,wijn:.88,cacao:1.1,aluminium:1.07,bananen:1.08,suiker:1.07,kunstmest:1.03,zonolie:.96,tractor:1.015}},
+  factor:{gas:1.06,koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97,wijn:.88,cacao:1.1,aluminium:1.07,bananen:1.08,suiker:1.07,kunstmest:1.03,zonolie:.96,tractor:1.015}},
  {id:'napels',naam:'Napels',land:'Italië',lat:40.83,lon:14.27,diep:14,brandstof:1.02,indeling:3,spiegel:1,kade:2,baken:'kasteel',
   factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03,wijn:.9,cacao:1.16,aluminium:1.1,bananen:1.14,suiker:1.06,kolen:1.12,kunstmest:1.04,zonolie:1.01,tractor:1.01}},
  /* stap = komt pas vrij met dat onderdeel uit D.STAPPEN; K.havens() geeft enkel de havens die open zijn. kanaal = zoet water, maar wel voor zeeschepen */
  {id:'gent',naam:'Gent',land:'België',lat:51.09,lon:3.74,diep:12.5,brandstof:1,indeling:5,spiegel:1,kade:6,baken:'belfort',kanaal:true,stap:'gent',
   factor:{koffie:1.05,koper:1.04,olijfolie:1.17,sinaas:1.06,staal:.94,hout:1,graan:.93,erts:1.02,diesel:1,auto:.98,wijn:1.13,cacao:1,aluminium:1.03,bananen:1.02,suiker:.97,kolen:1,kunstmest:.98,zonolie:.99,tractor:1}},
  {id:'londen',naam:'Londen',land:'Verenigd Koninkrijk',lat:51.46,lon:.36,diep:17,brandstof:1.04,indeling:2,spiegel:-1,kade:7,baken:'torenbrug',stap:'londen',
-  factor:{koffie:1.06,koper:1.02,olijfolie:1.22,zalm:1,sinaas:1.2,staal:1.03,hout:1.03,graan:.94,olie:1.02,diesel:.99,auto:1.02,wijn:1.21,cacao:1.05,aluminium:1.04,bananen:1,suiker:.99,kunstmest:1.02,zonolie:1.03,tractor:1}},
+  factor:{gas:1.03,koffie:1.06,koper:1.02,olijfolie:1.22,zalm:1,sinaas:1.2,staal:1.03,hout:1.03,graan:.94,olie:1.02,diesel:.99,auto:1.02,wijn:1.21,cacao:1.05,aluminium:1.04,bananen:1,suiker:.99,kunstmest:1.02,zonolie:1.03,tractor:1}},
  {id:'gdansk',naam:'Gdansk',land:'Polen',lat:54.39,lon:18.68,diep:15,brandstof:1.01,indeling:6,spiegel:-1,kade:4,baken:'houtkraan',stap:'gdansk',
   factor:{koffie:1.12,koper:.88,olijfolie:1.25,zalm:.98,sinaas:1.24,staal:.98,hout:.94,graan:.88,erts:1.08,olie:1.04,diesel:1.02,auto:1.01,wijn:1.2,cacao:1.06,aluminium:1.05,bananen:1.14,suiker:.94,kolen:.9,kunstmest:.965,zonolie:1.01,tractor:.98}},
+ {id:'hammerfest',naam:'Hammerfest',land:'Noorwegen',lat:70.68,lon:23.68,diep:13,brandstof:1.08,indeling:8,spiegel:1,kade:5,baken:'gasfabriek',stap:'hammerfest',
+  factor:{gas:.88,koffie:1.22,olijfolie:1.28,zalm:.8,sinaas:1.28,staal:1.05,hout:1.05,graan:1.13,diesel:1.05,auto:1.03,wijn:1.25,cacao:1.2,bananen:1.25,suiker:1.11,tractor:1.03}},
  /* ver = aan de overkant van de oceaan: enkel voor boten met oceaan, staat op de wereldkaart (wereld.js) */
  {id:'newyork',naam:'New York',land:'Verenigde Staten',lat:40.67,lon:-74.04,diep:15.2,brandstof:1.02,indeling:1,spiegel:-1,kade:5,baken:'vrijheid',ver:true,
   factor:{koffie:1.14,koper:.98,olijfolie:1.3,zalm:1.16,sinaas:1.1,staal:1.06,hout:.94,graan:.9,erts:1.08,olie:.985,diesel:.985,auto:1.03,wijn:1.3,cacao:1.18,aluminium:1.1,bananen:1.12,suiker:1.14,kolen:.9,kunstmest:1.05,zonolie:1.06,tractor:.975}},
@@ -210,13 +220,13 @@ D.HAVENS=[
  {id:'abidjan',naam:'Abidjan',land:'Ivoorkust',lat:5.28,lon:-4.02,diep:16,brandstof:1.08,indeling:0,spiegel:-1,kade:8,baken:'piramide',ver:true,
   factor:{koffie:.72,koper:1.12,olijfolie:1.26,zalm:1.18,staal:1.07,hout:.94,graan:1.12,olie:.985,diesel:1.06,auto:1.035,wijn:1.24,cacao:.62,aluminium:1.1,bananen:.72,suiker:1.12,kunstmest:1.07,zonolie:1.07,tractor:1.035}},
  {id:'singapore',naam:'Singapore',land:'Singapore',lat:1.25,lon:103.75,diep:18,brandstof:.96,indeling:9,spiegel:-1,kade:9,baken:'torens',ver:true,
-  factor:{koffie:1.1,koper:1.14,olijfolie:1.34,zalm:1.28,sinaas:1.3,staal:.95,hout:1.1,graan:1.12,erts:1.18,olie:1.065,diesel:.955,auto:1.035,wijn:1.34,cacao:1.2,aluminium:.92,bananen:.8,suiker:1.14,kolen:1.18,kunstmest:1.06,zonolie:.94,tractor:1.03}},
+  factor:{gas:1.14,koffie:1.1,koper:1.14,olijfolie:1.34,zalm:1.28,sinaas:1.3,staal:.95,hout:1.1,graan:1.12,erts:1.18,olie:1.065,diesel:.955,auto:1.035,wijn:1.34,cacao:1.2,aluminium:.92,bananen:.8,suiker:1.14,kolen:1.18,kunstmest:1.06,zonolie:.94,tractor:1.03}},
  {id:'kaapstad',naam:'Kaapstad',land:'Zuid-Afrika',lat:-33.91,lon:18.43,diep:14.2,brandstof:1.06,indeling:3,spiegel:-1,kade:3,baken:'tafelberg',ver:true,
   factor:{koffie:1.12,koper:.94,olijfolie:1.2,zalm:1.16,sinaas:.74,staal:.97,hout:1.05,graan:1.08,erts:.88,olie:1.05,diesel:1.05,auto:1.02,wijn:.86,cacao:1.12,aluminium:.94,bananen:1.02,suiker:.9,kolen:.86,kunstmest:1.06,zonolie:1.05,tractor:1.03}},
  {id:'dubai',naam:'Dubai',land:'Emiraten',lat:25.02,lon:55.03,diep:17,brandstof:.97,indeling:10,spiegel:1,kade:8,baken:'hogetoren',ver:true,
-  factor:{koffie:1.14,koper:1.1,olijfolie:1.22,zalm:1.26,sinaas:1.2,staal:1.05,hout:1.09,graan:1.13,olie:.94,diesel:.945,auto:1.035,cacao:1.18,aluminium:.9,bananen:1.1,suiker:1.1,kunstmest:.95,zonolie:1.05,tractor:1.035}},
+  factor:{gas:1.12,koffie:1.14,koper:1.1,olijfolie:1.22,zalm:1.26,sinaas:1.2,staal:1.05,hout:1.09,graan:1.13,olie:.94,diesel:.945,auto:1.035,cacao:1.18,aluminium:.9,bananen:1.1,suiker:1.1,kunstmest:.95,zonolie:1.05,tractor:1.035}},
  {id:'shanghai',naam:'Shanghai',land:'China',lat:31,lon:121.95,diep:18.2,brandstof:1,indeling:4,spiegel:1,kade:1,baken:'parels',ver:true,
-  factor:{koffie:1.18,koper:1.15,olijfolie:1.34,zalm:1.3,sinaas:1.22,staal:.925,hout:1.1,graan:1.14,erts:1.2,olie:1.06,diesel:1,auto:.97,wijn:1.33,cacao:1.22,aluminium:.93,bananen:1.1,suiker:1.07,kolen:1.16,kunstmest:.96,zonolie:1.06,tractor:.975}}
+  factor:{gas:1.16,koffie:1.18,koper:1.15,olijfolie:1.34,zalm:1.3,sinaas:1.22,staal:.925,hout:1.1,graan:1.14,erts:1.2,olie:1.06,diesel:1,auto:.97,wijn:1.33,cacao:1.22,aluminium:.93,bananen:1.1,suiker:1.07,kolen:1.16,kunstmest:.96,zonolie:1.06,tractor:.975}}
 ];
 
 /* Afstand in zeemijl en route als [lengte, breedte]; sleutel = de twee havens op alfabet. Gebruik liever D.weg(). */
@@ -391,7 +401,26 @@ D.AFSTAND={
  'newyork-shanghai':12338,
  'rotterdam-shanghai':10530,
  'santos-shanghai':11260,
- 'shanghai-singapore':2203
+ 'shanghai-singapore':2203,
+ 'abidjan-hammerfest':5275,
+ 'antwerpen-hammerfest':1418,
+ 'barcelona-hammerfest':3244,
+ 'bergen-hammerfest':849,
+ 'bilbao-hammerfest':2105,
+ 'casablanca-hammerfest':2725,
+ 'dubai-hammerfest':7631,
+ 'gdansk-hammerfest':1674,
+ 'gent-hammerfest':1413,
+ 'hamburg-hammerfest':1307,
+ 'hammerfest-kaapstad':7671,
+ 'hammerfest-lissabon':2427,
+ 'hammerfest-londen':1453,
+ 'hammerfest-napels':3702,
+ 'hammerfest-newyork':4736,
+ 'hammerfest-rotterdam':1350,
+ 'hammerfest-santos':6952,
+ 'hammerfest-shanghai':11854,
+ 'hammerfest-singapore':9694
 };
 D.ROUTE={
  'antwerpen-barcelona':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[-0.45,37.4],[0.5,38.75],[2.3,41.25],[2.17,41.35]],
@@ -564,7 +593,26 @@ D.ROUTE={
  'newyork-shanghai':[[-74.04,40.67],[-73.9,40.45],[-69.5,40.2],[-59.9,41.5],[-50,42],[-38.5,42.1],[-27.1,41.1],[-16.3,38.9],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[104.5,1.35],[105.6,3.5],[109.7,8],[112.2,12.5],[115.5,19],[118.6,23],[120,25],[121.9,27.2],[122.9,30.2],[121.95,31]],
  'rotterdam-shanghai':[[4.05,51.95],[3.85,52.02],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[104.5,1.35],[105.6,3.5],[109.7,8],[112.2,12.5],[115.5,19],[118.6,23],[120,25],[121.9,27.2],[122.9,30.2],[121.95,31]],
  'santos-shanghai':[[-46.31,-23.98],[-46.2,-24.2],[-41,-23.7],[-32.2,-27.2],[-22.8,-30.1],[-13,-32.3],[-2.7,-33.7],[7.8,-34.2],[18.27,-33.84],[18.15,-34.5],[20,-35.4],[29.5,-33.5],[38.5,-30.8],[47,-27.6],[54.8,-23.5],[62.2,-18.9],[69.1,-14.2],[75.8,-9.2],[82.2,-4.1],[88.6,1.1],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[104.5,1.35],[105.6,3.5],[109.7,8],[112.2,12.5],[115.5,19],[118.6,23],[120,25],[121.9,27.2],[122.9,30.2],[121.95,31]],
- 'shanghai-singapore':[[121.95,31],[122.9,30.2],[121.9,27.2],[120,25],[118.6,23],[115.5,19],[112.2,12.5],[109.7,8],[105.6,3.5],[104.5,1.35],[103.4,1.15],[103.75,1.25]]
+ 'shanghai-singapore':[[121.95,31],[122.9,30.2],[121.9,27.2],[120,25],[118.6,23],[115.5,19],[112.2,12.5],[109.7,8],[105.6,3.5],[104.5,1.35],[103.4,1.15],[103.75,1.25]],
+ 'abidjan-hammerfest':[[-4.02,5.28],[-8,3.9],[-18,9.5],[-19.5,15],[-19.5,21.7],[-19.5,28.5],[-14.9,33.7],[-9.65,38.68],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[1.55,51.56],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'antwerpen-hammerfest':[[4.35,51.27],[4.1,51.405],[3.95,51.413],[3.7,51.407],[3.42,51.46],[3.35,51.75],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'barcelona-hammerfest':[[2.17,41.35],[2.3,41.25],[0.5,38.75],[-0.45,37.4],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-9.3,36.85],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[1.55,51.56],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'bergen-hammerfest':[[5.3,60.4],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'bilbao-hammerfest':[[-3.05,43.35],[-3.15,43.6],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[1.55,51.56],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'casablanca-hammerfest':[[-7.6,33.61],[-7.7,33.8],[-9.3,36.85],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[1.55,51.56],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'dubai-hammerfest':[[55.03,25.02],[55.4,25.9],[56.55,26.5],[57.2,25.2],[60.2,22.5],[58.9,18.5],[51.8,15.4],[45,12],[43.3,12.6],[41.2,15.8],[38.3,20.5],[34.3,27.3],[33.1,28.6],[32.55,29.85],[32.33,30.9],[32.4,31.7],[24,34.2],[14.6,36.4],[11.4,37.3],[10.2,37.75],[5,37.5],[-2.1,36.5],[-5.45,35.97],[-6.2,35.9],[-9.3,36.85],[-9.9,39.4],[-9.7,43.4],[-5.9,48.8],[-3,49.85],[-0.5,50.25],[1.5,51.08],[1.55,51.56],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'gdansk-hammerfest':[[18.68,54.39],[19,54.65],[18.6,54.95],[14.2,54.8],[13.4,54.9],[12.2,54.45],[11.25,54.6],[10.9,54.86],[11,55.12],[10.95,55.35],[10.87,55.85],[11.2,56.2],[11.5,57],[10.7,57.95],[6.8,57.6],[5.1,58.7],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'gent-hammerfest':[[3.74,51.09],[3.82,51.335],[3.79,51.4],[3.7,51.407],[3.42,51.46],[3.35,51.75],[4.2,53.2],[3.6,54.5],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'hamburg-hammerfest':[[9.93,53.53],[9.66,53.63],[9.6,53.68],[9.47,53.73],[9.35,53.825],[9.2,53.88],[8.9,53.89],[8.3,54.03],[4.5,59.2],[4.7,60.42],[4.3,62.1],[8.2,64.7],[10.9,67.4],[13.9,69.2],[17.8,70.4],[21.3,70.95],[23.45,70.87],[23.68,70.68]],
+ 'hammerfest-kaapstad':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-18,9.5],[-13.3,3.1],[-8.6,-3.3],[-3.9,-9.6],[1,-15.9],[6.2,-22.1],[11.9,-28.1],[18.27,-33.84],[18.43,-33.91]],
+ 'hammerfest-lissabon':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-9.35,38.63],[-9.15,38.7]],
+ 'hammerfest-londen':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[0.95,51.51],[0.6,51.49],[0.36,51.46]],
+ 'hammerfest-napels':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[7.6,38.6],[8.5,38.45],[9.8,38.75],[13.9,40.6],[14.27,40.83]],
+ 'hammerfest-newyork':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-17.8,48.8],[-29.3,47.6],[-40.2,45.2],[-50,42],[-59.9,41.5],[-69.5,40.2],[-73.9,40.45],[-74.04,40.67]],
+ 'hammerfest-rotterdam':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[3.85,52.02],[4.05,51.95]],
+ 'hammerfest-santos':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.65,38.68],[-14.9,33.7],[-19.5,28.5],[-19.5,21.7],[-19.5,15],[-24.4,7.4],[-29.2,-0.3],[-34,-8],[-37.4,-15.9],[-41,-23.7],[-46.2,-24.2],[-46.31,-23.98]],
+ 'hammerfest-shanghai':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[104.5,1.35],[105.6,3.5],[109.7,8],[112.2,12.5],[115.5,19],[118.6,23],[120,25],[121.9,27.2],[122.9,30.2],[121.95,31]],
+ 'hammerfest-singapore':[[23.68,70.68],[23.45,70.87],[21.3,70.95],[17.8,70.4],[13.9,69.2],[10.9,67.4],[8.2,64.7],[4.3,62.1],[4.7,60.42],[4.5,59.2],[3.6,54.5],[4.2,53.2],[1.55,51.56],[1.5,51.08],[-0.5,50.25],[-3,49.85],[-5.9,48.8],[-9.7,43.4],[-9.9,39.4],[-9.3,36.85],[-6.2,35.9],[-5.45,35.97],[-2.1,36.5],[5,37.5],[10.2,37.75],[11.4,37.3],[14.6,36.4],[24,34.2],[32.4,31.7],[32.33,30.9],[32.55,29.85],[33.1,28.6],[34.3,27.3],[38.3,20.5],[41.2,15.8],[43.3,12.6],[45,12],[51.5,13],[55,13.2],[63.6,10.9],[72.1,8.3],[80.5,5.6],[87.7,5.9],[95,6.2],[98.3,5.2],[100.5,3.2],[101.9,2.1],[103.4,1.15],[103.75,1.25]]
 };
 D.RIVIER_AFSTAND={
  'antwerpen-wetteren':34,
@@ -632,7 +680,7 @@ D.REGELS={ruilDeel:.7};
    de grote schepen zo dat alles herstellen past bij wat een echte droogdokbeurt kost (zie GELD.md). zelf = de schipper doet het werk zelf. */
 D.WERF={uurloon:83,boten:{
  roei:{zelf:true,uren:.2,minst:1,mat:6,dok:0},sloep:{uren:.3,minst:1,mat:12,dok:0},visser:{uren:1,minst:2,mat:60,dok:150},spits:{uren:1.3,minst:4,mat:90,dok:400},kust:{uren:9,minst:8,mat:700,dok:3000},binnen:{uren:16,minst:8,mat:1600,dok:4000},
- koel:{uren:30,minst:16,mat:4000,dok:10000},feeder:{uren:85,minst:24,mat:12000,dok:25000},bulk:{uren:130,minst:40,mat:20000,dok:60000},container:{uren:140,minst:40,mat:23000,dok:70000},tanker:{uren:140,minst:40,mat:23000,dok:70000},aframax:{uren:200,minst:60,mat:33000,dok:110000},auto:{uren:160,minst:40,mat:28000,dok:80000},reus:{uren:400,minst:120,mat:75000,dok:250000}}};
+ koel:{uren:30,minst:16,mat:4000,dok:10000},feeder:{uren:85,minst:24,mat:12000,dok:25000},bulk:{uren:130,minst:40,mat:20000,dok:60000},container:{uren:140,minst:40,mat:23000,dok:70000},tanker:{uren:140,minst:40,mat:23000,dok:70000},aframax:{uren:200,minst:60,mat:33000,dok:110000},gas:{uren:190,minst:60,mat:38000,dok:120000},auto:{uren:160,minst:40,mat:28000,dok:80000},reus:{uren:400,minst:120,mat:75000,dok:250000}}};
 /* per sleepboot, op lengte van het schip: Boluda Rotterdam 2025; onder 60 m geschat (kleine boten slepen elkaar). Geeft de totale prijs. */
 D.SLEEPBOOT=function(L){
  if(L<10)return 25;if(L<60)return 150;

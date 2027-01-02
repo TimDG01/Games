@@ -257,7 +257,7 @@ function vertrek(naar){
     else if(k<q)R.gebeurtenis={soort:'kist',op:op,geld:Math.round((G('kistMin')+type(b).prijs*G('kistDeel'))*(.6+toeval()*1.2))};
     else if(k<q+G('kansRuw')*lang&&!p.rivier&&S.reizen-(S.laatsteRuw===undefined?-9:S.laatsteRuw)>3){   // ruwe zee, zichtbaar op de kaart: enkel daar kan een klein stukje van een van je waren overboord gaan, en nooit twee reizen na elkaar
       S.laatsteRuw=S.reizen;R.gebeurtenis={soort:'ruw',op:op};
-      if(b.ruim.length&&toeval()<G('kansLading')){const r=b.ruim[Math.floor(toeval()*b.ruim.length)],wil=r.ton*(G('verliesMin')+toeval()*(G('verliesMax')-G('verliesMin'))),rond=Math.max(.001,Math.pow(10,Math.floor(Math.log(wil)/Math.LN10)-1)),ton=netjes(Math.round(wil/rond)*rond);
+      if(b.ruim.length&&ware(b.ruim[0].ware).soort!=='gas'&&toeval()<G('kansLading')){const r=b.ruim[Math.floor(toeval()*b.ruim.length)],wil=r.ton*(G('verliesMin')+toeval()*(G('verliesMax')-G('verliesMin'))),rond=Math.max(.001,Math.pow(10,Math.floor(Math.log(wil)/Math.LN10)-1)),ton=netjes(Math.round(wil/rond)*rond);
       if(ton>0&&ton<r.ton)R.gebeurtenis={soort:'lading',op:op,ware:r.ware,ton:ton,deel:ton/r.ton,geld:Math.round(ton*r.prijs)};}
     }
   }
