@@ -170,7 +170,7 @@ SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
   ['','Welke boot laadt wat?','Er zijn <b>21 waren</b>, maar niet elke boot kan alles laden. Met een grotere boot krijg je er meer bij: bananen en zalm met een koelruim, graan en steenkool los in het ruim, olie in een tanker, auto\u2019s en tractoren in een autoschip. In de botenwinkel staat wat elke boot laadt.'],
-  [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
+  [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag. Van sommige waren ligt er maar weinig: is iets <b>uitverkocht</b>, vul je ruim dan aan met iets anders.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
   [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een haven met een <b>grijze bol</b> kan je boot niet. Zoom met twee vingers, of tik op <b>Alle havens</b>.','breed'],
   ['Wat er gaandeweg bij komt'],

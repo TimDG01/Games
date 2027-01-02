@@ -289,3 +289,4 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 @media (max-width:345px){.gkop b{font-size:22px}.gkop .teken{display:none}.gsub{font-size:18px}.gslot{font-size:16px}.tabs button{font-size:18px;padding:0 3px}}
 .keuze button:disabled{color:#b9bdd2;background:#3b4160;cursor:default}
 @media (max-height:600px) and (orientation:portrait){.kadezicht{height:182px;background-position:50% -118px}}
+.mrwaarom{font-size:19px;color:var(--zacht)}.mrwaarom.let{color:var(--geel)}.mrwaarom b{font-size:inherit}.mrwaarom:empty{display:none}

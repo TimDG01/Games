@@ -99,12 +99,12 @@ S.markt={open(el){
     kan.map(w=>U.marktrij({id:w.id,naam:w.naam,prijs:'',per:K.klein()?'per kg':'per ton'})).join('')+
     (niet.length?'<div class="krijt krijttitel">Kan niet in je '+esc(klein(t.naam))+':</div><div class="krijt kanniet">'+niet.map(w=>'<span>'+U.ware(w.id)+esc(w.naam)+'</span>').join('')+'</div>':'')+
     '</div><div class="voet">'+U.knop('Prijzen elders',ST.slot('prijzen')?{uit:true,sub:'Vrij '+ST.slot('prijzen')}:{data:{doe:'prijzen'}})+U.knop('Zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
-  const rij={};kan.forEach(w=>{rij[w.id]=el.querySelector('.marktrij[data-ware="'+w.id+'"]');const e=document.createElement('span');e.className='mrbetaald';rij[w.id].querySelector('.mrtekst').appendChild(e);});
+  const rij={};kan.forEach(w=>{rij[w.id]=el.querySelector('.marktrij[data-ware="'+w.id+'"]');const e=document.createElement('span');e.className='mrbetaald';rij[w.id].querySelector('.mrtekst').appendChild(e);const v=document.createElement('span');v.className='mrwaarom';rij[w.id].querySelector('.mrtekst').appendChild(v);});
   const zet=(e,t2)=>{if(e.innerHTML!==t2)e.innerHTML=t2;};
   const leent=ST.open('bank'),metLening=id=>leent?K.hoogstensKoop(id,true):K.hoogstensKoop(id);   // in het begin leent de bank nog niet op de markt
   const bij=()=>{
     U.zetGeld(el.querySelector('.geld'),s.geld);const aan=K.aanBoord(),markt=kan.filter(w=>K.verhandeld(s.haven,w.id)),zelf=markt.some(w=>K.hoogstensKoop(w.id)>0),bank=markt.some(w=>metLening(w.id)>0),vol=t.lading-aan<1e-6,
-      op=!zelf&&!vol,bijna=!op&&markt.some(w=>!(K.hoogstensKoop(w.id)>0)&&metLening(w.id)>0),schuld=s.lening>=1?'Lening: '+K.kort(s.lening):'',q=op?(s.geld<1?'Je eigen geld is op. ':'Je hebt te weinig eigen geld. ')+(bank?'Tik op Leen om verder te kopen.':leent?'De bank leent nu niets meer.':aan>0?'Vaar uit en verkoop je waren in een andere haven.':''):bijna?'Je eigen geld is bijna op. Voor meer tik je op Leen.':schuld||'Je geld';
+      op=!zelf&&!vol,bijna=!op&&markt.some(w=>!(K.hoogstensKoop(w.id)>0)&&metLening(w.id)>0),schuld=s.lening>=1?'Lening: '+K.kort(s.lening):'',q=vol?'Je ruim is vol':op?(s.geld<1?'Je eigen geld is op. ':'Je hebt te weinig eigen geld. ')+(bank?'Tik op Leen om verder te kopen.':leent?'De bank leent nu niets meer.':aan>0?'Vaar uit en verkoop je waren in een andere haven.':''):bijna?'Je eigen geld is bijna op. Voor meer tik je op Leen.':schuld||'Je geld';
     $('mkrediet').className='krijt'+(op||bijna?' geldop':'');
     zet($('mkrediet'),esc(q));zet($('mruim'),U.peil(aan/t.lading,{naam:s.opdracht?'In je ruim, met je opdracht':'In je ruim',tekst:K.hoeveel(aan)+' van '+K.hoeveel(t.lading)}));
     kan.forEach(w=>{
@@ -114,8 +114,11 @@ S.markt={open(el){
       const e=r.querySelector('.mrbetaald');
       if(er){const w2=open?K.opbrengst(w.id,er.ton)-er.prijs*er.ton:0;zet(e,'betaald '+perStuk(er.prijs)+(open&&Math.abs(w2)>=1?', <span class="'+(w2>0?'goed':'slecht')+'">'+(w2>0?'winst ':'verlies ')+K.kort(Math.abs(w2))+'</span>':''));}
       else if(nieuws()&&nieuws().t.ware===w.id&&nieuws().t.haven!==s.haven)zet(e,'<span class="goed">tekort in '+esc(nieuws().h.naam)+': +'+nieuws().pct+'%</span>');
-      else zet(e,open&&w.voorraad&&t.lading>K.voorraad(w.id)?(K.voorraad(w.id)>0?'nog '+K.hoeveel(K.voorraad(w.id))+' te koop':'uitverkocht'):'');
-      e.className='mrbetaald';
+      else zet(e,'');
+      // waarom je niet (meer) kan kopen, of hoeveel er nog ligt
+      const ligt=K.voorraad(w.id),vrij=t.lading-aan,z=r.querySelector('.mrwaarom');let waarom='';
+      if(open&&!vol){if(w.voorraad&&ligt<1e-6)waarom='<b>Uitverkocht.</b> Vul je ruim aan met iets anders.';else if(!(hoog>0)&&!leen&&!op)waarom='Hiervoor heb je te weinig geld.';else if(w.voorraad&&ligt<vrij-1e-6)waarom='Nog '+K.hoeveel(ligt)+' te koop hier';}
+      z.className='mrwaarom'+(/^N/.test(waarom)?'':' let');zet(z,waarom);
       r.querySelector('output').textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));
       const plus=r.querySelector('[data-koop]');plus.disabled=!(hoog>0||leen);
       if(leen!==!!plus.leen){if(plus.leen===undefined)plus.plus=plus.innerHTML;plus.leen=leen;plus.sinds=performance.now();plus.classList[leen?'add':'remove']('leen');plus.innerHTML=leen?'<span>Leen</span>':plus.plus;plus.setAttribute('aria-label',w.naam+(leen?' kopen met een lening':' kopen'));}
