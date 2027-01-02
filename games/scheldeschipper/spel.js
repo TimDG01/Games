@@ -63,7 +63,7 @@ SP.verder=()=>{
 };
 // zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
 SP.nakijken=()=>{
-  if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht()||SC.vlootpost())return;const n=K.nood();
+  if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht()||SC.vlootpost()||SC.rangbericht())return;const n=K.nood();
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
     if(q)SC.brief({titel:q.haven?'Nieuwe haven: '+q.haven:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
@@ -184,6 +184,7 @@ SITE_HELP([
   [P+'bank','De bank',KM.stappen.uitleg('bank','<br>'),'breed'],
   ['','Een tekort',KM.stappen.uitleg('tekort','<br>')],
   ['','Je vloot',KM.stappen.uitleg('vloot','<br>')],
+  ['','Je rang','Je begint als matroos en klimt op. Elke nieuwe rang geeft een kleine premie. In de haven staat je rang onder je geld: tik erop en je ziet het volgende doel. Een rang houdt niets tegen.'],
   ['','De hangar',KM.stappen.uitleg('hangar','<br>')],
   ['','Wereldmarkt',KM.stappen.uitleg('wereld','<br>')],
   ['','Je bestemming',KM.stappen.uitleg('bestemming','<br>')],

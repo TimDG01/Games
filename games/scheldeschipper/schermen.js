@@ -69,6 +69,13 @@ function zetTabs(n){
   const d=document.createElement('div');d.innerHTML=U.tabs(g.in.filter(ST.zicht).map(id=>({id,naam:KORT[id],slot:ST.slot(id)})),n);const t=d.firstChild;sec.insertBefore(t,sec.querySelector('.inhoud'));
   t.onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.getAttribute('data-tab');klank('tik');if(ST.slot(id))opSlot([id]);else SC.toon(id);};
 }
+const rangDoel=()=>{const r=KM.rang.hierna(),o=KM.rang.ooit(),s=r&&KM.rang.stand(r);
+  return(r?'<p><b>Volgende rang: '+esc(r.naam)+'</b></p><p>'+esc(r.doel)+(r.tel?' Je hebt er nu '+K.nl(s[0])+'.':'')+'</p>':'<p>Hoger kan niet. Je hebt alle rangen gehaald.</p>')+(o?'<p>In een vorige rederij haalde je al <b>'+esc(o.naam)+'</b>.</p>':'');};
+// een nieuwe rang: feestelijk, met een kleine premie
+SC.rangbericht=()=>{
+  const q=KM.rang.bevorder();if(!q)return false;klank('hoorn',.6);klank('munten',.6);
+  SC.brief({titel:'Je bent nu '+klein(q.rang.naam)+'!',lees:true,html:'<div class="vlootgroot">'+U.boot(K.actief().id)+'</div>'+(q.meer?'<p>Er zijn nu rangen, van matroos tot grote reder. Dit is de rang die bij je rederij past.</p>':'')+'<p>Je krijgt een premie van <b>'+euro(q.premie)+'</b>.</p>'+rangDoel(),knoppen:[{tekst:'Hoera!',soort:'hoofd'}],na:()=>SC.toon('haven')});return true;
+};
 S.haven={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b),h=K.haven(s.haven),best=KM.bestemming.id();titel('haven',h.naam);
   const vol=K.vulling(b),opd=s.opdracht,g=HA.van(s.haven);
@@ -81,8 +88,8 @@ S.haven={open(el){
   const eerst=id=>D.STAPPEN.findIndex(x=>x.id===id);
   const groepen=()=>GROEPEN.map(q=>{const dicht=q.in.filter(x=>ST.zicht(x)&&ST.slot(x)).sort((x,y)=>eerst(x)-eerst(y)),uit=dicht.length===q.in.length,r=uit?null:nieuws1[q.id]();
     return{id:q.id,naam:q.naam,icoon:q.icoon,uit,inhoud:q.in.filter(ST.zicht).map(id=>({naam:KORT[id],slot:dicht.indexOf(id)>=0})),sub:r?r[0]:'',let:r&&r[1],slot:!r&&dicht.length?KORT[dicht[0]]+' '+ST.slot(dicht[0]):''};});
-  el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',sub:best?'Bestemming: '+havenNaam(best):'',data:{doe:'kaart'}})+'</div>';
-  knoppen(el,{kaart:()=>SC.toon('kaart')});
+  el.innerHTML='<div class="geldhoek">'+U.geld(s.geld)+(KM.rang.zicht()?U.knop(KM.rang.nu().naam,{klas:'rangknop',label:'Je rang: '+KM.rang.nu().naam,data:{doe:'rang'}}):'')+'</div>'+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',sub:best?'Bestemming: '+havenNaam(best):'',data:{doe:'kaart'}})+'</div>';
+  knoppen(el,{kaart:()=>SC.toon('kaart'),rang:()=>{klank('tik');SC.brief({titel:KM.rang.nu().naam,rechts:'je rang',lees:true,html:rangDoel(),knoppen:[{tekst:'Goed',soort:'hoofd'}]});}});
   el.querySelector('.groepen').onclick=e=>{const q=e.target.closest('[data-groep]');if(!q)return;klank('tik');const id=q.getAttribute('data-groep'),l=GROEPEN.filter(x=>x.id===id)[0].in,vrij=l.filter(x=>!ST.slot(x));
     if(!vrij.length)return opSlot(l);
     SC.toon(id==='onderhoud'&&b.schade>=10&&b.tank>t.tank*.25?'werf':id==='rederij'&&BA.bijnaLeeg()?'basis':id==='rederij'&&(V.inKas()>=1||V.wachtend())?'vloot':vrij[0]);};

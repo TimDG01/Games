@@ -192,6 +192,10 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 - Het loont omdat de vracht niets kost om te kopen, vooral als je nog weinig geld hebt of toch die kant op vaart.
 - Nagerekend (24 spellen): per boot ongeveer 10 tot 25 procent minder reizen tot de volgende boot, en ongeveer evenveel dagen in het hele spel. Met 1,3 in plaats van 0,9 ging het spel merkbaar te snel.
 
+## Rangen
+
+`rang.js` en `KM.data.RANGEN` (19.40, wens van de eigenaar). Een rang houdt niets tegen. Gemeten met de rekenspeler (6 spellen, met vloot en opdrachten), het midden: stuurman na 5 reizen, schipper na 11, kapitein (6 havens) na 18, kapitein-reder (4 boten) na 25, reder (koelschip) na 64 en grote reder na 109 reizen. Met 10 havens en 3 boten zou kapitein pas na 40 reizen komen en kapitein-reder al na 22. De premies zijn bedacht, elk hoogstens 2 procent van wat een volgende boot kost. Een ouder spel krijgt alle verdiende rangen en premies in één briefje.
+
 ## Zelf je vloot sturen
 
 Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLOOT`. Komt vrij met drie boten vanaf het binnenschip (19.38, wens van de eigenaar). Een boot vaart op een vaste lijn of je stuurt ze zelf: dan laad je ze op de gewone markt, betaal je lading en brandstof vooraf, en komt het geld bij aankomst vanzelf terug.

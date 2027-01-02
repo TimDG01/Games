@@ -349,3 +349,7 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 /* markt van een boot uit je vloot: twee knoppen naast elkaar */
 #s-markt .voet>.knop.terugknop{margin:0}#s-markt .voet>.knop.terugknop+.knop{margin:0 10px 0 0}
 @media (orientation:landscape) and (max-height:480px){#s-markt .voet>.knop.terugknop{margin:0 10px 0 0}#s-markt .voet>.knop.terugknop+.knop{margin:0}}
+
+/* je rang, onder je geld in de haven */
+.geldhoek .rangknop{display:block;width:auto;min-height:40px;margin:8px 0 0;padding:6px 14px;font-size:16px}
+@media (orientation:landscape) and (max-height:480px){.geldhoek .rangknop{display:inline-block;margin:0 0 0 10px;vertical-align:top}.geldhoek .geld{display:inline-block;vertical-align:top}}

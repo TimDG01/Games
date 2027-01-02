@@ -176,6 +176,14 @@ D.STAPPEN=[
   nut:'Je krijgt gouden ankers voor wat je rederij waard is. Daarmee koop je voordelen die altijd blijven. Je kiest ook een schip dat voor altijd aan je erekade ligt.',
   begin:'Tik op <b>Kantoor</b> en dan op <b>Prestige</b>. Daar zie je eerst wat je krijgt, wat je houdt en wat je verliest.'}
 ];
+/* Rangen: doel = wat de speler leest, tel en n of boot = wanneer het gehaald is, premie = eenmalig, klein tegenover wat de volgende boot kost. Zie rang.js */
+D.RANGEN=[{naam:'Matroos'},
+ {naam:'Stuurman',doel:'Maak 5 reizen.',tel:'reizen',n:5,premie:100},
+ {naam:'Schipper',doel:'Koop een grotere boot dan je roeiboot.',boot:'sloep',premie:250},
+ {naam:'Kapitein',doel:'Bezoek 6 verschillende havens.',tel:'havens',n:6,premie:1000},
+ {naam:'Kapitein-reder',doel:'Heb 4 boten tegelijk. Houd je oude boot als je een nieuwe koopt.',tel:'boten',n:4,premie:10000},
+ {naam:'Reder',doel:'Koop een schip dat de oceaan op kan.',boot:'koel',premie:100000},
+ {naam:'Grote reder',doel:'Koop het grootste schip uit de botenwinkel.',boot:'reus',premie:1000000}];
 /* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Enkel voor wat niet in een tank hoort. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','gent','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen','londen','gdansk','hammerfest']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Zuidoost-Azi\u00eb',havens:['singapore']},{naam:'zuidelijk Afrika',havens:['kaapstad']},{naam:'het Midden-Oosten',havens:['dubai']},{naam:'China',havens:['shanghai']}];
 /* Een maat ertussen schuift S.hangar[haven].maat op: zet dan in lees() (regels.js) bewaarde spellen om. Prijzen: zie Hangars in GELD.md. */
