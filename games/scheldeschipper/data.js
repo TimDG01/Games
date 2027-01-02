@@ -10,14 +10,14 @@ D.BOTEN=[
  {id:'roei',naam:'Roeiboot met motor',prijs:3999,lading:.3,knopen:5,tank:.06,verbruik:.03,brandstof:'benzine',
   L:3.7,B:1.6,diep:.3,gas:10,draai:10,kan:['stuk'],rivier:true,meer:1.25,
   zin:'Draait op een zakdoek, maar komt niet verder dan de rivieren.',bron:'https://www.boat24.com/en/smallboats/marine/marine-12r/detail/504194/',bron2:'https://awn.de/en/products/honda-aussenborder-bf-5-dh-shnu',geschat:['lading','knopen','tank','verbruik','B','diep']},
- {id:'sloep',naam:'Werksloep',prijs:19950,lading:2.5,knopen:6,tank:.4,verbruik:.09,brandstof:'mgo',
+ {id:'sloep',naam:'Werksloep',prijs:19950,lading:2.5,knopen:6,tank:.4,stop:true,verbruik:.09,brandstof:'mgo',
   L:7,B:2.5,diep:.6,gas:8,draai:8,kan:['stuk'],rivier:true,
   zin:'Klein en wendbaar, en sterk genoeg voor de Noordzee.',bron:'https://www.marktplaats.nl/v/watersport-en-boten/sloepen/m2424554485-reddingssloep-met-volvo-penta-md2b',bron2:'https://hamble.boatshed.com/steel_work_boat-boat-346031.html',geschat:['lading','tank','verbruik']},
  /* was tot 19.08 een garnalenkotter; het id blijft 'visser' zodat bewaarde spellen en vloten blijven werken */
- {id:'visser',naam:'Vrachtboot',prijs:79500,lading:14,knopen:7,tank:5,verbruik:.6,brandstof:'mgo',
+ {id:'visser',naam:'Vrachtboot',prijs:79500,lading:14,knopen:7,tank:5,stop:true,verbruik:.6,brandstof:'mgo',
   L:15.5,B:3.5,diep:1.4,gas:7,draai:7,kan:['stuk','koel','vis'],rivier:true,schatting:true,
   zin:'Je eerste boot met een koelruim: haal zalm in Bergen of bananen in Antwerpen.',geschat:['alles']},
- {id:'kust',naam:'Kustvaarder',prijs:600000,lading:2100,knopen:8,tank:90,verbruik:3.5,brandstof:'mgo',
+ {id:'kust',naam:'Kustvaarder',prijs:600000,lading:2100,knopen:8,tank:90,stop:true,verbruik:3.5,brandstof:'mgo',
   L:82.5,B:11.4,diep:4.5,gas:5,draai:5,kan:['stuk','bulk'],rivier:false,
   zin:'Alleskunner: kisten, staal en graan, in elke zeehaven.',bron:'https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built',geschat:['diep','tank','verbruik']},
  {id:'binnen',naam:'Binnenschip',prijs:2375000,lading:3103,knopen:8,tank:40,verbruik:4,brandstof:'mgo',
@@ -86,6 +86,9 @@ D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,la
 /* Te ver voor een volle tank? Een boot met oceaan laat zich onderweg bijvullen door een tankschip, vooraf te betalen:
    vast = voor het langskomen, keer = zoveel keer de prijs van de haven waar je vertrekt. Bedacht voor het spel. */
 D.TANKSCHIP={vast:15000,keer:2.5};
+/* Tankstop voor kleine zeeboten (stop:true, wens van de eigenaar): een keer per reis bijvullen, je betaalt enkel wat je nodig hebt.
+   keer = maal de gewone brandstofprijs, ver = zoveel volle tanks ver geraak je dan hoogstens. */
+D.TANKSTOP={vast:0,keer:1.5,ver:1.9};
 /* Simpel beginnen: dit komt er een voor een bij, na zoveel reizen, vanaf die boot of (tekort) als het voor het eerst voorvalt.
    Bij elk onderdeel hoort uitleg: wat is het, wat heb je eraan, hoe begin je. Die staat ook in de handleiding. Markt, tanken, werf en botenwinkel zijn er altijd. */
 D.STAPPEN=[

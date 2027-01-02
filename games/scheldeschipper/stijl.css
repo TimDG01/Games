@@ -435,3 +435,6 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .tankschuif .nodig{position:absolute;top:5px;height:46px;width:4px;margin-left:-2px;background:#9b2216}.nodigtekst{margin:0}.nodigtekst i{display:inline-block;width:4px;height:16px;margin-right:8px;vertical-align:-2px;background:#9b2216}.tankbon{margin-top:8px}
 .tankschuif input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:52px;margin-top:2px;border:2px solid #3a2412;border-radius:6px;background:linear-gradient(#e6b85a,#b9802c);box-shadow:0 2px 4px rgba(0,0,0,.4)}.tankschuif input::-moz-range-thumb{width:28px;height:50px;border:2px solid #3a2412;border-radius:6px;background:linear-gradient(#e6b85a,#b9802c);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .tankschuif .bij{background:#d3862b}
+.bijvul .tankschip{margin:0;padding:4px 0;font-size:17px;line-height:1.3}.zakt .goed{color:#1d5c2c}.zakt .slecht{color:#9b2216}
+/* liggend telefoonscherm: de regel over de tankstop zegt de winst al */
+@media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}

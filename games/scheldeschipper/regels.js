@@ -223,11 +223,16 @@ function koopBoot(id,houden){
 }
 
 /* ---------- reizen ---------- */
+// te ver voor een volle tank? ton = wat er onderweg bij moet, kost = wat dat kost, kan = of het voor deze boot bestaat
+function bijvullen(t,nodig){
+  const T=t.oceaan?D().TANKSCHIP:D().TANKSTOP,te=nodig>t.tank*1.0001,kan=!te||!!t.oceaan||!!t.stop&&nodig<=t.tank*T.ver,ton=te&&kan?nodig-t.tank:0;
+  return{kan:kan,ton:ton,kost:ton?Math.ceil(T.vast+ton*T.keer*brandstofPrijs()):0};
+}
 // alles wat de zeekaart over een haven moet weten
 function reisplan(naar){
   const S=KM.S,b=actief(),nodig=brandstofNodig(S.haven,naar),t=type(b),w=weg(S.haven,naar);
-  const kan=t.oceaan,bij=kan?Math.max(0,nodig-t.tank*1.0001):0,bunker=bij>0?nodig-t.tank:0;   // bunker = ton die een tankschip onderweg bijvult
-  const r={naar:naar,mijl:w?w.nm:0,rivier:!!(w&&w.rivier),weg:!!w,dagen:dagen(S.haven,naar),nodig:nodig,tank:b.tank,past:past(naar),ver:!kan&&nodig>t.tank*1.0001,bunker:bunker,bunkerKost:bunker?Math.ceil(D().TANKSCHIP.vast+bunker*D().TANKSCHIP.keer*brandstofPrijs()):0,verDoorSchade:!kan&&nodig>t.tank*1.0001&&brandstofNodig(S.haven,naar,{id:b.id,schade:0})<=t.tank,schade:b.schade>G('maxVertrek')};
+  const v=bijvullen(t,nodig),bunker=v.ton;   // bunker = ton die een tankschip of een tankstop onderweg bijvult
+  const r={naar:naar,mijl:w?w.nm:0,rivier:!!(w&&w.rivier),weg:!!w,dagen:dagen(S.haven,naar),nodig:nodig,tank:b.tank,past:past(naar),ver:!v.kan,bunker:bunker,bunkerKost:v.kost,verDoorSchade:!v.kan&&bijvullen(t,brandstofNodig(S.haven,naar,{id:b.id,schade:0})).kan,schade:b.schade>G('maxVertrek')};
   r.kosten=(nodig-bunker)*brandstofPrijs()+r.bunkerKost;r.tekort=Math.max(0,nodig-bunker-b.tank);r.ok=r.past&&r.weg&&!r.ver&&!r.schade&&r.tekort<=1e-9&&naar!==S.haven;
   // wat je lading er gewoonlijk opbrengt
   r.opbrengst=b.ruim.reduce((s,q)=>s+(verhandeld(naar,q.ware)?partij(naar,q.ware,q.ton,verwacht(naar,q.ware,S.dag+r.dagen)*meer(),q.prijs,r.dagen):0),0);
@@ -292,7 +297,7 @@ function nood(){
   let min=Infinity,dicht='',tot=b.schade;
   const keuzes=(b.schade>G('maxVertrek')?[]:[b.schade]).concat([G('noodTot'),40,20,0].filter(v=>v<b.schade));
   for(let i=0;i<keuzes.length&&min===Infinity;i++){tot=keuzes[i];const q={id:b.id,schade:tot};
-    D().HAVENS.forEach(h=>{if(h.id===S.haven||!weg(S.haven,h.id))return;const n=brandstofNodig(S.haven,h.id,q);if(n>type(b).tank)return;const k=Math.max(0,n-b.tank)*brandstofPrijs();if(k<min){min=k;dicht=h.id;}});}
+    D().HAVENS.forEach(h=>{if(h.id===S.haven||!weg(S.haven,h.id))return;const n=brandstofNodig(S.haven,h.id,q);const v=bijvullen(type(b),n);if(!v.kan)return;const k=Math.max(0,n-v.ton-b.tank)*brandstofPrijs()+v.kost;if(k<min){min=k;dicht=h.id;}});}
   if(min===Infinity)return null;
   const herst=tot<b.schade?herstelKost(b,b.schade-tot):0;
   if(herst&&herst>los)return{soort:'werf',tot:tot};

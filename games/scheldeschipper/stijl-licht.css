@@ -340,3 +340,6 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .tankschuif .nodig{position:absolute;top:5px;height:46px;width:4px;margin-left:-2px;background:#ff9c86}.nodigtekst{margin:0}.nodigtekst i{display:inline-block;width:4px;height:16px;margin-right:8px;vertical-align:-2px;background:#ff9c86}.tankbon{margin-top:8px}
 .tankschuif input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:52px;margin-top:2px;border:3px solid #fff;border-radius:0;background:#ffcc33;box-shadow:none}.tankschuif input::-moz-range-thumb{width:28px;height:50px;border:3px solid #fff;border-radius:0;background:#ffcc33;box-shadow:none}
 .tankschuif .bij{background:#ffcc33}
+.bijvul .tankschip{margin:0;padding:3px 0}
+/* liggend telefoonscherm: de regel over de tankstop zegt de winst al */
+@media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}

@@ -198,7 +198,7 @@ SITE_HELP([
   ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Je ziet het op de kaart al liggen.'],
   ['','Ruwe zee','Zie je <b>hoge golven</b> op de kaart, dan kan een klein stukje van je lading overboord gaan, hoogstens 5 procent van één soort. Op een kalme zee en op de rivier verlies je nooit iets.'],
   ['Je boot'],
-  [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt. Is de tank van een oceaanschip te klein voor een verre reis, dan betaal je vooraf een <b>tankschip</b> dat je onderweg bijvult.','breed'],
+  [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt. Is de tank van een kleine zeeboot net te klein voor een reis, dan maakt ze onderweg een <b>tankstop</b>. Een oceaanschip wordt bijgevuld door een <b>tankschip</b>. De prijs zie je voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],
   [P+'winkel','De botenwinkel','Er zijn <b>11 boten</b>. Een grotere boot laadt meer, maar draait trager en kan niet in elke haven. Je oude boot ruil je in. Elke boot laadt andere waren.','breed'],
   ['','Hoe vol is je boot?','Kijk naar de boot zelf: leeg ligt ze hoog op het water, en hoe meer je koopt, hoe meer <b>lading</b> je aan boord ziet liggen.'],

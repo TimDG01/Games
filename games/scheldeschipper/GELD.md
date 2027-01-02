@@ -138,6 +138,8 @@ De wereldkaart komt pas vrij met het koelschip, de eerste boot die de oceaan op 
 
 Is de tank van een oceaanschip te klein voor een reis, dan komt er onderweg een tankschip (19.20, `KM.data.TANKSCHIP`, bedragen bedacht voor het spel): € 15.000 voor het langskomen, plus 2,5 keer de brandstofprijs van de haven van vertrek voor elke ton die niet in de tank past. Je betaalt alles voor het vertrek. Voorbeeld: Antwerpen naar Singapore met het koelschip vraagt 174 ton, in de tank past 150 ton, het tankschip kost ongeveer € 72.000. Enkel het koelschip heeft dit nodig; de grotere schepen hebben een tank die groot genoeg is. Andere boten, kapiteins en opdrachten blijven binnen één volle tank.
 
+Kleine zeeboten (`stop:true`: werksloep, vrachtboot, kustvaarder) maken in dat geval een tankstop (`KM.data.TANKSTOP`, wens van de eigenaar, bedragen bedacht): een keer per reis, 1,5 keer de gewone brandstofprijs voor wat niet in de tank past, zonder vast bedrag. Zo geraken ze hoogstens 1,9 volle tanks ver. Voorbeeld: de werksloep vaart nu van Antwerpen naar Bergen met wat schade, en naar Bilbao. De roeiboot blijft op de rivieren.
+
 Met de verre havens (19.18, 24 spellen, een rekenspeler die altijd de reis met de meeste winst kiest): zonder vloot en opdrachten evenveel reizen per boot als voordien. Met vloot en opdrachten zijn het er bij de grote boten ongeveer een tiende tot de helft minder, omdat de kapiteins tijdens een lange reis doorvaren. Het aantal dagen in het spel verdubbelt ongeveer.
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 
