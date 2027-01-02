@@ -7,4 +7,4 @@
 - Verhoog bij elke wijziging de versie met `tools/bump-version.sh <versie>` (zie README.md).
 - Lees `SPELREGELS-BOUWEN.md` voor je een game maakt, verandert of herstelt, en vul het aan als je iets nieuws leert.
 - Nieuwe games: volg de stappen in README.md (map `games/<naam>/`, regel in `GAMES` in `index.html`).
-- Ideeën voor later staan in `IDEEEN.md`. Zet nieuwe ideeën daar bij de juiste game, en haal ze weg als ze gebouwd zijn.
+- Ideeën voor later staan per game in `games/<naam>/IDEEEN.md`, en ideeën voor alle games in `IDEEEN.md` in de hoofdmap. Zet nieuwe ideeën daar, en haal ze weg als ze gebouwd zijn.

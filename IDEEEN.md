@@ -1,20 +1,16 @@
 # Ideeën voor later
 
-Hier staan ideeën die nog **niet** gebouwd zijn. Bouw ze pas als de eigenaar erom vraagt.
-Nieuw idee? Zet het bij de juiste game. Is het gebouwd? Haal het hier weg.
+Elke game heeft haar eigen lijst, in `games/<naam>/IDEEEN.md`. Hier staan enkel ideeën die voor alle games gelden.
+Ze zijn nog **niet** gebouwd: bouw ze pas als de eigenaar erom vraagt, en haal ze weg als ze klaar zijn.
 Deze repo is openbaar: schrijf hier enkel spelideeën, niets persoonlijks.
 
-## Algemeen
+## Per game
+
+- [Beestenboel](games/beestenboel/IDEEEN.md)
+- [Scheldeschipper](games/scheldeschipper/IDEEEN.md)
+
+Is er een idee voor een andere game? Maak daar dan een `IDEEEN.md` en zet de link hierboven.
+
+## Voor alle games
 
 - Een knop **Lees voor** bij de uitleg van de andere games. Die is er nu enkel in Scheldeschipper. Eerst moet de stem op een echte iPhone goed klinken.
-
-## Scheldeschipper
-
-- **Vloot zelf laten zorgen:** geld voor reparatie en brandstof aan je vloot meegeven.
-- **Basishaven:** een eigen haven kopen en die stap voor stap uitbreiden.
-- **Lay-out kiezen in de instellingen:** bijvoorbeeld hout of modern, naast de mooie en de klassieke versie.
-- **Rangen:** van matroos tot reder.
-- **Prestige:** je rederij verkopen en opnieuw beginnen met een kleine boot. Je krijgt gouden ankers voor blijvende voordelen en houdt je beroemde schepen.
-- **Havenkantoor.**
-- **Zelf vissen** met een kotter.
-- **Boten vergelijken met echte foto's.**
