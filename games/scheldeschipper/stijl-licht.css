@@ -353,3 +353,16 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 /* je rang, onder je geld in de haven */
 .geldhoek .rangknop{display:block;width:auto;min-height:40px;margin:8px 0 0;padding:6px 14px;font-size:16px}
 @media (orientation:landscape) and (max-height:480px){.geldhoek .rangknop{display:inline-block;margin:0 0 0 10px;vertical-align:top}.geldhoek .geld{display:inline-block;vertical-align:top}}
+
+/* je boten, boven in de haven, en de lijst met al je boten */
+.botenrij{flex:none;display:flex;justify-content:space-between;padding:8px 10px;padding:8px calc(10px + var(--vr)) 8px calc(10px + var(--vl));position:relative;z-index:5}
+.botenrij .rijboot{width:calc(50% - 4px)}.botenlijst .rijboot{width:100%;margin-bottom:6px}.botenlijst h3{font-size:16px;margin:10px 0 5px}
+.rijboot{display:flex;align-items:center;min-height:54px;margin:0;padding:4px 8px;text-align:left;font:inherit;line-height:1.15;color:inherit;cursor:pointer}
+.rijboot .boot{width:54px;height:40px;object-fit:contain;flex:none;margin:0 7px 0 0}.rijboot>span{min-width:0}.rijboot b,.rijboot small{display:block}.rijboot small{font-size:14px}.rijboot.meer{justify-content:center;text-align:center}.rijboot.weg .boot{opacity:.55}
+.rijboot.meer b::after{content:"";display:inline-block;margin:0 0 -2px 7px;border:6px solid transparent;border-top-color:currentColor}
+.metrij .geldhoek{margin-top:68px}@media (orientation:landscape) and (max-height:480px){.botenrij{padding-top:4px;padding-bottom:4px}.rijboot{min-height:46px}.metrij .geldhoek{margin-top:54px}}
+.rijboot{background:var(--nacht);color:var(--wit);border:3px solid var(--wit)}.rijboot .boot{image-rendering:pixelated}.rijboot:active{background:var(--blauw)}
+.rijboot.aan{border-color:var(--geel)}.rijboot.klaar small,.rijboot.meer small{color:var(--geel)}.botenrij{background:var(--nacht)}
+.plankheb{position:absolute;right:12px;top:46px;z-index:2;padding:4px 8px;background:var(--nacht);color:var(--geel);font-size:19px}
+@media (min-height:481px){#briefvak .knoprij2{flex-wrap:wrap}#briefvak .knoprij2 .knop+.knop.heel{flex:1 0 100%;min-height:46px;margin:8px 0 0}}
+#briefvak .rijboot .boot{width:54px;height:40px;margin:0 7px 0 0}

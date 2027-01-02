@@ -177,7 +177,6 @@ Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het s
 - Houdt de speler de oude boot, dan is de volle prijs te betalen. Hoogstens 10 boten, twee van dezelfde soort mag.
 - Een kapitein vaart een vaste lijn heen en weer, laadt 60 procent en neemt de waren met de beste marge mee. De dagen lopen enkel als de speler vaart.
 - Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende de boot van 14 ton zichzelf in 4 dagen terug.
-- **Overstappen** (19.42, wens van de eigenaar) kan gratis en op elk moment naar een boot die in een haven ligt, waar dan ook. De vorige boot blijft liggen met haar lading. De vracht van een opdracht blijft in de boot waarmee je ze aannam (`opdracht.boot`). Het prikbord blijft per haven en soort boot hetzelfde tot je volgende reis, zodat heen en weer stappen geen nieuwe opdrachten geeft.
 - Brandstof, slijtage (0,3 procent per tocht), soms storm en de werf vanaf 30 procent schade gaan van de kas af. De kas kan even onder nul; de speler betaalt nooit bij en leent nooit ongemerkt.
 - Nagerekend (30 spellen van een rekenspeler): altijd houden en een kapitein zetten duurt tot het einde 652 dagen, altijd inruilen 650 dagen (middelste spel).
 
@@ -197,13 +196,17 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 
 `rang.js` en `KM.data.RANGEN` (19.40, wens van de eigenaar). Een rang houdt niets tegen. Gemeten met de rekenspeler (6 spellen, met vloot en opdrachten), het midden: stuurman na 5 reizen, schipper na 11, kapitein (6 havens) na 18, kapitein-reder (4 boten) na 25, reder (koelschip) na 64 en grote reder na 109 reizen. Met 10 havens en 3 boten zou kapitein pas na 40 reizen komen en kapitein-reder al na 22. De premies zijn bedacht, elk hoogstens 2 procent van wat een volgende boot kost. Een ouder spel krijgt alle verdiende rangen en premies in één briefje.
 
-## Zelf je vloot sturen
+## Varen met meer boten
 
-Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLOOT`. Komt vrij met twee boten, vanaf de werksloep (19.42, zodat je ze allebei kan uitsturen; daarvoor pas met drie boten vanaf het binnenschip). Een boot vaart op een vaste lijn of je stuurt ze zelf: dan laad je ze op de gewone markt, betaal je lading en brandstof vooraf, en komt het geld bij aankomst vanzelf terug.
-- **Jouw deel** van winst en verlies is drie keer het deel van een vaste lijn (`zelf`), hoogstens 90 procent (`zelfMax`). Herstellen betaal je helemaal zelf.
-- **Volgende dag** geeft geen gratis geld: kapiteins op een vaste lijn rusten dan, in de haven waar je ligt blijven prijs en voorraad gelijk, en de knop werkt enkel als er een zelf gestuurde boot onderweg is. Rente, tekorten en de termijn van je opdracht lopen wel door. Vijf keer telt voor de bank als een reis (`bankdagen`).
+Rekenwerk in `vloot.js` (`alleenPlan`, `klaarzet`, `vertrekKlaar`, `zelfAan`), getallen in `KM.data.VLOOT`. Sinds 19.43 (wens van de eigenaar, in plaats van "Zelf sturen" en "Overstappen"), vanaf twee boten.
+- Boven in de haven kiest de speler een boot zonder kapitein, in welke haven ze ook ligt. Dat is gratis. Alles werkt dan zoals bij de eerste boot, want ze is gewoon `K.actief()`. De vorige boot blijft liggen met haar lading, bestemming en opdracht (`opdracht.boot`).
+- **Klaarzetten**: de boot (`b.klaar`) vertrekt zodra de speler uitvaart of een dag wacht, en vaart alleen. De speler zit altijd op een boot die niet klaarstaat, dus de laatste boot vaart hij zelf of hij wacht.
+- **Jouw deel** van winst en verlies van een boot die alleen vaart, is drie keer het deel van een vaste lijn (`zelf`), hoogstens 90 procent (`zelfMax`): 23 procent bij de werksloep, 17 bij de vrachtboot, 38 bij de kustvaarder. Wat lading en brandstof kostten, krijg je bij aankomst terug. Een opdracht is helemaal voor de speler. Wie zelf meevaart, houdt alles.
+- **Tanken en herstellen** doet de speler zelf, zoals bij elke boot. Bijvullen onderweg betaal je bij het klaarzetten; haal je ze weer van klaar, dan krijg je dat terug.
+- **Volgende dag** geeft geen gratis geld: kapiteins op een vaste lijn rusten dan, in de haven waar je ligt blijven prijs en voorraad gelijk, en de knop werkt enkel als er een boot klaarstaat of alleen onderweg is. Rente, tekorten en de termijn van je opdracht lopen wel door. Vijf keer telt voor de bank als een reis (`bankdagen`).
 - Waren die je nog niet verscheepte, verkoop je nooit voor meer dan je ervoor betaalde, ook niet na een paar dagen.
-- Nagerekend (per instelling 2 tot 4 spellen, een rekenspeler): wie alle boten zelf stuurt, doet langer over het spel dan wie vaste lijnen gebruikt (ongeveer 1600 tot 1900 tegen 1300 dagen), want het geld zit in de lading en de boten wachten tussen twee tochten. Per tocht brengt zelf sturen wel meer op. Negen gelijke boten, 100 keer Volgende dag en 400 tot 900 ladingen: per lading 0 tot 7 procent van de prijs van een boot.
+- Het prikbord blijft per haven en soort boot hetzelfde tot je volgende reis, zodat heen en weer wisselen geen nieuwe opdrachten geeft.
+- Gemeten (02-01-2027): met `balans.js 1`, `STUUR=.1 RUST=3`, is het spel uit na 3945 dagen, zonder noodregeling (één spel; met het oude "Zelf sturen" 3126 tot 3496, zonder 1779 tot 2241). Boten alleen laten varen maakt het spel dus niet sneller.
 
 ## Hangars
 Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`. Een hangar per streek (vier in Europa, en elke verre haven apart), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.

@@ -265,7 +265,7 @@ function vertrek(naar){
     }
   }
   R.uitdaging=S.reizen>=3&&S.reizen-(S.laatsteAnker||0)>1&&toeval()<G('kansAnker');if(R.uitdaging)S.laatsteAnker=S.reizen;   // soms ligt er een schip voor anker in de haven, nooit twee reizen na elkaar
-  b.ruim.forEach(q=>{q.hier=0;delete q.kost;});for(const w in S.gekocht)if(S.gekocht[w]>0)telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};S.reis=R;S.reizen++;bewaar();return R;
+  b.ruim.forEach(q=>{q.hier=0;delete q.kost;});for(const w in S.gekocht)if(S.gekocht[w]>0)telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};S.reis=R;S.reizen++;if(KM.vloot)KM.vloot.vertrekKlaar();bewaar();return R;
 }
 // het schip komt bij de plek op de route: nu pas telt het gevolg
 function gebeur(){
@@ -343,7 +343,7 @@ function lees(){
   if(!S.open.tekort&&S.open.hangar===2)S.open.tekort=2;   // kwam er in 19.12 bij; wie al zo ver is, kent het
   const leeg={gekocht:{},uit:{},bezocht:{},gehad:{},gezien:{},logboek:[],bankboek:[],vloot:[],hangar:{},opdrachten:[],prestige:{keer:0},prijzen:{}};for(const k in leeg)if(!S[k])S[k]=leeg[k];
   ['waren','brandstof','herstel','sleepboot'].forEach(k=>{S.uit[k]=S.uit[k]||0;});
-  S.boten.forEach(b=>{b.ruim=b.ruim.filter(r=>ware(r.ware));if(b.nr!==S.actief&&!b.vaart&&!haven(b.haven))b.haven=S.haven;});S.logboek=S.logboek.filter(l=>haven(l.van)&&haven(l.naar)&&type(l.boot));
+  S.boten.forEach(b=>{b.ruim=b.ruim.filter(r=>ware(r.ware));if(b.nr!==S.actief&&!b.vaart&&!haven(b.haven))b.haven=S.haven;if(b.klaar&&!haven(b.klaar.naar))b.klaar=null;});S.logboek=S.logboek.filter(l=>haven(l.van)&&haven(l.naar)&&type(l.boot));
   if(!S.hangarMaten){for(const h in S.hangar)if(S.hangar[h].maat>=2)S.hangar[h].maat++;S.hangarMaten=6;}   // in 19.39 kwam er een maat bij op plaats 2
   if(!(S.geld>=0))S.geld=0;nieuwePrijzen();return true;
 }

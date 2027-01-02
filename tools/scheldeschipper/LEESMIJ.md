@@ -10,7 +10,7 @@ toont wat er op het scherm staat en welke fouten er in de console kwamen, en zet
 
 - Handel: `markt`, `wereldwinst` (wereldmarkt), `nieuwehavens`, `noord` (Hammerfest), `hangar`, `hangarolie` (ouder bewaard spel met olie in de hangar)
 - Varen: `zoom` (zeekaart), `wereld` (wereldkaart), `roer` (loslaten van het stuurwiel), `tank`, `tankstop`, `gas` (gastanker)
-- Rederij: `vloot`, `sturen` (boten zelf sturen), `overstap` (wisselen tussen havens, allebei uitsturen, opdracht in de andere boot), `winkel`, `basis`, `bank`, `rang`, `prestige`
+- Rederij: `vloot`, `samen` (van boot wisselen, klaarzetten en samen uitvaren, met twee en met zes boten), `winkel`, `basis`, `bank`, `rang`, `prestige`
 - Oude bewaarde spellen: `oudspel`, `oudgroot` (zonder argumenten)
 
 De beelden en de kaart maak je met de scripts in `tekenen/` (zie `LEESMIJ.md` daar).
@@ -23,5 +23,5 @@ De beelden en de kaart maak je met de scripts in `tekenen/` (zie `LEESMIJ.md` da
 - `node bot.js`: een stuurman meert elke boot aan in elke haven waar ze mag komen. Draai dit na elke wijziging aan `varen.js`, een vaarweg of een boot. Moet "mislukt 0" geven.
 - `node anker.js 2`: hetzelfde met een schip voor anker. `node wegkomen.js` (duurt 5 minuten): of je uit elke houding van de kade wegkomt. Bij 19.40: 68 van 3.537 houdingen lukken niet en 3 keer doet het roer niets.
 - `VLOOT=1 OPDR=1 STAP=1 BASIS=1 HANG=1 node balans.js 10`: meet in 10 spellen hoelang het duurt tot elke boot. `RANG=1` toont ook de rangen,
-  `STUUR=.1 RUST=3` laat de speler boten zelf sturen. Draai dit na elke wijziging aan prijzen of premies en vergelijk met `GELD.md`.
+  `STUUR=.1 RUST=3` laat de speler boten zelf laden en klaarzetten. Draai dit na elke wijziging aan prijzen of premies en vergelijk met `GELD.md`.
 - `node deelmeting.js` en `node rust.js`: wat een boot opbrengt op een vaste lijn en zelf gestuurd. `stuurhulp.js` is de gedeelde hulp.
