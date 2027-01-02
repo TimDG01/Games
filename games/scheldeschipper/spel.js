@@ -166,6 +166,7 @@ SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
   ['','Opdrachten','Aan het prikbord bij <b>Opdrachten</b> hangen vrachten van klanten. Breng ze op tijd naar de juiste haven en je krijgt een beloning. De vracht kost niets, maar neemt plaats in je ruim. Te laat? Dan krijg je de helft.'],
+  ['','Welke boot laadt wat?','Er zijn <b>21 waren</b>, maar niet elke boot kan alles laden. Met een grotere boot krijg je er meer bij: bananen en zalm met een koelruim, graan en steenkool los in het ruim, olie in een tanker, auto\u2019s en tractoren in een autoschip. In de botenwinkel staat wat elke boot laadt.'],
   ['','De hangar','In elke streek kan je <b>een hangar</b> kopen, in een haven naar keuze. Bewaar er waren en verkoop ze als de prijs stijgt. De zeekaart zegt hoeveel je hangar in een haven waard is.'],
   ['','Een tekort','Soms is er ergens te weinig van iets. Die haven betaalt dan enkele dagen <b>meer</b>. Je leest het bij aankomst, op de markt en op de <b>zeekaart</b>, met hoelang het nog duurt.'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],

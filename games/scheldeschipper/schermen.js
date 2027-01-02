@@ -208,7 +208,7 @@ S.bank={open(el){
 }};
 
 /* ---------- winkel ---------- */
-const laadt=t=>D.WAREN.filter(w=>t.kan.indexOf(w.soort)>=0).map(w=>klein(w.naam));
+const laadt=t=>D.WAREN.filter(w=>K.kanLaden(w.id,t.id)).map(w=>klein(w.naam));
 const ladingTekst=t=>t.id==='auto'?'7.000 auto\u2019s':K.hoeveel(t.lading,{id:t.id});
 const schaal=(v,a,b)=>Math.max(1,Math.min(10,1+9*(Math.log(v/a)/Math.log(b/a))));
 let winkelBoot='',winkelPlek=0;
@@ -453,7 +453,7 @@ S.varen={open(el){
   let w=Math.min(.999,R.weg||0),vorig=performance.now(),rust=g&&!g.klaar?0:-1,snel=1,op=false,raf=0;
   const tekst={storm:()=>['Storm!','De golven slaan hard tegen je boot: '+procent(g.schade)+' schade erbij.'],wind:()=>['Wind mee!','Je bent '+(g.dagen===1?'een dag':g.dagen+' dagen')+' vroeger in de haven en spaart brandstof uit.'],kist:()=>['Een kist in het water!','Je vist ze op en verkoopt de inhoud: '+euro(g.geld)+'.'],
     ruw:()=>['Ruwe zee!','Hoge golven slaan over de boeg. '+(b.ruim.length?'Je lading stond goed vast: je bent niets kwijt.':'Gelukkig is je ruim leeg.')],
-    lading:()=>{const w=K.ware(g.ware),nat={graan:1,erts:1,olie:1,diesel:1}[g.ware];return['Ruwe zee!',(nat?'Er kwam water bij je '+klein(w.naam)+': ':g.deel?'Hoge golven slaan over je dek. Van je '+klein(w.naam)+' ging ':'Een golf sloeg over het dek: ')+(g.deel?procent(Math.max(1,g.deel*100))+', '+K.hoeveel(g.ton)+',':K.hoeveel(g.ton)+(nat?'':' '+klein(w.naam)))+(nat?' is bedorven.':g.deel?' overboord.':' ging overboord.')+' Dat had je '+euro(g.geld)+' gekost.'];}};
+    lading:()=>{const w=K.ware(g.ware),nat={graan:1,erts:1,olie:1,diesel:1,kolen:1,suiker:1,kunstmest:1,zonolie:1}[g.ware];return['Ruwe zee!',(nat?'Er kwam water bij je '+klein(w.naam)+': ':g.deel?'Hoge golven slaan over je dek. Van je '+klein(w.naam)+' ging ':'Een golf sloeg over het dek: ')+(g.deel?procent(Math.max(1,g.deel*100))+', '+K.hoeveel(g.ton)+',':K.hoeveel(g.ton)+(nat?'':' '+klein(w.naam)))+(nat?' is bedorven.':g.deel?' overboord.':' ging overboord.')+' Dat had je '+euro(g.geld)+' gekost.'];}};
   const beeld=()=>{
     k.z.zet({boot:w});dag.textContent='Dag '+Math.min(R.dagen,Math.floor(w*R.dagen)+1)+' van '+R.dagen;
     const m=pad.getPointAtLength(w*lengte),v=svg.viewBox.baseVal;k.midden(m.x/v.width,m.y/v.height);

@@ -4,7 +4,8 @@
 (function(){ 'use strict'; const KM=window.KM=window.KM||{};
 const D=KM.data={};
 
-/* lading = ton in het ruim, tank = ton brandstof, verbruik = ton per dag varen. Volgorde = prijs. */
+/* kan = welke soorten waren de boot laadt, of het id van een losse ware (een bulkschip neemt ook staal en hout mee).
+   lading = ton in het ruim, tank = ton brandstof, verbruik = ton per dag varen. Volgorde = prijs. */
 D.BOTEN=[
  {id:'roei',naam:'Roeiboot met motor',prijs:3999,lading:.3,knopen:5,tank:.06,verbruik:.03,brandstof:'benzine',
   L:3.7,B:1.6,diep:.3,gas:10,draai:10,kan:['stuk'],rivier:true,meer:1.25,
@@ -12,9 +13,10 @@ D.BOTEN=[
  {id:'sloep',naam:'Werksloep',prijs:19950,lading:2.5,knopen:6,tank:.4,verbruik:.09,brandstof:'mgo',
   L:7,B:2.5,diep:.6,gas:8,draai:8,kan:['stuk'],rivier:true,
   zin:'Klein en wendbaar, en sterk genoeg voor de Noordzee.',bron:'https://www.marktplaats.nl/v/watersport-en-boten/sloepen/m2424554485-reddingssloep-met-volvo-penta-md2b',bron2:'https://hamble.boatshed.com/steel_work_boat-boat-346031.html',geschat:['lading','tank','verbruik']},
- {id:'visser',naam:'Garnalenkotter',prijs:79500,lading:14,knopen:7,tank:5,verbruik:.6,brandstof:'mgo',
-  L:15.5,B:3.5,diep:1.4,gas:7,draai:7,kan:['stuk','vis'],rivier:true,
-  zin:'Je eerste boot met een koud visruim: haal zalm in Bergen.',bron:'https://www.scheepsmakelaardijgoliath.nl/en/ships-offer/242676/garnalenkotter-1550',geschat:['lading','knopen','tank','verbruik']},
+ /* was tot 19.08 een garnalenkotter; het id blijft 'visser' zodat bewaarde spellen en vloten blijven werken */
+ {id:'visser',naam:'Vrachtboot',prijs:79500,lading:14,knopen:7,tank:5,verbruik:.6,brandstof:'mgo',
+  L:15.5,B:3.5,diep:1.4,gas:7,draai:7,kan:['stuk','koel','vis'],rivier:true,schatting:true,
+  zin:'Je eerste boot met een koelruim: haal zalm in Bergen of bananen in Antwerpen.',geschat:['alles']},
  {id:'kust',naam:'Kustvaarder',prijs:600000,lading:2100,knopen:8,tank:90,verbruik:3.5,brandstof:'mgo',
   L:82.5,B:11.4,diep:4.5,gas:5,draai:5,kan:['stuk','bulk'],rivier:false,
   zin:'Alleskunner: kisten, staal en graan, in elke zeehaven.',bron:'https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built',geschat:['diep','tank','verbruik']},
@@ -25,7 +27,7 @@ D.BOTEN=[
   L:75.8,B:12,diep:5,gas:7,draai:6,kan:['koel','vis'],rivier:false,
   zin:'Vlot en koud: zalm naar het zuiden, sinaasappels naar het noorden.',bron:'https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship',geschat:['diep','knopen','tank','verbruik']},
  {id:'bulk',naam:'Bulkschip',prijs:23356000,lading:38000,knopen:14,tank:1500,verbruik:26,brandstof:'vlsfo',
-  L:180,B:29.8,diep:10.5,gas:3,draai:3,kan:['bulk'],rivier:false,
+  L:180,B:29.8,diep:10.5,gas:3,draai:3,kan:['bulk','staal','hout'],rivier:false,
   zin:'Een drijvende graanschuur: log, maar met een reusachtig ruim.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',bron2:'https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf',geschat:['tank']},
  {id:'container',naam:'Containerschip',prijs:42040000,lading:30000,knopen:19,tank:3000,verbruik:47,brandstof:'vlsfo',
   L:195,B:32,diep:11.5,gas:6,draai:3,kan:['stuk','koel'],rivier:false,
@@ -35,13 +37,14 @@ D.BOTEN=[
   zin:'Zwaar en traag in de bocht: rem op tijd.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',geschat:['diep','knopen','tank','verbruik']},
  {id:'auto',naam:'Autoschip',prijs:125654000,lading:11200,knopen:18,tank:3500,verbruik:45,brandstof:'vlsfo',
   L:200,B:38,diep:10,gas:5,draai:3,kan:['auto'],rivier:false,
-  zin:'Een varende parkeergarage voor 7.000 auto\u2019s.',bron:'https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493',bron2:'https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity',geschat:['lading','diep','tank','verbruik']},
+  zin:'Een varende parkeergarage voor 7.000 auto\u2019s, of voor tractoren.',bron:'https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493',bron2:'https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity',geschat:['lading','diep','tank','verbruik']},
  {id:'reus',naam:'Megacontainerschip',prijs:209268000,lading:200000,knopen:20,tank:12000,verbruik:150,brandstof:'vlsfo',
   L:400,B:61,diep:15,gas:1,draai:1,kan:['stuk','koel'],rivier:false,
   zin:'400 meter staal: past maar in de diepste havens.',bron:'https://container-news.com/fresh-containership-orders-span-1800-to-22000-teu/',bron2:'https://en.wikipedia.org/wiki/HMM_Algeciras',geschat:['lading','diep','knopen','tank','verbruik']}
 ];
 
-/* prijs = gemiddelde in euro per ton. schommel = gewone afwijking door de dagkoers.
+/* vanaf = enkel in een boot met minstens zoveel ton laadruimte.
+   prijs = gemiddelde in euro per ton. schommel = gewone afwijking door de dagkoers.
    voorraad = hoeveel ton er per bezoek in een haven te koop ligt (ontbreekt = genoeg voor elk schip). */
 D.WAREN=[
  {id:'koffie',naam:'Koffie',prijs:6783,soort:'stuk',schommel:.05,voorraad:15,bron:'PINK'},
@@ -55,7 +58,16 @@ D.WAREN=[
  {id:'erts',naam:'IJzererts',prijs:91,soort:'bulk',schommel:.03,bron:'PINK'},
  {id:'olie',naam:'Ruwe olie',prijs:800,soort:'vloeibaar',schommel:.012,bron:'PINK'},
  {id:'diesel',naam:'Diesel',prijs:934,soort:'vloeibaar',schommel:.012,bron:'COMPASS'},
- {id:'auto',naam:'Auto\u2019s',prijs:19121,soort:'auto',schommel:.005,schatting:true}
+ {id:'auto',naam:'Auto\u2019s',prijs:19121,soort:'auto',schommel:.005,schatting:true},
+ {id:'wijn',naam:'Wijn',prijs:2880,soort:'stuk',schommel:.04,voorraad:25,bron:'https://www.vinetur.com/en/20260925107794/spains-wine-exports-lost-euro1795-million-over-12-months-through-july-2026.html'},
+ {id:'cacao',naam:'Cacao',prijs:5531,soort:'stuk',schommel:.05,voorraad:12,vanaf:2,bron:'PINK'},
+ {id:'aluminium',naam:'Aluminium',prijs:3067,soort:'stuk',schommel:.03,voorraad:25,vanaf:10,bron:'PINK'},
+ {id:'bananen',naam:'Bananen',prijs:1046,soort:'koel',schommel:.04,voorraad:600,bron:'PINK'},
+ {id:'suiker',naam:'Suiker',prijs:355,soort:'bulk',schommel:.02,voorraad:4000,bron:'PINK'},
+ {id:'kolen',naam:'Steenkool',prijs:92,soort:'bulk',schommel:.03,bron:'PINK'},
+ {id:'kunstmest',naam:'Kunstmest',prijs:748,soort:'bulk',schommel:.015,voorraad:6000,bron:'PINK'},
+ {id:'zonolie',naam:'Zonnebloemolie',prijs:1467,soort:'vloeibaar',schommel:.01,voorraad:12000,bron:'https://www.tridge.com/prices/sunflower-oil'},
+ {id:'tractor',naam:'Tractoren',prijs:18508,soort:'auto',schommel:.005,voorraad:3000,bron:'https://www.landwirt.com/en/detail/john-deere-6m-125-7460773'}
 ];
 const PINK='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf',COMPASS='https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf';
 D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS')w.bron=COMPASS;});
@@ -78,27 +90,27 @@ D.HANGAR_TERUG=.8;
 D.VLOOT={vul:.6,terug:55,hoogsteDeel:.75,slijt:.3,kansStorm:.04,herstelVanaf:30,hoogstens:10};
 D.HAVENS=[
  {id:'wetteren',naam:'Wetteren',land:'België',lat:51.005,lon:3.885,diep:2.5,brandstof:1.02,indeling:5,spiegel:-1,kade:1,baken:'kerk',rivier:true,
-  factor:{koffie:1.12,koper:.93,olijfolie:1.16,staal:1.01,hout:1.02,graan:.95}},
+  factor:{koffie:1.12,koper:.93,olijfolie:1.16,staal:1.01,hout:1.02,graan:.95,wijn:1.14,cacao:1.14}},
  {id:'antwerpen',naam:'Antwerpen',land:'België',lat:51.27,lon:4.35,diep:16,brandstof:1,indeling:2,spiegel:1,kade:7,baken:'havenhuis',
-  factor:{koffie:.78,koper:1.12,olijfolie:1.18,zalm:1.06,sinaas:1.16,staal:.97,hout:.965,graan:.9,erts:1.04,olie:1.025,diesel:.94,auto:.995}},
+  factor:{koffie:.78,koper:1.12,olijfolie:1.18,zalm:1.06,sinaas:1.16,staal:.97,hout:.965,graan:.9,erts:1.04,olie:1.025,diesel:.94,auto:.995,wijn:1.12,cacao:.86,aluminium:1.01,bananen:.84,suiker:.93,kolen:.92,kunstmest:.97,zonolie:1.02,tractor:.985}},
  {id:'rotterdam',naam:'Rotterdam',land:'Nederland',lat:51.95,lon:4.05,diep:19.6,brandstof:.98,indeling:1,spiegel:1,kade:4,baken:'euromast',
-  factor:{koffie:.88,koper:1.08,olijfolie:1.18,zalm:1.05,sinaas:1.14,staal:.98,hout:.955,graan:.92,erts:.9,olie:1.01,diesel:.93,auto:1.02}},
+  factor:{koffie:.88,koper:1.08,olijfolie:1.18,zalm:1.05,sinaas:1.14,staal:.98,hout:.955,graan:.92,erts:.9,olie:1.01,diesel:.93,auto:1.02,wijn:1.13,cacao:.82,aluminium:.98,bananen:.88,suiker:.95,kolen:.88,kunstmest:.99,zonolie:1.02,tractor:.99}},
  {id:'duisburg',naam:'Duisburg',land:'Duitsland',lat:51.44,lon:6.73,diep:3.5,brandstof:1.04,indeling:6,spiegel:1,kade:3,baken:'hoogoven',rivier:true,
-  factor:{koffie:1.2,koper:.86,olijfolie:1.22,sinaas:1.2,staal:.925,hout:1.07,graan:1,erts:1.2,diesel:1.05}},
+  factor:{koffie:1.2,koper:.86,olijfolie:1.22,sinaas:1.2,staal:.925,hout:1.07,graan:1,erts:1.2,diesel:1.05,wijn:1.16,cacao:1.12,aluminium:1.07,bananen:1.14,suiker:1.04,kolen:1.2,kunstmest:1.03}},
  {id:'hamburg',naam:'Hamburg',land:'Duitsland',lat:53.53,lon:9.93,diep:15.4,brandstof:1.03,indeling:7,spiegel:1,kade:8,baken:'concertzaal',
-  factor:{koffie:.82,koper:.88,olijfolie:1.22,zalm:1.07,sinaas:1.2,staal:.985,hout:.97,graan:.87,erts:1.08,olie:1.035,diesel:1.02,auto:.975}},
+  factor:{koffie:.82,koper:.88,olijfolie:1.22,zalm:1.07,sinaas:1.2,staal:.985,hout:.97,graan:.87,erts:1.08,olie:1.035,diesel:1.02,auto:.975,wijn:1.17,cacao:.95,aluminium:1.03,bananen:.92,suiker:.96,kolen:1.1,kunstmest:1.04,zonolie:1.035,tractor:.975}},
  {id:'bergen',naam:'Bergen',land:'Noorwegen',lat:60.40,lon:5.30,diep:12.2,brandstof:1.05,indeling:8,spiegel:-1,kade:2,baken:'bryggen',
-  factor:{koffie:1.22,koper:1.1,olijfolie:1.28,zalm:.78,sinaas:1.28,staal:1.045,hout:.935,graan:1.1,erts:.86,olie:.92,diesel:1.035,auto:1.03}},
+  factor:{koffie:1.22,koper:1.1,olijfolie:1.28,zalm:.78,sinaas:1.28,staal:1.045,hout:.935,graan:1.1,erts:.86,olie:.92,diesel:1.035,auto:1.03,wijn:1.25,cacao:1.2,aluminium:.89,bananen:1.25,suiker:1.1,kunstmest:1.05,zonolie:1.045,tractor:1.02}},
  {id:'bilbao',naam:'Bilbao',land:'Spanje',lat:43.35,lon:-3.05,diep:21,brandstof:1.03,indeling:9,spiegel:1,kade:5,baken:'zweefbrug',
-  factor:{koffie:1.06,koper:1.05,olijfolie:.92,zalm:1.08,sinaas:.96,staal:.95,hout:1.005,graan:1.07,erts:1.12,olie:1.045,diesel:.965,auto:.972}},
+  factor:{koffie:1.06,koper:1.05,olijfolie:.92,zalm:1.08,sinaas:.96,staal:.95,hout:1.005,graan:1.07,erts:1.12,olie:1.045,diesel:.965,auto:.972,wijn:.87,cacao:1.08,aluminium:1.05,bananen:1.06,suiker:1.05,kolen:1.08,kunstmest:1.03,zonolie:.99,tractor:1.015}},
  {id:'lissabon',naam:'Lissabon',land:'Portugal',lat:38.70,lon:-9.15,diep:14,brandstof:1.03,indeling:0,spiegel:1,kade:6,baken:'belem',
-  factor:{koffie:1.05,koper:.97,olijfolie:.82,zalm:1.11,sinaas:.88,staal:1.015,hout:.98,graan:1.1,olie:1.055,diesel:1.035,auto:.975}},
+  factor:{koffie:1.05,koper:.97,olijfolie:.82,zalm:1.11,sinaas:.88,staal:1.015,hout:.98,graan:1.1,olie:1.055,diesel:1.035,auto:.975,wijn:.84,cacao:1.05,aluminium:1.06,bananen:1.05,suiker:1.06,kolen:1.05,kunstmest:1.01,zonolie:1,tractor:1.02}},
  {id:'casablanca',naam:'Casablanca',land:'Marokko',lat:33.61,lon:-7.60,diep:12.5,brandstof:1.08,indeling:10,spiegel:-1,kade:9,baken:'minaret',
-  factor:{koffie:1.14,koper:1.07,olijfolie:.85,sinaas:.8,staal:1.05,hout:1.06,graan:1.14,diesel:1.08,auto:.97}},
+  factor:{koffie:1.14,koper:1.07,olijfolie:.85,sinaas:.8,staal:1.05,hout:1.06,graan:1.14,diesel:1.08,auto:.97,wijn:1.1,aluminium:1.09,bananen:1.12,suiker:1.12,kolen:1.16,kunstmest:.96,zonolie:1.04,tractor:1.03}},
  {id:'barcelona',naam:'Barcelona',land:'Spanje',lat:41.35,lon:2.17,diep:16.5,brandstof:1.01,indeling:4,spiegel:-1,kade:3,baken:'kabelbaan',
-  factor:{koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97}},
+  factor:{koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97,wijn:.88,cacao:1.1,aluminium:1.07,bananen:1.08,suiker:1.07,kunstmest:1.03,zonolie:.96,tractor:1.015}},
  {id:'napels',naam:'Napels',land:'Italië',lat:40.83,lon:14.27,diep:14,brandstof:1.02,indeling:3,spiegel:1,kade:2,baken:'kasteel',
-  factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03}}
+  factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03,wijn:.9,cacao:1.16,aluminium:1.1,bananen:1.14,suiker:1.06,kolen:1.12,kunstmest:1.04,zonolie:1.01,tractor:1.01}}
 ];
 
 /* Afstand in zeemijl en route als [lengte, breedte]; sleutel = de twee havens op alfabet. Gebruik liever D.weg(). */

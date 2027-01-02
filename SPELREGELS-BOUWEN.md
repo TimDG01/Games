@@ -117,3 +117,5 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Pech die toevallig is, voelt snel oneerlijk als ze twee keer na elkaar komt: bouw een pauze in en laat ze op voorhand zien.
 - Geluid hoort bij wat je ziet: start het op dezelfde drempel als het beeld (hier `H.tros>.3`), niet pas bij het einde.
 - Een hindernis op een willekeurige plek: laat een proefstuurman ze eerst varen en leg ze anders niet.
+- Vervang je iets dat al in bewaarde spellen zit (een boot, een ware), houd dan het oude id en verander enkel naam en beeld. Open daarna een spel van de vorige versie.
+- Laat een buurschip of ander decor ook echt in beeld komen tijdens de test: een fout daarin zet de hele haven ongemerkt op het lichte beeld.

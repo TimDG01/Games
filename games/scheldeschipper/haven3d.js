@@ -126,7 +126,7 @@ function kadekraan(b,x,y,z,ry,g,neer,k){b.basis=b.op(x,y,z,0,ry,0);const w='#f4f
 function vrachtwagen(b,x,y,z,ry,g,k){b.basis=b.op(x,y,z,0,ry,0);b.blok(2.2*g,2.3*g,2.3*g,4.6*g,.6*g,0,'#f0efe9');b.blok(.3*g,1*g,2.1*g,5.6*g,1.7*g,0,'#1b3140','glas');b.blok(7.6*g,2.5*g,2.3*g,-.6*g,1.1*g,0,k);b.blok(10*g,.4*g,2*g,.6*g,.6*g,0,'#33404a');for(const q of[-3.6,-2.3,3,4.9])for(const a of[1,-1])b.zet(new T.CylinderGeometry(.55*g,.55*g,.4*g,10),'#1d2226',0,b.op(q*g,.55*g,a*g,PI/2,0,0));b.basis=null;}
 function lamp(b,x,y,z,g){b.buis(.12*g,.2*g,9*g,x,y,z,'#7e888d',0,6);b.blok(3*g,.25*g,.5*g,x,y+9*g,z,'#7e888d');for(const a of[1,-1])b.blok(.9*g,.16*g,.6*g,x+a*1.3*g,y+8.85*g,z,'#fff2c4','licht');}
 
-const SOORT_BIJ=(L,B,nr)=>L<5.5?'roei':L<11?'sloep':L<26?'visser':L/B>8?'binnen':L<120?(nr%2?'kust':'koel'):L<260?['bulk','container','tanker'][nr%3]:'reus';
+const SOORT_BIJ=(L,B,nr)=>L<5.5?'roei':L<11?'sloep':L<26?(nr%2?'kotter':'visser'):L/B>8?'binnen':L<120?(nr%2?'kust':'koel'):L<260?['bulk','container','tanker'][nr%3]:'reus';
 
 function open(houder,H,o){
   o=o||{};let r;try{r=tekenaar();}catch(e){if(KM.haven2d)return KM.haven2d.open(houder,H,o);throw e;}

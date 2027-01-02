@@ -3,7 +3,7 @@
    Te laat is niet erg: dan krijg je nog een deel. Bijstellen: KM.data.OPDRACHT. */
 (function(){ 'use strict';
 const KM=window.KM=window.KM||{},K=KM.regels,D=()=>KM.data,O=n=>D().OPDRACHT[n];
-const KLANT={koffie:'Een koffiebrander',koper:'Een elektricien',olijfolie:'Een delicatessenzaak',zalm:'Een viswinkel',sinaas:'Een fruithandelaar',staal:'Een bruggenbouwer',hout:'Een schrijnwerkerij',graan:'Een bakkerij',erts:'Een hoogoven',olie:'Een raffinaderij',diesel:'Een busbedrijf',auto:'Een autohandel'};
+const KLANT={koffie:'Een koffiebrander',koper:'Een elektricien',olijfolie:'Een delicatessenzaak',zalm:'Een viswinkel',sinaas:'Een fruithandelaar',staal:'Een bruggenbouwer',hout:'Een schrijnwerkerij',graan:'Een bakkerij',erts:'Een hoogoven',olie:'Een raffinaderij',diesel:'Een busbedrijf',auto:'Een autohandel',wijn:'Een wijnhandel',cacao:'Een chocolatier',aluminium:'Een fietsenfabriek',bananen:'Een fruitveiling',suiker:'Een wafelbakkerij',kolen:'Een cementfabriek',kunstmest:'Een landbouwbedrijf',zonolie:'Een frietkraam',tractor:'Een boerenbond'};
 // wat deze boot hier op een goede dag verdient met zelf handelen, als ze vol is
 function dagwinst(a){
   let best=0;const b=K.actief(),T=K.type(b),q={id:b.id,schade:0};

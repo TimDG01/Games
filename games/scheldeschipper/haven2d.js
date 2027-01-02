@@ -27,7 +27,8 @@ var ST={};(function(){
   var i,a;
   ST.roei={romp:'teal',dek:'tan',punt:.3,st:[[-.3,-.22,-.36,.36,'bruin'],[0,.08,-.38,.38,'bruin'],[.24,.3,-.28,.28,'bruin'],[-.2,-.04,-.18,.2,'bruin2'],[-.17,-.07,-.1,.12,'or'],[-.58,-.47,-.16,.16,'zwart'],[-.5,-.38,-.05,.05,'grijs3']]};
   ST.sloep={romp:'navy',dek:'grijs',punt:.25,st:[[-.02,.27,-.36,.36,'wit'],[.16,.22,-.32,.32,'blauw'],[-.02,.15,-.32,.32,'or'],[-.34,-.2,-.34,-.02,'bruin'],[-.3,-.16,.04,.34,'tan'],[-.57,-.47,-.32,-.08,'zwart'],[-.57,-.47,.08,.32,'zwart']]};
-  ST.visser={romp:'blauw',dek:'mint',punt:.22,st:[[.04,.3,-.36,.36,'wit'],[.21,.26,-.32,.32,'blauw'],[-.42,-.28,-.2,.2,'groen'],[-.42,-.4,-.3,.3,'geel'],[-.3,-.28,-.3,.3,'geel'],[-.1,-.07,-.9,.9,'geel'],[-.13,-.05,-.98,-.74,'groen2'],[-.13,-.05,.74,.98,'groen2'],[-.22,-.14,-.34,.34,'or']]};
+  ST.visser={romp:'groen',dek:'tan',punt:.22,st:[[-.45,-.22,-.37,.37,'wit'],[-.27,-.23,-.32,.32,'blauw'],[-.42,-.28,-.3,.3,'or'],[-.18,.22,-.36,.36,'staal'],[-.15,-.03,-.3,.02,'bruin'],[0,.1,-.05,.3,'or'],[.25,.31,-.2,.2,'ijs'],[.34,.37,-.1,.1,'geel'],[.04,.35,-.03,.03,'geel']]};
+  ST.kotter={romp:'blauw',dek:'mint',punt:.22,st:[[.04,.3,-.36,.36,'wit'],[.21,.26,-.32,.32,'blauw'],[-.42,-.28,-.2,.2,'groen'],[-.42,-.4,-.3,.3,'geel'],[-.3,-.28,-.3,.3,'geel'],[-.1,-.07,-.9,.9,'geel'],[-.13,-.05,-.98,-.74,'groen2'],[-.13,-.05,.74,.98,'groen2'],[-.22,-.14,-.34,.34,'or']]};
   a=[[-.3,.34,-.37,.37,'staal']];for(i=0;i<8;i++)a.push([-.28+i*.077,-.22+i*.077,-.3,-.02,i%3?'or':'bruin'],[-.28+i*.077,-.22+i*.077,.04,.32,i%2?'bruin':'tan']);a.push([.03,.05,-.44,.44,'geel'],[-.47,-.33,-.42,.42,'wit'],[-.365,-.34,-.42,.42,'blauw'],[-.46,-.42,-.16,.16,'rood']);ST.kust={romp:'rood',dek:'grijs',punt:.14,st:a};
   a=[];for(i=0;i<11;i++)a.push([-.33+i*.067,-.265+i*.067,-.38,.38,i%2?'wit':'staal']);a.push([-.46,-.36,-.4,.4,'wit'],[-.4,-.37,-.24,.24,'blauw'],[-.455,-.42,-.3,-.02,'rood']);ST.binnen={romp:'zwart',dek:'dekrood',punt:.06,st:a};
   a=[];for(i=0;i<4;i++)a.push([-.22+i*.135,-.12+i*.135,-.33,.33,'wit'],[-.22+i*.135,-.2+i*.135,-.33,.33,'teal'],[-.2+i*.135,-.13+i*.135,-.06,.06,'grijs3']);a.push([-.37,-.26,-.44,.44,'wit'],[-.28,-.26,-.44,.44,'blauw'],[-.42,-.375,-.16,.16,'teal']);ST.koel={romp:'wit',dek:'mint',punt:.27,st:a};
@@ -40,10 +41,10 @@ var ST={};(function(){
   ST.sleep={romp:'zwart',dek:'dekrood',punt:.3,st:[[-.1,.26,-.32,.32,'wit'],[.02,.2,-.24,.24,'or'],[-.3,-.2,-.24,-.04,'or'],[-.3,-.2,.04,.24,'or']]};
   ST.jacht={romp:'wit',dek:'wit',punt:.45,st:[[-.3,.1,-.22,.22,'blauw']]};
 })();
-/* Lading van boven: plaatsen van het midden naar buiten, zoveel als er aan boord is ({vol: 0 tot 1, lading: graan, erts, olie, diesel of leeg}).
+/* Lading van boven: plaatsen van het midden naar buiten, zoveel als er aan boord is ({vol: 0 tot 1, lading: graan, erts, kolen, suiker, olie, diesel of leeg}).
    los = stukken van de gewone tekening die lading zijn en dan vervangen worden; vak = [x0,x1,y0,y1,aantal langs,aantal dwars,kleur als het leeg is] */
-var BERG={graan:['geel','or'],erts:['bruin','bruin2'],olie:['zwart','zwart'],diesel:['geel','or']};
-var LAAD={roei:{los:[3,4],vak:[-.19,.2,-.28,.28,2,2]},sloep:{los:[3,4],vak:[-.42,-.05,-.36,.36,2,2]},visser:{los:[8],vak:[-.27,-.11,-.38,.38,2,3]},
+var BERG={graan:['geel','or'],erts:['bruin','bruin2'],olie:['zwart','zwart'],diesel:['geel','or'],kolen:['zwart','grijs3'],suiker:['wit','grijs']};
+var LAAD={roei:{los:[3,4],vak:[-.19,.2,-.28,.28,2,2]},sloep:{los:[3,4],vak:[-.42,-.05,-.36,.36,2,2]},visser:{los:[4,5],vak:[-.18,.22,-.34,.34,4,2]},
   kust:{los:[1,16],vak:[-.28,.32,-.32,.32,8,2,'staal'],berg:1},binnen:{los:[0,0],vak:[-.33,.4,-.36,.36,11,2,'staal'],berg:1},koel:{los:[0,0],vak:[-.22,.3,-.33,.33,4,1,'grijs'],wit:1},
   bulk:{los:[0,0],vak:[-.34,.4,-.33,.33,5,1,'rood2'],berg:1,gat:.04},tanker:{los:[0,0],vak:[-.3,.38,-.4,.4,6,2,'grijs'],berg:1,gat:.05,smal:1},
   container:{bak:1},auto:{los:[1,43]},reus:{bak:1}};
@@ -60,13 +61,13 @@ function laadST(id,o){var S=ST[id],Q=LAAD[id],uit=[],i,j,n;if(!o||o.vol===undefi
     kies(P).forEach(function(q){if(Q.wit){uit.push([q[0],q[1],q[2],q[3],'cy']);uit.push([q[0]+.01,q[1]-.01,q[2]+.06,q[3]-.06,'wit']);}
       else if(Q.berg&&k){uit.push([q[0],q[1],q[2],q[3],k[1]]);uit.push([q[0]+l*.15,q[1]-l*.15,q[2]+b*.2,q[3]-b*.2,k[0]]);}else uit.push(q);});
     // kranen en gieken blijven boven de lading
-    if(id==='bulk'||id==='koel')S.st.forEach(function(q){if(q[4]==='geel'||q[4]==='grijs3')uit.push(q);});}
+    if(id==='bulk'||id==='koel'||id==='visser')S.st.forEach(function(q){if(q[4]==='geel'||q[4]==='grijs3')uit.push(q);});}
   o._id=id;o._st=R;return R;}
 function boven(d,x,y,hoek,L,B,id,kleur,lading){var c=cos(hoek),s=sin(hoek),S=laadST(ST[id]?id:'kust',lading),t=function(a,b){return[x+a*c+b*s,y-a*s+b*c];},i;
   function vorm(m){var l=L/2+m,b=B/2+m,p=S.punt*L;return[[-l,-b*.78],[-l+B*.15,-b],[l-p,-b],[l-p*.4,-b*.62],[l,-b*.08],[l,b*.08],[l-p*.4,b*.62],[l-p,b],[-l+B*.15,b],[-l,b*.78]].map(function(q){return t(q[0],q[1]);});}
   d.veel(vorm(.9),'zwart');d.veel(vorm(0),kleur||S.romp);d.veel(vorm(-max(.9,B*.09)),S.dek);
   for(i=0;i<S.st.length;i++){var q=S.st[i];d.veel([t(q[0]*L,q[2]*B),t(q[1]*L,q[2]*B),t(q[1]*L,q[3]*B),t(q[0]*L,q[3]*B)],q[4]);}}
-function soortBij(L,B,n){return L<5.5?'roei':L<11?'sloep':L<26?'visser':L/B>8?'binnen':L<120?(n%2?'kust':'koel'):L<260?['bulk','container','tanker'][n%3]:'reus';}
+function soortBij(L,B,n){return L<5.5?'roei':L<11?'sloep':L<26?(n%2?'kotter':'visser'):L/B>8?'binnen':L<120?(n%2?'kust':'koel'):L<260?['bulk','container','tanker'][n%3]:'reus';}
 /* Het bekende bouwwerk van elke haven, schuin van boven. v(x,y,b,h,kleur) tekent een vakje rond het midden, in achtendertigsten van het speelveld. */
 var BAKEN={
   kerk:function(v){v(-4,-9,16,7,'bruin2');v(-4,-9,16,3,'grijs3');v(0,-12,6,14,'rood2');v(0,-12,3,14,'grijs3');v(3,-12,3,14,'zwart');v(-9,-7,6,11,'rood2');v(-9,-9,6,3,'wit');v(-7,0,2,3,'zwart');v(-9,-12,6,3,'zwart');v(-8,-15,4,3,'grijs3');v(-7,-18,2,3,'grijs3');v(-7,-20,2,2,'geel');},

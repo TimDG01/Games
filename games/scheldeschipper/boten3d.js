@@ -1,7 +1,7 @@
 /* Scheldeschipper: de elf boten in 3D (enkel in de mooie lay-out, na three.js).
    KM.boten3d.maak(id,{naam,vol,lading,kleur}) -> THREE.Group   boeg naar +x, y=0 is de waterlijn, maten in meter (L en B uit KM.data.BOTEN)
       group.userData = {L,B,diep,hoog};  vol = hoe vol het ruim is, 0 tot 1: zoveel lading ligt er zichtbaar
-   aan boord en zo diep ligt het schip (zonder vol: de gewone boot uit de winkel). lading = graan, erts, olie, diesel of leeg (kisten en containers)
+   aan boord en zo diep ligt het schip (zonder vol: de gewone boot uit de winkel). lading = graan, erts, kolen, suiker, olie, diesel of leeg (kisten en containers)
    KM.boten3d.omgeving(renderer) -> lucht om in te weerspiegelen (voor scene.environment)
    KM.boten3d.gereed   kleine bouwhulpjes, ook gebruikt door haven3d.js
    Alles zit samengevoegd per soort verf: een schip is hoogstens een zestal tekenopdrachten. */
@@ -166,13 +166,13 @@ function gevuld(n,vol){const w=[];for(let i=0;i<n;i++)w.push(i);w.sort((a,b)=>ab
 const aantal=(n,vol)=>vol>0?max(1,Math.round(n*Math.min(1,vol))):0;
 // containers: eerst onderaan en in het midden. Zo zie je van opzij en van boven hoe vol het schip is
 function deel(S,vol,L,top){if(vol>=1)return S;return S.map((q,i)=>[abs(q[0])/L*1.3+q[1]/top*.55+(i*7%13)*.002,q]).sort((a,b)=>a[0]-b[0]).slice(0,aantal(S.length,vol)).map(q=>q[1]);}
-const HOOP={graan:['#e3b64a','#c99431'],erts:['#54403c','#3d2e2c'],olie:['#15171b','#15171b'],diesel:['#e8b22c','#e8b22c']};
+const HOOP={graan:['#e3b64a','#c99431'],erts:['#54403c','#3d2e2c'],olie:['#15171b','#15171b'],diesel:['#e8b22c','#e8b22c'],kolen:['#24262b','#17191d'],suiker:['#f3f1ea','#d9d6cb']};
 // een open ruim met een berg graan of erts
 function hoop(b,x,y,l,br,h,soort){const k=HOOP[soort]||HOOP.graan;b.blok(l,h*.3,br,x,y,0,k[1]);b.zet(boogluik(l*.96,br*.94,h),k[0],'verf',b.op(x,y+h*.2,0));for(const q of[-.28,.02,.3])b.bol(h*.5,x+l*q,y+h*.72,br*q*.35,k[0],0,1.9,.8,1.5);}
 
 // ---- de boten ----
-const NAAM={roei:'Pier',sloep:'Wulp',visser:'Noordzon',kust:'Scheldewind',binnen:'Volharding',koel:'Winterkoning',bulk:'Graanjutter',tanker:'Goudvis',container:'Westenwind',auto:'Zeepaard',reus:'Scheldeschipper'};
-const MAAT={roei:[4,1.5],sloep:[10,3.4],visser:[18,5.5],kust:[82,12.5],binnen:[110,11.4],koel:[140,21],bulk:[180,30],tanker:[183,32],container:[222,30],auto:[200,35],reus:[400,61]};
+const NAAM={roei:'Pier',sloep:'Wulp',visser:'Noordzon',kotter:'Garnaal',kust:'Scheldewind',binnen:'Volharding',koel:'Winterkoning',bulk:'Graanjutter',tanker:'Goudvis',container:'Westenwind',auto:'Zeepaard',reus:'Scheldeschipper'};
+const MAAT={roei:[4,1.5],sloep:[10,3.4],visser:[18,5.5],kotter:[18,5.5],kust:[82,12.5],binnen:[110,11.4],koel:[140,21],bulk:[180,30],tanker:[183,32],container:[222,30],auto:[200,35],reus:[400,61]};
 const WERF={
 roei(b,L,B,o,R){
   const h=romp(b,{L,B,D:.16,T:.22,boeg:.52,vol:2.1,rake:L*.07,V0:.36,ops:.16,V1:.42,Vz:.5,opv:.35,hek:.84,hekW:.7,kleur:'#1f7f86',rand:'#f4f1e7',onder:'#e9e4d6',streep:'#f0a437',dek:'#c99a63',binnen:'#dfe6e2',boord:'#b9763c',dik:.09,bulb:0,y1:.05,streepH:.035,flare:.6,n:40});
@@ -200,7 +200,26 @@ sloep(b,L,B,o,R){const k=L/10;
   for(const s of[1,-1]){b.rond(.62*k,.75*k,.5*k,.16*k,-L/2-.18*k,d+.3*k,s*.5*k,'#22272d','huid',.1*k);b.blok(.63*k,.09*k,.51*k,-L/2-.18*k,d+.5*k,s*.5*k,'#f0a437');b.blok(.25*k,1.5*k,.18*k,-L/2-.18*k,-.7*k,s*.5*k,'#22272d');}
   {const n=o.vol===undefined?4:aantal(6,o.vol);if(n>0)kist(b,-2.4*k,d,.6*k,1*k,'#c8955a');if(n>1)kist(b,-2.3*k,d,-.65*k,.95*k);if(n>2)kist(b,-3.5*k,d,-.1*k,.85*k);if(n>3)b.rond(.8*k,.55*k,.6*k,.1*k,-3.6*k,d,1*k,'#2f8f9d');if(n>4)kist(b,-2.35*k,d+.8*k,0,.95*k);if(n>5)kist(b,-3.45*k,d+.7*k,.1*k,.85*k,'#c8955a');}
   h.opdruk(letters(o.naam,'#f6f5f0'),.68,.86,.55,1.05);return h;},
-visser(b,L,B,o,R){const k=L/18,K=B/5.5;
+visser(b,L,B,o,R){const k=L/18,K=B/5.5;   // de vrachtboot: stuurhut achteraan, ruim in het midden, laadmast vooraan
+  const h=romp(b,{L,B,D:1.35*k,T:1.9*k,boeg:.36,vol:2.4,rake:L*.06,V0:.5*k,V1:1.1*k,Vz:.25,ops:1.3*k,opv:.55,opm:1.7,opa:.15*k,hek:.88,hekW:.62,kleur:'#1f6b52',rand:'#f6f5f0',streep:'#f0a437',onder:'#9c2f28',dek:'#8b7a63',binnen:'#f0efe8',boord:'#f6f5f0',dik:.12*k,bulb:0});
+  const d=1.35*k,x=-5.7*k,g='#eda31d';
+  b.rond(4.2*k,1.7*k,3.9*K,.45*k,x,d,0,'#f6f5f0');for(const s of[1,-1]){for(const q of[-1.1,.1])b.zet(new T.CircleGeometry(.24*k,14),'#14283a','glas',b.op(x+q*k,d+.95*k,s*1.955*K,0,s>0?0:PI,0));b.ring(.28*k,.08*k,x+1.35*k,d+.95*k,s*2*K,'#f2642a');}
+  const y=d+1.7*k;b.rond(4.6*k,.1*k,4.2*K,.4*k,x,y,0,'#dfe3e1');
+  {const w=3*K,s=new T.Shape(),X=x+.35*k;b.rond(2.8*k,.6*k,w,.3*k,X,y+.1*k,0,'#f6f5f0');s.moveTo(-1.3*k,0);s.lineTo(1.35*k,0);s.lineTo(1.65*k,.9*k);s.lineTo(-1.35*k,.9*k);const q=new T.ExtrudeGeometry(s,{depth:w*.98,bevelEnabled:false});q.translate(0,0,-w*.49);b.zet(q,'#14283a','glas',b.op(X,y+.7*k,0));
+   for(const a of[-1,-.33,.33,1])b.staaf([X+1.36*k,y+.7*k,a*w*.49],[X+1.67*k,y+1.6*k,a*w*.49],.11*k,'#f6f5f0');for(const a of[1,-1])for(const c of[-1.3,-.2,.75])b.staaf([X+c*k,y+.7*k,a*w*.495],[X+c*k,y+1.6*k,a*w*.495],.12*k,'#f6f5f0');
+   b.rond(3.7*k,.16*k,w*1.14,.35*k,X+.15*k,y+1.6*k,0,'#f0a437');b.blok(.16*k,.14*k,1.3*k,X,y+2.3*k,0,'#ffffff');b.buis(.06*k,.09*k,1.9*k,X-.5*k,y+1.76*k,0,'#f6f5f0',0,10);b.bol(.1*k,X-.5*k,y+3.7*k,0,'#ffe9a8','licht');b.buis(.05*k,.05*k,.6*k,X,y+1.76*k,0,'#f6f5f0');}
+  b.rond(.75*k,1.5*k,.75*k,.2*k,x-1.7*k,y,1*K,'#1f6b52');b.blok(.77*k,.25*k,.77*k,x-1.7*k,y+1*k,1*K,'#f0a437');b.buis(.1*k,.1*k,.45*k,x-1.7*k,y+1.5*k,1*K,'#33383d');
+  // ruim met luiken, en vooraan de koelkast van het koelruim
+  const x0=-3.1*k,x1=3.9*k,n=5,l=(x1-x0)/n;b.blok(x1-x0,.7*k,3.5*K,(x0+x1)/2,d,0,'#d7dad4');for(let i=0;i<n;i++){b.blok(l*.95,.16*k,3.7*K,x0+l*(i+.5),d+.7*k,0,i%2?'#3f6f86':'#4a7d95');for(const s of[1,-1])b.blok(.12*k,.7*k,.1*k,x0+l*(i+.5),d,s*1.8*K,'#a9adaa');}
+  const yd=h.dekY(h.tv(4.6*k));b.rond(1.15*k,1.05*k,2.3*K,.12*k,4.65*k,yd-.05*k,0,'#f4f8f9');b.blok(1.17*k,.2*k,2.32*K,4.65*k,yd+.6*k,0,'#2f86b8');for(const q of[-.5,.5])b.zet(new T.CircleGeometry(.26*k,14),'#33424e','verf',b.op(4.65*k-.585*k,yd+.42*k,q*K,0,-PI/2,0));
+  // laadmast met giek boven het ruim
+  const m=5.75*k,ym=h.dekY(h.tv(m));b.buis(.13*k,.19*k,5.6*k,m,ym,0,g,0,12);b.staaf([m,ym+5.1*k,-.8*K],[m,ym+5.1*k,.8*K],.14*k,g);b.staaf([m-.15*k,ym+1.25*k,0],[.6*k,d+5.2*k,0],.2*k,g,0,1);b.staaf([m,ym+5.5*k,0],[.6*k,d+5.2*k,0],.05*k,'#33383d');b.staaf([.6*k,d+5.2*k,0],[.6*k,d+3.5*k,0],.05*k,'#33383d');b.blok(.25*k,.35*k,.25*k,.6*k,d+3.2*k,0,'#33383d');for(const s of[1,-1])b.staaf([m,ym+5.3*k,0],[m+.9*k,h.top(h.tv(m+.9*k)),s*.9*K],.045*k,'#33383d');
+  {const P=[],top=d+.87*k;for(let r=0;r<2;r++)for(let i=0;i<5;i++)for(const z of[-.92,.92])P.push([x0+l*(i+.5),top+r*.96*k,z*K,(i*3+r+(z>0?1:0))%4]);P.sort((a,c)=>a[1]-c[1]||abs(a[0]-.4*k)-abs(c[0]-.4*k));
+    const N=o.vol===undefined?5:aantal(20,o.vol);for(let i=0;i<N;i++){const q=P[i];if(q[3]===2){b.blok(1.15*k,.9*k,1.1*k,q[0],q[1],q[2],'#f4f8f9');b.blok(1.17*k,.16*k,1.12*k,q[0],q[1]+.5*k,q[2],'#2f86b8');}else kist(b,q[0],q[1],q[2],1.15*k,['#b98548','#c8955a',0,'#ad7a3f'][q[3]]);}}
+  for(const s of[1,-1])for(const t of[.16,.36,.56]){const p=h.punt(t,.55*k,s);b.zet(new T.TorusGeometry(.3*k,.12*k,8,14),'#1b1e22','verf',b.op(p[0],p[1],p[2]+s*.08*k));}
+  voordek(b,h,L*.39,0,.9);reling(b,h,.62,.92,.5*k,'#eef0ee',6,.05*k);
+  h.opdruk(letters(o.naam,'#f6f5f0'),.74,.9,.95,1.5);return h;},
+kotter(b,L,B,o,R){   /* enkel nog als buur in de haven */const k=L/18,K=B/5.5;
   const h=romp(b,{L,B,D:1.35*k,T:1.9*k,boeg:.4,vol:2.25,rake:L*.07,V0:.85*k,V1:1.15*k,Vz:.25,ops:1.5*k,opv:.5,opm:1.7,opa:.25*k,hek:.86,hekW:.6,kleur:'#1f5f94',rand:'#f6f5f0',onder:'#9c2f28',dek:'#5f7f78',binnen:'#f0efe8',boord:'#f6f5f0',dik:.12*k,bulb:0});
   const d=1.35*k,x=2.9*k;
   b.rond(5*k,1.9*k,3.7*K,.5*k,x,d,0,'#f6f5f0');for(const s of[1,-1]){for(let i=0;i<3;i++)b.zet(new T.CircleGeometry(.24*k,14),'#14283a','glas',b.op(x-1.6*k+i*1.5*k,d+1.1*k,s*(1.855*K),0,s>0?0:PI,0));}b.zet(KUB,'#1f5f94','verf',b.op(x-2.51*k,d+.85*k,.7*K,0,0,0,.05,1.5*k,.8*K));
@@ -255,7 +274,7 @@ koel(b,L,B,o,R){const k=L/140,K=B/21;
 bulk(b,L,B,o,R){const k=L/180,K=B/30,d=7*k;
   const h=romp(b,{L,B,D:d,T:10*k,boeg:.13,vol:2.5,rake:3.6*k,V0:.05*k,V1:1.5*k,ops:2.6*k,opv:.9,opm:.6,hek:.9,kleur:'#23466b',rand:'#23466b',streep:'#f6f5f0',dek:'#9a4a3a',boord:'#f6f5f0',bulb:2.5*k});
   dekhuis(b,-L*.415,d,{dx:12*k,br:24*K,lagen:5,h:2.9*k,vleugel:B*1.02,trap:.5*k});schoorsteen(b,-L*.47,d+6*k,0,6*k,12*k,8*K,'#d9772b');b.blok(7*k,6*k,16*K,-L*.465,d,0,'#f6f5f0');redding(b,-L*.487,d+8.4*k,-8.6*K,8*k,.62);
-  const los=o.vol>0?gevuld(5,o.vol):{};for(let i=0;i<5;i++){const x=L*(-.283+i*.15),l=17.5*k,z=los[i]?10.4:4.3;b.blok(l,1.9*k,17*K,x,d,0,'#8a4033');if(los[i])hoop(b,x,d+1.3*k,l*.95,16*K,4.8*k,o.lading);for(const s of[1,-1]){b.blok(l*1.03,.75*k,(los[i]?5:8.5)*K,x,d+1.9*k,s*z*K,'#b9604a');for(let j=0;j<5;j++)b.blok(.3*k,.28*k,(los[i]?5:8.5)*K,x-l*.42+l*.84*j/4,d+2.65*k,s*z*K,'#a35140');}for(const s of[1,-1])for(const q of[-.5,.5]){b.blok(.5*k,1.3*k,8.6*K,x+q*l*.8,d+.6*k,s*13*K*.99,'#8a4033');}}
+  const los=o.vol>0?gevuld(5,o.vol):{};for(let i=0;i<5;i++){const x=L*(-.283+i*.15),l=17.5*k,z=los[i]?10.4:4.3;b.blok(l,1.9*k,17*K,x,d,0,'#8a4033');if(los[i]&&HOOP[o.lading])hoop(b,x,d+1.3*k,l*.95,16*K,4.8*k,o.lading);else if(los[i])for(const q of[-1,0,1])for(const z of[-1.5,-.5,.5,1.5]){const M=b.op(x+q*5.4*k,d+3.4*k,z*4*K,PI/2,0,0);b.zet(new T.CylinderGeometry(2.3*k,2.3*k,3.5*K,18),'#9aa6b0','metaal',M);b.zet(new T.CylinderGeometry(.9*k,.9*k,3.56*K,12),'#2b3036','verf',M);}for(const s of[1,-1]){b.blok(l*1.03,.75*k,(los[i]?5:8.5)*K,x,d+1.9*k,s*z*K,'#b9604a');for(let j=0;j<5;j++)b.blok(.3*k,.28*k,(los[i]?5:8.5)*K,x-l*.42+l*.84*j/4,d+2.65*k,s*z*K,'#a35140');}for(const s of[1,-1])for(const q of[-.5,.5]){b.blok(.5*k,1.3*k,8.6*K,x+q*l*.8,d+.6*k,s*13*K*.99,'#8a4033');}}
   for(let i=0;i<4;i++)kraan(b,L*(-.208+i*.15),d,0,{h:20*k,len:22*k,a:i%2?PI-.03:.03,k:'#eda31d',op:.13,voet:'#eceeea'});
   for(const s of[1,-1]){b.staaf([-L*.36,d+.7*k,s*B*.4],[L*.38,d+.7*k,s*B*.4],.45*k,'#c9cdca',0,1);for(let i=0;i<7;i++)b.buis(.5*k,.5*k,1.4*k,L*(-.33+i*.1),d,s*B*.43,'#eceeea',0,8);}
   voordek(b,h,L*.435,10*k);reling(b,h,.01,.86,1.3*k);bolders(b,h,[.03,.3,.6,.85],.55*k);h.opdruk(letters(o.naam,'#f6f5f0'),.885,.958,.85,1.2);return h;},

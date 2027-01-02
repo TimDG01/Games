@@ -57,7 +57,7 @@ function nieuwTekort(){
 const meer=b=>type(b||actief()).meer||1;
 const verkoopPrijs=(h,w,b)=>prijs(h,w)*meer(b);
 const opbrengst=(w,ton)=>{const S=KM.S,r=inRuim(w),p=prijs(S.haven,w),elders=Math.min(ton,r?r.ton-(r.hier||0):0);return p*(elders*meer()+(ton-elders));};
-const kanLaden=(w,boot)=>type(boot||actief()).kan.indexOf(ware(w).soort)>=0;
+const kanLaden=(w,boot)=>{const t=type(boot||actief()),W=ware(w);return(t.kan.indexOf(W.soort)>=0||t.kan.indexOf(w)>=0)&&t.lading>=(W.vanaf||0);};   // kan = soorten, of het id van een ware
 function nieuwePrijzen(){
   const S=KM.S;
   D().HAVENS.forEach(h=>{const p=S.prijzen[h.id]=S.prijzen[h.id]||{};for(const w in h.factor){const W=ware(w);if(!W)continue;if(!p[w])p[w]=+klem(1+klok()*W.schommel*.7,.5,2).toFixed(4);}});
@@ -117,10 +117,10 @@ function verkoop(w,ton){
 }
 
 // hoe vol ligt de boot? {deel: 0 tot 1, niveau: 0 tot 4 (voor de plaatjes), soort: wat je erop ziet liggen}
-const ZICHT={kust:['graan','erts'],binnen:['graan','erts'],bulk:['graan','erts'],tanker:['olie','diesel']};
+const ZICHT={kust:['graan','erts','kolen','suiker'],binnen:['graan','erts','kolen','suiker'],bulk:['graan','erts','kolen','suiker'],tanker:['olie','diesel']},ALS={kunstmest:'suiker',zonolie:'diesel'};   // kunstmest ziet er van ver uit als suiker
 function vulling(b){
   b=b||actief();const deel=Math.min(1,aanBoord(b)/type(b).lading),meeste=b.ruim.concat(vracht(b)||[]).sort((x,y)=>y.ton-x.ton)[0],z=ZICHT[b.id];
-  return{deel:deel,niveau:deel>0?klem(Math.round(deel*4),1,4):0,soort:z&&meeste&&z.indexOf(meeste.ware)>=0?meeste.ware:''};
+  return{deel:deel,niveau:deel>0?klem(Math.round(deel*4),1,4):0,soort:z&&meeste&&z.indexOf(ALS[meeste.ware]||meeste.ware)>=0?ALS[meeste.ware]||meeste.ware:''};
 }
 
 /* ---------- tanken ---------- */

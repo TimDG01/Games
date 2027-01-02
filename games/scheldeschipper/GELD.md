@@ -33,17 +33,18 @@ Tekst voor het scherm: "De bank schiet je lading voor. Je betaalt zelf 20%, de r
 
 ## Boten
 
-Winst en reizen komen uit de nagespeelde reizen hieronder.
+Winst en reizen komen uit de nagespeelde reizen van 19.00, behalve bij de vrachtboot (19.09). Sindsdien kwamen er opdrachten en waren bij; de nieuwste cijfers staan bij Balans.
+De vrachtboot verving in 19.09 de garnalenkotter (wens van de eigenaar: een vissersboot vervoert geen koffie). Prijs, ruim, maten en snelheid bleven gelijk voor de balans. Voor een zeewaardig vrachtbootje van deze maat is geen openbare prijs gevonden, dus alles is geschat en de winkel zegt dat ook. Het id in de code blijft `visser`, zodat bewaarde spellen werken.
 
 | boot | prijs | lading (t) | kn | diep (m) | laadt | winst/reis | reizen tot de volgende | geschat |
 |---|---|---|---|---|---|---|---|---|
 | [Roeiboot met motor](https://www.boat24.com/en/smallboats/marine/marine-12r/detail/504194/) ([2](https://awn.de/en/products/honda-aussenborder-bf-5-dh-shnu)) | € 3.999 | 0,3 | 5 | 0,3 | stuk | € 1.575 | 11 | lading, knopen, tank, verbruik, B, diep |
 | [Werksloep](https://www.marktplaats.nl/v/watersport-en-boten/sloepen/m2424554485-reddingssloep-met-volvo-penta-md2b) ([2](https://hamble.boatshed.com/steel_work_boat-boat-346031.html)) | € 19.950 | 2,5 | 6 | 0,6 | stuk | € 6.680 | 10 | lading, tank, verbruik |
-| [Garnalenkotter](https://www.scheepsmakelaardijgoliath.nl/en/ships-offer/242676/garnalenkotter-1550) | € 79.500 | 14 | 7 | 1,4 | stuk, vis | € 37.143 | 15 | lading, knopen, tank, verbruik |
+| Vrachtboot | € 79.500 | 14 | 7 | 1,4 | stuk, koel, vis | € 47.181 | 12 | alles |
 | [Kustvaarder](https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built) | € 600.000 | 2.100 | 8 | 4,5 | stuk, bulk | € 126.115 | 16 | diep, tank, verbruik |
 | [Binnenschip](https://gallemakelaars.nl/scheepsaanbod/vrachtschip) | € 2.375.000 | 3.103 | 8 | 3,5 | bulk, stuk | € 224.018 | 18 | B, diep, knopen, tank, verbruik |
 | [Koelschip](https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship) | € 5.503.000 | 2.000 | 12 | 5 | koel, vis | € 1.113.232 | 18 | diep, knopen, tank, verbruik |
-| [Bulkschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf)) | € 23.356.000 | 38.000 | 14 | 10,5 | bulk | € 1.264.001 | 20 | tank |
+| [Bulkschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf)) | € 23.356.000 | 38.000 | 14 | 10,5 | bulk, staal, hout | € 1.264.001 | 20 | tank |
 | [Containerschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://man-es.com/docs/default-source/document-sync/propulsion-of-2-200---3-000-teu-container-vessels-eng.pdf)) | € 42.040.000 | 30.000 | 19 | 11,5 | stuk, koel | € 1.262.378 | 17 | lading, tank |
 | [Tanker](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) | € 50.448.000 | 51.000 | 14 | 12 | vloeibaar | € 3.745.276 | 25 | diep, knopen, tank, verbruik |
 | [Autoschip](https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493) ([2](https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity)) | € 125.654.000 | 11.200 | 18 | 10 | auto | € 5.427.293 | 23 | lading, diep, tank, verbruik |
@@ -67,8 +68,19 @@ Lading, tank en verbruik zijn bijna overal geschat. Andere echte maten komen uit
 | Ruwe olie | 800 | vloeibaar | 1,2% | onbeperkt | Bergen 0,92, Rotterdam 1,01 | Napels 1,065, Barcelona 1,055 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
 | Diesel | 934 | vloeibaar | 1,2% | onbeperkt | Rotterdam 0,93, Antwerpen 0,94 | Casablanca 1,08, Duisburg 1,05 | [bron](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) |
 | Auto’s | 19.121 | auto | 0,5% | onbeperkt | Casablanca 0,97, Barcelona 0,97 | Napels 1,03, Bergen 1,03 | deels geschat |
+| Wijn | 2.880 | stuk | 4,0% | 25 t | Lissabon 0,84, Bilbao 0,87 | Bergen 1,25, Hamburg 1,17 | [bron](https://www.vinetur.com/en/20260925107794/spains-wine-exports-lost-euro1795-million-over-12-months-through-july-2026.html) |
+| Cacao | 5.531 | stuk (vanaf 2 t ruim) | 5,0% | 12 t | Rotterdam 0,82, Antwerpen 0,86 | Bergen 1,2, Napels 1,16 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Aluminium | 3.067 | stuk (vanaf 10 t ruim) | 3,0% | 25 t | Bergen 0,89, Rotterdam 0,98 | Napels 1,1, Casablanca 1,09 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Bananen | 1.046 | koel | 4,0% | 600 t | Antwerpen 0,84, Rotterdam 0,88 | Bergen 1,25, Napels 1,14 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Suiker | 355 | bulk | 2,0% | 4.000 t | Antwerpen 0,93, Rotterdam 0,95 | Casablanca 1,12, Bergen 1,1 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Steenkool | 92 | bulk | 3,0% | onbeperkt | Rotterdam 0,88, Antwerpen 0,92 | Duisburg 1,2, Casablanca 1,16 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Kunstmest | 748 | bulk | 1,5% | 6.000 t | Casablanca 0,96, Antwerpen 0,97 | Bergen 1,05, Napels 1,04 | [bron](https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf) |
+| Zonnebloemolie | 1.467 | vloeibaar | 1,0% | 12.000 t | Barcelona 0,96, Bilbao 0,99 | Bergen 1,045, Casablanca 1,04 | [bron](https://www.tridge.com/prices/sunflower-oil) |
+| Tractoren | 18.508 | auto | 0,5% | 3.000 t | Hamburg 0,975, Antwerpen 0,985 | Casablanca 1,03, Lissabon 1,02 | [bron](https://www.landwirt.com/en/detail/john-deere-6m-125-7460773) |
 
 - Omrekening: olie 7,33 vaten per ton (vuistregel); hout $ 642,9 per m³ bij 0,65 ton per m³ (dichtheid geschat); auto € 30.593 per stuk ([Eurostat: € 165,2 mld voor 5,4 miljoen auto's in 2024](https://ec.europa.eu/eurostat/de/web/products-eurostat-news/w/ddn-20250401-1)) bij 1,6 ton (gewicht geschat).
+- Nieuw in 19.09: cacao $ 5,92, bananen $ 1,12 en suiker (EU) $ 0,38 per kg; aluminium $ 3.283, steenkool (Zuid-Afrika) $ 98,2 en kunstmest (DAP) $ 800,6 per ton, allemaal september 2026. Wijn € 2,88 per liter verpakte Spaanse uitvoer (augustus 2025 tot juli 2026), gerekend als 1 kg per liter zonder de fles. Zonnebloemolie is het gemiddelde van Spanje en Italië, groothandel december 2026 ($ 1,55 en $ 1,59 per kg). Tractor € 112.900 zonder btw (een advertentie, John Deere 6M 125 met 100 draaiuren) bij [ongeveer 6,1 ton](https://www.tractordata.com/farm-tractors/011/7/4/11740-john-deere-6m-125.html).
+- **Wat welk schip laadt** volgt de echte scheepstypes: [droge bulk, koelwaren, tankers, rollend en stukgoed](https://en.wikipedia.org/wiki/List_of_cargo_types), [tankers met olieproducten en eetbare olie](https://www.stenabulk.com/what-we-do/products-chemicals), [autoschepen met auto's, vrachtwagens en machines](https://hoeghautoliners.com/what-we-ship/trucks-buses-and-trailers-shipping). Dat containerschepen ook koelcontainers hebben en bulkschepen ook staal en hout vervoeren, is algemeen bekend maar hier niet met een bron nagekeken. `vanaf` (cacao, aluminium) is een spelkeuze: grotere boot, meer soorten.
 - Olijfolie is het gemiddelde van Spanje en Italië, staal van Noord- en Zuid-Europa. Zalm is week 52 van 2026 en ligt rond Kerstmis hoger.
 - **De factoren per haven zijn een spelkeuze, geen gemeten prijzen.** De richting volgt wat een streek maakt of verdeelt (zalm en olie in Noorwegen, staal en koper in het Ruhrgebied, koper in Hamburg, olijfolie en sinaasappels in Spanje, Portugal en Marokko, graan uit Hamburg, koffie via Antwerpen en Hamburg, diesel uit Antwerpen en Rotterdam). Daarvoor is geen bron per haven opgezocht. De verschillen zijn groter dan echt.
 - Ook `schommel` en `voorraad` zijn spelkeuzes.
@@ -81,7 +93,7 @@ Benzine € 1,804 per liter ([België, 1-1-2027](https://www.fuel-prices.eu/live
 
 [Antwerpen](https://www.portofantwerpbruges.com/en/shipping/maritime-services/nautical-draught-and-tides) 16 m met het tij, [Rotterdam](https://www.findaport.com/port-of-rotterdam) 19,6 (containers), [Hamburg](https://www.hafen-hamburg.de/en/portofhamburg/fairway-adjustment/) 15,4 met het tij, [Bergen](https://www.findaport.com/port-of-bergen) 12,2, [Bilbao](https://www.findaport.com/port-of-bilbao) 21, [Lissabon](https://shipnext.com/port/58266f8eda72a50108cc7076) 14, [Casablanca](https://www.findaport.com/port-of-casablanca) 12,5 (bulk), [Barcelona](https://findaport.com/port-of-barcelona) 16,5, [Napels](https://www.findaport.com/port-of-naples) 14. [Duisburg](https://www.findaport.com/port-of-duisburg-ruhrort) 3,5 (grootste toegelaten diepgang). Eén getal per haven is een vereenvoudiging: elke kade is anders.
 
-Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep en kotter er komen; grotere boten koop je in Antwerpen.
+Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep en vrachtboot er komen; grotere boten koop je in Antwerpen.
 
 ## Kaart en routes
 
@@ -93,6 +105,7 @@ Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punt
 
 `node speel.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
 Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
+Met opdrachten, tekorten en de 21 waren van 19.09 (30 spellen): 588 dagen tot het einde tegen 654 met 12 waren, en per boot 8 tot 18 reizen. De noodregeling was niet nodig.
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 
 Lading verlies je enkel bij ruwe zee (`kansRuw`), die je als hoge golven op de kaart ziet: nooit op de rivier en met minstens drie reizen ertussen. In de helft van de gevallen (`kansLading`) gaat dan 2 tot 5 procent van een van je waren overboord. Op de eerste reis gebeurt er nooit iets.
@@ -101,7 +114,7 @@ Lading verlies je enkel bij ruwe zee (`kansRuw`), die je als hoge golven op de k
 Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het spel, niet uit een bron.
 - Houdt de speler de oude boot, dan is de volle prijs te betalen. Hoogstens 10 boten, twee van dezelfde soort mag.
 - Een kapitein vaart een vaste lijn heen en weer, laadt 60 procent en neemt de waren met de beste marge mee. De dagen lopen enkel als de speler vaart.
-- Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende een garnalenkotter zichzelf in 4 dagen terug.
+- Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende de boot van 14 ton zichzelf in 4 dagen terug.
 - Brandstof, slijtage (0,3 procent per tocht), soms storm en de werf vanaf 30 procent schade gaan van de kas af. De kas kan even onder nul; de speler betaalt nooit bij en leent nooit ongemerkt.
 - Nagerekend (30 spellen van een rekenspeler): altijd houden en een kapitein zetten duurt tot het einde 652 dagen, altijd inruilen 650 dagen (middelste spel).
 
