@@ -112,6 +112,9 @@ Wetteren ligt op 51°00′ N 3°53′ O ([Wikipedia](https://en.wikipedia.org/wi
 
 Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punten, de kortste weg is berekend. Gecontroleerd elke halve zeemijl: geen route over land op meer dan 20 mijl van de haven, behalve 21 punten op de Elbe voor Hamburg, die smaller is dan de kaart kan tonen. `RIVIER_ROUTE` loopt bewust over land (kanaal en Rijn); de rivierafstand is geschat (lijn × 1,15).
 
+### Je bestemming
+Wens van de eigenaar (19.22), samen vrij met de wereldmarkt. `KM.S.doel` is de haven die de speler koos; `KM.bestemming` (in `prijzen.js`) kijkt na of de boot er kan komen en rekent per waar uit wat ze daar meer opbrengt. Het scherm "Prijzen, per haven" toont dan ook de opdrachten naar die haven. Op de markt en het opdrachtenbord staat wat past bovenaan. Na elke aankomst is de bestemming leeg.
+
 ### De wereldkaart en de verre havens
 
 New York, Santos, Abidjan en Singapore hebben `ver:true`. Enkel boten met `oceaan:true` (vanaf het koelschip) komen er; `D.weg` geeft anders `null`. Dat is een spelkeuze. Ze staan op een eigen kaart (`wereld.js`, Natural Earth 1:50m).
