@@ -226,14 +226,14 @@ Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`
 Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere boot kopen. Wordt nog getest: `test: true` in `GAMES`, met het lint "In aanbouw" op beide tegels.
 
 - `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
-- `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`).
+- `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`, met in `boot` in welke boot de vracht ligt).
 - `prijzen.js`: prijzen van andere havens, de wereldmarkt (bladeren per haven, met de winst per ton) en je bestemming (`KM.bestemming`).
 - `stappen.js`: wat er wanneer vrijkomt (`KM.S.open`).
 - `hangar.js`: hangars per streek om waren te bewaren (`KM.S.hangar`).
 - `basis.js`: de basishaven met de pot en de gebouwen (`KM.S.basis`).
 - `rang.js`: rangen van matroos tot grote reder (`KM.S.rang`), een ereteken met een kleine premie.
 - `prestige.js`: de rederij verkopen en opnieuw beginnen, met gouden ankers en voordelen (`KM.S.prestige`).
-- `vloot.js`: de andere boten van de speler, met kapitein, vaste lijn en kas per boot; `regels.js` roept elke dag `KM.vloot.dag()` op.
+- `vloot.js`: de andere boten van de speler, met kapitein, vaste lijn en kas per boot; `regels.js` roept elke dag `KM.vloot.dag()` op. `stapOver()` wisselt de speler van boot, ook naar een andere haven.
 - `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).
 - `haven3d.js` en `boten3d.js` (three.js uit de map van Racebaas) tekenen mooi, `haven2d.js` klassiek. `indeling` bij een haven kiest een van de vijf havens in `varen.js`.
 - Lading op de boot: `KM.regels.vulling()` zegt hoe vol en waarmee, `boten3d.js` en `haven2d.js` tekenen het, en `beeld/vol-*` zijn de foto's voor het havenscherm. Nieuwe boot of laadsoort: ook die foto's maken.

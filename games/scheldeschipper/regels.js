@@ -120,7 +120,7 @@ function bankKijkt(){
   const l=S.boten.filter(b=>b.nr!==S.actief);if(!l.length){S.maning={tot:S.reizen+bank().respijt};S.bankbericht={soort:'laatste'};return;}
   // de goedkoopste boot waarmee het verschil weg is, anders de duurste. De bank geeft er de nieuwprijs voor, min de schade
   const waard=b=>ruilwaarde(b)+type(b).prijs*(1-G('ruilDeel')),s=l.slice().sort((a,b)=>type(a).prijs-type(b).prijs),b=s.filter(q=>waard(q)-ruilwaarde(q)>=x)[0]||s[s.length-1];
-  const k=waard(b),naam=KM.vloot.naam(b);S.geld+=Math.max(0,b.kas||0)+ladingWaarde(b);S.boten.splice(S.boten.indexOf(b),1);
+  const k=waard(b),naam=KM.vloot.naam(b);S.geld+=Math.max(0,b.kas||0)+ladingWaarde(b);S.boten.splice(S.boten.indexOf(b),1);if(vracht(b))S.opdracht=null;
   const af=Math.min(S.lening,k);S.lening-=af;S.geld+=k-af;boek('boot',af);S.maning=null;S.bankbericht={soort:'boot',naam:naam,geld:k};
 }
 // het bankboekje: per dag wat je leende, terugbetaalde en aan rente betaalde (de laatste 30 regels)
@@ -137,8 +137,8 @@ const budget=()=>KM.S.geld+Math.max(0,ruimte());        // wat je nog kan uitgev
 const laadBudget=()=>starter()?Math.max(KM.S.geld,(KM.S.geld+ruimte())/(1-bank().opVracht)):budget();   // voor waren leent de bank mee op wat je koopt
 
 /* ---------- ruim ---------- */
-// de vracht van een opdracht ligt altijd in de boot waar je zelf mee vaart
-const vracht=b=>{const S=KM.S,o=S.opdracht;return o&&(b||actief()).nr===(S.op?S.op.nr:S.actief)?o:null;};
+// de vracht van een opdracht blijft in de boot waarmee je ze aannam (o.boot), ook als je overstapt
+const vracht=b=>{const o=KM.S.opdracht;return o&&(b||actief()).nr===o.boot?o:null;};
 const aanBoord=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton,vracht(b)?vracht(b).ton:0);
 const vrij=b=>Math.max(0,type(b||actief()).lading-aanBoord(b));
 // kleinste hoeveelheid die je koopt: een mooi getal, ongeveer een dertigste van het ruim
@@ -226,7 +226,7 @@ function koopBoot(id,houden){
   const S=KM.S,m=magBoot(id,houden);if(!m.ok)return false;const oud=actief(),t=type(id);
   const b={id:id,nr:S.volgnr++,naam:'',schade:0,tank:0,ruim:oud.ruim};
   // de nieuwe boot wordt geleverd met genoeg in de tank voor de dichtste haven
-  b.tank=Math.min(t.tank,t.tank*.25);if(m.betaal>=0)betaal(m.betaal);else ontvang(-m.betaal);if(houden){oud.ruim=[];oud.haven=S.haven;oud.kas=0;S.boten.push(b);}else S.boten[S.boten.indexOf(oud)]=b;S.actief=b.nr;S.gehad=S.gehad||{};S.gehad[id]=S.dag;onthoud();bewaar();return true;
+  b.tank=Math.min(t.tank,t.tank*.25);if(m.betaal>=0)betaal(m.betaal);else ontvang(-m.betaal);if(houden){oud.ruim=[];oud.haven=S.haven;oud.kas=0;S.boten.push(b);}else S.boten[S.boten.indexOf(oud)]=b;if(S.opdracht&&S.opdracht.boot===oud.nr)S.opdracht.boot=b.nr;S.actief=b.nr;S.gehad=S.gehad||{};S.gehad[id]=S.dag;onthoud();bewaar();return true;
 }
 
 /* ---------- reizen ---------- */
@@ -288,7 +288,7 @@ const slepers=()=>D().SLEPERS(type(actief()).L);
 function kom_aan(o){
   const S=KM.S,R=S.reis,b=actief();if(!R)return null;if(R.fase==='varen')voorHaven();o=o||{};
   const sch=+((o.schade||0)*(1-gave('romp',0))).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
-  b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const op=KM.opdrachten?KM.opdrachten.lever():null;
+  b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const op=KM.opdrachten?KM.opdrachten.lever(b,R.naar):null;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
     gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op,tankschip:R.tankschip?R.tankschip.geld:0};S.vlootWinst=0;
   S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;S.doel='';S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;bankKijkt();onthoud();bewaar();return l;
@@ -336,6 +336,7 @@ function lees(){
   if(!klopt(S)){nieuw();return false;}
   KM.S=S;
   if(S.op)KM.vloot.legNeer();   // gestopt tijdens het laden van een boot uit je vloot
+  if(S.opdracht&&!S.boten.some(b=>b.nr===S.opdracht.boot))S.opdracht.boot=S.actief;   // tot 19.41 lag de vracht altijd in je eigen boot
   // velden die er later bij kwamen, en waren of havens die niet meer bestaan
   if(!(S.lening>=0))S.lening=0;
   if(!S.open){S.open={};['logboek','opdrachten','bank','tekort','vloot','hangar'].forEach(q=>{S.open[q]=2;});}   // een spel van voor 19.10: niets afnemen wat de speler al had

@@ -10,7 +10,7 @@ toont wat er op het scherm staat en welke fouten er in de console kwamen, en zet
 
 - Handel: `markt`, `wereldwinst` (wereldmarkt), `nieuwehavens`, `noord` (Hammerfest), `hangar`, `hangarolie` (ouder bewaard spel met olie in de hangar)
 - Varen: `zoom` (zeekaart), `wereld` (wereldkaart), `roer` (loslaten van het stuurwiel), `tank`, `tankstop`, `gas` (gastanker)
-- Rederij: `vloot`, `sturen` (boten zelf sturen), `winkel`, `basis`, `bank`, `rang`, `prestige`
+- Rederij: `vloot`, `sturen` (boten zelf sturen), `overstap` (wisselen tussen havens, allebei uitsturen, opdracht in de andere boot), `winkel`, `basis`, `bank`, `rang`, `prestige`
 - Oude bewaarde spellen: `oudspel`, `oudgroot` (zonder argumenten)
 
 De beelden en de kaart maak je met de scripts in `tekenen/` (zie `LEESMIJ.md` daar).

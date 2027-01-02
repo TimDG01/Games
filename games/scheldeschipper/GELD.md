@@ -177,6 +177,7 @@ Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het s
 - Houdt de speler de oude boot, dan is de volle prijs te betalen. Hoogstens 10 boten, twee van dezelfde soort mag.
 - Een kapitein vaart een vaste lijn heen en weer, laadt 60 procent en neemt de waren met de beste marge mee. De dagen lopen enkel als de speler vaart.
 - Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende de boot van 14 ton zichzelf in 4 dagen terug.
+- **Overstappen** (19.42, wens van de eigenaar) kan gratis en op elk moment naar een boot die in een haven ligt, waar dan ook. De vorige boot blijft liggen met haar lading. De vracht van een opdracht blijft in de boot waarmee je ze aannam (`opdracht.boot`). Het prikbord blijft per haven en soort boot hetzelfde tot je volgende reis, zodat heen en weer stappen geen nieuwe opdrachten geeft.
 - Brandstof, slijtage (0,3 procent per tocht), soms storm en de werf vanaf 30 procent schade gaan van de kas af. De kas kan even onder nul; de speler betaalt nooit bij en leent nooit ongemerkt.
 - Nagerekend (30 spellen van een rekenspeler): altijd houden en een kapitein zetten duurt tot het einde 652 dagen, altijd inruilen 650 dagen (middelste spel).
 
@@ -198,7 +199,7 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 
 ## Zelf je vloot sturen
 
-Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLOOT`. Komt vrij met drie boten vanaf het binnenschip (19.38, wens van de eigenaar). Een boot vaart op een vaste lijn of je stuurt ze zelf: dan laad je ze op de gewone markt, betaal je lading en brandstof vooraf, en komt het geld bij aankomst vanzelf terug.
+Rekenwerk in `vloot.js` (`neemRoer` tot `volgendeDag`), getallen in `KM.data.VLOOT`. Komt vrij met twee boten, vanaf de werksloep (19.42, zodat je ze allebei kan uitsturen; daarvoor pas met drie boten vanaf het binnenschip). Een boot vaart op een vaste lijn of je stuurt ze zelf: dan laad je ze op de gewone markt, betaal je lading en brandstof vooraf, en komt het geld bij aankomst vanzelf terug.
 - **Jouw deel** van winst en verlies is drie keer het deel van een vaste lijn (`zelf`), hoogstens 90 procent (`zelfMax`). Herstellen betaal je helemaal zelf.
 - **Volgende dag** geeft geen gratis geld: kapiteins op een vaste lijn rusten dan, in de haven waar je ligt blijven prijs en voorraad gelijk, en de knop werkt enkel als er een zelf gestuurde boot onderweg is. Rente, tekorten en de termijn van je opdracht lopen wel door. Vijf keer telt voor de bank als een reis (`bankdagen`).
 - Waren die je nog niet verscheepte, verkoop je nooit voor meer dan je ervoor betaalde, ook niet na een paar dagen.

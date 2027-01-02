@@ -10,8 +10,8 @@ const bereik=()=>K.havens().filter(h=>h.id!==KM.S.haven).map(h=>({h,p:K.reisplan
 const krijg=(h,w,n)=>K.prijs(h,w)/K.tekort(h,w)*K.tekort(h,w,KM.S.dag+n)*K.meer();
 const verschil=(v,klas)=>'<span class="pverschil '+(v>0?'goed':v<0?'slecht':'')+'">'+(v>0?'+ ':v<0?'\u2212 ':'')+stuk(Math.abs(v))+(klas||'')+'</span>';
 const knop=(t,soort,data)=>U.knop(t,{soort,data});
-// de bestemming van de speler, '' als er geen is of als deze boot er niet kan komen
-const bestId=()=>{const s=KM.S;if(!s.doel||s.doel===s.haven||!ST.open('bestemming')||!K.haven(s.doel))return'';const p=K.reisplan(s.doel);return p.past&&p.weg&&!p.ver?s.doel:'';};
+// de bestemming van de speler, '' als er geen is of als deze boot er niet kan komen. Wie een boot uit de vloot laadt (s.op), kiest altijd een haven
+const bestId=()=>{const s=KM.S;if(!s.doel||s.doel===s.haven||!ST.open('bestemming')&&!s.op||!K.haven(s.doel))return'';const p=K.reisplan(s.doel);return p.past&&p.weg&&!p.ver?s.doel:'';};
 // per waar: wat ze hier kost en daar opbrengt (v = verschil per ton). Wat het meest opbrengt per ton eerst.
 const rijenNaar=(id,n)=>{const hier=KM.S.haven,d=n||K.reisplan(id).dagen||1;return D.WAREN.filter(w=>K.kanLaden(w.id)&&K.verhandeld(id,w.id)&&(K.verhandeld(hier,w.id)||K.inRuim(w.id))).map(w=>{const er=K.inRuim(w.id),open=K.verhandeld(hier,w.id),koop=open?K.prijs(hier,w.id):er.prijs,daar=krijg(id,w.id,d),v=daar-koop;return{w,er,open,koop,daar,v};}).sort((a,b)=>b.v-a.v);};
 // wat de lading die je nu hebt, ginder ongeveer opbrengt

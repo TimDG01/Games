@@ -184,6 +184,7 @@ SITE_HELP([
   [P+'bank','De bank',KM.stappen.uitleg('bank','<br>'),'breed'],
   ['','Een tekort',KM.stappen.uitleg('tekort','<br>')],
   ['','Je vloot',KM.stappen.uitleg('vloot','<br>')],
+  ['','Zelf je vloot sturen',KM.stappen.uitleg('sturen','<br>')],
   ['','Je rang','Je begint als matroos en klimt op. Elke nieuwe rang geeft een kleine premie. In de haven staat je rang onder je geld: tik erop en je ziet het volgende doel. Een rang houdt niets tegen.'],
   ['','De hangar',KM.stappen.uitleg('hangar','<br>')],
   ['','Wereldmarkt',KM.stappen.uitleg('wereld','<br>')],
