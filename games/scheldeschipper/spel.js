@@ -177,6 +177,7 @@ SITE_HELP([
   [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],
   [P+'winkel','De botenwinkel','Er zijn <b>11 boten</b>. Een grotere boot laadt meer, maar draait trager en kan niet in elke haven. Je oude boot ruil je in. Elke boot laadt andere waren.','breed'],
+  ['','Je vloot','Koop je een nieuwe boot, dan kan je de <b>oude houden</b>. Zet er een <b>kapitein</b> op en kies een lijn: die vaart heen en weer terwijl jij vaart. Het geld haal je op bij <b>Vloot</b>.'],
   ['','Hoe vol is je boot?','Kijk naar de boot zelf: leeg ligt ze hoog op het water, en hoe meer je koopt, hoe meer <b>lading</b> je aan boord ziet liggen.'],
   ['','Zonder geld','Je kunt niet verliezen. Kan je niet meer uitvaren, dan is er werk aan de kade of lapt de werfbaas je boot gratis op.'],
   ['','Echte prijzen','De boten, waren en brandstof hebben richtprijzen uit 2026. Wat een haven meer of minder betaalt, is voor het spel verzonnen.'],

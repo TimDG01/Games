@@ -62,6 +62,10 @@ D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS'
 
 /* factor: onder 1 = goedkoop (het gebied maakt of verdeelt het), boven 1 = duur. Ontbreekt = daar niet te koop en niet te verkopen.
    brandstof = factor op de brandstofprijs. indeling = de vaarweg in varen.js (elke haven een eigen), spiegel = links en rechts omgewisseld, kade = het nummer, baken = het bekende bouwwerk. */
+/* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
+   hoogsteDeel = hoogstens dit deel van de handelswinst is voor de speler, slijt = schade per tocht,
+   kansStorm = per tocht, herstelVanaf = bij zoveel schade naar de werf, hoogstens = boten samen met die van de speler. Bedacht voor het spel. */
+D.VLOOT={vul:.6,terug:55,hoogsteDeel:.75,slijt:.3,kansStorm:.04,herstelVanaf:30,hoogstens:10};
 D.HAVENS=[
  {id:'wetteren',naam:'Wetteren',land:'België',lat:51.005,lon:3.885,diep:2.5,brandstof:1.02,indeling:5,spiegel:-1,kade:1,baken:'kerk',rivier:true,
   factor:{koffie:1.12,koper:.93,olijfolie:1.16,staal:1.01,hout:1.02,graan:.95}},

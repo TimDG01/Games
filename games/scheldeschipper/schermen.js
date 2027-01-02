@@ -2,10 +2,10 @@
    KM.schermen.bouw() zet de vaste stukken klaar (voor DOMContentLoaded, anders kent version.js de geluidsknoppen niet).
    KM.schermen.toon(naam,arg) opent een scherm. Elk scherm in S heeft open(el,arg) en eventueel weg(). Aanmeren staat in spel.js. */
 (function(){ 'use strict';
-const KM=window.KM=window.KM||{},K=KM.regels,U=KM.ui,D=KM.data,$=id=>document.getElementById(id);
+const KM=window.KM=window.KM||{},K=KM.regels,U=KM.ui,D=KM.data,V=KM.vloot,$=id=>document.getElementById(id);
 const SC=KM.schermen={nu:'',S:{}},S=SC.S;
 const esc=U.esc,euro=K.euro,klank=(n,v)=>KM.klank&&KM.klank(n,v);
-const TITEL={haven:'Haven',markt:'Markt',tank:'Tanken',werf:'Werf',bank:'Bank',winkel:'Botenwinkel',logboek:'Logboek',kaart:'Zeekaart',varen:'Onderweg',aanmeren:'Haven'};
+const TITEL={haven:'Haven',markt:'Markt',tank:'Tanken',werf:'Werf',bank:'Bank',winkel:'Botenwinkel',vloot:'Je vloot',logboek:'Logboek',kaart:'Zeekaart',varen:'Onderweg',aanmeren:'Haven'};
 const procent=v=>v>0&&v<1?'minder dan 1 procent':Math.round(v)+' procent';
 const som=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];
 const klein=t=>t.charAt(0).toLowerCase()+t.slice(1);
@@ -59,10 +59,11 @@ S.haven={open(el){
   const aan=K.aanBoord(b),vol=K.vulling(b);
   el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.wegwijzer([
     {id:'markt',tekst:'Markt',sub:aan?K.hoeveel(aan)+', '+(vol.deel>=.995?'helemaal vol':Math.max(1,Math.round(vol.deel*100))+' procent vol'):'Je ruim is leeg',icoon:'markt'},
-    {id:'tank',tekst:'Tanken',sub:'Tank: '+Math.round(b.tank/t.tank*100)+' procent vol',icoon:'tank'},
+    {id:'tank',tekst:'Tanken',sub:Math.round(b.tank/t.tank*100)+' procent vol',icoon:'tank'},
     {id:'werf',tekst:'Werf',sub:b.schade>0?'Schade: '+procent(b.schade):'Je boot is in orde',icoon:'werf'},
     {id:'bank',tekst:'Bank',sub:s.lening>=1?'Lening: '+K.kort(s.lening):'Je hebt geen lening',icoon:'bank'},
     {id:'winkel',tekst:'Botenwinkel',sub:D.BOTEN.length+' boten',icoon:'winkel'},
+    {id:'vloot',tekst:'Vloot',sub:s.boten.length<2?'Je hebt één boot':V.inKas()>=1?'In kas: '+K.kort(V.inKas()):s.boten.length+' boten',icoon:'boot'},
     {id:'logboek',tekst:'Logboek',sub:'Dag '+s.dag,icoon:'boek'}])+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
   knoppen(el,{kaart:()=>SC.toon('kaart')});
   el.querySelector('.wegwijzer').addEventListener('click',e=>{const q=e.target.closest('[data-ga]');if(q){klank('tik');SC.toon(q.getAttribute('data-ga'));}});
@@ -216,19 +217,64 @@ S.winkel={open(el,id){
     knoppen(el,{});el.querySelector('.rek').addEventListener('click',e=>{const b=e.target.closest('[data-boot]');if(b){winkelPlek=rol.scrollTop;klank('tik');SC.toon('winkel',b.getAttribute('data-boot'));}});
     return;
   }
-  const t=K.type(winkelBoot),m=K.magBoot(t.id),van=mijn.id===t.id,kort=/te kort/.test(m.reden),ver=Math.round(t.tank/t.verbruik*t.knopen*24);
+  const t=K.type(winkelBoot),m=K.magBoot(t.id),h2=K.magBoot(t.id,true),kort2=/te kort/.test(h2.reden),tekort=q=>'Nog '+K.kort(Math.ceil(q.betaal-K.saldo()))+' te kort',van=mijn.id===t.id,kort=/te kort/.test(m.reden),ver=Math.round(t.tank/t.verbruik*t.knopen*24);
   let bron='';try{bron=t.bron?t.bron.split('/')[2].replace('www.',''):'';}catch(e){}
   el.innerHTML=bord()+'<div class="rol">'+U.bootblad({id:t.id,naam:t.naam,prijs:K.kort(t.prijs),mijn:van,zin:t.zin+' Laadt '+som(laadt(t))+'.',rijen:[
       ['Laadruimte',ladingTekst(t),schaal(t.lading,.3,200000)],['Snelheid',t.knopen+' knopen',t.knopen/2],['Wendbaar',t.draai+' op 10',t.draai],['Optrekken',t.gas+' op 10',t.gas],
       ['Lengte',K.nl(t.L)+' meter'],['Diepgang',K.nl(t.diep)+' meter'],['Volle tank',K.nl(Math.round(ver/10)*10)+' zeemijl ver']].concat(bron&&!t.schatting?[['Prijs volgens',bron]]:[['Prijs','geschat']]).concat(van?[]:[['Inruil van je '+klein(K.type(mijn).naam),euro(m.ruil)]])})+'</div>'+
-    '<div class="voet'+(van||m.ok||kort?'':' stapel')+'">'+(van?U.knop('Dit is jouw boot',{soort:'hoofd',sub:'Nu '+euro(K.ruilwaarde(mijn))+' waard',uit:true}):
-      (m.ok||kort?'':'<div class="waarom">'+esc(m.reden)+'</div>')+
-      U.knop(m.betaal>=0?'Koop voor '+K.kort(m.betaal):'Ruil en krijg '+K.kort(-m.betaal),{soort:'hoofd',sub:kort?m.reden:m.ok?'Met inruil van je '+klein(K.type(mijn).naam):'',uit:!m.ok,data:{doe:'koop'}}))+'</div>';
-  knoppen(el,{koop:()=>SC.brief({titel:t.naam+' kopen?',html:U.bon([['Prijs',euro(t.prijs)],['Inruil '+klein(K.type(mijn).naam),'- '+euro(m.ruil)]],m.betaal>=0?['Je betaalt',euro(m.betaal)]:['Je krijgt',euro(-m.betaal)])+(K.aanBoord()?'<p style="margin-top:10px">Je lading verhuist mee.</p>':''),
+    '<div class="voet'+(van?h2.ok||kort2?'':' stapel':m.ok||kort?'':' stapel')+'">'+(van?h2.ok||kort2?'':'<div class="waarom">'+esc(h2.reden)+'</div>':m.ok||kort?'':'<div class="waarom">'+esc(m.reden)+'</div>')+
+      (van?U.knop('Nog een kopen',{soort:'hoofd',sub:h2.ok?euro(h2.betaal):kort2?tekort(h2):'',uit:!h2.ok,data:{doe:'houd'}}):!m.ok&&!kort?'':
+      U.knop(m.betaal>=0?'Inruilen':'Ruil en krijg',{soort:'hoofd',sub:m.ok?K.kort(Math.abs(m.betaal)):tekort(m),uit:!m.ok,data:{doe:'koop'}})+
+      U.knop('Oude houden',{sub:h2.ok?K.kort(h2.betaal):kort2?tekort(h2):'Je vloot is vol',uit:!h2.ok,data:{doe:'houd'}}))+'</div>';
+  const houd=()=>{const o=K.actief(),nr=o.nr;if(!K.koopBoot(t.id,true))return;klank('hoorn-groot',.7);klank('kassa',.6);SC.toon('haven');
+    SC.brief({titel:'Je hebt nu '+KM.S.boten.length+' boten!',html:U.boot(t.id)+'<p>Je vaart verder met je '+(van?'nieuwe ':'')+'<b>'+esc(klein(t.naam))+'</b>. Er zit een kwart brandstof in de tank.</p><p>De <b>'+esc(V.naam(o))+'</b>, je '+esc(klein(K.type(o).naam))+', ligt aan de kade. Zet er een kapitein op en ze verdient geld voor je.</p>',knoppen:[{tekst:'Kies een lijn',soort:'hoofd',doe:()=>SC.toon('vloot',{nr:nr,lijn:1})},{tekst:'Later'}]});};
+  knoppen(el,{houd:()=>SC.brief({titel:van?'Nog een '+klein(t.naam)+' kopen?':t.naam+' kopen?',html:U.bon([['Je eigen geld',euro(Math.floor(s.geld))]],['Je betaalt',euro(h2.betaal)])+'<p style="margin-top:10px">Je '+esc(klein(K.type(mijn).naam))+' blijft van jou en komt in je vloot.'+(K.aanBoord()?' Je lading verhuist mee naar de nieuwe boot.':'')+'</p>',knoppen:[{tekst:'Kopen',soort:'hoofd',doe:houd},{tekst:'Toch niet'}]}),koop:()=>SC.brief({titel:t.naam+' kopen?',html:U.bon([['Prijs',euro(t.prijs)],['Inruil '+klein(K.type(mijn).naam),'- '+euro(m.ruil)]],m.betaal>=0?['Je betaalt',euro(m.betaal)]:['Je krijgt',euro(-m.betaal)])+(K.aanBoord()?'<p style="margin-top:10px">Je lading verhuist mee.</p>':''),
     knoppen:[{tekst:'Kopen',soort:'hoofd',doe:koop},{tekst:'Toch niet'}]})});
   const koop=()=>{if(!K.koopBoot(t.id))return;klank('hoorn-groot',.7);klank('kassa',.6);SC.toon('haven');
     SC.brief({titel:'Je nieuwe boot!',html:U.boot(t.id)+'<p>'+esc(t.zin)+'</p><p>Er zit een kwart brandstof in de tank.</p>',knoppen:[{tekst:'Aan boord',soort:'hoofd'}]});};
 },terug(){if(winkelBoot){SC.toon('winkel');return true;}winkelPlek=0;return false;}};
+
+/* ---------- vloot ---------- */
+const havenNaam=id=>K.haven(id).naam;
+const dagenTekst=n=>n===1?'1\u00a0dag':n+'\u00a0dagen';
+const stand=b=>b.nr===KM.S.actief?'Hier vaar je zelf mee':b.vaart?'Vaart naar '+havenNaam(b.vaart.naar)+', nog\u00a0'+dagenTekst(Math.max(1,b.vaart.aan-KM.S.dag)):b.kapitein?'Wacht in '+havenNaam(b.haven)+' op betere prijzen':'Ligt stil in '+havenNaam(b.haven);
+const perDag=v=>(v>0?'+ ':'')+euro(v)+' per dag';
+S.vloot={open(el,arg){
+  const s=KM.S;this.arg=arg=arg||null;const b=arg&&V.vind(arg.nr);
+  if(!b){   // alle boten
+    titel('vloot','Je vloot');const kas=V.inKas(),l=s.boten.slice().sort((a,c)=>(c.nr===s.actief)-(a.nr===s.actief)||K.type(c).prijs-K.type(a).prijs);
+    el.innerHTML=bordRuimte()+'<div class="rol">'+l.map(q=>'<button type="button" class="briefje vlootboot" data-boot="'+q.nr+'"'+(q.nr===s.actief?' disabled':'')+'><span class="vlootbeeld">'+U.boot(q.id)+'</span><span class="vloottekst"><b>'+esc(V.naam(q))+'</b><small>'+esc(K.type(q).naam)+'</small><span>'+esc(stand(q))+'</span>'+(q.nr===s.actief?'':'<span class="vlootkas">'+(q.kapitein||q.kas>=1?'In kas: '+euro(Math.max(0,q.kas||0)):'Zet er een kapitein op')+'</span>')+'</span></button>').join('')+
+      U.briefje(l.length<2?'<p>Koop in de botenwinkel een tweede boot en <b>houd je oude</b>. Een kapitein vaart er dan mee heen en weer tussen twee havens.</p><p>Zo verdien je geld terwijl je zelf vaart.</p>':
+        '<p>Elke dag dat jij vaart, varen je kapiteins ook. Hun winst komt in de kas van de boot. Haal ze op wanneer je wil.</p><p>Een kapitein verdient minder dan jij zelf: de ploeg en de vaste klanten krijgen ook hun deel.</p>',{titel:'Zo werkt het'})+'</div><div class="voet">'+
+      (l.length<2?U.knop('Naar de botenwinkel',{soort:'hoofd',data:{doe:'winkel'}}):U.knop('Haal alles op',{soort:'hoofd',sub:kas>=1?euro(kas):'De kassen zijn leeg',uit:kas<1,data:{doe:'kas'}}))+'</div>';
+    el.querySelector('.rol').addEventListener('click',e=>{const q=e.target.closest('[data-boot]');if(q&&!q.disabled){klank('tik');SC.toon('vloot',{nr:+q.getAttribute('data-boot')});}});
+    knoppen(el,{winkel:()=>SC.toon('winkel'),kas:()=>{if(V.haalOp()){klank('munten',.8);SC.toon('vloot');}}});return;
+  }
+  const t=K.type(b);titel('vloot',V.naam(b));
+  if(arg.lijn){   // een lijn kiezen
+    const van=V.plek(b),l=V.lijnen(b),goed=l.filter(q=>q.perDag>=1);
+    el.innerHTML=bordRuimte()+'<div class="rol">'+U.briefje('<p>Kies een haven. De kapitein vaart heen en weer vanaf <b>'+esc(havenNaam(van))+'</b>. De bedragen zijn een schatting met gewone prijzen.</p>'+(b.ruim.length?'<p class="min"><b>Er ligt nog lading in deze boot.</b> Vaar er eerst zelf mee en verkoop ze.</p>':''),{titel:'Kies een lijn'})+
+      (goed.length?goed.map((q,i)=>'<button type="button" class="briefje lijnkeuze" data-naar="'+q.naar+'"'+(b.ruim.length?' disabled':'')+'><span><b>'+esc(havenNaam(van)+' en '+havenNaam(q.naar))+'</b><small>'+esc((q.heen.length?'heen '+som(q.heen.map(w=>klein(K.ware(w).naam))):'heen leeg')+', '+(q.terug.length?'terug '+som(q.terug.map(w=>klein(K.ware(w).naam))):'terug leeg'))+'</small><small>'+dagenTekst(q.dagen)+' heen en terug</small></span><b class="lijngeld">'+perDag(q.perDag)+(i?'':'<small>beste lijn</small>')+'</b></button>').join(''):
+        U.briefje('<p><b>Van hier is er geen lijn die iets opbrengt.</b> Vaar deze boot zelf naar een andere haven en zet er daar een kapitein op.</p>'))+'</div><div class="voet">'+U.knop('Toch niet',{data:{doe:'terug'}})+'</div>';
+    el.querySelector('.rol').addEventListener('click',e=>{const q=e.target.closest('[data-naar]');if(!q||q.disabled)return;const nieuw=!b.kapitein;if(!V.werfAan(b.nr,q.getAttribute('data-naar')))return;klank(t.L>60?'hoorn-groot':'hoorn',.7);SC.toon('vloot',{nr:b.nr});
+      if(nieuw)SC.brief({titel:'Kapitein '+b.kapitein,html:U.boot(b.id)+'<p>Kapitein '+esc(b.kapitein)+' vaart met de <b>'+esc(V.naam(b))+'</b> tussen '+esc(havenNaam(b.lijn[0])+' en '+havenNaam(b.lijn[1]))+'.</p><p>Elke dag dat jij vaart, varen zij ook.</p>',knoppen:[{tekst:'Goede vaart!',soort:'hoofd'}]});});
+    knoppen(el,{terug:()=>SC.terug()});return;
+  }
+  const kas=b.kas||0,over=V.kanOverstappen(b),vr=b.vaart&&b.vaart.lading.length?som(b.vaart.lading.map(q=>K.hoeveel(q.ton,b)+' '+klein(K.ware(q.ware).naam))):'';
+  el.innerHTML=bordRuimte()+'<div class="rol">'+U.briefje('<div class="vlootgroot">'+U.boot(b.id)+'</div>'+U.bon([['Kapitein',b.kapitein||'nog niemand'],['Lijn',b.lijn?havenNaam(b.lijn[0])+' en '+havenNaam(b.lijn[1]):'geen']].concat(vr?[['Aan boord',vr]]:[],[['Schade',b.schade>0?procent(b.schade):'geen']],b.laatste?[['Laatste tocht',(b.laatste.winst>0?'+ ':'')+euro(b.laatste.winst)]]:[],b.tochten?[['Samen in '+(b.tochten===1?'1 tocht':b.tochten+' tochten'),euro(b.verdiend)]]:[]),['In de kas',euro(kas)])+
+      '<p style="margin-top:10px"><b>'+esc(stand(b))+'.</b>'+(b.kapitein&&b.schade>=D.VLOOT.herstelVanaf?' In de volgende haven gaat ze naar de werf.':'')+(kas<0?' De volgende winst vult de kas eerst weer aan.':'')+'</p>',{titel:t.naam,rechts:'de '+V.naam(b)})+
+    '<div class="vlootknoppen">'+U.knop(b.kapitein?'Andere lijn':'Kapitein zoeken',{soort:b.kapitein?'gewoon':'hoofd',data:{doe:'lijn'}})+(b.kapitein?U.knop('Kapitein stopt',{data:{doe:'stop'}}):'')+
+      U.knop('Zelf varen',{sub:over?'':b.vaart?'Ze is onderweg':'Ze ligt in '+havenNaam(b.haven),uit:!over,data:{doe:'over'}})+U.knop('Verkopen',{sub:b.vaart?'Ze is onderweg':b.ruim.length?'Er ligt nog lading in':K.kort(V.waarde(b)),uit:!!b.vaart||b.ruim.length>0,data:{doe:'weg'}})+'</div></div>'+
+    '<div class="voet">'+U.knop('Haal het geld op',{soort:'hoofd',sub:kas>=1?euro(kas):'De kas is leeg',uit:kas<1,data:{doe:'kas'}})+'</div>';
+  knoppen(el,{kas:()=>{if(V.haalOp(b.nr)){klank('munten',.8);SC.toon('vloot',{nr:b.nr});}},lijn:()=>SC.toon('vloot',{nr:b.nr,lijn:1}),
+    stop:()=>SC.brief({titel:'Stopt kapitein '+b.kapitein+'?',html:'<p>'+(b.vaart?'De boot vaart nog door naar '+esc(havenNaam(b.vaart.naar))+' en blijft daar liggen.':'De boot blijft in '+esc(havenNaam(b.haven))+' liggen.')+' Het geld in de kas blijft van jou.</p>',knoppen:[{tekst:'Ja, stoppen',soort:'hoofd',doe:()=>{V.stuurWeg(b.nr);SC.toon('vloot',{nr:b.nr});}},{tekst:'Toch niet'}]}),
+    over:()=>SC.brief({titel:'Zelf varen met de '+V.naam(b)+'?',html:'<p>Je '+esc(klein(K.type(K.actief()).naam))+' blijft hier liggen'+(K.aanBoord()?', met haar lading erin':'')+'.'+(b.kapitein?' Kapitein '+esc(b.kapitein)+' gaat van boord.':'')+'</p>',knoppen:[{tekst:'Aan boord',soort:'hoofd',doe:()=>{if(V.stapOver(b.nr)){klank('hoorn',.7);SC.toon('haven');}}},{tekst:'Toch niet'}]}),
+    weg:()=>SC.brief({titel:'De '+V.naam(b)+' verkopen?',html:U.bon([['De boot',euro(V.waarde(b))],['De kas',euro(kas)]],['Je krijgt',euro(Math.max(0,V.waarde(b)+kas))]),knoppen:[{tekst:'Verkopen',soort:'hoofd',doe:()=>{if(V.verkoop(b.nr)){klank('kassa',.7);SC.toon('vloot');}}},{tekst:'Toch niet'}]})});
+},terug(){const a=this.arg;if(!a)return false;SC.toon('vloot',a.lijn?{nr:a.nr}:null);return true;}};
+// waar de boten van je vloot nu op de kaart zijn, als [lengte, breedte]
+const vlootPunten=()=>V.vloot().map(b=>{if(!b.vaart){const h=K.haven(b.haven);return b.haven===KM.S.haven?null:[h.lon,h.lat];}
+  const P=K.route(b.vaart.van,b.vaart.naar,b),f=Math.max(.04,Math.min(.96,(KM.S.dag-b.vaart.vertrek+.5)/(b.vaart.aan-b.vaart.vertrek)));let som2=0;const L=P.map((p,i)=>i?(som2+=Math.hypot((p[0]-P[i-1][0])*.65,p[1]-P[i-1][1])):0),d=f*som2;
+  for(let i=1;i<P.length;i++)if(L[i]>=d){const u=(d-L[i-1])/((L[i]-L[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u];}return P[P.length-1];}).filter(Boolean);
 
 /* ---------- logboek ---------- */
 const GEB={storm:'storm',wind:'gunstige wind',kist:'kist opgevist',lading:'een stukje lading verloren'};
@@ -265,7 +311,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   const zet=(a,c)=>{const b=breed(),d=vlak.clientHeight;x=w<b?(b-w)/2:Math.max(b-w,Math.min(0,a));y=h<d?(d-h)/2:Math.max(d-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
   const midden=(a,c)=>zet(breed()/2-a*w,vlak.clientHeight/2-c*h);
   const naar=P=>{const q=P.map(deel),gx=grens(q,0),gy=grens(q,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);};
-  passen();const z=U.zeekaart(houder,Object.assign({land:KM.kaart.LAND,gebied:GEBIED,rivieren:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k])},o));
+  passen();const z=U.zeekaart(houder,Object.assign({land:KM.kaart.LAND,gebied:GEBIED,rivieren:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k]),vloot:vlootPunten()},o));
   const op=()=>{passen();zet(x,y);};addEventListener('resize',op);
   // zoom tot q, met het punt (px,py) van het vlak op zijn plaats
   const zoom=(q,px,py)=>{const fx=(px-x)/w,fy=(py-y)/h;eigen=q;passen();zet(px-fx*w,py-fy*h);if(k.opZoom)k.opZoom();};
@@ -380,6 +426,7 @@ SC.aankomst=()=>{
   const s=KM.S,l=s.logboek[0];if(!l){s.aankomst=false;return;}
   const r=[['Onderweg',l.dagen+(l.dagen===1?' dag':' dagen')],['Brandstof verbruikt',K.liter(l.brandstof)]],g=l.gebeurtenis;
   if(g)r.push(g.soort==='storm'?['Schade door storm',procent(g.schade)]:g.soort==='wind'?['Wind mee',(g.dagen===1?'1 dag':g.dagen+' dagen')+' gewonnen']:g.soort==='lading'?[K.ware(g.ware).naam+' verloren',K.hoeveel(g.ton)]:['Kist opgevist','+ '+euro(g.geld)]);
+  if(Math.abs(l.vloot||0)>=1)r.push(['Je vloot verdiende',(l.vloot>0?'+ ':'')+euro(l.vloot)]);
   r.push(l.metSleepboot?['Sleepboot',euro(l.sleepboot)]:['Zelf aangemeerd',l.schade>=1?procent(l.schade)+' schade':l.schade>0?'bijna geen schade':'zonder een krasje']);
   const waarde=K.actief().ruim.reduce((a,q)=>a+(K.verhandeld(s.haven,q.ware)?K.opbrengst(q.ware,q.ton):0),0);
   SC.brief({titel:'Aangekomen in '+K.haven(s.haven).naam,rechts:'dag '+s.dag,html:U.bon(r,waarde>0?['Je lading is hier waard',K.kort(waarde)]:null),

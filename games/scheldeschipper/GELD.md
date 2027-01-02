@@ -96,3 +96,11 @@ Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij som
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 
 Onderweg verlies je zelden (`kansLading`, korter dan een week varen in ongeveer 5 tot 11 van de 100 reizen) 3 tot 8 procent van een van je waren. Op de eerste reis gebeurt er nooit iets.
+
+## Vloot
+Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het spel, niet uit een bron.
+- Houdt de speler de oude boot, dan is de volle prijs te betalen. Hoogstens 10 boten, twee van dezelfde soort mag.
+- Een kapitein vaart een vaste lijn heen en weer, laadt 60 procent en neemt de waren met de beste marge mee. De dagen lopen enkel als de speler vaart.
+- Van de handelswinst komt enkel een deel in de kas van de boot. Dat deel volgt uit de beste lijn van dat type: een boot brengt daar haar prijs op in 55 dagen of meer. Zonder die grens verdiende een garnalenkotter zichzelf in 4 dagen terug.
+- Brandstof, slijtage (0,3 procent per tocht), soms storm en de werf vanaf 30 procent schade gaan van de kas af. De kas kan even onder nul; de speler betaalt nooit bij en leent nooit ongemerkt.
+- Nagerekend (30 spellen van een rekenspeler): altijd houden en een kapitein zetten duurt tot het einde 652 dagen, altijd inruilen 650 dagen (middelste spel).

@@ -272,6 +272,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
   .mrprijs small{display:none}
   .keuze button{font-size:17px}
 }
+@media (max-height:900px) and (orientation:portrait){.wegwijzer{gap:6px;padding:10px 0 8px}.bord{min-height:50px;padding-top:2px;padding-bottom:2px}}
 @media (max-height:720px) and (orientation:portrait){
   .kadezicht{min-height:120px}.kadeboot{bottom:36px}.kaderand{height:46px}
   .wegwijzer{gap:6px;padding:8px 0 6px}.bord{min-height:50px;padding-top:2px;padding-bottom:2px}.bordtekst b{font-size:21px}.bordtekst small{font-size:15px}
@@ -313,3 +314,15 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .leenbon{margin-top:10px}.leennoot{margin-top:8px}
 @media (max-height:600px){#briefvak .leental{margin:6px 0}.leenbon{margin-top:6px}}
 @media (max-height:600px){.leenkop{display:none}}
+
+/* ---------- vloot ---------- */
+#s-vloot{background:#5f3419 url(beeld/hout.webp) 0 0/512px}
+.vlootboot,.lijnkeuze{display:flex;align-items:center;width:calc(100% - 28px);text-align:left;font:inherit;color:inherit;border:0;cursor:pointer}
+.vlootboot:disabled{opacity:1;cursor:default}.vlootboot:active:not(:disabled),.lijnkeuze:active:not(:disabled){transform:translateY(2px)}.lijnkeuze:disabled{filter:grayscale(.7)}
+.vlootbeeld{flex:none;width:124px;margin:0 10px 0 -8px}.vlootbeeld .boot{display:block;width:100%;height:62px;object-fit:cover;object-position:50% 60%}
+.vloottekst{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.vloottekst b{font-size:20px}.vloottekst small,.lijnkeuze small{display:block;font-size:15px;color:#5a4128}
+.vlootkas{font-weight:700;color:#1d5a35}
+.lijnkeuze{justify-content:space-between;gap:10px}.lijnkeuze>span{flex:1;min-width:0;line-height:1.3}.lijngeld{flex:none;text-align:right;color:#1d5a35;max-width:40%}
+.vlootgroot .boot{display:block;width:100%;max-width:340px;margin:0 auto;height:140px;object-fit:cover;object-position:50% 62%}
+.vlootknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 14px}.vlootknoppen .knop{flex:1 1 44%}
+.zkvloot path{fill:#1d5a35;stroke:#f6ecd2;stroke-width:2;paint-order:stroke;stroke-linejoin:round}

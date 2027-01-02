@@ -205,7 +205,7 @@ ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,
  const land=(o.land||[]).map(r=>pad(r.map(uit))+'Z').join('');
  s+='<clipPath id="zkknip"><rect width="'+B+'" height="'+H.toFixed(1)+'"/></clipPath><g clip-path="url(#zkknip)"><path class="zkdiep" d="'+land+'"/><path class="zkkust" d="'+land+'"/><path class="zkland" d="'+land+'"/></g>';
  s+='<path class="zkrivier" d="'+(o.rivieren||[]).map(pad).join('')+'"/>';
- s+='<path class="zkroute" d=""/><g class="zkboot" hidden="hidden"><path d="M-9 -3.500H5L11 0 5 3.500H-9Z"/></g><g class="zkhavens"></g>';
+ s+='<path class="zkroute" d=""/><g class="zkvloot"></g><g class="zkboot" hidden="hidden"><path d="M-9 -3.500H5L11 0 5 3.500H-9Z"/></g><g class="zkhavens"></g>';
  svg.innerHTML=s;houder.appendChild(svg);const $=q=>svg.querySelector(q),hg=$('.zkhavens'),route=$('.zkroute'),boot=$('.zkboot');let doel=o.doel;
  // klassiek: het land als echte beeldpunten van 3 px op een eigen laag
  let px=null;if(isLicht()){px=document.createElement('canvas');px.className='zkpixel';houder.insertBefore(px,svg)}
@@ -235,6 +235,7 @@ ui.zeekaart=(houder,o)=>{const NS='http://www.w3.org/2000/svg',G=o.gebied||[-17,
    const p=best[0],kl=q.h.id===o.hier?' hier':q.h.id===doel?' doel':q.h.uit?' uit':'';
    return'<g class="zkhaven'+kl+'" data-haven="'+esc(q.h.id)+'" role="button" tabindex="0" aria-label="'+esc(q.h.naam)+'"><circle class="zkraak" cx="'+q.x+'" cy="'+q.y+'" r="'+24*u+'"/>'+(kl===' doel'?'<path class="zkkring" stroke-width="'+2.4*u+'" d="M'+(q.x-13*u)+' '+(q.y+3*u)+'c'+-3*u+' '+-20*u+' '+26*u+' '+-23*u+' '+28*u+' '+-3*u+'c'+u+' '+19*u+' '+-28*u+' '+19*u+' '+-29*u+' '+-1*u+'c0 '+-9*u+' '+5*u+' '+-14*u+' '+12*u+' '+-15*u+'"/>':'')+
    '<circle class="zkstip" cx="'+q.x+'" cy="'+q.y+'" r="'+(kl===' hier'?6.5:4.5)*u+'" stroke-width="'+2*u+'"/><text x="'+p[1]+'" y="'+(p[2]+5.5*u)+'" text-anchor="'+p[0]+'" font-size="'+(kl===' doel'||kl===' hier'?19:17)*lt*u+'" stroke-width="'+4.5*u+'">'+esc(q.h.naam)+'</text></g>'}).join('');
+  $('.zkvloot').innerHTML=(o.vloot||[]).map(p=>'<path transform="translate('+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+') scale('+u+')" d="M-10 1H10L7 7H-7ZM-6 1V-4H0V1M2 1V-9L9 1Z"/>').join('');
   $('.zkrivier').setAttribute('stroke-width',4*u);route.setAttribute('stroke-width',3*u);route.setAttribute('stroke-dasharray',9*u+' '+6*u);boot.setAttribute('data-u',u);
   [].forEach.call(hg.children,g=>ui.tik(g,e=>{if(o.kies)o.kies(dichtst(e)||g.getAttribute('data-haven'))}))};
  const zet=z=>{if(z.doel!==undefined&&z.doel!==doel){doel=z.doel;teken()}if(z.hier!==undefined&&z.hier!==o.hier){o.hier=z.hier;teken()}if(z.route!==undefined){o.route=z.route;teken()}if(z.route!==undefined)route.setAttribute('d',z.route&&z.route.length?pad(z.route):'');
