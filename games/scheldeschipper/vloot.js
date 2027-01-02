@@ -67,11 +67,13 @@ function stuurWeg(nr){const b=vind(nr);if(!b)return;b.kapitein='';b.lijn=null;K.
 const inKas=()=>vloot().reduce((s,b)=>s+Math.max(0,b.kas||0),0);
 function haalOp(nr){let k=0;vloot().forEach(b=>{if((nr===undefined||b.nr===nr)&&b.kas>0){k+=b.kas;b.kas=0;}});if(k>0){KM.S.geld+=k;KM.S.winst+=k;K.onthoud();K.bewaar();}return k;}
 const waarde=b=>K.ruilwaarde(b);
-function verkoop(nr){const S=KM.S,b=vind(nr);if(!b||b.nr===S.actief||b.vaart||b.ruim.length)return 0;const k=Math.max(0,waarde(b)+(b.kas||0));S.boten.splice(S.boten.indexOf(b),1);S.geld+=k;K.onthoud();K.bewaar();return k;}
+// wat je bij een verkoop meteen aan de bank moet geven, omdat je overige boten je lening niet dekken
+const naarBank=b=>Math.max(0,Math.min(Math.max(0,waarde(b)+(b.kas||0)),KM.S.lening-(K.pand()-K.ruilwaarde(b))));
+function verkoop(nr){const S=KM.S,b=vind(nr);if(!b||b.nr===S.actief||b.vaart||b.ruim.length)return 0;const k=Math.max(0,waarde(b)+(b.kas||0)),x=naarBank(b);S.boten.splice(S.boten.indexOf(b),1);S.geld+=k;if(x>0)K.betaalTerug(x);K.onthoud();K.bewaar();return k;}
 const kanOverstappen=b=>{const S=KM.S;return !S.reis&&!S.opdracht&&b.nr!==S.actief&&!b.vaart&&b.haven===S.haven;};
 function stapOver(nr){   // zelf verder met een andere boot die hier ligt; je vorige blijft hier liggen
   const S=KM.S,b=vind(nr);if(!b||!kanOverstappen(b))return false;const oud=K.actief();if(b.kas>0)haalOp(nr);b.kas=0;
   oud.haven=S.haven;oud.kas=0;oud.vaart=null;oud.lijn=null;oud.kapitein='';b.kapitein='';b.lijn=null;b.haven='';S.actief=b.nr;K.onthoud();K.bewaar();return true;
 }
-KM.vloot={verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
+KM.vloot={naarBank,verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
 })();

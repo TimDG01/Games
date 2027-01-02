@@ -102,7 +102,7 @@ D.STAPPEN=[
   nut:'Je ziet welke reizen goed opbrengen, en hoeveel je geld, boot en lading samen waard zijn.',
   begin:'Tik aan de kade op <b>Kantoor</b> en dan op <b>Logboek</b>, en bekijk je eerste reis.'},
  {id:'bank',naam:'Bank',reizen:4,
-  wat:'De bank leent je geld als je eigen geld op is. Hoeveel, hangt af van je boot en je lading.',
+  wat:'De bank leent je geld als je eigen geld op is. Hoeveel, hangt af van wat je boten waard zijn.',
   nut:'Je vult je ruim voller en verdient dus meer per reis. Elke dag komt er een beetje rente bij.',
   begin:'Is je geld op de markt op, tik dan op <b>Leen</b> en kies hoeveel je nog koopt. Terugbetalen doe je bij <b>Kantoor</b>, op het blad <b>Bank</b>, wanneer je zelf wil.'},
  {id:'tekort',naam:'Een tekort',als:'tekort',ga:'kaart',knop:'Naar de zeekaart',
@@ -377,8 +377,9 @@ D.BASIS={prijs:150000,waarschuw:10,bijVanaf:15,bijTot:40,delen:['tank','werf','p
  plaats:{naam:'Ligplaatsen',icoon:'boot',prijs:[100000,1000000,8000000],deel:[10,12,14,16]},
  kantoor:{naam:'Kantoor',icoon:'zaken',prijs:[200000],deel:[0,1]}};
 D.START={geld:1500,haven:'wetteren',boot:'roei'};
-/* Vrachtkrediet: schuld (S.lening) hoogstens opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde. Rente per dag. Zie GELD.md. */
-D.BANK={opVracht:.8,opBoot:.3,rente:.0002};
+/* De bank leent hoogstens de inruilwaarde van al je boten samen. Enkel met de eerste boot alleen: opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde.
+   rente per dag. respijt = zoveel reizen krijg je als je schuld groter wordt dan je boten waard zijn. Zie GELD.md. */
+D.BANK={opVracht:.8,opBoot:.3,rente:.0002,respijt:5};
 /* knoppen voor regels.js */
 D.REGELS={ruilDeel:.7};
 /* De werf. uurloon = gemiddelde voor botenbouw in Duitsland in 2026, zonder btw: https://www.yacht.de/en/yachts/cruising-yachts/2026-shipyard-survey-how-much-do-repairs-and-servicing-cost-in-the-boatbuilding-industry/
@@ -392,6 +393,7 @@ D.SLEEPBOOT=function(L){
  if(L<10)return 25;if(L<60)return 150;
  const T=[[139,1717],[151,1971],[164,2249],[176,2477],[188,2715],[213,3005],[237,3445],[261,4015],[286,4700],[310,5789],[335,6169],[359,6488],[384,6882],[1e9,7177]];
  let p=0;for(let i=0;i<T.length;i++)if(L<T[i][0]){p=T[i][1];break;}
- return p*(L<139?1:L<300?2:3);
+ return p*D.SLEPERS(L);
 };
+D.SLEPERS=function(L){return L<139?1:L<300?2:3;};   /* zoveel sleepboten duwen mee */
 })();

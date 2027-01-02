@@ -10,9 +10,11 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
 2. **Winkel.** Een boot met `enkelRivier` is enkel te koop in Antwerpen, Rotterdam en Duisburg. Anders koopt iemand in Napels een boot die nergens heen kan. De test op diepgang blijft.
 3. **Voorraad.** De hoeveelheid bepaalt de prijs: veel is goedkoop, schaars is duur (model van de eigenaar). `ligtEr(h,w)` en `prijs(h,w)` volgen uit hetzelfde getal per dag; een tekort is een haven die bijna leeg is. De koopprijs blijft vast tijdens een bezoek. Zie "Voorraad en grote partijen".
 4. **Roeiboot verkoopt aan winkels.** `boot.meer` (1,25): lading uit een andere haven brengt dat keer de prijs op. Onthoud bij elke partij in het ruim in welke haven ze gekocht is; in diezelfde haven geldt `meer` niet, anders is kopen en meteen verkopen gratis geld. Toon het: "Je verkoopt rechtstreeks aan cafés: +25%".
-5. **Vrachtkrediet** (`D.BANK`), want niemand kan een ruim van € 40 miljoen zelf betalen. Dat bestaat echt: de bank schiet de lading voor, met de lading als pand. Voorstel met één getal, `S.lening`:
-   - ruimte = `0,8 × ladingWaarde + 0,3 × ruilwaarde − lening`
-   - hoogstens kopen (€) = `(geld + 0,3 × ruilwaarde + 0,8 × ladingWaarde − lening) / 0,2`, en nooit meer dan het ruim of de voorraad
+5. **De bank** (`D.BANK`), één getal: `S.lening`. Regels van de eigenaar sinds 19.28:
+   - je leent hoogstens de inruilwaarde van al je boten samen (`pand()`); lading telt niet mee. Enkel met de roeiboot alleen (`starter()`) blijft het zoals vroeger: `0,8 × ladingWaarde + 0,3 × ruilwaarde`.
+   - is de schuld groter (rente, schade), dan krijg je `respijt` reizen (`S.maning`). Daarna haalt de bank het verschil uit je geld, of neemt ze één boot uit je vloot aan nieuwprijs min schade. Nooit de boot waar je zelf mee vaart. Oude spellen met een te hoge lening krijgen hetzelfde respijt.
+   - een boot verkopen: dekken de overige boten je lening niet, dan gaat het verschil meteen naar de bank (`vloot.naarBank`), en het briefje zegt dat vooraf.
+   - nagerekend (16 spellen): met vloot en opdrachten klaar na 1119/1234/1328 dagen (ervoor 1072/1171/1267).
    - eerst eigen geld, de rest komt bij `lening`. Tanken, herstellen en de sleepboot mogen ook uit de ruimte.
    - lenen gebeurt nooit ongemerkt (wens van de eigenaar): `koop` gebruikt enkel eigen geld, tenzij je `leen` meegeeft. Op de markt wordt de + dan een knop Leen met een briefje; tanken, herstellen en uitvaren vragen het via `SC.leen`, de sleepboot zegt het in zijn eigen briefje;
    - verkoop lost niet vanzelf af: de speler betaalt zelf terug bij de bank (`betaalTerug`, wens van de eigenaar). Geld en een lening kunnen dus samen bestaan. Zit de lening boven de grens, dan leent de bank niets bij, maar je eigen geld mag je wel uitgeven. Elke dag: `lening × 1,0002` (ongeveer 7,5% per jaar).
@@ -20,7 +22,6 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
    - nooit vast: zolang er ruimte is, kan je tanken. De noodregeling `nood()` blijft voor de rest; tel daar de ruimte mee.
 6. De werf rekent sinds 19.21 met `D.WERF` (zie "De werf"); `herstelDeel` bestaat niet meer.
 
-Tekst voor het scherm: "De bank schiet je lading voor. Je betaalt zelf 20%, de rest na de verkoop."
 
 ## Formules
 

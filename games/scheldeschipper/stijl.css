@@ -426,3 +426,4 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 @media (max-height:620px) and (orientation:portrait){#s-markt .krijtkop{padding-top:6px;padding-bottom:6px}#s-markt .knop.naarknop{margin-bottom:4px;min-height:44px}#s-markt #mruim{margin:0}}
 @media (orientation:landscape) and (max-height:480px){#s-markt .knop.naarknop{width:190px;flex:none;margin:0 12px 0 0;font-size:17px}#s-markt .krijtkop .krijt{min-width:70px}}
 #s-markt .mrbetaald b.goed{color:#1d5c2c}#s-markt .mrbetaald b.slecht{color:#9b2216}#s-markt .mrbetaald b{font-size:18px}
+.nogleen{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.nogleen b{font-size:26px}

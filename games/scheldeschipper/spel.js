@@ -63,7 +63,7 @@ SP.verder=()=>{
 };
 // zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
 SP.nakijken=()=>{
-  if(!$('briefvak').hidden||SC.nu!=='haven')return;const n=K.nood();
+  if(!$('briefvak').hidden||SC.nu!=='haven')return;if(SC.bankbericht())return;const n=K.nood();
   if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
     if(q)SC.brief({titel:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+KM.stappen.uitleg(q.id,'</p><p>')+'</p><p><small>Later teruglezen? Het staat in de handleiding, in het menu.</small></p>',lees:true,knoppen:[{tekst:q.knop||'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.ga||q.id,q.arg);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
@@ -96,8 +96,8 @@ SC.S.aanmeren={open(el){
     const prijs=K.sleepPrijs();
     q.hut=U.stuurhut(el,{prijs:K.kort(prijs),stuur:v=>{if(!toets.l&&!toets.r)H.stuur=v;},gas:v=>{H.gas=q.gas=v;},sleepboot:()=>{
       if(H.klaar||H.sleept||SP.stil())return;const kan=Math.min(prijs,Math.floor(K.budget()));
-      SC.brief({titel:'Sleepboot roepen?',html:'<p>De sleepboot legt je veilig aan de kade voor <b>'+K.euro(prijs)+'</b>.</p>'+(kan<prijs?'<p>Zoveel heb je niet. De schipper neemt genoegen met '+K.euro(kan)+'.</p>':'')+(kan>s.geld?'<p>Je hebt zelf '+K.euro(Math.floor(s.geld))+'. De rest, '+K.euro(Math.ceil(kan-s.geld))+', leen je van de bank.</p>':''),
-        knoppen:[{tekst:'Ja, roep hem',soort:'hoofd',doe:()=>{H.sleepboot();q.hut.zet({gas:0,stuur:0,sleepboot:{uit:true}});KM.klank('hoorn',.6,1.2);}},{tekst:'Zelf varen'}]});
+      SC.brief({titel:K.slepers()>1?'Sleepboten roepen?':'Sleepboot roepen?',html:'<p>'+(K.slepers()>1?'Je schip is zo groot dat er <b>'+K.slepers()+' sleepboten</b> komen. Ze leggen':'De sleepboot legt')+' je veilig aan de kade voor <b>'+K.euro(prijs)+'</b>.</p>'+(kan<prijs?'<p>Zoveel heb je niet. De schipper neemt genoegen met '+K.euro(kan)+'.</p>':'')+(kan>s.geld?'<p>Je hebt zelf '+K.euro(Math.floor(s.geld))+'. De rest, '+K.euro(Math.ceil(kan-s.geld))+', leen je van de bank.</p>':''),
+        knoppen:[{tekst:K.slepers()>1?'Ja, roep ze':'Ja, roep hem',soort:'hoofd',doe:()=>{H.slepers=K.slepers();H.sleepboot();q.hut.zet({gas:0,stuur:0,sleepboot:{uit:true}});KM.klank('hoorn',.6,1.2);}},{tekst:'Zelf varen'}]});
     }});
     // zoveel beeld zit onder de balk en de stuurhut
     q.rand=()=>{const r=q.hut.ruimte(),top=$('s-aanmeren').querySelector('.balk').getBoundingClientRect().height+44;return{boven:top,onder:r.onder,links:r.links,rechts:r.rechts};};
@@ -122,7 +122,7 @@ SC.S.aanmeren={open(el){
         const k=H.klappen[H.klappen.length-1];if(k&&k.t!==q.klap){q.klap=k.t;KM.klank('bons',Math.min(1,.45+k.kracht),1.05-k.kracht*.25);if(k.kracht>.3)KM.klank('klap',k.kracht);if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}q.auw=n;}
         // de trossen: je hoort ze zodra je ze ziet vastgrijpen, en pas opnieuw als de boot echt weg geweest is
         if(H.tros>.3&&!q.touw){q.touw=1;q.touwTijd=H.tijd;KM.klank('touw',.9);}else if(q.touw&&H.tros<=0&&H.tijd-q.touwTijd>3)q.touw=0;
-        const ts=H.sleept?'De sleepboot brengt je naar kade '+H.kade.nr:n-(q.auw||-9e9)<1800?'Dat kraakte: '+Math.round(H.schade)+' procent schade':H.anker&&H.tijd<7&&H.toestand()==='varen'?'Een schip voor anker: vaar er rustig omheen':TIP[H.toestand()](H.kade.nr);
+        const ts=H.sleept?(K.slepers()>1?'De sleepboten brengen':'De sleepboot brengt')+' je naar kade '+H.kade.nr:n-(q.auw||-9e9)<1800?'Dat kraakte: '+Math.round(H.schade)+' procent schade':H.anker&&H.tijd<7&&H.toestand()==='varen'?'Een schip voor anker: vaar er rustig omheen':TIP[H.toestand()](H.kade.nr);
         if(ts!==oudTip){oudTip=ts;tip.textContent=ts;}
         if(H.klaar){q.klaar=n;tip.textContent='Aangemeerd!';wil.motor=0;if(!q.touw)KM.klank('touw',.9);KM.klank(t.L>60?'hoorn-groot':'hoorn',.45);}
       }
@@ -192,7 +192,7 @@ SITE_HELP([
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
   ['','Schip voor anker','Soms ligt er in de haven een schip <b>in de weg</b>. De stippellijn loopt er ruim omheen: volg ze rustig. In een smalle haven komt dat niet voor.'],
-  ['','De sleepboot','Lukt het niet? De rode knop roept een <b>sleepboot</b>. Die legt je zonder schade aan de kade. De prijs staat op de knop en hangt af van hoe lang je boot is.'],
+  ['','De sleepboot','Lukt het niet? De rode knop roept een <b>sleepboot</b>. Die legt je zonder schade aan de kade. Voor een groot schip komen er twee of drie. De prijs staat op de knop en hangt af van hoe lang je boot is.'],
   ['','Toetsenbord','Pijl links en rechts draaien het wiel, pijl op en neer zetten de telegraaf een stand hoger of lager. Escape opent het menu.'],
   ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Je ziet het op de kaart al liggen.'],
   ['','Ruwe zee','Zie je <b>hoge golven</b> op de kaart, dan kan een klein stukje van je lading overboord gaan, hoogstens 5 procent van één soort. Op een kalme zee en op de rivier verlies je nooit iets.'],

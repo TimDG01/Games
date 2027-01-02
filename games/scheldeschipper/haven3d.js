@@ -264,7 +264,7 @@ function open(houder,H,o){
   // trossen naar de kade
   const tros=[-.42,-.2,.2,.42].map(f=>{const m=new T.Mesh(GR.KUB,new T.MeshStandardMaterial({color:kleur('#e6d7a6'),roughness:.9}));m.visible=false;m.castShadow=true;erbij(m);return[m,f];});
   // sleepboot (pas gemaakt als je hem roept)
-  let sleep=null;
+  let sleep=null;   // een of meer, volgens H.slepers: langszij achteraan, langszij vooraan en achter de spiegel
   const maakSleep=()=>{const e=new Bouw(),L=28,B=10.5;GR.romp(e,{L,B,D:2.6,T:3,boeg:.45,vol:2.5,rake:1.6,V0:1,V1:1.5,ops:1.4,opv:.45,kleur:'#1d2b38',rand:'#e8951c',dek:'#8a4438',boord:'#1b1d20',bulb:0,n:26});e.rond(9,2.8,7,1.2,1,2.6,0,'#f6f5f0');e.rond(6,1,5.6,1,1.6,5.4,0,'#e8951c');e.rond(5.8,1.6,5.4,1,1.6,6.4,0,'#14283a','glas');e.rond(6.6,.4,6.2,1,1.6,8,0,'#f6f5f0');e.buis(.12,.18,6,0,8.4,0,'#f6f5f0');e.blok(.3,.3,3,.2,11.5,0,'#ffffff');for(const a of[1,-1])e.rond(2,4,1.4,.5,-3.4,5.4,a*2.3,'#e8951c');e.buis(.6,.7,1.3,-8,2.6,0,'#33404a');
     for(let i=0;i<7;i++)for(const a of[1,-1])e.zet(new T.TorusGeometry(.8,.34,6,12),'#15171a',0,e.op(-10+i*3,2.2,a*5.35));e.zet(new T.TorusGeometry(3.4,.8,8,14,PI),'#15171a',0,e.op(9.6,2.6,0,PI/2,0,-PI/2));const q=e.klaar();q.scale.setScalar(max(.24*U/28,0));erbij(q);return q;};
   // meeuwen
@@ -317,7 +317,8 @@ function open(houder,H,o){
     // trossen
     for(const[m,d]of tros){m.visible=H.tros>.3;if(!m.visible)continue;const k=K.nx*s+K.nz*c>0?1:-1,x=d*bt.L,z=k*bt.B*.44;V1.set(bt.x+x*c+z*s,hk*1.15,bt.z-x*s+z*c);const e=d*K.L*1.06,kc=cos(K.hoek),ks=sin(K.hoek),om=c*kc+s*ks>0?1:-1;V2.set(K.x+e*om*kc+K.nx*(K.B*.5+.045*U),hk*1.15,K.z-e*om*ks+K.nz*(K.B*.5+.045*U));const l=V1.distanceTo(V2);m.position.copy(V1).add(V2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(OP,V2.sub(V1).normalize());m.scale.set(.0045*U,l*min(1,(H.tros-.3)*2+.3),.0045*U);}
     // sleepboot langszij, aan de kant van het water
-    if(H.sleept||(sleep&&sleep.visible)){if(!sleep)sleep=maakSleep();sleep.visible=true;const k=H.sleept?(K.nx*s+K.nz*c>0?-1:1):(sleep.userData.k||1);sleep.userData.k=k;const z=k*(bt.B*.5+.055*U),x=-bt.L*.18;sleep.position.set(bt.x+x*c+z*s,0,bt.z-x*s+z*c);sleep.rotation.y=bt.hoek+k*.12;if(Math.random()<dt*14)sch.nieuw(sleep.position.x-c*.13*U,sleep.position.z+s*.13*U,.07*U,2.4,2,.5);}
+    if(H.sleept||sleep){if(!sleep){sleep=[maakSleep()];for(let i=1;i<(H.slepers||1);i++){const q=sleep[0].clone();erbij(q);sleep.push(q);}}const nu=H.sleept?(K.nx*s+K.nz*c>0?-1:1):(sleep.k||1),k=sleep.k=nu,n=sleep.length;
+      sleep.forEach((q,i)=>{const z=i===2?0:k*(bt.B*.5+.055*U),x=i===2?-bt.L*.5-.125*U:i===1?bt.L*.27:-bt.L*(n>1?.27:.18);q.position.set(bt.x+x*c+z*s,0,bt.z-x*s+z*c);q.rotation.y=bt.hoek+(i===2?0:k*.12);if(Math.random()<dt*14)sch.nieuw(q.position.x-c*.13*U,q.position.z+s*.13*U,.07*U,2.4,2,.5);});}
     mikken(dt);
     // schaduw enkel vernieuwen als de boot bewoog
     const be=abs(laatste.x-bt.x)+abs(laatste.z-bt.z)+abs(laatste.h-bt.hoek)*bt.L*.5;if(!(be<.0008*U)&&++schaduwT>=[2,2,3,4][kwal]){schaduwT=0;laatste={x:bt.x,z:bt.z,h:bt.hoek};r.shadowMap.needsUpdate=true;}

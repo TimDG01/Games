@@ -331,3 +331,4 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .doelen .knop{width:100%;margin-bottom:8px}.oprij>.knop{flex:none;min-width:76px}
 @media (max-height:620px) and (orientation:portrait){#s-markt .krijtkop{padding-top:6px;padding-bottom:6px}#s-markt .knop.naarknop{margin-bottom:4px;min-height:44px}#s-markt #mruim{margin:0}}
 @media (orientation:landscape) and (max-height:480px){#s-markt .knop.naarknop{width:190px;flex:none;margin:0 12px 0 0;font-size:17px}#s-markt .krijtkop .krijt{min-width:70px}}
+.nogleen{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.nogleen b{font-size:26px}

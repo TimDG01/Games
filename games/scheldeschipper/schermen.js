@@ -175,7 +175,7 @@ r.querySelector('[data-verkoop]').disabled=!(er&&open);
     const v=$('briefvak'),ver=()=>{
       v.querySelector('output').textContent=K.hoeveel(n);v.querySelector('[data-min]').disabled=n<=Math.min(max,st)+1e-9;v.querySelector('[data-meer]').disabled=n>=max-1e-9;
       [].forEach.call(v.querySelectorAll('[data-hoeveel]'),x=>{const h=x.getAttribute('data-hoeveel');x.setAttribute('aria-pressed',Math.abs(n-(h==='max'?max:st*h))<1e-9);});
-      const na=K.ruimte()+s.geld-n*p*(1-K.bank().opVracht),vol=(t.tank-K.actief().tank)*K.brandstofPrijs();
+      const na=K.ruimte()+s.geld-n*p*(K.starter()?1-K.bank().opVracht:1),vol=(t.tank-K.actief().tank)*K.brandstofPrijs();
       v.querySelector('.leenbon').innerHTML=U.bon([['Dit kost',euro(Math.ceil(n*p))],['Van je eigen geld',euro(Math.floor(Math.min(s.geld,n*p)))],['Rente per dag',renteDag(leen())]],['Van de bank',bedrag()])+
         '<p class="leennoot">'+(na<vol?'<b>Let op:</b> daarna leent de bank niet genoeg meer om vol te tanken.':n>=max-1e-9?(max>=vrij-1e-6?(K.voorraad(id)<t.lading-K.aanBoord()-1e-6?'Meer is er hier niet te koop.':'Meer past er niet in je boot.'):'Meer leent de bank je niet.'):s.lening>=1?'Je leende al '+euro(s.lening)+'.':'Terugbetalen doe je bij de bank, wanneer je zelf wil.')+'</p>';
       v.querySelector('.knop[data-nr="0"]').outerHTML=U.knop('Leen en koop',knop());
@@ -243,21 +243,32 @@ S.werf={open(el,arg){
 },terug(){const a=this.arg;if(!a||!a.kaart)return false;SC.toon('kaart',{haven:a.kaart});return true;}};
 
 /* ---------- bank ---------- */
-const BOEK={geleend:'Geleend',terug:'Terugbetaald',rente:'Rente'};
+const BOEK={geleend:'Geleend',terug:'Terugbetaald',rente:'Rente',boot:'Boot naar de bank'};
 let aflos=1;   // welk deel je wil terugbetalen
+const respijt=()=>{const n=Math.max(1,KM.S.maning.tot-KM.S.reizen);return n===1?'1 reis':n+' reizen';};
+// een bericht van de bank, een keer te tonen in de haven; true als er een was
+SC.bankbericht=()=>{
+  const s=KM.S,q=s.bankbericht;if(!q)return false;s.bankbericht=null;K.bewaar();
+  const x=euro(Math.ceil(K.teveel())),T={maning:['Je schuld is te groot','<p>Je leende meer dan je boten nu waard zijn. Het verschil is <b>'+x+'</b>.</p><p>Betaal dat terug binnen <b>'+(s.maning?respijt():'')+'</b>. Anders haalt de bank het uit je geld, of neemt ze een boot uit je vloot.</p>'],
+    geld:['De bank haalt geld op','<p>Je schuld was te lang groter dan je boten waard zijn. De bank nam <b>'+euro(Math.round(q.geld))+'</b> van je geld om dat af te lossen.</p>'],
+    laatste:['Je schuld is te groot','<p>Je schuld is nog <b>'+x+'</b> groter dan je boot waard is. Je houdt je boot, maar de bank leent je nu niets meer.</p>'],
+    boot:['De bank neemt een boot','<p>Je schuld was te lang groter dan je boten waard zijn. De bank nam de <b>'+esc(q.naam||'')+'</b> en trok daar <b>'+euro(Math.round(q.geld))+'</b> voor van je lening af.</p>']}[q.soort];
+  SC.brief({titel:T[0],html:T[1],lees:true,knoppen:[{tekst:'Naar de bank',soort:'hoofd',doe:()=>SC.toon('bank')},{tekst:'Goed'}],na:()=>KM.spel.nakijken()});return true;
+};
 S.bank={open(el){
   const s=KM.S,b=K.bank(),schuld=s.lening>=.5,jaar=K.nl((Math.pow(1+b.rente,365)-1)*100,1),proc=v=>Math.round(v*100)+' procent',boek=(s.bankboek||[]).filter(r=>r.bedrag>=.5),rente=s.lening*b.rente;
   const ruimte=Math.max(0,K.ruimte()),kan=Math.min(s.geld,s.lening),deel=()=>aflos===1?kan:Math.min(kan,Math.round(kan*aflos)),knop=()=>deel()>=s.lening-.005?'Alles terugbetalen':'Terugbetalen';
   const betalen=schuld&&kan>=.5;aflos=1;
   el.innerHTML=bordRuimte()+'<div class="rol">'+U.briefje(
-      U.bon([['Je eigen geld',euro(Math.round(s.geld))],['De bank wil nog lenen',K.kort(Math.floor(ruimte))],['Rente per dag',euro(schuld?rente:0,schuld&&rente<100?2:0)]],['Je lening',euro(schuld?Math.round(s.lening):0)])+
+      '<p class="nogleen">Je kan nog lenen<b>'+K.kort(Math.floor(ruimte))+'</b></p>'+(K.teveel()>=1?'<p class="min"><b>Je schuld is '+euro(Math.ceil(K.teveel()))+' groter dan je boten waard zijn.</b>'+(s.maning?' Betaal dat terug binnen '+respijt()+'.':'')+'</p>':'')+
+      U.bon([['Je eigen geld',euro(Math.round(s.geld))]].concat(schuld?[['Rente per dag',euro(rente,rente<100?2:0)]]:[]),['Je lening',euro(schuld?Math.round(s.lening):0)])+
       (schuld?'<div style="height:10px"></div>'+U.peil(Math.min(1,s.lening/(s.lening+ruimte)),{soort:'schade',naam:'Geleend',tekst:K.kort(Math.round(s.lening))+' van '+K.kort(Math.round(s.lening+ruimte))})+
         (betalen?'<p style="margin:12px 0 8px"><b>Hoeveel betaal je terug?</b></p>'+U.keuze([{id:'.25',tekst:'Een kwart'},{id:'.5',tekst:'De helft'},{id:'1',tekst:'Alles',aan:true}],{data:'deel'}):
           '<p style="margin-top:12px"><b>Je hebt nu geen geld om terug te betalen.</b> Verkoop eerst wat.</p>')+
         '<p style="margin-top:12px">Je kiest zelf wanneer je terugbetaalt. Zolang je wacht, komt er elke dag rente bij.</p>':
         '<p style="margin-top:12px"><b>Je bent de bank niets schuldig.</b></p>'),{titel:'Je rekening',rechts:'dag '+s.dag})+
-    U.briefje('<p>Heb je te weinig geld om waren te kopen, te tanken of je boot te herstellen? Dan vraagt het spel of je de rest bij de bank wil lenen.</p><p>Je kan lenen tot '+proc(b.opVracht)+' van wat je lading kostte, plus '+proc(b.opBoot)+' van wat je boot waard is.</p><p>De rente is '+K.nl(b.rente*100,2)+' procent per dag. Dat is ongeveer '+jaar+' procent per jaar.</p><p>Een nieuwe boot koop je met eigen geld. Wat je nog moet terugbetalen, telt daarbij niet mee als eigen geld.</p>',{titel:'Zo werkt het'})+
-    (boek.length?U.briefje('<table class="bon"><tbody>'+boek.slice(0,12).map(r=>'<tr><td>Dag '+r.dag+': '+BOEK[r.soort]+'</td><td>'+(r.soort==='terug'?'- ':'+ ')+euro(Math.round(r.bedrag))+'</td></tr>').join('')+'</tbody></table>',{titel:'Bankboekje'}):'')+
+    U.briefje('<p>Heb je te weinig geld om waren te kopen, te tanken of je boot te herstellen? Dan vraagt het spel of je de rest bij de bank wil lenen.</p><p>'+(K.starter()?'Met je eerste boot leen je tot '+proc(b.opVracht)+' van wat je lading kostte, plus '+proc(b.opBoot)+' van wat je boot waard is. Later leen je hoogstens wat al je boten samen waard zijn.':'Je leent hoogstens wat al je boten samen waard zijn: nu '+K.kort(K.pand())+'. Dat is de inruilwaarde.')+'</p>'+(K.starter()?'':'<p>Wordt je schuld groter dan dat, door rente of schade, dan krijg je '+b.respijt+' reizen om het verschil terug te betalen. Daarna haalt de bank het uit je geld, of neemt ze een boot uit je vloot. De boot waar je zelf mee vaart, blijft altijd van jou.</p>')+'<p>De rente is '+K.nl(b.rente*100,2)+' procent per dag. Dat is ongeveer '+jaar+' procent per jaar.</p><p>Een nieuwe boot koop je met eigen geld. Wat je nog moet terugbetalen, telt daarbij niet mee als eigen geld.</p>',{titel:'Zo werkt het'})+
+    (boek.length?U.briefje('<table class="bon"><tbody>'+boek.slice(0,12).map(r=>'<tr><td>Dag '+r.dag+': '+BOEK[r.soort]+'</td><td>'+(r.soort==='terug'||r.soort==='boot'?'- ':'+ ')+euro(Math.round(r.bedrag))+'</td></tr>').join('')+'</tbody></table>',{titel:'Bankboekje'}):'')+
     '</div><div class="voet">'+(betalen?U.knop(knop(),{soort:'hoofd',sub:euro(deel(),deel()<100?2:0),data:{doe:'terug'}}):schuld&&K.actief().ruim.length?U.knop('Naar de markt',{soort:'hoofd',data:{doe:'markt'}}):U.knop('Terug naar de haven',{soort:'hoofd',data:{doe:'haven'}}))+'</div>';
   knoppen(el,{markt:()=>SC.toon('markt'),haven:()=>SC.toon('haven'),terug:()=>{if(K.betaalTerug(deel())){klank('munten',.7);SC.toon('bank');}}});
   const keuze=[].slice.call(el.querySelectorAll('[data-deel]'));
@@ -332,7 +343,7 @@ S.vloot={open(el,arg){
   knoppen(el,{terug:()=>SC.terug(),kas:()=>{if(V.haalOp(b.nr)){klank('munten',.8);SC.toon('vloot',{nr:b.nr});}},lijn:()=>SC.toon('vloot',{nr:b.nr,lijn:1}),
     stop:()=>SC.brief({titel:'Stopt kapitein '+b.kapitein+'?',html:'<p>'+(b.vaart?'De boot vaart nog door naar '+esc(havenNaam(b.vaart.naar))+' en blijft daar liggen.':'De boot blijft in '+esc(havenNaam(b.haven))+' liggen.')+' Het geld in de kas blijft van jou.</p>',knoppen:[{tekst:'Ja, stoppen',soort:'hoofd',doe:()=>{V.stuurWeg(b.nr);SC.toon('vloot',{nr:b.nr});}},{tekst:'Toch niet'}]}),
     over:()=>SC.brief({titel:'Zelf varen met de '+V.naam(b)+'?',html:'<p>Je '+esc(klein(K.type(K.actief()).naam))+' blijft hier liggen'+(K.aanBoord()?', met haar lading erin':'')+'.'+(b.kapitein?' Kapitein '+esc(b.kapitein)+' gaat van boord.':'')+'</p>',knoppen:[{tekst:'Aan boord',soort:'hoofd',doe:()=>{if(V.stapOver(b.nr)){klank('hoorn',.7);SC.toon('haven');}}},{tekst:'Toch niet'}]}),
-    weg:()=>SC.brief({titel:'De '+V.naam(b)+' verkopen?',html:U.bon([['De boot',euro(V.waarde(b))],['De kas',euro(kas)]],['Je krijgt',euro(Math.max(0,V.waarde(b)+kas))]),knoppen:[{tekst:'Verkopen',soort:'hoofd',doe:()=>{if(V.verkoop(b.nr)){klank('kassa',.7);SC.toon('vloot');}}},{tekst:'Toch niet'}]})});
+    weg:()=>SC.brief({titel:'De '+V.naam(b)+' verkopen?',html:U.bon([['De boot',euro(V.waarde(b))],['De kas',euro(kas)]].concat(V.naarBank(b)>=1?[['Naar de bank','- '+euro(Math.round(V.naarBank(b)))]]:[]),['Je krijgt',euro(Math.max(0,V.waarde(b)+kas-Math.max(0,V.naarBank(b))))])+(V.naarBank(b)>=1?'<p style="margin-top:10px">Je andere boten zijn minder waard dan je lening. Het verschil gaat meteen naar de bank.</p>':''),knoppen:[{tekst:'Verkopen',soort:'hoofd',doe:()=>{if(V.verkoop(b.nr)){klank('kassa',.7);SC.toon('vloot');}}},{tekst:'Toch niet'}]})});
 },terug(){const a=this.arg;if(!a)return false;SC.toon('vloot',a.lijn?{nr:a.nr}:null);return true;}};
 /* ---------- basishaven ---------- */
 const BDOET={tank:n=>n?Math.round(n*100)+' procent goedkoper tanken':'Nog niets gebouwd',werf:n=>n?Math.round(n*100)+' procent goedkoper herstellen':'Nog niets gebouwd',pakhuis:n=>'Kapiteins laden hun boot voor '+Math.round(n*100)+' procent vol',plaats:n=>'Plaats voor '+n+' boten in je rederij',kantoor:n=>n?'Vult de pot vanzelf aan uit de kassen':'Je vult de pot zelf'};
@@ -586,7 +597,7 @@ SC.aankomst=()=>{
   if(g)r.push(g.soort==='storm'?['Schade door storm',procent(g.schade)]:g.soort==='wind'?['Wind mee',(g.dagen===1?'1 dag':g.dagen+' dagen')+' gewonnen']:g.soort==='lading'?[K.ware(g.ware).naam+' verloren',(g.deel?procent(Math.max(1,g.deel*100))+', ':'')+K.hoeveel(g.ton)]:g.soort==='ruw'?['Ruwe zee','geen lading kwijt']:['Kist opgevist','+ '+euro(g.geld)]);
   if(l.opdracht)r.push([l.opdracht.laat?'Opdracht, te laat':'Opdracht op tijd','+ '+euro(l.opdracht.geld)]);
   if(Math.abs(l.vloot||0)>=1)r.push(['Je vloot verdiende',(l.vloot>0?'+ ':'')+euro(l.vloot)]);
-  r.push(l.metSleepboot?['Sleepboot',euro(l.sleepboot)]:['Zelf aangemeerd',l.schade>=1?procent(l.schade)+' schade':l.schade>0?'bijna geen schade':'zonder een krasje']);
+  r.push(l.metSleepboot?[K.slepers()>1?K.slepers()+' sleepboten':'Sleepboot',euro(l.sleepboot)]:['Zelf aangemeerd',l.schade>=1?procent(l.schade)+' schade':l.schade>0?'bijna geen schade':'zonder een krasje']);
   const waarde=K.actief().ruim.reduce((a,q)=>a+(K.verhandeld(s.haven,q.ware)?K.opbrengst(q.ware,q.ton):0),0);
   SC.brief({titel:'Aangekomen in '+K.haven(s.haven).naam,rechts:'dag '+s.dag,html:U.bon(r,waarde>0?['Je lading is hier waard',K.kort(waarde)]:null)+(nieuws()&&nieuws().t.haven===s.haven?'<p class="nieuws">'+nieuwsZin(nieuws())+'</p>':nieuws()&&!(nieuws().t.gemeld)?'<p class="nieuws">'+nieuwsZin(nieuws())+'</p>':''),
     knoppen:[{tekst:'Naar de markt',soort:'hoofd',doe:()=>SC.toon('markt')},{tekst:'Naar de kade'}],na:()=>{s.aankomst=false;if(s.tekort)s.tekort.gemeld=1;K.bewaar();KM.spel.nakijken();}});

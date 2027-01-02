@@ -175,7 +175,7 @@ function open(houder,H,o){
     if(H.tros>.3){var kant=V.nx*S+V.nz*C>0?1:-1,om=C*cos(V.hoek)+S*sin(V.hoek)>0?1:-1;[-.42,.42].forEach(function(r){var a=r*L,b=kant*B*.45,g=r*V.L*1.06*om;d.lijn(bx+a*C+b*S,by-a*S+b*C,X(V.x+g*cos(V.hoek)+V.nx*(V.B*.5+.045*U)),Z(V.z-g*sin(V.hoek)+V.nz*(V.B*.5+.045*U)),'tan');});}
     var sx=schud>.1?(Math.random()*2-1):0;schud*=.8;
     boven(d,bx+sx,by,bt.hoek,L,B,bt.id,undefined,o.lading);
-    if(H.sleept){sleepKant=V.nx*S+V.nz*C>0?-1:1;var sb=.085*U*s,sl=.24*U*s,a2=-L*.18,b2=sleepKant*(B*.5+sb*.62);boven(d,bx+a2*C+b2*S,by-a2*S+b2*C,bt.hoek+sleepKant*.12,sl,sb,'sleep');}
+    if(H.sleept){sleepKant=V.nx*S+V.nz*C>0?-1:1;var sb=.085*U*s,sl=.24*U*s,n2=H.slepers||1,b3=sleepKant*(B*.5+sb*.62);for(i=0;i<n2;i++){var a2=i===2?-L*.5-sl*.55:i===1?L*.27:-L*(n2>1?.27:.18),b2=i===2?0:b3;boven(d,bx+a2*C+b2*S,by-a2*S+b2*C,bt.hoek+(i===2?0:sleepKant*.12),sl,sb,'sleep');}}
     c.getContext('2d').drawImage(d.c,0,0);}
   maat();
   return{teken:teken,maat:maat,plek:function(x,z){return{x:X(x)*p,y:Z(z)*p};},weg:function(){dood=true;if(c.parentNode)c.parentNode.removeChild(c);stil=beeld=null;}};
