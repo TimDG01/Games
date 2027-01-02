@@ -114,6 +114,10 @@ De prijsfactoren daar zijn ook een spelkeuze. Opdrachten betalen vanaf de negend
 `node speel.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
 Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
 Met opdrachten, tekorten en de 21 waren van 19.09 (30 spellen): 588 dagen tot het einde tegen 654 met 12 waren, en per boot 8 tot 18 reizen. De noodregeling was niet nodig.
+De wereldkaart komt pas vrij met het koelschip, de eerste boot die de oceaan op mag (19.20, wens van Tim). Ervoor staat er geen knop.
+
+Is de tank van een oceaanschip te klein voor een reis, dan komt er onderweg een tankschip (19.20, `KM.data.TANKSCHIP`, bedragen bedacht voor het spel): € 15.000 voor het langskomen, plus 2,5 keer de brandstofprijs van de haven van vertrek voor elke ton die niet in de tank past. Je betaalt alles voor het vertrek. Voorbeeld: Antwerpen naar Singapore met het koelschip vraagt 174 ton, in de tank past 150 ton, het tankschip kost ongeveer € 72.000. Enkel het koelschip heeft dit nodig; de grotere schepen hebben een tank die groot genoeg is. Andere boten, kapiteins en opdrachten blijven binnen één volle tank.
+
 Met de verre havens (19.18, 24 spellen, een rekenspeler die altijd de reis met de meeste winst kiest): zonder vloot en opdrachten evenveel reizen per boot als voordien. Met vloot en opdrachten zijn het er bij de grote boten ongeveer een tiende tot de helft minder, omdat de kapiteins tijdens een lange reis doorvaren. Het aantal dagen in het spel verdubbelt ongeveer.
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 

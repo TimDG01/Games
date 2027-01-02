@@ -384,3 +384,4 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .mrwaarom{color:#5a4128;font-size:16px}.mrwaarom.let{color:#8d1a10;font-weight:600}
 @media (max-width:345px){#s-markt .mrtekst b{font-size:18px}#s-markt .mrtekst,#s-markt .mrprijs,#s-markt .mrtrend,#s-markt .mrprijs small,#s-markt .mrwaarom{font-size:15px}#s-markt .marktrij .krat{width:48px;height:48px}#s-markt .krat .ware{width:36px;height:36px}#s-markt .krijtkop .peiltekst{font-size:16px}#s-markt .mrtel output{min-width:28px}#s-markt .marktrij{gap:7px}}
 @media (orientation:landscape) and (max-height:600px){.tabs{padding-top:4px}}
+.briefje p.tankschip{margin-top:7px}

@@ -80,6 +80,9 @@ D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
 /* Opdrachten: aantal = briefjes per haven, deelMin/deelMax = deel van je ruim, sterk = zoveel keer wat dat deel van je ruim gewoonlijk verdient,
    spoed = zoveel keer meer als je meteen moet vertrekken, laat = dit deel krijg je als je te laat bent. Bedacht voor het spel. */
 D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,laat:.5};
+/* Te ver voor een volle tank? Een boot met oceaan laat zich onderweg bijvullen door een tankschip, vooraf te betalen:
+   vast = voor het langskomen, keer = zoveel keer de prijs van de haven waar je vertrekt. Bedacht voor het spel. */
+D.TANKSCHIP={vast:15000,keer:2.5};
 /* Simpel beginnen: dit komt er een voor een bij, na zoveel reizen, vanaf die boot of (tekort) als het voor het eerst voorvalt.
    Bij elk onderdeel hoort uitleg: wat is het, wat heb je eraan, hoe begin je. Die staat ook in de handleiding. Markt, tanken, werf en botenwinkel zijn er altijd. */
 D.STAPPEN=[
@@ -118,7 +121,7 @@ D.STAPPEN=[
  {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
   wat:'Je schip is sterk genoeg voor de oceaan. Er komen vier verre havens bij: New York, Santos, Abidjan en Singapore.',
   nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
-  begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is ze te ver voor je tank, vaar dan eerst naar een haven die dichter ligt.'}
+  begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is je tank te klein voor de reis? Dan vult een tankschip je onderweg bij. Dat is duurder dan tanken in de haven, en je ziet de prijs voor je vertrekt.'}
 ];
 /* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Azi\u00eb',havens:['singapore']}];

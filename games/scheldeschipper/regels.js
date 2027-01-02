@@ -168,18 +168,22 @@ function koopBoot(id,houden){
 // alles wat de zeekaart over een haven moet weten
 function reisplan(naar){
   const S=KM.S,b=actief(),nodig=brandstofNodig(S.haven,naar),t=type(b),w=weg(S.haven,naar);
-  const r={naar:naar,mijl:w?w.nm:0,rivier:!!(w&&w.rivier),weg:!!w,dagen:dagen(S.haven,naar),nodig:nodig,tank:b.tank,past:past(naar),ver:nodig>t.tank*1.0001,verDoorSchade:nodig>t.tank*1.0001&&brandstofNodig(S.haven,naar,{id:b.id,schade:0})<=t.tank,schade:b.schade>G('maxVertrek')};
-  r.kosten=nodig*brandstofPrijs();r.tekort=Math.max(0,nodig-b.tank);r.ok=r.past&&r.weg&&!r.ver&&!r.schade&&r.tekort<=1e-9&&naar!==S.haven;
+  const kan=t.oceaan,bij=kan?Math.max(0,nodig-t.tank*1.0001):0,bunker=bij>0?nodig-t.tank:0;   // bunker = ton die een tankschip onderweg bijvult
+  const r={naar:naar,mijl:w?w.nm:0,rivier:!!(w&&w.rivier),weg:!!w,dagen:dagen(S.haven,naar),nodig:nodig,tank:b.tank,past:past(naar),ver:!kan&&nodig>t.tank*1.0001,bunker:bunker,bunkerKost:bunker?Math.ceil(D().TANKSCHIP.vast+bunker*D().TANKSCHIP.keer*brandstofPrijs()):0,verDoorSchade:!kan&&nodig>t.tank*1.0001&&brandstofNodig(S.haven,naar,{id:b.id,schade:0})<=t.tank,schade:b.schade>G('maxVertrek')};
+  r.kosten=(nodig-bunker)*brandstofPrijs()+r.bunkerKost;r.tekort=Math.max(0,nodig-bunker-b.tank);r.ok=r.past&&r.weg&&!r.ver&&!r.schade&&r.tekort<=1e-9&&naar!==S.haven;
   // wat je lading er gewoonlijk opbrengt
   r.opbrengst=b.ruim.reduce((s,q)=>s+(verhandeld(naar,q.ware)?q.ton*verwacht(naar,q.ware,S.dag+r.dagen)*meer():0),0);
   return r;
 }
 function vertrek(naar){
-  const S=KM.S,b=actief(),p=reisplan(naar);if(S.reis||!p.ok)return null;
+  const S=KM.S,b=actief(),p=reisplan(naar);if(S.reis||!p.ok||p.bunkerKost>budget()+.005)return null;
   const R={van:S.haven,naar:naar,dagen:p.dagen,mijl:p.mijl,brandstof:p.nodig,kosten:p.kosten,fase:'varen',rivier:p.rivier,weg:0,gebeurtenis:null,dagVertrek:S.dag,zaad:1+Math.floor(toeval()*1e6)};
-  b.tank=Math.max(0,b.tank-p.nodig);
+  if(p.bunker){betaal(p.bunkerKost);S.uit.brandstof+=p.bunkerKost;}
+  b.tank=Math.max(0,b.tank+p.bunker-p.nodig);
   // hoe langer onderweg, hoe meer kans dat er iets gebeurt; de eerste reis is altijd rustig
   const lang=klem(.55+p.dagen*.12,0,1.5),k=toeval(),s=G('kansStorm')*lang,w=s+G('kansWind')*lang,q=w+G('kansKist')*lang,op=+(.3+toeval()*.4).toFixed(3);
+  // het tankschip komt voor je tank leeg is, en niet op de plek waar al iets anders gebeurt
+  if(p.bunker){let o=Math.min(.85,type(b).tank/p.nodig*.9);if(Math.abs(o-op)<.14)o=op>.5?op-.16:op+.16;R.tankschip={op:+Math.min(o,.9).toFixed(3),ton:p.bunker,geld:p.bunkerKost};}
   if(S.reizen>0){
     if(k<s)R.gebeurtenis={soort:'storm',op:op,schade:+(3+toeval()*9).toFixed(1)};
     else if(k<w&&p.dagen>1){R.gebeurtenis={soort:'wind',op:op,dagen:Math.max(1,Math.round(p.dagen*.15)),brandstof:p.nodig*.15};}
@@ -215,7 +219,7 @@ function kom_aan(o){
   const sch=+(o.schade||0).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
   b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const op=KM.opdrachten?KM.opdrachten.lever():null;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
-    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op};S.vlootWinst=0;
+    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op,tankschip:R.tankschip?R.tankschip.geld:0};S.vlootWinst=0;
   S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;onthoud();bewaar();return l;
 }
 
