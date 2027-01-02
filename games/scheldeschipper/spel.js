@@ -188,6 +188,7 @@ SITE_HELP([
   ['','Wereldmarkt',KM.stappen.uitleg('wereld','<br>')],
   ['','Je bestemming',KM.stappen.uitleg('bestemming','<br>')],
   ['','Je basishaven',KM.stappen.uitleg('basis','<br>')],
+  ['','Prestige',KM.stappen.uitleg('prestige','<br>')],
   ['Varen en aanmeren'],
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],

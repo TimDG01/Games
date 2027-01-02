@@ -132,7 +132,11 @@ D.STAPPEN=[
  {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
   wat:'Je schip is sterk genoeg voor de oceaan. Er komen vier verre havens bij: New York, Santos, Abidjan en Singapore.',
   nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
-  begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is je tank te klein voor de reis? Dan vult een tankschip je onderweg bij. Dat is duurder dan tanken in de haven, en je ziet de prijs voor je vertrekt.'}
+  begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is je tank te klein voor de reis? Dan vult een tankschip je onderweg bij. Dat is duurder dan tanken in de haven, en je ziet de prijs voor je vertrekt.'},
+ {id:'prestige',naam:'Prestige',boot:'reus',stil:true,
+  wat:'Je kan je hele rederij verkopen en opnieuw beginnen met de roeiboot. Dat hoeft niet, en je kiest zelf wanneer.',
+  nut:'Je krijgt gouden ankers voor wat je rederij waard is. Daarmee koop je voordelen die altijd blijven. Je kiest ook een schip dat voor altijd aan je erekade ligt.',
+  begin:'Tik op <b>Kantoor</b> en dan op <b>Prestige</b>. Daar zie je eerst wat je krijgt, wat je houdt en wat je verliest.'}
 ];
 /* Hangars: een per streek (elke verre haven is een eigen streek), in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']},{naam:'Noord-Amerika',havens:['newyork']},{naam:'Zuid-Amerika',havens:['santos']},{naam:'West-Afrika',havens:['abidjan']},{naam:'Azi\u00eb',havens:['singapore']}];
@@ -376,6 +380,14 @@ D.BASIS={prijs:150000,waarschuw:10,bijVanaf:15,bijTot:40,delen:['tank','werf','p
  pakhuis:{naam:'Pakhuis',icoon:'hangar',prijs:[75000,750000,7000000],deel:[.6,.66,.72,.8]},
  plaats:{naam:'Ligplaatsen',icoon:'boot',prijs:[100000,1000000,8000000],deel:[10,12,14,16]},
  kantoor:{naam:'Kantoor',icoon:'zaken',prijs:[200000],deel:[0,1]}};
+/* Prestige (prestige.js). ankers = factor * wortel(vermogen / per). kost = ankers voor trap 1, 2 en 3. deel[n] = wat het voordeel op trap n doet. Bedacht voor het spel. */
+D.PRESTIGE={per:2e8,factor:3,kost:[1,2,3],gaven:[
+ {id:'start',naam:'Startkapitaal',icoon:'bank',deel:[1500,10000,100000,1000000]},
+ {id:'snel',naam:'Snelle schroeven',icoon:'boot',deel:[0,.1,.2,.3]},
+ {id:'zuinig',naam:'Zuinige motoren',icoon:'tank',deel:[0,.1,.2,.3]},
+ {id:'romp',naam:'Sterke romp',icoon:'werf',deel:[0,.2,.4,.6]},
+ {id:'klanten',naam:'Goede klanten',icoon:'opdracht',deel:[0,.2,.4,.6]},
+ {id:'handel',naam:'Groothandel',icoon:'markt',deel:[1,1.5,2,3]}]};
 D.START={geld:1500,haven:'wetteren',boot:'roei'};
 /* De bank leent hoogstens de inruilwaarde van al je boten samen. Enkel met de eerste boot alleen: opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde.
    rente per dag. respijt = zoveel reizen krijg je als je schuld groter wordt dan je boten waard zijn. Zie GELD.md. */

@@ -186,3 +186,17 @@ Rekenwerk in `basis.js`, getallen in `KM.data.BASIS`, bedacht voor het spel. Vri
 ## Prijzen vergelijken
 `prijzen.js`. Per haven na 1 reis, de wereldmarkt vanaf de kustvaarder. Getoond worden de prijzen van vandaag; onderweg verschuiven ze nog.
 - Nagerekend (24 spellen per geval): 603 dagen tot het einde zonder, 590 met de wereldmarkt vanaf de kustvaarder, 596 als ze er meteen was. Het spel wordt dus amper korter.
+
+## Tanken met een schuif
+
+Wens van de eigenaar: zelf kiezen hoeveel je tankt, want een volle tank is duur voor wie pas een groot schip kocht. De schuif begint bij wat je bestemming nodig heeft (rood streepje). Zonder bestemming begint ze bij vol, maar nooit voor meer dan een kwart van je geld. Lenen gebeurt enkel na een vraag.
+
+## Prestige
+
+Wens van de eigenaar. Vrij met het grootste schip, altijd vrijwillig. Je verkoopt alles en begint opnieuw met de roeiboot en het gewone startgeld. Wat al vrijgespeeld was, blijft open. Eén schip naar keuze komt aan de erekade te liggen, enkel om naar te kijken.
+
+- Gouden ankers: `3 x wortel(vermogen / € 200 miljoen)`, naar beneden afgerond, minstens 1 (`D.PRESTIGE`).
+- Zes voordelen met elk drie trappen, voor 1, 2 en 3 ankers. Ze blijven altijd.
+- De bedragen en voordelen zijn zelf gekozen, niet opgezocht.
+
+Nagespeeld met `speel2.js` (10 spellen, vloot en opdrachten aan), dagen tot het grootste schip (snelste tiende, midden, traagste tiende): zonder voordelen 1046, 1181 en 1339; met drie voordelen op trap 1 1021, 1093 en 1213; met alles op trap 3 703, 743 en 866. Het vermogen is dan rond € 242 miljoen, goed voor 3 ankers.

@@ -332,3 +332,11 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 @media (max-height:620px) and (orientation:portrait){#s-markt .krijtkop{padding-top:6px;padding-bottom:6px}#s-markt .knop.naarknop{margin-bottom:4px;min-height:44px}#s-markt #mruim{margin:0}}
 @media (orientation:landscape) and (max-height:480px){#s-markt .knop.naarknop{width:190px;flex:none;margin:0 12px 0 0;font-size:17px}#s-markt .krijtkop .krijt{min-width:70px}}
 .nogleen{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.nogleen b{font-size:26px}
+/* prestige */
+.goud{color:var(--geel)}.plijst{margin:4px 0 10px;padding-left:20px}.plijst li{margin:3px 0}.ereschip{text-align:center}.ereschip img{display:block;max-width:80%;max-height:110px;margin:0 auto 6px}.ereschip small{display:block}#s-prestige .opdeel{margin:14px}
+/* tanken met een schuif */
+.tankkop{display:flex;justify-content:space-between}.tankschuif{position:relative;height:56px;margin:4px 0}.tankschuif .stok{position:absolute;left:0;right:0;top:14px;height:28px;margin:0}.tankschuif .stok i{position:absolute;top:0;bottom:0;left:0}
+.tankschuif input{position:absolute;left:-15px;top:0;width:calc(100% + 30px);height:56px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y;cursor:pointer}.tankschuif input::-webkit-slider-runnable-track{background:none;height:56px}.tankschuif input::-moz-range-track{background:none}
+.tankschuif .nodig{position:absolute;top:5px;height:46px;width:4px;margin-left:-2px;background:#ff9c86}.nodigtekst{margin:0}.nodigtekst i{display:inline-block;width:4px;height:16px;margin-right:8px;vertical-align:-2px;background:#ff9c86}.tankbon{margin-top:8px}
+.tankschuif input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:52px;margin-top:2px;border:3px solid #fff;border-radius:0;background:#ffcc33;box-shadow:none}.tankschuif input::-moz-range-thumb{width:28px;height:50px;border:3px solid #fff;border-radius:0;background:#ffcc33;box-shadow:none}
+.tankschuif .bij{background:#ffcc33}

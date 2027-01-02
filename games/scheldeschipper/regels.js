@@ -28,10 +28,11 @@ const actief=()=>{const S=KM.S;for(let i=0;i<S.boten.length;i++)if(S.boten[i].nr
 const weg=(a,b,boot)=>D().weg(a,b,type(boot||actief()));
 const afstand=(a,b,boot)=>{const w=weg(a,b,boot);return w?w.nm:0;};
 const route=(a,b,boot)=>{const w=weg(a,b,boot);return w?w.route:[];};
-const vaart=b=>type(b).knopen*(1-.3*(b.schade||0)/100);   // schade maakt je trager
+const gave=(id,anders)=>KM.prestige?KM.prestige.gave(id):anders;   // voordelen van prestige
+const vaart=b=>type(b).knopen*(1+gave('snel',0))*(1-.3*(b.schade||0)/100);   // schade maakt je trager
 const dagenExact=(a,b,boot)=>afstand(a,b,boot)/(vaart(boot||actief())*24);
 const dagen=(a,b,boot)=>Math.max(1,Math.ceil(dagenExact(a,b,boot)-.15));
-const brandstofNodig=(a,b,boot)=>{boot=boot||actief();return dagenExact(a,b,boot)*type(boot).verbruik;};
+const brandstofNodig=(a,b,boot)=>{boot=boot||actief();return dagenExact(a,b,boot)*type(boot).verbruik*(1-gave('zuinig',0));};
 const past=(h,boot)=>type(boot||actief()).diep<=haven(h).diep;
 
 /* ---------- prijzen ---------- */
@@ -58,7 +59,7 @@ const verkoopPrijs=(h,w,b)=>prijs(h,w)*meer(b);
 /* Veel verkopen: boven vlot ton (zie de waren) daalt je winst per ton, tot het deel rest. Betaalt een haven meer dan jij betaalde, dan maak je dus altijd winst.
    De koopprijs blijft vast tijdens je bezoek. S.verkocht en S.opgekocht={haven:{ware:ton}} lopen elke dag terug. */
 const telOp=(veld,h,w,ton)=>{const v=KM.S[veld]||(KM.S[veld]={}),x=v[h]||(v[h]={});x[w]=(x[w]||0)+ton;};
-const deelTot=(w,n)=>{const W=ware(w),v=W.vlot;return!v||n<=v?n:v+W.rest*(n-v)+(1-W.rest)*(v-v*v/n);};   // zoveel ton telt mee voor de winst
+const deelTot=(w,n)=>{const W=ware(w),v=W.vlot*gave('handel',1);return!v||n<=v?n:v+W.rest*(n-v)+(1-W.rest)*(v-v*v/n);};   // zoveel ton telt mee voor de winst
 const alVerkocht=(h,w,n)=>{const v=KM.S.verkocht&&KM.S.verkocht[h];return(v&&v[w]||0)*Math.pow(D().VOORRAAD.terug,n||0);};
 // wat een partij opbrengt: p = prijs daar, kost = wat jij per ton betaalde, na = zoveel dagen later
 const partij=(h,w,ton,p,kost,na)=>{if(!(p>kost))return p*ton;const n=alVerkocht(h,w,na);return kost*ton+(p-kost)*(deelTot(w,n+ton)-deelTot(w,n));};
@@ -199,7 +200,7 @@ const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduc
 
 /* ---------- boten ---------- */
 // mag je deze boot hier kopen? {ok, reden, betaal}
-const bereik=(a,b,t)=>{const w=D().weg(a,b,t);return !!w&&w.nm/(t.knopen*24)*t.verbruik<=t.tank;};
+const bereik=(a,b,t)=>{const w=D().weg(a,b,t);return !!w&&w.nm/(t.knopen*(1+gave('snel',0))*24)*t.verbruik*(1-gave('zuinig',0))<=t.tank;};
 function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft in je vloot
   const S=KM.S,t=type(id),oud=actief(),betaal=t.prijs-(houden?0:ruilwaarde(oud)),r={ok:false,reden:'',betaal:betaal,ruil:ruilwaarde(oud)};
   if(oud.id===id&&!houden)r.reden='Dit is je eigen boot.';
@@ -242,7 +243,7 @@ function vertrek(naar){
   // het tankschip komt voor je tank leeg is, en niet op de plek waar al iets anders gebeurt
   if(p.bunker){let o=Math.min(.85,type(b).tank/p.nodig*.9);if(Math.abs(o-op)<.14)o=op>.5?op-.16:op+.16;R.tankschip={op:+Math.min(o,.9).toFixed(3),ton:p.bunker,geld:p.bunkerKost};}
   if(S.reizen>0){
-    if(k<s)R.gebeurtenis={soort:'storm',op:op,schade:+(3+toeval()*9).toFixed(1)};
+    if(k<s)R.gebeurtenis={soort:'storm',op:op,schade:+((3+toeval()*9)*(1-gave('romp',0))).toFixed(1)};
     else if(k<w&&p.dagen>1){R.gebeurtenis={soort:'wind',op:op,dagen:Math.max(1,Math.round(p.dagen*.15)),brandstof:p.nodig*.15};}
     else if(k<q)R.gebeurtenis={soort:'kist',op:op,geld:Math.round((G('kistMin')+type(b).prijs*G('kistDeel'))*(.6+toeval()*1.2))};
     else if(k<q+G('kansRuw')*lang&&!p.rivier&&S.reizen-(S.laatsteRuw===undefined?-9:S.laatsteRuw)>3){   // ruwe zee, zichtbaar op de kaart: enkel daar kan een klein stukje van een van je waren overboord gaan, en nooit twee reizen na elkaar
@@ -266,7 +267,7 @@ function gebeur(){
 function voorHaven(){
   const S=KM.S,R=S.reis;if(!R||R.fase!=='varen')return;gebeur();
   for(let i=0;i<R.dagen;i++)nieuweDag();
-  actief().schade=Math.min(95,+(actief().schade+G('slijtage')*R.dagen).toFixed(2));R.fase='aanmeren';bewaar();
+  actief().schade=Math.min(95,+(actief().schade+G('slijtage')*R.dagen*(1-gave('romp',0))).toFixed(2));R.fase='aanmeren';bewaar();
 }
 function sleepPrijs(boot){const t=type(boot||actief()),s=D().SLEEPBOOT;let k;
   if(typeof s==='function')k=s(t.L,t);else if(Array.isArray(s)){k=s[s.length-1].prijs;for(let i=0;i<s.length;i++)if(t.L<=(s[i].tot||1e9)){k=s[i].prijs;break;}}else k=s;
@@ -274,7 +275,7 @@ function sleepPrijs(boot){const t=type(boot||actief()),s=D().SLEEPBOOT;let k;
 const slepers=()=>D().SLEPERS(type(actief()).L);
 function kom_aan(o){
   const S=KM.S,R=S.reis,b=actief();if(!R)return null;if(R.fase==='varen')voorHaven();o=o||{};
-  const sch=+(o.schade||0).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
+  const sch=+((o.schade||0)*(1-gave('romp',0))).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
   b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const op=KM.opdrachten?KM.opdrachten.lever():null;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
     gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op,tankschip:R.tankschip?R.tankschip.geld:0};S.vlootWinst=0;
@@ -308,12 +309,13 @@ function helpUitNood(){
 }
 
 /* ---------- bewaren ---------- */
-function nieuw(){
-  const s=D().START,t=type(s.boot);
+function nieuw(){   // de voordelen van prestige blijven altijd
+  const s=D().START,t=type(s.boot),eer=KM.S&&KM.S.prestige&&KM.S.prestige.keer?KM.S.prestige:{keer:0};
   KM.S={v:1,dag:1,geld:s.geld,lening:0,gekocht:{},haven:s.haven,boten:[{id:s.boot,nr:1,naam:'',schade:0,tank:s.tank===undefined?t.tank:s.tank,ruim:[]}],actief:1,volgnr:2,prijzen:{},olie:1,
     zaad:1+Math.floor(Math.random()*2147480000),logboek:[],gezien:{},bezocht:{},gehad:{},winst:0,reizen:0,beste:0,bankboek:[],uit:{waren:0,brandstof:0,herstel:0,sleepboot:0},reis:null,aankomst:false,
     // plaats voor later: eigen vloot met kapiteins, hangar, opdrachten, rangen, prestige
-    vloot:[],hangar:{},opdrachten:[],open:{},rang:0,prestige:{keer:0}};
+    vloot:[],hangar:{},opdrachten:[],open:{},rang:0,prestige:eer};
+  if(eer.keer)KM.S.geld=gave('start',s.geld);
   KM.S.gehad[s.boot]=1;KM.S.bezocht[s.haven]=1;nieuwePrijzen();onthoud();return KM.S;
 }
 function klopt(S){return S&&S.v===1&&Array.isArray(S.boten)&&S.boten.length&&haven(S.haven)&&S.boten.every(b=>type(b))&&(!S.reis||haven(S.reis.naar)&&haven(S.reis.van));}

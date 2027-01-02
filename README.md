@@ -231,6 +231,7 @@ Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere 
 - `stappen.js`: wat er wanneer vrijkomt (`KM.S.open`).
 - `hangar.js`: hangars per streek om waren te bewaren (`KM.S.hangar`).
 - `basis.js`: de basishaven met de pot en de gebouwen (`KM.S.basis`).
+- `prestige.js`: de rederij verkopen en opnieuw beginnen, met gouden ankers en voordelen (`KM.S.prestige`).
 - `vloot.js`: de andere boten van de speler, met kapitein, vaste lijn en kas per boot; `regels.js` roept elke dag `KM.vloot.dag()` op.
 - `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).
 - `haven3d.js` en `boten3d.js` (three.js uit de map van Racebaas) tekenen mooi, `haven2d.js` klassiek. `indeling` bij een haven kiest een van de vijf havens in `varen.js`.

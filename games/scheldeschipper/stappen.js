@@ -12,12 +12,12 @@ const open=id=>{bij();return!!KM.S.open[id];};
 const nieuws=()=>{bij();return D().STAPPEN.filter(s=>KM.S.open[s.id]===1)[0]||null;};
 const gemeld=id=>{KM.S.open[id]=2;K.bewaar();};
 // staat iets nog op slot? Dan de tekst die zegt wanneer het vrijkomt: 'na 2 reizen' of 'met de vrachtboot'; anders ''
-function slot(id){bij();const s=D().STAPPEN.filter(x=>x.id===id)[0];if(!s||KM.S.open[id])return'';
+function slot(id){bij();const s=D().STAPPEN.filter(x=>x.id===id)[0];if(!s||KM.S.open[id]||id==='prestige'&&KM.prestige.is())return'';
   const n=s.reizen?s.reizen-KM.S.reizen:0;return s.reizen?'na '+(KM.S.reizen?'nog ':'')+n+(n===1?' reis':' reizen'):'met '+(s.boot==='binnen'?'het ':'de ')+K.type(s.boot).naam.toLowerCase();}
 const naam=id=>D().STAPPEN.filter(x=>x.id===id)[0].naam;
 // de uitleg bij een onderdeel, voor het briefje en voor de handleiding
 const uitleg=(id,tussen)=>{const s=D().STAPPEN.filter(x=>x.id===id)[0];return[['Wat is het?',s.wat],['Wat heb je eraan?',s.nut],['Zo begin je',s.begin]].map(r=>'<b>'+r[0]+'</b><br>'+r[1]).join(tussen);};
 // stil: zo lang het op slot is, staat het nergens, zodat het begin van het spel niet voller wordt
-const zicht=id=>{const s=D().STAPPEN.filter(x=>x.id===id)[0];return!s||!s.stil||open(id);};
+const zicht=id=>{const s=D().STAPPEN.filter(x=>x.id===id)[0];return!s||!s.stil||open(id)||id==='prestige'&&KM.prestige.is();};
 KM.stappen={zicht,uitleg,open,nieuws,gemeld,slot,naam,bij};
 })();
