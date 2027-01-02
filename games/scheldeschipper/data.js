@@ -158,7 +158,7 @@ D.STAPPEN=[
  {id:'samen',naam:'Varen met meer boten',boot:'sloep',boten:2,stil:true,ga:'haven',knop:'Naar de haven',
   wat:'Boven in de haven staan je boten. Tik op een boot en je bent aan boord, ook als ze in een andere haven ligt. Alles werkt dan zoals altijd: de markt, de prijzen, tanken en de kaart.',
   nut:'Je kan meer boten tegelijk laten varen. Wat je lading en brandstof kostten, krijg je bij aankomst terug, met de winst erbij. Vaart een boot alleen, dan gaat een kwart van de winst naar de bemanning.',
-  begin:'Laad een boot, kies een haven en tik op <b>Uitvaren</b>. Met <b>Klaarzetten</b> wacht ze en ga je naar je volgende boot. Vaar je met die uit, dan vertrekken ze <b>allemaal samen</b>. Met <b>Volgende dag</b> wacht je zelf in de haven tot er een aankomt.'},
+  begin:'Laad een boot, kies een haven en tik op <b>Uitvaren</b>. Met <b>Klaarzetten</b> wacht ze en ga je naar je volgende boot. Vaar je met die uit, dan vertrekken ze <b>allemaal samen</b>. Met <b>Volgende dag</b> wacht je een dag in de haven, met <b>Wacht tot er een boot aankomt</b> zoveel dagen als nodig.'},
  {id:'gdansk',naam:'De haven van Gdansk',haven:'Gdansk',reizen:20,boot:'kust',stil:true,ga:'kaart',arg:{haven:'gdansk'},knop:'Toon op de zeekaart',
   wat:'Gdansk staat nu op je zeekaart. De haven ligt in Polen, aan de Oostzee: je vaart helemaal rond Denemarken.',
   nut:'Er is veel graan, hout, kolen en koper, en voor fruit en wijn betalen ze er goed.',

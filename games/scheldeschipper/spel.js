@@ -43,7 +43,7 @@ const open_=id=>{const e=$(id);return e&&!e.hidden;};
 SP.stil=()=>!gestart||menuOpen||document.hidden||!$('briefvak').hidden||open_('nieuw')||open_('nieuwtel')||open_('handleiding');
 SP.menu=()=>{
   if(menuOpen||!gestart)return;menuOpen=true;K.bewaar();toets={};lussen();
-  const s=KM.S;$('stand').textContent='Dag '+s.dag+'. Je geld, boot en lading zijn samen '+K.kort(K.vermogen())+' waard.';$('paused').hidden=false;SITE_FOCUS($('verder'),$('paused'));
+  const s=KM.S;$('stand').textContent='Dag '+s.dag+'. Je geld, '+(s.boten.length>1?'boten':'boot')+' en lading zijn samen '+K.kort(K.vermogen())+' waard.';$('paused').hidden=false;SITE_FOCUS($('verder'),$('paused'));
 };
 const verder=()=>{$('paused').hidden=true;menuOpen=false;lussen();};
 $('verder').onclick=verder;

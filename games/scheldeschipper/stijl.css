@@ -462,3 +462,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .plankheb{position:absolute;right:16px;top:84px;z-index:3;padding:2px 9px;border-radius:9px;background:#1d5a35;color:#fff;font-weight:700;font-size:15px}
 @media (min-height:481px){#briefvak .knoprij2{flex-wrap:wrap}#briefvak .knoprij2 .knop+.knop.heel{flex:1 0 100%;min-height:46px;margin:8px 0 0}}
 #briefvak .rijboot .boot{width:54px;height:40px;margin:0 7px 0 0}
+
+/* 19.45: dag in de haven, soort boot in de lijst, van waar je naar prijzen kijkt */
+.dagbord{left:auto;right:calc(12px + var(--vr))}.dagbord .plaat{font-size:16px}.rijboot em{font-style:normal;font-weight:500;font-size:14px;opacity:.8}.pvan{margin:4px 0 0;text-align:center;font-size:16px}
+@media (max-width:345px){.rijboot b{font-size:15px}.dagbord{display:none}.geldhoek .rangknop{display:inline-block;margin:0 0 0 8px;vertical-align:top}.geldhoek .geld{display:inline-block;vertical-align:top}#s-haven .voet .knop{font-size:16px;min-height:44px;padding-top:4px;padding-bottom:4px}}

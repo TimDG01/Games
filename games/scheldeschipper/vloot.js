@@ -5,6 +5,7 @@
    b.klaar={naar,dagen,nodig,bunker,kost,brandstof}. Zodra de speler uitvaart of een dag wacht, vertrekken alle boten die klaarstaan (vertrekKlaar). Zo'n tocht heeft b.vaart.zelf: de lading blijft
    in b.ruim en wordt bij aankomst verkocht; het geld gaat meteen naar de speler, en S.post meldt het. De boot waar de speler op zit, staat nooit klaar: er is er altijd een om mee te varen.
    stapOver() wisselt van boot, in welke haven ze ook ligt: de speler verhuist mee. Een boot die onderweg is, moet eerst aankomen.
+   Stapt de speler op een boot die klaarstaat en daarna weer op een andere, dan zet weerKlaar() ze opnieuw klaar.
    volgendeDag() laat een dag voorbijgaan zonder te varen. Enkel boten zonder kapitein varen dan: vaste lijnen zouden anders geld geven voor niets doen.
    De winst komt in de kas van de boot (b.kas); de speler haalt ze zelf op. Een kas kan even onder nul, maar kost de speler nooit geld.
    Bijstellen: KM.data.VLOOT. */
@@ -52,7 +53,7 @@ function vertrek(b){
   let uitPot=0;if(pot){uitPot=t.brandstof*deel(b)*(1-KM.basis.deel('tank'));if(!KM.basis.betaal(uitPot)){b.stil=true;return;}boek(b,-uitPot);}
   b.wacht=0;b.vaart={van:a,naar:d,vertrek:S.dag,aan:S.dag+t.dagen,lading:t.lading,brandstof:pot?0:t.brandstof,pot:uitPot};b.haven='';
 }
-const boek=(b,k)=>{const S=KM.S;b.verdiend=(b.verdiend||0)+k;S.vlootWinst=(S.vlootWinst||0)+k;};
+const boek=(b,k,zelf)=>{const S=KM.S;b.verdiend=(b.verdiend||0)+k;if(!zelf)S.vlootWinst=(S.vlootWinst||0)+k;};   // zelf = een boot die de speler klaarzette: die meldt zich met een eigen briefje (S.post)
 function komAan(b){
   const S=KM.S,v=b.vaart,bruto=v.lading.reduce((s,l)=>s+l.ton*(K.prijs(v.naar,l.ware)-l.prijs),0)-v.brandstof,netto=bruto*deel(b);
   b.kas=(b.kas||0)+netto;b.haven=v.naar;b.vaart=null;b.tochten=(b.tochten||0)+1;boek(b,netto);b.laatste={van:v.van,naar:v.naar,dag:S.dag,winst:Math.round(netto-(v.pot||0))};slijt(b);
@@ -75,8 +76,13 @@ function alleenPlan(d){
 // zet je boot klaar om naar d te varen en stap over op de volgende die wacht; die geeft de functie terug
 function klaarzet(d){
   const S=KM.S,b=K.actief(),p=K.reisplan(d),n=wachtend()[0];if(S.reis||!n||!p.ok||p.bunkerKost>K.budget()+.005)return null;
-  if(p.bunker){K.betaal(p.bunkerKost);S.uit.brandstof+=p.bunkerKost;}
-  b.klaar={naar:d,dagen:p.dagen,nodig:p.nodig,bunker:p.bunker,kost:p.bunkerKost,brandstof:p.kosten};S.doel=d;stapOver(n.nr);return n;
+  b.was=null;maakKlaar(b,d,p);S.doel=d;stapOver(n.nr);return n;
+}
+function maakKlaar(b,d,p){const S=KM.S;if(p.bunker){K.betaal(p.bunkerKost);S.uit.brandstof+=p.bunkerKost;}b.klaar={naar:d,dagen:p.dagen,nodig:p.nodig,bunker:p.bunker,kost:p.bunkerKost,brandstof:p.kosten};}
+// de speler gaat van boord. Stond de boot klaar voor hij erop stapte (b.was), dan staat ze weer klaar voor dezelfde haven, tenzij hij een andere bestemming koos, haar leegmaakte of ze er niet meer geraakt
+function weerKlaar(){
+  const S=KM.S,b=K.actief(),w=b.was;b.was=null;if(!w||S.doel!==w.naar||!(K.aanBoord(b)>0)&&!w.leeg)return;
+  const p=K.reisplan(w.naar);if(p.ok&&p.bunkerKost<=S.geld)maakKlaar(b,w.naar,p);
 }
 function nietKlaar(b){const S=KM.S,k=b.klaar;if(!k)return;S.geld+=k.kost;S.uit.brandstof-=k.kost;b.klaar=null;}   // bijvullen onderweg was al betaald
 function vertrekKlaar(){
@@ -92,8 +98,8 @@ function zelfAan(b){
   const S=KM.S,v=b.vaart,d=v.naar,eigen=S.actief;let geld=0,kost=0;S.actief=b.nr;   // hoeveel ton telt als een grote partij, hangt af van de boot
   b.ruim=b.ruim.filter(r=>{if(!K.verhandeld(d,r.ware))return true;geld+=K.partij(d,r.ware,r.ton,K.verkoopPrijs(d,r.ware,b),r.prijs);kost+=r.ton*r.prijs;if(K.ware(r.ware).vlot)K.telOp('verkocht',d,r.ware,r.ton);return false;});
   S.actief=eigen;const op=KM.opdrachten?KM.opdrachten.lever(b,d):null,w=geld-kost-v.brandstof,jij=w-loon(w);
-  S.geld+=kost+v.brandstof+jij;if(S.geld<0)S.geld=0;S.winst+=jij;boek(b,jij);b.haven=d;b.vaart=null;b.tochten=(b.tochten||0)+1;b.laatste={van:v.van,naar:d,dag:S.dag,winst:Math.round(jij)};slijt(b);
-  (S.post=S.post||[]).push({nr:b.nr,naar:d,winst:Math.round(jij),terug:Math.round(kost+v.brandstof),loon:Math.round(loon(w)),rest:b.ruim.length>0,opdracht:op?op.geld:0});if(S.post.length>10)S.post.shift();K.onthoud();
+  S.geld+=kost+v.brandstof+jij;if(S.geld<0)S.geld=0;S.winst+=jij;boek(b,jij,true);b.haven=d;b.vaart=null;b.tochten=(b.tochten||0)+1;b.laatste={van:v.van,naar:d,dag:S.dag,winst:Math.round(jij)};slijt(b);
+  (S.post=S.post||[]).push({nr:b.nr,naar:d,winst:Math.round(jij),terug:Math.round(kost+v.brandstof),loon:Math.round(loon(w)),rest:b.ruim.length>0,opdracht:op?op.geld:0});if(S.post.length>20)S.post.shift();K.onthoud();
 }
 const onderweg=()=>vloot().filter(b=>b.vaart&&b.vaart.zelf).length;
 function volgendeDag(){
@@ -101,6 +107,10 @@ function volgendeDag(){
   S.rust=(S.rust||0)+1;if(S.maning&&S.rust%G('bankdagen')===0){S.maning.tot--;K.bankKijkt();}   // wie enkel wacht, ontloopt de bank niet
   K.onthoud();K.bewaar();return true;
 }
+// over hoeveel dagen de eerste boot aankomt die alleen vaart of klaarstaat; 0 als er geen is
+const eerste=()=>{const l=vloot().filter(b=>b.vaart&&b.vaart.zelf).map(b=>Math.max(1,b.vaart.aan-KM.S.dag)).concat(klaar().map(b=>b.klaar.dagen));return l.length?Math.min.apply(null,l):0;};
+// dag na dag wachten tot er een boot aankomt; een bericht van de bank houdt het wachten ook tegen
+function wachtOpBoot(){const S=KM.S;let n=0;while(n<500&&volgendeDag()){n++;if(S.post&&S.post.length||S.bankbericht)break;}return n;}
 const verder=()=>vloot().forEach(b=>{if(b.stil)vertrek(b);});   // de pot is bijgevuld
 const potPerDag=b=>b.lijn?lijnPlan(b,b.lijn[0],b.lijn[1]).kost:0;
 
@@ -119,9 +129,9 @@ const naarBank=b=>Math.max(0,Math.min(Math.max(0,waarde(b)+(b.kas||0)),KM.S.leni
 function verkoop(nr){const S=KM.S,b=vind(nr);if(!b||b.nr===S.actief||b.vaart||K.aanBoord(b)>0)return 0;nietKlaar(b);const k=Math.max(0,waarde(b)+(b.kas||0)),x=naarBank(b);S.boten.splice(S.boten.indexOf(b),1);S.geld+=k;if(x>0)K.betaalTerug(x);K.onthoud();K.bewaar();return k;}
 const kanOverstappen=b=>{const S=KM.S;return !S.reis&&b.nr!==S.actief&&!b.vaart;};
 function stapOver(nr){   // zelf verder met een andere boot, daar waar ze ligt; je vorige blijft liggen waar ze is, met haar lading en bestemming
-  const S=KM.S,b=vind(nr);if(!b||!kanOverstappen(b))return false;const oud=K.actief();if(b.kas>0)haalOp(nr);b.kas=0;nietKlaar(b);
+  const S=KM.S,b=vind(nr);if(!b||!kanOverstappen(b))return false;const oud=K.actief();if(b.kas>0)haalOp(nr);b.kas=0;weerKlaar();b.was=b.klaar?{naar:b.klaar.naar,leeg:!(K.aanBoord(b)>0)}:null;nietKlaar(b);
   if(b.haven!==S.haven){for(const w in S.gekocht)if(S.gekocht[w]>0)K.telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};}
   oud.doel=S.doel||'';S.doel=b.doel||'';oud.haven=S.haven;oud.kas=0;oud.vaart=null;oud.lijn=null;oud.kapitein='';b.kapitein='';b.lijn=null;S.haven=b.haven;b.haven='';S.actief=b.nr;K.onthoud();K.bewaar();return true;
 }
-KM.vloot={loon,alleenPlan,klaar,klaarzet,nietKlaar,vertrekKlaar,legNeer,onderweg,wachtend,volgendeDag,naarBank,verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
+KM.vloot={eerste,wachtOpBoot,weerKlaar,loon,alleenPlan,klaar,klaarzet,nietKlaar,vertrekKlaar,legNeer,onderweg,wachtend,volgendeDag,naarBank,verder,potPerDag,vloot,vind,naam,plek,kanHeen,tocht,deel,lijnPlan,lijnen,dag,werfAan,stuurWeg,inKas,haalOp,verkoop,waarde,kanOverstappen,stapOver,vol:()=>KM.S.boten.length>=KM.basis.deel('plaats')};
 })();

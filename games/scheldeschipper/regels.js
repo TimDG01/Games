@@ -208,14 +208,14 @@ const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduc
 /* ---------- boten ---------- */
 // mag je deze boot hier kopen? {ok, reden, betaal}
 const bereik=(a,b,t)=>{const w=D().weg(a,b,t);return !!w&&w.nm/(t.knopen*(1+gave('snel',0))*24)*t.verbruik*(1-gave('zuinig',0))<=t.tank;};
-function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft in je vloot
+function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft in je vloot, met haar lading en haar opdracht
   const S=KM.S,t=type(id),oud=actief(),betaal=t.prijs-(houden?0:ruilwaarde(oud)),r={ok:false,reden:'',betaal:betaal,ruil:ruilwaarde(oud)};
   if(oud.id===id&&!houden)r.reden='Dit is je eigen boot.';
   else if(houden&&KM.vloot.vol())r.reden='Je hebt al '+S.boten.length+' boten. Verkoop er eerst een.';
   else if(!past(S.haven,id))r.reden='Deze boot steekt '+nl(t.diep)+' m diep. Ze kan niet in '+haven(S.haven).naam+' liggen ('+nl(haven(S.haven).diep)+' m). Koop ze in een diepere haven.';
-  else if(aanBoord()>t.lading)r.reden=vracht()?'Je lading past niet in deze boot. Lever eerst je opdracht af.':'Je lading past niet in deze boot. Verkoop eerst wat.';
-  else if(vracht()&&!kanLaden(vracht().ware,id))r.reden='Deze boot kan de vracht van je opdracht niet meenemen. Lever ze eerst af.';
-  else if(oud.ruim.some(q=>!kanLaden(q.ware,id)))r.reden='Deze boot kan je lading niet meenemen. Verkoop ze eerst.';
+  else if(!houden&&aanBoord()>t.lading)r.reden=vracht()?'Je lading past niet in deze boot. Lever eerst je opdracht af.':'Je lading past niet in deze boot. Verkoop eerst wat.';
+  else if(!houden&&vracht()&&!kanLaden(vracht().ware,id))r.reden='Deze boot kan de vracht van je opdracht niet meenemen. Lever ze eerst af.';
+  else if(!houden&&oud.ruim.some(q=>!kanLaden(q.ware,id)))r.reden='Deze boot kan je lading niet meenemen. Verkoop ze eerst.';
   else if(!havens().some(h=>bereik(S.haven,h.id,t)))r.reden='Van hier kan deze boot nergens heen. Koop ze in een haven '+(haven(S.haven).ver?'in Europa':'aan de rivier')+'.';
   else if(betaal>saldo()&&betaal<=S.geld)r.reden='Betaal eerst je lening terug. Daarna heb je nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
   else if(betaal>saldo())r.reden='Je hebt nog '+euro(Math.ceil(betaal-saldo()))+' te kort.';
@@ -224,9 +224,9 @@ function magBoot(id,houden){   // houden: je oude boot niet inruilen, ze blijft 
 }
 function koopBoot(id,houden){
   const S=KM.S,m=magBoot(id,houden);if(!m.ok)return false;const oud=actief(),t=type(id);
-  const b={id:id,nr:S.volgnr++,naam:'',schade:0,tank:0,ruim:oud.ruim};
+  const b={id:id,nr:S.volgnr++,naam:'',schade:0,tank:0,ruim:houden?[]:oud.ruim};
   // de nieuwe boot wordt geleverd met genoeg in de tank voor de dichtste haven
-  b.tank=Math.min(t.tank,t.tank*.25);if(m.betaal>=0)betaal(m.betaal);else ontvang(-m.betaal);if(houden){oud.ruim=[];oud.haven=S.haven;oud.kas=0;S.boten.push(b);}else S.boten[S.boten.indexOf(oud)]=b;if(S.opdracht&&S.opdracht.boot===oud.nr)S.opdracht.boot=b.nr;S.actief=b.nr;S.gehad=S.gehad||{};S.gehad[id]=S.dag;onthoud();bewaar();return true;
+  b.tank=Math.min(t.tank,t.tank*.25);if(m.betaal>=0)betaal(m.betaal);else ontvang(-m.betaal);if(houden){KM.vloot.weerKlaar();oud.haven=S.haven;oud.kas=0;oud.doel=S.doel||'';S.doel='';S.boten.push(b);}else S.boten[S.boten.indexOf(oud)]=b;if(!houden&&S.opdracht&&S.opdracht.boot===oud.nr)S.opdracht.boot=b.nr;S.actief=b.nr;S.gehad=S.gehad||{};S.gehad[id]=S.dag;onthoud();bewaar();return true;
 }
 
 /* ---------- reizen ---------- */
@@ -265,7 +265,7 @@ function vertrek(naar){
     }
   }
   R.uitdaging=S.reizen>=3&&S.reizen-(S.laatsteAnker||0)>1&&toeval()<G('kansAnker');if(R.uitdaging)S.laatsteAnker=S.reizen;   // soms ligt er een schip voor anker in de haven, nooit twee reizen na elkaar
-  b.ruim.forEach(q=>{q.hier=0;delete q.kost;});for(const w in S.gekocht)if(S.gekocht[w]>0)telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};S.reis=R;S.reizen++;if(KM.vloot)KM.vloot.vertrekKlaar();bewaar();return R;
+  b.was=null;b.ruim.forEach(q=>{q.hier=0;delete q.kost;});for(const w in S.gekocht)if(S.gekocht[w]>0)telOp('opgekocht',S.haven,w,S.gekocht[w]);S.gekocht={};S.reis=R;S.reizen++;if(KM.vloot)KM.vloot.vertrekKlaar();bewaar();return R;
 }
 // het schip komt bij de plek op de route: nu pas telt het gevolg
 function gebeur(){
