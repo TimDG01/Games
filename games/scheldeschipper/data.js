@@ -61,29 +61,29 @@ const PINK='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4
 D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS')w.bron=COMPASS;});
 
 /* factor: onder 1 = goedkoop (het gebied maakt of verdeelt het), boven 1 = duur. Ontbreekt = daar niet te koop en niet te verkopen.
-   brandstof = factor op de brandstofprijs. indeling = welk havenbeeld. */
+   brandstof = factor op de brandstofprijs. indeling = de vaarweg in varen.js (elke haven een eigen), spiegel = links en rechts omgewisseld, kade = het nummer, baken = het bekende bouwwerk. */
 D.HAVENS=[
- {id:'wetteren',naam:'Wetteren',land:'België',lat:51.005,lon:3.885,diep:2.5,brandstof:1.02,indeling:2,rivier:true,
+ {id:'wetteren',naam:'Wetteren',land:'België',lat:51.005,lon:3.885,diep:2.5,brandstof:1.02,indeling:5,spiegel:-1,kade:1,baken:'kerk',rivier:true,
   factor:{koffie:1.12,koper:.93,olijfolie:1.16,staal:1.01,hout:1.02,graan:.95}},
- {id:'antwerpen',naam:'Antwerpen',land:'België',lat:51.27,lon:4.35,diep:16,brandstof:1,indeling:0,
+ {id:'antwerpen',naam:'Antwerpen',land:'België',lat:51.27,lon:4.35,diep:16,brandstof:1,indeling:2,spiegel:1,kade:7,baken:'havenhuis',
   factor:{koffie:.78,koper:1.12,olijfolie:1.18,zalm:1.06,sinaas:1.16,staal:.97,hout:.965,graan:.9,erts:1.04,olie:1.025,diesel:.94,auto:.995}},
- {id:'rotterdam',naam:'Rotterdam',land:'Nederland',lat:51.95,lon:4.05,diep:19.6,brandstof:.98,indeling:1,
+ {id:'rotterdam',naam:'Rotterdam',land:'Nederland',lat:51.95,lon:4.05,diep:19.6,brandstof:.98,indeling:1,spiegel:1,kade:4,baken:'euromast',
   factor:{koffie:.88,koper:1.08,olijfolie:1.18,zalm:1.05,sinaas:1.14,staal:.98,hout:.955,graan:.92,erts:.9,olie:1.01,diesel:.93,auto:1.02}},
- {id:'duisburg',naam:'Duisburg',land:'Duitsland',lat:51.44,lon:6.73,diep:3.5,brandstof:1.04,indeling:2,rivier:true,
+ {id:'duisburg',naam:'Duisburg',land:'Duitsland',lat:51.44,lon:6.73,diep:3.5,brandstof:1.04,indeling:6,spiegel:1,kade:3,baken:'hoogoven',rivier:true,
   factor:{koffie:1.2,koper:.86,olijfolie:1.22,sinaas:1.2,staal:.925,hout:1.07,graan:1,erts:1.2,diesel:1.05}},
- {id:'hamburg',naam:'Hamburg',land:'Duitsland',lat:53.53,lon:9.93,diep:15.4,brandstof:1.03,indeling:3,
+ {id:'hamburg',naam:'Hamburg',land:'Duitsland',lat:53.53,lon:9.93,diep:15.4,brandstof:1.03,indeling:7,spiegel:1,kade:8,baken:'concertzaal',
   factor:{koffie:.82,koper:.88,olijfolie:1.22,zalm:1.07,sinaas:1.2,staal:.985,hout:.97,graan:.87,erts:1.08,olie:1.035,diesel:1.02,auto:.975}},
- {id:'bergen',naam:'Bergen',land:'Noorwegen',lat:60.40,lon:5.30,diep:12.2,brandstof:1.05,indeling:4,
+ {id:'bergen',naam:'Bergen',land:'Noorwegen',lat:60.40,lon:5.30,diep:12.2,brandstof:1.05,indeling:8,spiegel:-1,kade:2,baken:'bryggen',
   factor:{koffie:1.22,koper:1.1,olijfolie:1.28,zalm:.78,sinaas:1.28,staal:1.045,hout:.935,graan:1.1,erts:.86,olie:.92,diesel:1.035,auto:1.03}},
- {id:'bilbao',naam:'Bilbao',land:'Spanje',lat:43.35,lon:-3.05,diep:21,brandstof:1.03,indeling:1,
+ {id:'bilbao',naam:'Bilbao',land:'Spanje',lat:43.35,lon:-3.05,diep:21,brandstof:1.03,indeling:9,spiegel:1,kade:5,baken:'zweefbrug',
   factor:{koffie:1.06,koper:1.05,olijfolie:.92,zalm:1.08,sinaas:.96,staal:.95,hout:1.005,graan:1.07,erts:1.12,olie:1.045,diesel:.965,auto:.972}},
- {id:'lissabon',naam:'Lissabon',land:'Portugal',lat:38.70,lon:-9.15,diep:14,brandstof:1.03,indeling:0,
+ {id:'lissabon',naam:'Lissabon',land:'Portugal',lat:38.70,lon:-9.15,diep:14,brandstof:1.03,indeling:0,spiegel:1,kade:6,baken:'belem',
   factor:{koffie:1.05,koper:.97,olijfolie:.82,zalm:1.11,sinaas:.88,staal:1.015,hout:.98,graan:1.1,olie:1.055,diesel:1.035,auto:.975}},
- {id:'casablanca',naam:'Casablanca',land:'Marokko',lat:33.61,lon:-7.60,diep:12.5,brandstof:1.08,indeling:4,
+ {id:'casablanca',naam:'Casablanca',land:'Marokko',lat:33.61,lon:-7.60,diep:12.5,brandstof:1.08,indeling:10,spiegel:-1,kade:9,baken:'minaret',
   factor:{koffie:1.14,koper:1.07,olijfolie:.85,sinaas:.8,staal:1.05,hout:1.06,graan:1.14,diesel:1.08,auto:.97}},
- {id:'barcelona',naam:'Barcelona',land:'Spanje',lat:41.35,lon:2.17,diep:16.5,brandstof:1.01,indeling:2,
+ {id:'barcelona',naam:'Barcelona',land:'Spanje',lat:41.35,lon:2.17,diep:16.5,brandstof:1.01,indeling:4,spiegel:-1,kade:3,baken:'kabelbaan',
   factor:{koffie:1.02,koper:1.12,olijfolie:.8,zalm:1.13,sinaas:.78,staal:1.05,hout:1.05,graan:1.1,olie:1.055,diesel:1,auto:.97}},
- {id:'napels',naam:'Napels',land:'Italië',lat:40.83,lon:14.27,diep:14,brandstof:1.02,indeling:3,
+ {id:'napels',naam:'Napels',land:'Italië',lat:40.83,lon:14.27,diep:14,brandstof:1.02,indeling:3,spiegel:1,kade:2,baken:'kasteel',
   factor:{koffie:1.18,koper:1.15,olijfolie:1.08,zalm:1.14,sinaas:.94,staal:1.02,hout:1.05,graan:1.12,olie:1.065,diesel:1.03,auto:1.03}}
 ];
 

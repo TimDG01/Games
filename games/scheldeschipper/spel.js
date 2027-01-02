@@ -172,7 +172,7 @@ SITE_HELP([
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
   ['','De sleepboot','Lukt het niet? De rode knop roept een <b>sleepboot</b>. Die legt je zonder schade aan de kade. De prijs staat op de knop en hangt af van hoe lang je boot is.'],
   ['','Toetsenbord','Pijl links en rechts draaien het wiel, pijl op en neer zetten de telegraaf een stand hoger of lager. Escape opent het menu.'],
-  ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Je ziet het op de kaart al liggen.'],
+  ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Af en toe slaat een hoge golf een <b>klein stukje van je lading</b> overboord. Je ziet het op de kaart al liggen.'],
   ['Je boot'],
   [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],

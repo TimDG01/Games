@@ -227,6 +227,7 @@ Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere 
 - `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).
 - `haven3d.js` en `boten3d.js` (three.js uit de map van Racebaas) tekenen mooi, `haven2d.js` klassiek. `indeling` bij een haven kiest een van de vijf havens in `varen.js`.
 - Lading op de boot: `KM.regels.vulling()` zegt hoe vol en waarmee, `boten3d.js` en `haven2d.js` tekenen het, en `beeld/vol-*` zijn de foto's voor het havenscherm. Nieuwe boot of laadsoort: ook die foto's maken.
+- Havens: elke haven heeft een eigen vaarweg (`INDELING` in `varen.js`) en een bekend bouwwerk (`BAKEN` in `haven3d.js` en `haven2d.js`), gekozen in `data.js`. Nieuwe haven of vaarweg: laat eerst een stuurman alle boten erin varen, met alle maten, en kijk of ze zonder klappen kunnen aanmeren.
 - Bank: kopen gebruikt enkel eigen geld. Lenen gebeurt pas na een klik (`leenKoop` op de markt, `SC.leen` elders) en terugbetalen doet de speler zelf.
 - `onderdelen.js` bouwt knoppen, telegraaf, roer en zeekaart (`KM.ui`), met `stijl.css` of `stijl-licht.css`. `schermen.js`: de schermen aan wal. `spel.js`: opstart, menu en geluid.
 - De boten in `beeld/` zijn foto's van de 3D-modellen: verander je een model, maak die dan opnieuw.

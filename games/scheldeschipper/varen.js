@@ -52,7 +52,9 @@ function botsBol(A,o){   // vorm tegen een bol (boei, toren)
   return{d:in_?o.r+bd:o.r-bd,nx:nx,nz:nz,x:bx,z:bz};
 }
 
-/* ---- de vijf haveninrichtingen ----
+/* ---- elf haveninrichtingen, een per haven (data.js: indeling) ----
+   baken: het herkenbare bouwwerk van de haven, op het land (haven3d.js en haven2d.js tekenen het).
+   oever:1 = een groene oever in plaats van een kade.
    Maten in U (ongeveer een bootlengte); l en b zijn lengte en breedte van de eigen boot in U.
    De boot komt van onder (z groot) het beeld in. via: punten waar de hulplijn langs loopt. */
 const muur=(x0,x1,z0,z1,o)=>Object.assign({soort:'kade',x:(x0+x1)/2,z:(z0+z1)/2,L:x1-x0,B:z1-z0,hoek:0},o);
@@ -61,7 +63,7 @@ const KIER=.035;   // ruimte tussen romp en kade
 const INDELING=[
 function langeKade(l,b,R){   // 0: lange kade links, een schip verderop
   const kx=-1,z=0,top=z-1.85*l-.22,x=kx+KIER+b*.5;
-  return{naam:'lange kade',vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.45+R(-.1,.1),z:z+2.15+l*.2,hoek:PI/2+.1},
+  return{naam:'lange kade',baken:{x:kx-.5,z:z+l*.5+.3},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.45+R(-.1,.1),z:z+2.15+l*.2,hoek:PI/2+.1},
     via:[[.25,1.3],[-.5,.62]],
     obst:[muur(-3.4,kx,top-2,4.6,{hoofd:1}),muur(kx,3.4,top-2,top,{}),
       {soort:'schip',x:kx+KIER+sb(b)*.5,z:z-1.22*l-.05,L:l*.98,B:sb(b),hoek:PI/2},
@@ -70,7 +72,7 @@ function langeKade(l,b,R){   // 0: lange kade links, een schip verderop
       {soort:'boei',x:-.42,z:1.72,r:.045,kleur:'groen'},{soort:'boei',x:1,z:1.1,r:.045,kleur:'rood'}]};},
 function dwarsKade(l,b,R){   // 1: aanmeren aan de overkant, dwars op het vaarwater
   const kz=-1.05,lx=-1.35,z=kz+KIER+b*.5,x=.12;
-  return{naam:'dwarse kade',vak:{x:x,z:z,hoek:0,nx:0,nz:-1},start:{x:-.1+R(-.12,.12),z:1.95+l*.2,hoek:PI/2},
+  return{naam:'dwarse kade',baken:{x:x-.98,z:kz-.44},vak:{x:x,z:z,hoek:0,nx:0,nz:-1},start:{x:-.1+R(-.12,.12),z:1.95+l*.2,hoek:PI/2},
     via:[[-.5,1.0],[-.66,.1],[-.36,-.6+b*.2]],
     obst:[muur(-4,3.6,kz-2.4,kz,{hoofd:1}),muur(-4,lx,kz,4.4,{}),
       {soort:'schip',x:lx+KIER+sb(b)*.5,z:.62,L:.95,B:sb(b),hoek:-PI/2},
@@ -79,7 +81,7 @@ function dwarsKade(l,b,R){   // 1: aanmeren aan de overkant, dwars op het vaarwa
       {soort:'boei',x:.62,z:1.0,r:.045,kleur:'rood'},{soort:'boei',x:-.85,z:1.75,r:.045,kleur:'groen'}]};},
 function insteek(l,b,R){   // 2: een smalle insteekhaven in
   const kx=-.62,br=b*2.9+.3,pz=.35,z=pz-l*.5-.42,top=z-l*.5-.3,x=kx+KIER+b*.5;
-  return{naam:'insteekhaven',vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.75+R(-.1,.1),z:2.2+l*.2,hoek:PI/2+.25},
+  return{naam:'insteekhaven',baken:{x:kx-.58,z:z-.05},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.75+R(-.1,.1),z:2.2+l*.2,hoek:PI/2+.25},
     via:[[.35,1.45],[kx+br*.5+.03,pz+.3],[kx+br*.42,z+l*.35]],
     obst:[muur(-3.6,kx,top-2,pz+.05,{hoofd:1}),muur(kx,3.6,top-2,top,{}),
       {soort:'kade',x:kx+br+.2,z:(top+pz)/2,L:.4,B:pz-top,hoek:0,pier:1},
@@ -90,7 +92,7 @@ function insteek(l,b,R){   // 2: een smalle insteekhaven in
       {soort:'boei',x:kx-.12,z:pz+.72,r:.045,kleur:'groen'},{soort:'boei',x:kx+br+.42,z:pz+.45,r:.045,kleur:'rood'}]};},
 function golfbreker(l,b,R){   // 3: eerst door de opening in de golfbreker
   const kx=1.12,z=-.55,x=kx-KIER-b*.5,top=z-1.75*l-.2,g=-.3,w=.54+b*.45,gz=1.25;
-  return{naam:'achter de golfbreker',vak:{x:x,z:z,hoek:PI/2,nx:1,nz:0},start:{x:.1+R(-.1,.1),z:2.45+l*.2,hoek:PI/2+.08},
+  return{naam:'achter de golfbreker',baken:{x:kx+.5,z:z+l*.5+.3},vak:{x:x,z:z,hoek:PI/2,nx:1,nz:0},start:{x:.1+R(-.1,.1),z:2.45+l*.2,hoek:PI/2+.08},
     via:[[g,gz+.15],[g+.16,.55],[.62,.02]],
     obst:[muur(kx,3.6,top-2,4.6,{hoofd:1}),muur(-3.6,kx,top-2,top,{}),
       {soort:'schip',x:kx-KIER-sb(b)*.5,z:z-1.2*l-.05,L:l*.95,B:sb(b),hoek:-PI/2},
@@ -100,13 +102,61 @@ function golfbreker(l,b,R){   // 3: eerst door de opening in de golfbreker
       {soort:'boei',x:g-w+.02,z:gz+.62,r:.045,kleur:'groen'},{soort:'boei',x:g+w-.02,z:gz+.62,r:.045,kleur:'rood'}]};},
 function tussenTwee(l,b,R){   // 4: in een gat tussen twee schepen
   const kx=-1.02,z=-.15,x=kx+KIER+b*.5,top=z-1.9*l-.3,g=l*.5+.2;
-  return{naam:'tussen twee schepen',vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.5+R(-.1,.1),z:2.2+l*.2,hoek:PI/2},
+  return{naam:'tussen twee schepen',baken:{x:kx-.5,z:z+l*.5+.34},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.5+R(-.1,.1),z:2.2+l*.2,hoek:PI/2},
     via:[[.2,1.2],[x+b*1.1+.2,.45]],
     obst:[muur(-3.5,kx,top-2,4.6,{hoofd:1}),muur(kx,3.5,top-2,top,{}),
       {soort:'schip',x:kx+KIER+sb(b)*.47,z:z-g-l*.5,L:l,B:sb(b)*.94,hoek:PI/2},{soort:'schip',x:kx+KIER+sb(b)*.45,z:z+g+.42,L:.84,B:sb(b)*.9,hoek:PI/2},
       {soort:'kade',x:1.28,z:-.75,L:.42,B:1.5,hoek:0,pier:1},{soort:'schip',x:1.07-KIER-sb(b)*.47,z:-.72,L:1,B:sb(b)*.94,hoek:-PI/2},
       {soort:'steiger',x:1.28,z:.5,L:.14,B:.8,hoek:0,bootjes:1},
-      {soort:'boei',x:.98,z:1.35,r:.045,kleur:'rood'},{soort:'boei',x:-.48,z:1.75,r:.045,kleur:'groen'}]};}
+      {soort:'boei',x:.98,z:1.35,r:.045,kleur:'rood'},{soort:'boei',x:-.48,z:1.75,r:.045,kleur:'groen'}]};},
+function rivier(l,b,R){   // 5: een rivier met de stad aan de ene kant, een groene oever aan de andere en een brug
+  const kx=-.9,z=-.05,x=kx+KIER+b*.5,bz=z-l*.5-.62,ox=.98;
+  return{naam:'aan de rivier',baken:{x:kx-.43,z:z+l*.5+.32},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.3+R(-.1,.1),z:2.1+l*.2,hoek:PI/2+.05},
+    via:[[.2,1.25],[x+b*.9+.16,.55]],
+    obst:[muur(-3.5,kx,-3.5,4.6,{hoofd:1}),muur(ox,3.5,-3.5,4.6,{oever:1}),
+      {soort:'brug',x:(kx+ox)/2,z:bz,L:ox-kx,B:.17,hoek:0},
+      {soort:'schip',x:ox-.05-sb(b)*.5,z:-.1,L:.9,B:sb(b),hoek:-PI/2},
+      {soort:'steiger',x:kx+.1,z:1.72,L:.14,B:.8,hoek:0,bootjes:1},
+      {soort:'boei',x:.8,z:1.3,r:.04,kleur:'rood'}]};},
+function tongen(l,b,R){   // 6: een riviermond met landtongen, aanmeren diep in een havenbekken
+  const kz=-1,x=-.42,z=kz+KIER+b*.5,lx=-1.4,tz=.66;
+  return{naam:'tussen de landtongen',baken:{x:x-.8,z:kz-.46},vak:{x:x,z:z,hoek:PI,nx:0,nz:-1},start:{x:.95+R(-.1,.1),z:2.2+l*.2,hoek:PI/2},
+    via:[[.92,1.15],[.82,.2],[.42,-.45+b*.2]],
+    obst:[muur(-4,.5,kz-2.5,kz,{hoofd:1}),muur(-4,lx,kz,4.4,{}),{soort:'kade',x:(lx+.26)/2,z:tz+.21,L:.26-lx,B:.42,hoek:0,pier:1},
+      muur(1.72,4,-3.5,4.6,{oever:1}),
+      {soort:'schip',x:-.5,z:tz-KIER-sb(b)*.5,L:.95,B:sb(b),hoek:0},{soort:'schip',x:-.55,z:tz+.42+KIER+sb(b)*.5,L:1,B:sb(b),hoek:PI},
+      {soort:'boei',x:.5,z:1.5,r:.045,kleur:'groen'},{soort:'boei',x:1.45,z:.9,r:.045,kleur:'rood'}]};},
+function vingers(l,b,R){   // 7: brede pieren als vingers in de stroom
+  const kx=.62,br=1.42+b,top=-1.35-l*.25,pz=.42,x=kx-KIER-b*.5,z=pz-l*.5-.2,lx=kx-br;
+  return{naam:'tussen de pieren',baken:{x:kx+.36,z:pz-.27},vak:{x:x,z:z,hoek:PI/2,nx:1,nz:0},start:{x:-.35+R(-.1,.1),z:2.15+l*.2,hoek:PI/2-.1},
+    via:[[-.2,1.25],[.02,pz+.22]],
+    obst:[muur(-4,4,top-2,top,{}),{soort:'kade',x:kx+.36,z:(top+pz)/2,L:.72,B:pz-top,hoek:0,pier:1,hoofd:1},{soort:'kade',x:lx-.2,z:(top+pz-.2)/2,L:.4,B:pz-.2-top,hoek:0,pier:1},
+      {soort:'schip',x:lx+KIER+sb(b)*.5,z:z-.05,L:min(1.05,l),B:sb(b),hoek:-PI/2},{soort:'schip',x:lx-.4-KIER-sb(b)*.5,z:z,L:.9,B:sb(b),hoek:PI/2},
+      {soort:'steiger',x:kx+1.02,z:top+.5,L:.16,B:1,hoek:0,bootjes:1},
+      {soort:'boei',x:lx+.1,z:pz+.5,r:.045,kleur:'groen'},{soort:'boei',x:kx+.1,z:pz+.55,r:.045,kleur:'rood'}]};},
+function fjord(l,b,R){   // 8: een baai die smaller wordt, met een rotseilandje ervoor
+  const kx=-.98,z=-.3,x=kx+KIER+b*.5,top=z-l*.5-.72;
+  return{naam:'in de fjord',baken:{x:kx-.52,z:z-.02},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:-.15+R(-.1,.1),z:2.35+l*.2,hoek:PI/2},
+    via:[[-.35,1.6],[-.42,.85],[x+b*.8+.14,.35]],
+    obst:[muur(-4,kx,top-2,.95,{hoofd:1}),muur(-4,-1.55,.95,4.6,{oever:1}),muur(kx,4,top-2,top,{}),muur(.92,4,top,.35,{oever:1}),muur(1.5,4,.35,4.6,{oever:1}),
+      {soort:'golfbreker',x:.62,z:1.18,L:.62,B:.42,hoek:.5},{soort:'golfbreker',x:1,z:.66,L:.3,B:.24,hoek:-.4},
+      {soort:'steiger',x:.25,z:top+.3,L:.16,B:.6,hoek:0,bootjes:1},{soort:'steiger',x:-.2,z:top+.3,L:.16,B:.6,hoek:0,bootjes:-1},
+      {soort:'boei',x:.12,z:1.5,r:.045,kleur:'rood'},{soort:'boei',x:-1.15,z:1.45,r:.045,kleur:'groen'}]};},
+function bocht(l,b,R){   // 9: de bocht van de rivier om, onder de hoge brug aanmeren
+  const kz=.72,hx=-.3,x=hx-l*.5-.6,z=kz-KIER-b*.5,top=-1.25;
+  return{naam:'om de bocht',baken:{x:x-l*.5-.1,z:(kz+top)/2,tot:kz-top},vak:{x:x,z:z,hoek:PI,nx:0,nz:1},start:{x:.72+R(-.1,.1),z:2.25+l*.2,hoek:PI/2},
+    via:[[.8,1.2],[.72,.55],[.35,.1],[-.15,z-b*.5-.05]],
+    obst:[muur(-4,hx,kz,4.6,{hoofd:1}),muur(-4,4,top-2.3,top,{}),muur(1.5,4,top,4.6,{oever:1}),
+      {soort:'schip',x:-.5,z:top+KIER+sb(b)*.5,L:1,B:sb(b),hoek:0},{soort:'schip',x:1.5-.05-sb(b)*.5,z:-.3,L:.85,B:sb(b),hoek:PI/2},
+      {soort:'boei',x:.14,z:1.75,r:.045,kleur:'groen'},{soort:'boei',x:1.3,z:1.35,r:.045,kleur:'rood'}]};},
+function haak(l,b,R){   // 10: om de kop van een lange golfbreker heen, dan de haven in
+  const kx=-1.2,top=-1.5-l*.4,gz=1.4,x=kx+KIER+b*.5,z=-.62;
+  return{naam:'om de havendam',baken:{x:kx-.43,z:z+l*.5+.32},vak:{x:x,z:z,hoek:PI/2,nx:-1,nz:0},start:{x:.72+R(-.1,.1),z:2.6+l*.2,hoek:PI/2},
+    via:[[.74,1.65],[.55,1],[-.1,.5],[x+b*.9+.22,.12]],
+    obst:[muur(-4,kx,top-2,4.6,{hoofd:1}),muur(kx,4,top-2,top,{}),
+      {soort:'golfbreker',x:(kx+.28)/2,z:gz,L:.28-kx,B:.25,hoek:0,toren:.45},{soort:'golfbreker',x:1.75,z:.95,L:1.1,B:.25,hoek:PI/2+.15},
+      {soort:'schip',x:.2,z:top+KIER+sb(b)*.5,L:1,B:sb(b),hoek:0},{soort:'steiger',x:1.15,z:top+.42,L:.16,B:.84,hoek:0,bootjes:-1},
+      {soort:'boei',x:.4,z:gz+.45,r:.045,kleur:'groen'},{soort:'boei',x:1.25,z:gz+.35,r:.045,kleur:'rood'}]};}
 ];
 
 // vloeiende lijn door punten, met gelijke tussenstappen
@@ -123,10 +173,11 @@ function maak(o){
   const hv=o.haven||{},bt=o.boot||{},L=bt.L||40,B=bt.B||9,R=toeval(o.zaad===undefined?7:o.zaad);
   const gasK=bt.gas===undefined?5:bt.gas,draaiK=bt.draai===undefined?5:bt.draai,oud=klem((o.schade||0)/100,0,1);
   const U=max(Math.sqrt(5*L*B),L*.85),l=L/U,b=B/U;
-  const nr=klem(hv.indeling||0,0,INDELING.length-1)|0,I=INDELING[nr](l,b,R),sp=R()<.5?-1:1;   // sp: spiegelen
+  const nr=klem(hv.indeling||0,0,INDELING.length-1)|0,I=INDELING[nr](l,b,R),sp=(hv.spiegel||1)<0?-1:1;R();   // sp: spiegelen, voor elke haven altijd hetzelfde
   const draaiOm=h=>sp<0?rond(PI-h):h;
   const H={U:U,indeling:nr,inrichting:I.naam,spiegel:sp,haven:hv,stuur:0,gas:0,klaar:false,klappen:[],schade:0,tijd:0,tros:0,meer:0,knopen:0,roer:0,sleept:false,hulplijn:[]};
-  H.kade={x:I.vak.x*U*sp,z:I.vak.z*U,L:L*1.2+.06*U,B:B*1.18+.03*U,hoek:draaiOm(I.vak.hoek),nr:1+Math.floor(R(9)),nx:I.vak.nx*sp,nz:I.vak.nz};
+  H.kade={x:I.vak.x*U*sp,z:I.vak.z*U,L:L*1.2+.06*U,B:B*1.18+.03*U,hoek:draaiOm(I.vak.hoek),nr:hv.kade||1+Math.floor(R(9)),nx:I.vak.nx*sp,nz:I.vak.nz};
+  H.zaadje=Math.floor(R(1000));if(I.baken)H.baken={soort:hv.baken,x:I.baken.x*U*sp,z:I.baken.z*U,tot:(I.baken.tot||0)*U};
   // plezierbootjes langs een steiger zijn echte hindernissen
   const ob=[];for(const q of I.obst){ob.push(q);if(q.bootjes){const lang=q.B>q.L,len=max(q.L,q.B),n=Math.floor(len/.22),kort=min(q.L,q.B);for(let i=0;i<n;i++){const a=(i+.5)/n*len-len/2,c=q.bootjes*(kort/2+.125);ob.push({soort:'bootje',x:q.x+(lang?c:a),z:q.z+(lang?a:c),L:.19,B:.075,hoek:lang?(q.bootjes>0?0:PI):(q.bootjes>0?-PI/2:PI/2),nr:i});}}}
   H.obst=ob.map((q,i)=>{const e=Object.assign({},q);e.id=i;e.x*=U*sp;e.z*=U;

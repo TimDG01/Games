@@ -231,7 +231,7 @@ S.winkel={open(el,id){
 },terug(){if(winkelBoot){SC.toon('winkel');return true;}winkelPlek=0;return false;}};
 
 /* ---------- logboek ---------- */
-const GEB={storm:'storm',wind:'gunstige wind',kist:'kist opgevist'};
+const GEB={storm:'storm',wind:'gunstige wind',kist:'kist opgevist',lading:'een stukje lading verloren'};
 S.logboek={open(el){
   const s=KM.S,l=s.logboek;
   el.innerHTML='<div class="rol">'+U.logregel(s.dag,'Geld, boot en lading samen: '+euro(K.vermogen())+(s.beste>K.vermogen()?' (ooit '+euro(s.beste)+')':''))+
@@ -339,7 +339,8 @@ S.kaart={open(el){
 const TEKENING={   // wat er op de route ligt, zichtbaar voor je er bent; vak van ongeveer 40 bij 40 rond 0
   storm:'<g><path d="M-19 4a9 9 0 0 1 3-17 12 12 0 0 1 22-3 9 9 0 0 1 12 9 6.500 6.500 0 0 1-2 12z" fill="#3d4650" stroke="#1b1207" stroke-width="1.500"/><path d="M0 4l-6 10h5l-3 9 10-12H1l4-7z" fill="#ffd24a" stroke="#1b1207" stroke-width="1"/></g>',
   wind:'<g fill="none" stroke="#2c6f86" stroke-width="3" stroke-linecap="round"><path d="M-20-6H8a5 5 0 1 0-5-6M-16 2H16a5 5 0 1 1-5 6M-20 10H0"/></g>',
-  kist:'<g stroke="#2b1d10" stroke-width="1.500"><path d="M-12-9H12V8H-12z" fill="#c98f4e"/><path d="M-12-3H12M-12 3H12M-5-9V8M5-9V8" fill="none"/><path d="M-19 9q5-5 9.500 0t9.500 0 9.500 0 9.500 0" fill="none" stroke="#2c6f86" stroke-width="3"/></g>'};
+  kist:'<g stroke="#2b1d10" stroke-width="1.500"><path d="M-12-9H12V8H-12z" fill="#c98f4e"/><path d="M-12-3H12M-12 3H12M-5-9V8M5-9V8" fill="none"/><path d="M-19 9q5-5 9.500 0t9.500 0 9.500 0 9.500 0" fill="none" stroke="#2c6f86" stroke-width="3"/></g>',
+  lading:'<g stroke="#2b1d10" stroke-width="1.500"><g transform="rotate(-24 -6 -4)"><path d="M-14-11H2V4H-14z" fill="#c98f4e"/><path d="M-14-4H2" fill="none"/></g><g transform="rotate(18 10 2)"><path d="M4-4H16V7H4z" fill="#dca868"/><path d="M10-4V7" fill="none"/></g><path d="M-21 9q5.500-6 10.500 0t10.500 0 10.500 0 10.500 0" fill="none" stroke="#2c6f86" stroke-width="3.500"/></g>'};
 S.varen={open(el){
   const s=KM.S,R=s.reis,b=K.actief();if(!R){SC.toon('haven');return;}
   titel('varen','Naar '+K.haven(R.naar).naam);
@@ -349,11 +350,12 @@ S.varen={open(el){
   const k=kaartvlak(vlak,{havens:D.HAVENS.filter(h=>h.id===R.van||h.id===R.naar).map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat})),hier:R.van,doel:R.naar,route:weg},weg,true);
   const svg=k.houder.querySelector('svg'),pad=svg.querySelector('.zkroute'),g=R.gebeurtenis,lengte=pad.getTotalLength();
   let teken=null;const bootje=svg.querySelector('.zkboot');
-  const zetTeken=()=>{if(!g||g.klaar&&g.soort==='kist')return;if(!teken){teken=document.createElementNS('http://www.w3.org/2000/svg','g');teken.innerHTML=TEKENING[g.soort];svg.appendChild(teken);}const p=pad.getPointAtLength(g.op*lengte);teken.setAttribute('transform','translate('+p.x+' '+(p.y-(g.soort==='storm'?16:0)*(+bootje.getAttribute('data-u')))+') scale('+(1.15*bootje.getAttribute('data-u')).toFixed(3)+')');};
+  const zetTeken=()=>{if(!g||g.klaar&&(g.soort==='kist'||g.soort==='lading'))return;if(!teken){teken=document.createElementNS('http://www.w3.org/2000/svg','g');teken.innerHTML=TEKENING[g.soort];svg.appendChild(teken);}const p=pad.getPointAtLength(g.op*lengte);teken.setAttribute('transform','translate('+p.x+' '+(p.y-(g.soort==='storm'?16:0)*(+bootje.getAttribute('data-u')))+') scale('+(1.15*bootje.getAttribute('data-u')).toFixed(3)+')');};
   zetTeken();
   const T=Math.max(3.6,Math.min(7.5,3+R.dagen*.35));
   let w=Math.min(.999,R.weg||0),vorig=performance.now(),rust=g&&!g.klaar?0:-1,snel=1,op=false,raf=0;
-  const tekst={storm:()=>['Storm!','De golven slaan hard tegen je boot: '+procent(g.schade)+' schade erbij.'],wind:()=>['Wind mee!','Je bent '+(g.dagen===1?'een dag':g.dagen+' dagen')+' vroeger in de haven en spaart brandstof uit.'],kist:()=>['Een kist in het water!','Je vist ze op en verkoopt de inhoud: '+euro(g.geld)+'.']};
+  const tekst={storm:()=>['Storm!','De golven slaan hard tegen je boot: '+procent(g.schade)+' schade erbij.'],wind:()=>['Wind mee!','Je bent '+(g.dagen===1?'een dag':g.dagen+' dagen')+' vroeger in de haven en spaart brandstof uit.'],kist:()=>['Een kist in het water!','Je vist ze op en verkoopt de inhoud: '+euro(g.geld)+'.'],
+    lading:()=>{const w=K.ware(g.ware),nat={graan:1,erts:1,olie:1,diesel:1}[g.ware];return['Een hoge golf!',(nat?'Er kwam water bij je '+klein(w.naam)+': ':'Ze sloeg over het dek: ')+K.hoeveel(g.ton)+(nat?'':' '+klein(w.naam))+(nat?' is bedorven.':' ging overboord.')+' Dat had je '+euro(g.geld)+' gekost.'];}};
   const beeld=()=>{
     k.z.zet({boot:w});dag.textContent='Dag '+Math.min(R.dagen,Math.floor(w*R.dagen)+1)+' van '+R.dagen;
     const m=pad.getPointAtLength(w*lengte),v=svg.viewBox.baseVal;k.midden(m.x/v.width,m.y/v.height);
@@ -364,7 +366,7 @@ S.varen={open(el){
     if(rust>0){rust-=dt*(snel>1?2.5:1);if(rust<=0){rust=-1;bericht.innerHTML='';vlak.classList.remove('schudt');if(teken&&g.soort==='kist'){svg.removeChild(teken);teken=null;}}beeld();return;}
     w=Math.min(1,w+dt/T*snel);R.weg=w;
     if(rust===0&&w>=g.op){K.gebeur();rust=3.4;snel=1;const t=tekst[g.soort]();bericht.innerHTML=U.briefje('<p>'+esc(t[1])+'</p>',{titel:t[0]});
-      if(g.soort==='storm'){vlak.classList.add('schudt');klank('klap',.8);klank('golf',.8);}else if(g.soort==='kist')klank('munten',.8);else klank('zeil',.6);}
+      if(g.soort==='storm'||g.soort==='lading'){vlak.classList.add('schudt');klank('klap',.8);klank('golf',.8);}else if(g.soort==='kist')klank('munten',.8);else klank('zeil',.6);}
     beeld();
     if(w>=1){op=true;K.voorHaven();KM.spel.naarHaven();}
   };
@@ -377,7 +379,7 @@ S.varen={open(el){
 SC.aankomst=()=>{
   const s=KM.S,l=s.logboek[0];if(!l){s.aankomst=false;return;}
   const r=[['Onderweg',l.dagen+(l.dagen===1?' dag':' dagen')],['Brandstof verbruikt',K.liter(l.brandstof)]],g=l.gebeurtenis;
-  if(g)r.push(g.soort==='storm'?['Schade door storm',procent(g.schade)]:g.soort==='wind'?['Wind mee',(g.dagen===1?'1 dag':g.dagen+' dagen')+' gewonnen']:['Kist opgevist','+ '+euro(g.geld)]);
+  if(g)r.push(g.soort==='storm'?['Schade door storm',procent(g.schade)]:g.soort==='wind'?['Wind mee',(g.dagen===1?'1 dag':g.dagen+' dagen')+' gewonnen']:g.soort==='lading'?[K.ware(g.ware).naam+' verloren',K.hoeveel(g.ton)]:['Kist opgevist','+ '+euro(g.geld)]);
   r.push(l.metSleepboot?['Sleepboot',euro(l.sleepboot)]:['Zelf aangemeerd',l.schade>=1?procent(l.schade)+' schade':l.schade>0?'bijna geen schade':'zonder een krasje']);
   const waarde=K.actief().ruim.reduce((a,q)=>a+(K.verhandeld(s.haven,q.ware)?K.opbrengst(q.ware,q.ton):0),0);
   SC.brief({titel:'Aangekomen in '+K.haven(s.haven).naam,rechts:'dag '+s.dag,html:U.bon(r,waarde>0?['Je lading is hier waard',K.kort(waarde)]:null),
