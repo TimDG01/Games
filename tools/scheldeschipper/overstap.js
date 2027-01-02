@@ -16,7 +16,13 @@ await E(()=>KM.schermen.toon('opdrachten'));await f('6opdrachten');const een=awa
 await E(()=>{KM.vloot.stapOver(2);KM.opdrachten.bord();KM.vloot.stapOver(1);});ok(await E(()=>JSON.stringify(KM.opdrachten.bord()))===een,'zelfde prikbord na heen en weer');
 await p.reload();await p.waitForTimeout(500);ok(await E(()=>KM.S.haven==='rotterdam'&&KM.S.actief===1&&KM.S.opdracht.boot===2),'na herladen');await p.click('#go');await p.waitForTimeout(400);await E(()=>{const n=document.getElementById('nieuw');if(n)n.remove();});
 // de andere boot uitsturen met de opdracht, en dan zelf uitvaren: allebei onderweg
-await E(()=>KM.schermen.toon('vloot',{nr:2}));await f('8opdrachtboot');await t('Zelf sturen');await t('Kies een haven');await p.waitForTimeout(400);await p.locator('.doelen [data-haven=rotterdam]').click();await f('9markt');await t('Vertrek');await f('10vertrek');await ja();
+await E(()=>KM.schermen.toon('vloot',{nr:2}));await f('8opdrachtboot');
+// de markt moet er bij Zelf sturen net zo uitzien als bij je eigen boot, met dezelfde knoppen en schermen
+const lees=()=>E(()=>({voet:[...document.querySelectorAll('#s-markt .voet .knop')].map(x=>x.innerText),tabs:[...document.querySelectorAll('#s-markt .tabs button')].map(x=>x.innerText),rijen:[...document.querySelectorAll('#s-markt .marktrij')].map(x=>x.innerText)})),laadt=()=>E(()=>!!KM.S.op&&KM.S.actief===2);
+await t('Zelf sturen');await f('9markt');const bij=await lees();await E(()=>{KM.schermen.toon('haven');KM.vloot.stapOver(2);KM.schermen.toon('markt');});const eigen=await lees();await f('9eigen');ok(JSON.stringify(bij)===JSON.stringify(eigen),'markt verschilt '+JSON.stringify(bij).slice(0,300)+' / '+JSON.stringify(eigen).slice(0,300));ok(bij.rijen.length>5,'rijen');
+await E(()=>{KM.vloot.stapOver(1);KM.schermen.toon('vloot',{nr:2});});await t('Zelf sturen');
+await t('Prijzen elders');await f('9prijzen');ok(await laadt(),'prijzen');await t('Markt');await t('Opdrachten');await f('9opdrachten');ok(await laadt(),'opdrachten');await t('Hangar');await f('9hangar');ok(await laadt(),'hangar');await p.waitForTimeout(300);await p.click('#terug-hangar');ok(await E(()=>KM.schermen.nu==='markt'&&!!KM.S.op),'terug naar de markt');
+await t('Zeekaart');await E(()=>KM.schermen.toon('kaart',{haven:'rotterdam'}));await f('9kaart');await t('Kies deze haven');ok(await laadt()&&await E(()=>KM.bestemming.id()==='rotterdam'),'haven gekozen');await f('9markt2');await t('Vertrek');await f('10vertrek');await ja();
 ok(await E(()=>!!KM.vloot.vind(2).vaart&&KM.S.haven==='rotterdam'),'boot 2 vertrokken');
 await E(()=>{const K=KM.regels;K.tank(9);K.koop('koffie',.1);KM.S.__g=KM.S.geld;if(!K.vertrek('antwerpen'))throw new Error('vertrekt niet');KM.schermen.toon('varen');});
 ok(await E(()=>!!KM.S.reis&&!!KM.vloot.vind(2).vaart&&!KM.vloot.kanOverstappen(KM.vloot.vind(2))),'allebei onderweg');await f('11onderweg');
