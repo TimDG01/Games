@@ -44,7 +44,7 @@ const tekort=(h,w,dag)=>{const t=KM.S.tekort;return t&&t.haven===h&&t.ware===w&&
 const verwacht=(h,w,dag)=>gewoon(h,w)*tekort(h,w,dag);   // de gewone prijs, met het tekort dat er dan nog is
 function nieuwTekort(){
   const S=KM.S,T=D().TEKORT;if(S.tekort&&S.dag>S.tekort.tot){S.tekortUit=S.dag;S.tekort=null;}
-  if(S.tekort||S.reizen<3||S.dag-(S.tekortUit||0)<T.rust||toeval()>=T.kans)return;
+  if(S.tekort||S.reizen<3||S.boten.length<2&&S.boten[0].id===D().START.boot||S.dag-(S.tekortUit||0)<T.rust||toeval()>=T.kans)return;
   // enkel een haven waar je boot naartoe kan, en een waar die je kan kopen waar je nu ligt of aankomt
   const b=actief(),hier=S.reis?S.reis.naar:S.haven,keus=[];
   D().HAVENS.forEach(h=>{if(h.id===hier||!past(h.id)||!weg(hier,h.id)||brandstofNodig(hier,h.id)>type(b).tank)return;
@@ -251,7 +251,7 @@ function nieuw(){
   KM.S={v:1,dag:1,geld:s.geld,lening:0,gekocht:{},haven:s.haven,boten:[{id:s.boot,nr:1,naam:'',schade:0,tank:s.tank===undefined?t.tank:s.tank,ruim:[]}],actief:1,volgnr:2,prijzen:{},olie:1,
     zaad:1+Math.floor(Math.random()*2147480000),logboek:[],gezien:{},bezocht:{},gehad:{},winst:0,reizen:0,beste:0,bankboek:[],uit:{waren:0,brandstof:0,herstel:0,sleepboot:0},reis:null,aankomst:false,
     // plaats voor later: eigen vloot met kapiteins, hangar, opdrachten, rangen, prestige
-    vloot:[],hangar:{},opdrachten:[],rang:0,prestige:{keer:0}};
+    vloot:[],hangar:{},opdrachten:[],open:{},rang:0,prestige:{keer:0}};
   KM.S.gehad[s.boot]=1;KM.S.bezocht[s.haven]=1;nieuwePrijzen();onthoud();return KM.S;
 }
 function klopt(S){return S&&S.v===1&&Array.isArray(S.boten)&&S.boten.length&&haven(S.haven)&&S.boten.every(b=>type(b))&&(!S.reis||haven(S.reis.naar)&&haven(S.reis.van));}
@@ -261,6 +261,7 @@ function lees(){
   KM.S=S;
   // velden die er later bij kwamen, en waren of havens die niet meer bestaan
   if(!(S.lening>=0))S.lening=0;
+  if(!S.open){S.open={};D().STAPPEN.forEach(q=>{S.open[q.id]=2;});}   // een spel van voor 19.10: niets afnemen wat de speler al had
   const leeg={gekocht:{},uit:{},bezocht:{},gehad:{},gezien:{},logboek:[],bankboek:[],vloot:[],hangar:{},opdrachten:[],prestige:{keer:0},prijzen:{}};for(const k in leeg)if(!S[k])S[k]=leeg[k];
   ['waren','brandstof','herstel','sleepboot'].forEach(k=>{S.uit[k]=S.uit[k]||0;});
   S.boten.forEach(b=>{b.ruim=b.ruim.filter(r=>ware(r.ware));if(b.nr!==S.actief&&!b.vaart&&!haven(b.haven))b.haven=S.haven;});S.logboek=S.logboek.filter(l=>haven(l.van)&&haven(l.naar)&&type(l.boot));

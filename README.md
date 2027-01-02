@@ -225,6 +225,7 @@ Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere 
 
 - `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
 - `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`).
+- `stappen.js`: wat er wanneer vrijkomt (`KM.S.open`).
 - `hangar.js`: hangars per streek om waren te bewaren (`KM.S.hangar`).
 - `vloot.js`: de andere boten van de speler, met kapitein, vaste lijn en kas per boot; `regels.js` roept elke dag `KM.vloot.dag()` op.
 - `regels.js`: de regels en het bewaren (`scheldeschipper-spel`, `scheldeschipper-vermogen`). `varen.js`: sturen en botsen. Beide werken zonder beeld, ook in node (`global.window=global`).

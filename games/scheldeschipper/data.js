@@ -80,6 +80,14 @@ D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
 /* Opdrachten: aantal = briefjes per haven, deelMin/deelMax = deel van je ruim, sterk = zoveel keer wat dat deel van je ruim gewoonlijk verdient,
    spoed = zoveel keer meer als je meteen moet vertrekken, laat = dit deel krijg je als je te laat bent. Bedacht voor het spel. */
 D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,laat:.5};
+/* Simpel beginnen: dit komt er een voor een bij, na zoveel reizen of vanaf die boot. Zonder tekst komt het er stil bij. Markt, tanken, werf en botenwinkel zijn er altijd. */
+D.STAPPEN=[
+ {id:'logboek',naam:'Logboek',reizen:1},
+ {id:'opdrachten',naam:'Opdrachten',reizen:2,tekst:'Aan de kade hangt nu een <b>prikbord</b>. Klanten geven je een vracht mee. Breng ze op tijd naar de juiste haven en je krijgt een beloning.'},
+ {id:'bank',naam:'Bank',reizen:4,tekst:'De bank kent je nu en wil je geld lenen. Is je eigen geld op de markt op, tik dan op <b>Leen</b>. Terugbetalen doe je bij de bank, wanneer je zelf wil.'},
+ {id:'vloot',naam:'Vloot',boot:'sloep',tekst:'Koop je nog een boot, dan mag je de <b>oude houden</b>. Zet er een kapitein op en ze verdient geld terwijl jij zelf vaart.'},
+ {id:'hangar',naam:'Hangar',boot:'visser',tekst:'Je kan nu een <b>hangar</b> kopen. Bewaar er waren die hier goedkoop zijn en verkoop ze als je er meer voor krijgt.'}
+];
 /* Hangars: een per streek, in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
 D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']}];
 D.HANGARS=[{naam:'Berging',ton:3,prijs:1500},{naam:'Loods',ton:30,prijs:9000},{naam:'Hangar',ton:3000,prijs:180000},{naam:'Grote hangar',ton:40000,prijs:2400000},{naam:'Havenloods',ton:200000,prijs:14000000}];

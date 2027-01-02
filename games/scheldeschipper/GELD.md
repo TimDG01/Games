@@ -134,3 +134,9 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier streken), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
 - Waren uit de hangar moeten via je boot naar de markt. Wat je in die haven zelf kocht, krijgt geen toeslag van kleine boten.
 - Er is geen huur: het nadeel is dat je geld vastzit. Nagerekend (24 spellen): een rekenspeler die bij elke dip een flink deel van zijn geld in de hangar steekt, doet langer over het spel dan een die alles in de handel houdt (919 tegen 654 dagen). De hangar maakt het spel dus niet te makkelijk; ze loont vooral bij een tekort.
+
+## Simpel beginnen
+Rekenwerk in `stappen.js`, getallen in `KM.data.STAPPEN` (wens van de eigenaar: een makkelijke instap). Markt, tanken, werf en botenwinkel zijn er altijd. Logboek na 1 reis, opdrachten na 2, bank en lenen op de markt na 4, vloot en tekorten vanaf de werksloep, hangar vanaf de vrachtboot.
+- Tanken en herstellen mag altijd met een lening, anders kan een beginner vastzitten; de bank gaat dan meteen open.
+- Spellen van voor 19.10 hebben alles al open.
+- Nagerekend (24 spellen): 605 dagen tot het einde tegen 588 zonder stappen; de roeiboot duurt even lang (9 reizen).

@@ -61,7 +61,9 @@ SP.verder=()=>{
 };
 // zit de speler zonder geld, lading en brandstof? Dan is er altijd een uitweg
 SP.nakijken=()=>{
-  const n=K.nood();if(!n||!$('briefvak').hidden||SC.nu!=='haven')return;
+  if(!$('briefvak').hidden||SC.nu!=='haven')return;const n=K.nood();
+  if(!n){const q=KM.stappen.nieuws();   // er is een onderdeel vrijgekomen
+    if(q)SC.brief({titel:'Nieuw: '+q.naam.toLowerCase(),html:'<p>'+q.tekst+'</p>',knoppen:[{tekst:'Bekijken',soort:'hoofd',doe:()=>{KM.stappen.gemeld(q.id);SC.toon(q.id);}},{tekst:'Later',doe:()=>KM.stappen.gemeld(q.id)}],na:()=>SP.nakijken()});return;}
   const geef=()=>{K.helpUitNood();KM.klank(n.soort==='werf'?'hamer':'munten',.7);SC.toon('haven');SP.nakijken();};
   if(n.soort==='werf')SC.brief({titel:'Te veel schade',html:'<p>Met zoveel schade geraak je hier niet weg, en je hebt geen geld voor de werf. De werfbaas lapt ze gratis op'+(n.tot?' tot '+n.tot+' procent schade':'')+'. Dat duurt een dag.</p>',knoppen:[{tekst:'Dank je',soort:'hoofd',doe:geef}]});
   else SC.brief({titel:'Werk aan de kade',html:'<p>Je hebt te weinig geld om nog uit te varen. De havenmeester heeft werk voor je: een dag laden en lossen voor <b>'+K.euro(n.loon)+'</b>.</p>',knoppen:[{tekst:'Aan het werk',soort:'hoofd',doe:geef}]});
@@ -165,6 +167,7 @@ const P=KM.licht?'klassiek/':'';
 SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
+  ['','Stap voor stap','Je begint met de markt, tanken, de werf en de botenwinkel. Daarna komen <b>opdrachten</b>, de <b>bank</b>, een <b>vloot</b> en een <b>hangar</b> er een voor een bij. Het bord met het slot zegt wat er als volgende komt.'],
   ['','Opdrachten','Aan het prikbord bij <b>Opdrachten</b> hangen vrachten van klanten. Breng ze op tijd naar de juiste haven en je krijgt een beloning. De vracht kost niets, maar neemt plaats in je ruim. Te laat? Dan krijg je de helft.'],
   ['','Welke boot laadt wat?','Er zijn <b>21 waren</b>, maar niet elke boot kan alles laden. Met een grotere boot krijg je er meer bij: bananen en zalm met een koelruim, graan en steenkool los in het ruim, olie in een tanker, auto\u2019s en tractoren in een autoschip. In de botenwinkel staat wat elke boot laadt.'],
   ['','De hangar','In elke streek kan je <b>een hangar</b> kopen, in een haven naar keuze. Bewaar er waren en verkoop ze als de prijs stijgt. De zeekaart zegt hoeveel je hangar in een haven waard is.'],

@@ -119,3 +119,4 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Een hindernis op een willekeurige plek: laat een proefstuurman ze eerst varen en leg ze anders niet.
 - Vervang je iets dat al in bewaarde spellen zit (een boot, een ware), houd dan het oude id en verander enkel naam en beeld. Open daarna een spel van de vorige versie.
 - Laat een buurschip of ander decor ook echt in beeld komen tijdens de test: een fout daarin zet de hele haven ongemerkt op het lichte beeld.
+- Groeit een spel, laat een beginner dan met weinig knoppen starten en laat de rest een voor een vrijkomen, met een korte uitleg en één bord dat zegt wat volgt. Neem in bestaande spellen nooit iets af.

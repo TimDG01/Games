@@ -82,6 +82,7 @@ const TEKENS={
  bank:'<path d="M3 9l9-5 9 5zM5 9v8M9.500 9v8M14.500 9v8M19 9v8M3 20h18M4 17h16"/>',
  boek:'<path d="M5 4h13v16H5zM5 8H3M5 12H3M5 16H3M9 8h6M9 12h6"/>',
  brief:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M12 2v4"/>',
+ slot:'<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/>',
  hangar:'<path d="M3 20V10l9-6 9 6v10M7 20v-7h10v7M7 16.500h10"/>',
  boot:'<path d="M3 14h18l-3 6H6zM8 14V7h6v7M11 7V3"/>',
  sleutel:'<path d="M14 7l3-3 4 4-3 3zM15.500 9.500L5 20"/>'};
