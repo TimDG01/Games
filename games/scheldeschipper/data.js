@@ -361,7 +361,13 @@ D.START={geld:1500,haven:'wetteren',boot:'roei'};
 /* Vrachtkrediet: schuld (S.lening) hoogstens opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde. Rente per dag. Zie GELD.md. */
 D.BANK={opVracht:.8,opBoot:.3,rente:.0002};
 /* knoppen voor regels.js */
-D.REGELS={herstelDeel:.15,ruilDeel:.7};
+D.REGELS={ruilDeel:.7};
+/* De werf. uurloon = gemiddelde voor botenbouw in Duitsland in 2026, zonder btw: https://www.yacht.de/en/yachts/cruising-yachts/2026-shipyard-survey-how-much-do-repairs-and-servicing-cost-in-the-boatbuilding-industry/
+   Per boot: uren en materiaal (euro) per procent schade, minst = minstens zoveel uren per beurt, dok = de boot droogzetten. Die vier zijn geschat;
+   de grote schepen zo dat alles herstellen past bij wat een echte droogdokbeurt kost (zie GELD.md). zelf = de schipper doet het werk zelf. */
+D.WERF={uurloon:83,boten:{
+ roei:{zelf:true,uren:.2,minst:1,mat:6,dok:0},sloep:{uren:.3,minst:1,mat:12,dok:0},visser:{uren:1,minst:2,mat:60,dok:150},kust:{uren:9,minst:8,mat:700,dok:3000},binnen:{uren:16,minst:8,mat:1600,dok:4000},
+ koel:{uren:30,minst:16,mat:4000,dok:10000},bulk:{uren:130,minst:40,mat:20000,dok:60000},container:{uren:140,minst:40,mat:23000,dok:70000},tanker:{uren:140,minst:40,mat:23000,dok:70000},auto:{uren:160,minst:40,mat:28000,dok:80000},reus:{uren:400,minst:120,mat:75000,dok:250000}}};
 /* per sleepboot, op lengte van het schip: Boluda Rotterdam 2025; onder 60 m geschat (kleine boten slepen elkaar). Geeft de totale prijs. */
 D.SLEEPBOOT=function(L){
  if(L<10)return 25;if(L<60)return 150;

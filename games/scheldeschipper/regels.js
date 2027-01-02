@@ -7,8 +7,7 @@ const KM=window.KM=window.KM||{};
 const D=()=>KM.data,klem=(v,a,b)=>v<a?a:v>b?b:v,SLEUTEL='scheldeschipper-spel',RECORD='scheldeschipper-vermogen';
 const zoek=(lijst,id)=>{for(let i=0;i<lijst.length;i++)if(lijst[i].id===id)return lijst[i];return null;};
 // Alles wat bijgesteld kan worden, staat in KM.data.REGELS (onderzoeker); dit zijn de waarden als daar niets staat.
-const BASIS={herstelDeel:.35,      // alles herstellen (0 tot 100 schade) kost dit deel van de prijs van de boot
-  ruilDeel:.7,                     // inruilwaarde van een boot zonder schade
+const BASIS={ruilDeel:.7,                     // inruilwaarde van een boot zonder schade
   terug:.12,ruis:.45,              // prijzen: elke dag zoveel terug naar normaal, en zoveel maal schommel erbij
   slijtage:.25,                    // schade per dag varen
   maxVertrek:80,                   // met meer schade mag je niet uitvaren
@@ -129,12 +128,22 @@ function hoogstensTank(){const b=actief(),p=brandstofPrijs();return Math.max(0,M
 function tank(ton){const S=KM.S,b=actief();ton=Math.min(ton,hoogstensTank());if(!(ton>0))return 0;const k=ton*brandstofPrijs();b.tank+=ton;if(type(b).tank-b.tank<1e-6)b.tank=type(b).tank;betaal(k);S.uit.brandstof+=k;bewaar();return k;}
 
 /* ---------- schade ---------- */
-const perPunt=b=>type(b||actief()).prijs*G('herstelDeel')/100;
-const herstelKost=(b,punten)=>{b=b||actief();return Math.ceil(perPunt(b)*(punten===undefined?b.schade:Math.min(punten,b.schade)));};
+// de bon van de werf voor zoveel punten schade: uren maal uurloon (met een minimum), materiaal en het dok
+function werfbon(b,punten){
+  b=b||actief();const w=D().WERF.boten[b.id],p=punten===undefined?b.schade:Math.min(punten,b.schade);if(!(p>0))return{uren:0,loon:0,mat:0,dok:0,samen:0,zelf:w.zelf};
+  const uren=Math.max(w.minst,Math.ceil(w.uren*p-1e-9)),loon=w.zelf?0:uren*D().WERF.uurloon,mat=Math.ceil(w.mat*p-1e-9);
+  return{uren:uren,loon:loon,mat:mat,dok:w.dok,samen:loon+mat+w.dok,zelf:w.zelf};
+}
+const herstelKost=(b,punten)=>werfbon(b,punten).samen;
+// hoeveel punten schade je met zoveel geld kan laten herstellen
+function herstelVoor(geld,b){
+  b=b||actief();if(herstelKost(b)<=geld)return b.schade;let a=0,z=Math.floor(b.schade*10);
+  while(a<z){const m=Math.ceil((a+z)/2);if(herstelKost(b,m/10)<=geld)a=m;else z=m-1;}return a/10;
+}
 function herstel(punten){   // zonder getal: alles, of zoveel je kan betalen
   const S=KM.S,b=actief();if(b.schade<=0)return 0;
-  let p=Math.min(punten===undefined?b.schade:punten,b.schade);if(herstelKost(b,p)>budget())p=Math.floor(budget()/perPunt(b)*10)/10;
-  if(!(p>0))return 0;const k=Math.min(budget(),herstelKost(b,p));b.schade=b.schade-p<.05?0:+(b.schade-p).toFixed(2);betaal(k);S.uit.herstel+=k;bewaar();return p;
+  let p=Math.min(punten===undefined?b.schade:punten,b.schade);if(herstelKost(b,p)>budget())p=Math.min(p,herstelVoor(budget(),b));
+  if(!(p>0))return 0;const k=herstelKost(b,p);b.schade=b.schade-p<.05?0:+(b.schade-p).toFixed(2);betaal(k);S.uit.herstel+=k;bewaar();return p;
 }
 const ruilwaarde=b=>{b=b||actief();return Math.max(0,Math.round(type(b).prijs*G('ruilDeel')-herstelKost(b)));};
 const ladingWaarde=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton*r.prijs,0);
@@ -287,6 +296,6 @@ function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
 KM.regels={G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
-  brandstofPrijs,hoogstensTank,tank,herstelKost,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
+  brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

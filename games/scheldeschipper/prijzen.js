@@ -33,12 +33,11 @@ S.prijzen={open(el,arg){
   }else{
     const w=K.ware(arg.ware),kan={};kan[hier.id]=1;l.forEach(q=>{kan[q.h.id]=1;});
     const r=D.HAVENS.filter(h=>mag(h)&&K.verhandeld(h.id,w.id)).map(h=>({h,p:K.prijs(h.id,w.id)})).sort((a,b)=>a.p-b.p),top=r[r.length-1].p,laag=r[0].p*.9;
-    el.innerHTML='<div class="krijtkop">'+kiezer+'<div class="phaven">'+U.knop('\u2039',{soort:'klein',label:'Alle waren',data:{lijst:1}})+'<div class="krijt"><b>'+esc(w.naam)+'</b><small>goedkoopste haven eerst, '+per()+'</small></div>'+U.krat(w.id)+'</div></div><div class="rol">'+
-      r.map(q=>'<div class="wrij'+(kan[q.h.id]?'':' uit')+(q.h.id===hier.id?' hier':'')+'"><div><b>'+esc(q.h.naam)+(K.tekort(q.h.id,w.id)>1?' <small class="goed">tekort</small>':'')+'</b><span>'+stuk(q.p)+'</span></div><i style="width:'+Math.max(4,Math.round((q.p-laag)/(top-laag)*100))+'%"></i>'+(q.h.id===hier.id?'<small>Je ligt hier</small>':kan[q.h.id]?'':'<small>Je boot kan er niet naartoe</small>')+'</div>').join('')+noot+'</div>'+voet;
-    el.querySelector('.phaven').onclick=e=>{if(e.target.closest('[data-lijst]'))ga({ware:''});};
+    el.innerHTML='<div class="krijtkop">'+kiezer+'<div class="phaven"><div class="krijt"><b>'+esc(w.naam)+'</b><small>goedkoopste haven eerst, '+per()+'</small></div>'+U.krat(w.id)+'</div></div><div class="rol">'+
+      r.map(q=>'<div class="wrij'+(kan[q.h.id]?'':' uit')+(q.h.id===hier.id?' hier':'')+'"><div><b>'+esc(q.h.naam)+(K.tekort(q.h.id,w.id)>1?' <small class="goed">tekort</small>':'')+'</b><span>'+stuk(q.p)+'</span></div><i style="width:'+Math.max(4,Math.round((q.p-laag)/(top-laag)*100))+'%"></i>'+(q.h.id===hier.id?'<small>Je ligt hier</small>':kan[q.h.id]?'':'<small>Je boot kan er niet naartoe</small>')+'</div>').join('')+noot+'</div><div class="voet">'+U.knop('Terug naar de wereldmarkt',{klas:'terugknop',data:{doe:'lijst'}})+'</div>';
   }
   el.onclick=e=>{const b=e.target.closest('[data-doe]'),k=e.target.closest('[data-soort]'),w=e.target.closest('button[data-ware]');
-    if(b){if(b.getAttribute('data-doe')==='markt')SC.toon('markt');else SC.toon('kaart',alles?undefined:{haven:arg.haven});}
+    if(b){if(b.getAttribute('data-doe')==='lijst')ga({ware:''});else if(b.getAttribute('data-doe')==='markt')SC.toon('markt');else SC.toon('kaart',alles?undefined:{haven:arg.haven});}
     else if(k)ga({alles:k.getAttribute('data-soort')==='alles',ware:''});else if(w)ga({ware:w.getAttribute('data-ware')});};
 }};
 })();

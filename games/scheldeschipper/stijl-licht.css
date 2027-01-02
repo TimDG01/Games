@@ -293,3 +293,11 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .mrwaarom{font-size:19px;color:var(--zacht)}.mrwaarom.let{color:var(--geel)}.mrwaarom b{font-size:inherit}.mrwaarom:empty{display:none}
 .zoomknop.wereldknop{top:60px}
 @media (max-height:480px) and (orientation:landscape){.zoomknop.wereldknop{top:10px;left:150px;left:calc(150px + var(--vl))}}
+/* terug naar het scherm erboven: altijd de onderste knop */
+.voet{flex-wrap:wrap}
+.voet>.knop.terugknop,#s-prijzen .voet>.knop.terugknop{flex:1 0 100%;order:9;min-height:46px;margin:10px 0 0}
+.voet>.knop.terugknop:first-child{margin-top:0}
+.vlootgroot~.bon td:last-child{white-space:normal;padding-left:14px}
+.vlootgroot~.bon td:first-child{white-space:nowrap;vertical-align:top}
+@media (orientation:landscape) and (max-height:480px){.voet>.knop.terugknop,#s-prijzen .voet>.knop.terugknop{flex:1 1 0;order:-1;margin:0 10px 0 0}}
+.vlootgroot .boot,.vlootgroot img{max-height:104px}

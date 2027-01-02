@@ -18,7 +18,7 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
    - verkoop lost niet vanzelf af: de speler betaalt zelf terug bij de bank (`betaalTerug`, wens van de eigenaar). Geld en een lening kunnen dus samen bestaan. Zit de lening boven de grens, dan leent de bank niets bij, maar je eigen geld mag je wel uitgeven. Elke dag: `lening × 1,0002` (ongeveer 7,5% per jaar).
    - vermogen = geld + boot + lading − lening. Een nieuwe boot kopen: `geld − lening ≥ bijbetalen`.
    - nooit vast: zolang er ruimte is, kan je tanken. De noodregeling `nood()` blijft voor de rest; tel daar de ruimte mee.
-6. `D.REGELS` zet `herstelDeel` op 0,15 (niet 0,35): anders eet één botsing bij grote schepen de winst van een reis op.
+6. De werf rekent sinds 19.21 met `D.WERF` (zie "De werf"); `herstelDeel` bestaat niet meer.
 
 Tekst voor het scherm: "De bank schiet je lading voor. Je betaalt zelf 20%, de rest na de verkoop."
 
@@ -27,7 +27,16 @@ Tekst voor het scherm: "De bank schiet je lading voor. Je betaalt zelf 20%, de r
 - Prijs vandaag = `ware.prijs × haven.factor × dagkoers`.
 - Dagkoers: elke dag 12% terug naar 1, plus toeval van 0,45 × `schommel` (regels.js). De gewone afwijking is daardoor ongeveer `schommel`.
 - Brandstof (ton) = `zeemijl / (knopen × 24) × verbruik`; kost = ton × `BRANDSTOF` × `haven.brandstof`.
-- Herstellen = `schade% × prijs boot × 0,15`. Ruilwaarde = `0,7 × prijs − herstelkost`. Beide geschat.
+- Ruilwaarde = `0,7 × prijs − herstelkost`. Geschat.
+
+### De werf
+Wens van de eigenaar (19.21): een bon met echte werkuren in plaats van een vast deel van de prijs van de boot. `K.werfbon` telt op:
+- werkuren maal € 83, het gemiddelde uurtarief voor botenbouw in Duitsland in 2026, zonder btw ([rondvraag bij 81 bedrijven](https://www.yacht.de/en/yachts/cruising-yachts/2026-shipyard-survey-how-much-do-repairs-and-servicing-cost-in-the-boatbuilding-industry/): € 82,59). Een Belgisch cijfer is niet gevonden. Er is altijd een minimum: 1 uur voor de werksloep, 2 voor de vrachtboot, tot 120 voor het megacontainerschip;
+- bij de roeiboot zijn de uren gratis: je herstelt zelf (wens van de eigenaar). Het materiaal betaal je wel;
+- materiaal per procent schade, en vanaf de vrachtboot een vast bedrag om de boot droog te zetten.
+
+Uren, materiaal en dok per boot zijn geschat. De grote schepen zijn zo gezet dat alles herstellen (van 100 naar 0 procent) uitkomt bij een grote droogdokbeurt: [1,5 tot 4,5 miljoen dollar voor een bulkschip](https://oithamarine.com/the-economics-of-dry-docking-a-bulk-carrier-cost-benefits-and-financial-consideration-2026/), [1,5 tot 2,8 miljoen dollar voor een containerschip van 3.500 tot 6.500 TEU](https://trident-maritime.com/en/news/blog/container-ship-management-from-feeder-to-ulcv-operations.html) (enkel de vijfjaarlijkse keuring, zonder schade). In het spel: bulk € 3,1 miljoen, container € 3,5 miljoen. Voor het megacontainerschip (€ 11 miljoen) en de kleinere zeeschepen is geen bron gevonden.
+Nagerekend met `speel.js` (24 spellen): evenveel reizen per boot als voordien, op hoogstens één na.
 - Sleepboot = `SLEEPBOOT(lengte)`: [Rotterdam 2025, Boluda](https://portofrotterdam.com/sites/default/files/2025-01/port-tariffs-2025-third-parties.pdf), gebied Rotterdam, per sleepboot. Tot 139 m 1 sleepboot, tot 300 m 2, daarboven 3 (aantal geschat). Onder 60 m: € 25 of € 150, geschat.
 - Start: € 1.500, Wetteren, roeiboot (keuze van de eigenaar en spelkeuze).
 

@@ -30,7 +30,7 @@ function deel(b){if(DEEL[b.id])return DEEL[b.id];let best=0;const q={id:b.id,sch
   return DEEL[b.id]=best>0?Math.min(G('hoogsteDeel'),K.type(b).prijs/G('terug')/best):G('hoogsteDeel');}
 // wat een lijn gewoonlijk opbrengt: heen en terug, per dag, voor jou
 function lijnPlan(b,a,d){
-  const x=tocht(b,a,d,K.gewoon),y=tocht(b,d,a,K.gewoon),dagen=x.dagen+y.dagen,w=(x.winst+y.winst)*deel(b)-K.type(b).prijs*.35/100*(G('slijt')*2+2*G('kansStorm')*6.5);
+  const x=tocht(b,a,d,K.gewoon),y=tocht(b,d,a,K.gewoon),dagen=x.dagen+y.dagen,w=(x.winst+y.winst)*deel(b)-K.herstelKost({id:b.id,schade:G('herstelVanaf')})/G('herstelVanaf')*(G('slijt')*2+2*G('kansStorm')*6.5);
   return{dagen:dagen,winst:w,perDag:w/dagen,heen:x.lading.map(l=>l.ware),terug:y.lading.map(l=>l.ware)};
 }
 function lijnen(b){const a=plek(b);return D().HAVENS.filter(h=>kanHeen(b,a,h.id)).map(h=>Object.assign({naar:h.id},lijnPlan(b,a,h.id))).sort((x,y)=>y.perDag-x.perDag);}
