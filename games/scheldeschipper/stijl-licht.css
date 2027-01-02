@@ -310,10 +310,8 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .cijfers .over span:before,.cijfers .kost span:before,.cijfers .kort span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;background:#55c46a}
 .cijfers .kost span:before{background:var(--geel)}.cijfers .kort span:before{background:#f07058}
 .stok.reisstok{position:relative;margin:0 0 8px}.stok.reisstok i{position:absolute;left:0;top:0;background:#55c46a}.stok.reisstok i.kost{background:var(--geel)}.stok.reisstok i.kort{background:#f07058}
-.knop.bestknop{width:100%;margin-top:8px;min-height:44px}
 .bestop{margin:0;padding:10px 0;border-bottom:3px solid var(--blauw)}
-.prijsrij .knop.klein[data-neem]{flex:none;width:auto;min-width:72px;padding:0 10px;margin-left:8px}
-#s-prijzen .prijsrij .slecht{color:#ff9c86}.wrij[data-haven]{cursor:pointer}
+.wrij[data-haven]{cursor:pointer}
 @media (max-height:600px) and (orientation:portrait){#s-kaart .briefje .waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.kaartbalk{justify-content:flex-start;padding-top:5px;padding-bottom:5px}}
 .heel{white-space:nowrap}.krijttitel{grid-column:1/-1}
@@ -328,3 +326,8 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 /* basishaven */
 .bdeel{display:flex;align-items:center;padding:6px 0}.hmtekst .btrap{display:block;margin:0;font-weight:500;color:var(--zacht)}.hmtekst .bnieuw{color:#8dfa9c}.bklaar{flex:none;color:#8dfa9c;padding:0 10px;font-weight:400}
 #briefvak .bon td:last-child{white-space:normal}
+/* de markt met een bestemming */
+.knop.naarknop{width:100%;min-height:46px;margin-bottom:8px}.naarknop small{display:inline;margin-left:8px}.naarknop>span::after{content:"";display:inline-block;margin-left:9px;border:6px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:3px}
+.doelen .knop{width:100%;margin-bottom:8px}.oprij>.knop{flex:none;min-width:76px}
+@media (max-height:620px) and (orientation:portrait){#s-markt .krijtkop{padding-top:6px;padding-bottom:6px}#s-markt .knop.naarknop{margin-bottom:4px;min-height:44px}#s-markt #mruim{margin:0}}
+@media (orientation:landscape) and (max-height:480px){#s-markt .knop.naarknop{width:190px;flex:none;margin:0 12px 0 0;font-size:17px}#s-markt .krijtkop .krijt{min-width:70px}}
