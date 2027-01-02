@@ -13,6 +13,8 @@ toont wat er op het scherm staat en welke fouten er in de console kwamen, en zet
 - Rederij: `vloot`, `sturen` (boten zelf sturen), `winkel`, `basis`, `bank`, `rang`, `prestige`
 - Oude bewaarde spellen: `oudspel`, `oudgroot` (zonder argumenten)
 
+De beelden en de kaart maak je met de scripts in `tekenen/` (zie `LEESMIJ.md` daar).
+
 `t.js` is de gedeelde hulp die de server en de browser start. Ze zet de briefjes bij een nieuwe rang uit, want die zitten andere tests in de weg (`rang:true` zet ze aan).
 
 ## Zonder browser

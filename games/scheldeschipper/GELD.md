@@ -37,7 +37,7 @@ Wens van de eigenaar (19.21): een bon met echte werkuren in plaats van een vast 
 - materiaal per procent schade, en vanaf de vrachtboot een vast bedrag om de boot droog te zetten.
 
 Uren, materiaal en dok per boot zijn geschat. De grote schepen zijn zo gezet dat alles herstellen (van 100 naar 0 procent) uitkomt bij een grote droogdokbeurt: [1,5 tot 4,5 miljoen dollar voor een bulkschip](https://oithamarine.com/the-economics-of-dry-docking-a-bulk-carrier-cost-benefits-and-financial-consideration-2026/), [1,5 tot 2,8 miljoen dollar voor een containerschip van 3.500 tot 6.500 TEU](https://trident-maritime.com/en/news/blog/container-ship-management-from-feeder-to-ulcv-operations.html) (enkel de vijfjaarlijkse keuring, zonder schade). In het spel: bulk € 3,1 miljoen, container € 3,5 miljoen. Voor het megacontainerschip (€ 11 miljoen) en de kleinere zeeschepen is geen bron gevonden.
-Nagerekend met `speel.js` (24 spellen): evenveel reizen per boot als voordien, op hoogstens één na.
+Nagerekend (24 spellen): evenveel reizen per boot als voordien, op hoogstens één na.
 - Sleepboot = `SLEEPBOOT(lengte)`: [Rotterdam 2025, Boluda](https://portofrotterdam.com/sites/default/files/2025-01/port-tariffs-2025-third-parties.pdf), gebied Rotterdam, per sleepboot. Tot 139 m 1 sleepboot, tot 300 m 2, daarboven 3 (aantal geschat). Onder 60 m: € 25 of € 150, geschat.
 - Start: € 1.500, Wetteren, roeiboot (keuze van de eigenaar en spelkeuze).
 
@@ -135,7 +135,7 @@ Wetteren ligt op 51°00′ N 3°53′ O ([Wikipedia](https://en.wikipedia.org/wi
 Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punten, de kortste weg is berekend. Gecontroleerd elke halve zeemijl: geen route over land op meer dan 20 mijl van de haven, behalve 21 punten op de Elbe voor Hamburg, die smaller is dan de kaart kan tonen. `RIVIER_ROUTE` loopt bewust over land (kanaal en Rijn); de rivierafstand is geschat (lijn × 1,15).
 
 Havens die later vrijkomen (19.36): een haven met `stap` staat pas op de kaart, in de prijzen en in de opdrachten als dat onderdeel uit `KM.data.STAPPEN` open is. Gebruik daarom `KM.regels.havens()` voor alles wat de speler ziet. Gent na 6 reizen, Londen na 14 reizen vanaf de vrachtboot, Gdansk na 20 reizen vanaf de kustvaarder. Ligt er al een boot, dan is de haven open. De afstanden van en naar de zes nieuwe havens zijn berekend en nagekeken zoals bij de verre havens; naar Gdansk gaat het rond Denemarken, niet door het Kielerkanaal.
-`kaart.js` loopt sindsdien tot 33 graden oost en 76 graden noord, `wereld.js` tot 136 graden oost. Opnieuw maken: `onderzoeker/havens7.js` in de werkmap. Let op de ring van Europa en Azië: die gaat over de datumgrens, en moet eerst aaneengerekend worden, anders ontbreekt het hele vasteland.
+`kaart.js` loopt sindsdien tot 33 graden oost en 76 graden noord, `wereld.js` tot 136 graden oost. Opnieuw maken: `tools/scheldeschipper/tekenen/kaart.js`. Let op de ring van Europa en Azië: die gaat over de datumgrens, en moet eerst aaneengerekend worden, anders ontbreekt het hele vasteland.
 
 ### Gastanker, vloeibaar gas en Hammerfest
 
@@ -152,16 +152,16 @@ Wens van de eigenaar (19.22), samen vrij met de wereldmarkt. `KM.S.doel` is de h
 ### De wereldkaart en de verre havens
 
 New York, Santos, Abidjan, Singapore, Kaapstad, Dubai en Shanghai hebben `ver:true`. Enkel boten met `oceaan:true` (vanaf het koelschip) komen er; `D.weg` geeft anders `null`. Dat is een spelkeuze. Ze staan op een eigen kaart (`wereld.js`, Natural Earth 1:50m).
-De afstanden zijn **berekend, niet opgezocht**: met de hand gezette punten op zee, daartussen de kortste lijn over de bol. Naar Singapore gaat het door het Suezkanaal (zonder tol in het spel). Nagekeken elke 2 zeemijl: geen land, behalve bij kanalen, de Straat van Messina en het binnenlopen van havens. Opnieuw maken: `ver.js` in de werkmap.
+De afstanden zijn **berekend, niet opgezocht**: met de hand gezette punten op zee, daartussen de kortste lijn over de bol. Naar Singapore gaat het door het Suezkanaal (zonder tol in het spel). Nagekeken elke 2 zeemijl: geen land, behalve bij kanalen, de Straat van Messina en het binnenlopen van havens. Opnieuw maken: `tools/scheldeschipper/tekenen/kaart.js`.
 De prijsfactoren daar zijn ook een spelkeuze. Opdrachten betalen vanaf de negende dag varen nog een kwart per dag, anders zou een briefje naar Singapore te veel opbrengen.
 
 ## Balans
 
-`node speel.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
+`node tools/scheldeschipper/balans.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.
 Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
 Met opdrachten, tekorten en de 21 waren van 19.09 (30 spellen): 588 dagen tot het einde tegen 654 met 12 waren, en per boot 8 tot 18 reizen. De noodregeling was niet nodig.
 Met de zes havens van 19.36 (12 spellen, vloot en opdrachten): 981, 1216 en 1317 dagen tot het einde (10, 50 en 90 procent) tegen 971, 1107 en 1253 ervoor. De noodregeling was niet nodig.
-De wereldkaart komt pas vrij met het koelschip, de eerste boot die de oceaan op mag (19.20, wens van Tim). Ervoor staat er geen knop.
+De wereldkaart komt pas vrij met het koelschip, de eerste boot die de oceaan op mag (19.20, wens van de eigenaar). Ervoor staat er geen knop.
 
 Is de tank van een oceaanschip te klein voor een reis, dan komt er onderweg een tankschip (19.20, `KM.data.TANKSCHIP`, bedragen bedacht voor het spel): € 15.000 voor het langskomen, plus 2,5 keer de brandstofprijs van de haven van vertrek voor elke ton die niet in de tank past. Je betaalt alles voor het vertrek. Voorbeeld: Antwerpen naar Singapore met het koelschip vraagt 174 ton, in de tank past 150 ton, het tankschip kost ongeveer € 72.000. Enkel het koelschip heeft dit nodig; de grotere schepen hebben een tank die groot genoeg is. Andere boten, kapiteins en opdrachten blijven binnen één volle tank.
 
@@ -257,4 +257,4 @@ Wens van de eigenaar. Vrij met het grootste schip, altijd vrijwillig. Je verkoop
 - Zes voordelen met elk drie trappen, voor 1, 2 en 3 ankers. Ze blijven altijd.
 - De bedragen en voordelen zijn zelf gekozen, niet opgezocht.
 
-Nagespeeld met `speel2.js` (10 spellen, vloot en opdrachten aan), dagen tot het grootste schip (snelste tiende, midden, traagste tiende): zonder voordelen 1046, 1181 en 1339; met drie voordelen op trap 1 1021, 1093 en 1213; met alles op trap 3 703, 743 en 866. Het vermogen is dan rond € 242 miljoen, goed voor 3 ankers.
+Nagespeeld met `tools/scheldeschipper/balans.js` (10 spellen, vloot en opdrachten aan), dagen tot het grootste schip (snelste tiende, midden, traagste tiende): zonder voordelen 1046, 1181 en 1339; met drie voordelen op trap 1 1021, 1093 en 1213; met alles op trap 3 703, 743 en 866. Het vermogen is dan rond € 242 miljoen, goed voor 3 ankers.

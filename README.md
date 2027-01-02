@@ -242,7 +242,7 @@ Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere 
 - `onderdelen.js` bouwt knoppen, telegraaf, roer en zeekaart (`KM.ui`), met `stijl.css` of `stijl-licht.css`. `schermen.js`: de schermen aan wal. `spel.js`: opstart, menu en geluid.
 - De boten in `beeld/` zijn foto's van de 3D-modellen: verander je een model, maak die dan opnieuw.
 - Wetteren is de start. Het is er ondiep (2,5 m): enkel de drie kleinste boten komen er.
-- Testscripts staan in `tools/scheldeschipper/`, met uitleg in `LEESMIJ.md` daar: tests in de browser, een stuurman die overal aanmeert en een speler die de balans meet.
+- Testscripts staan in `tools/scheldeschipper/`, met uitleg in `LEESMIJ.md` daar: tests in de browser, een stuurman die overal aanmeert en een speler die de balans meet. De map `tekenen/` daarin maakt de beelden, de kaart en de routes, met stappen voor een nieuwe boot of haven.
 
 ## Rinkelburcht
 

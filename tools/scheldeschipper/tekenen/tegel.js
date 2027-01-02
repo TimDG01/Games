@@ -1,0 +1,6 @@
+// zet het lint IN AANBOUW op de tegels van platen.js: eerst node platen.js en node platen.js licht, dan node tegel.js; de beelden staan in /tmp
+const {start}=require('../t.js'),fs=require('fs');(async()=>{const s=await start({w:640,h:360}),p=s.p;await p.waitForTimeout(800);
+for(const n of['tegel','tegel-klassiek']){const b=fs.readFileSync(__dirname+'/'+n+'.jpg').toString('base64');
+await p.evaluate(b=>{const f=getComputedStyle(document.querySelector('h1')).fontFamily;const d=document.createElement('div');d.id='tg';d.style.cssText='position:fixed;left:0;top:0;width:640px;height:360px;z-index:999999;overflow:hidden;background:url(data:image/jpeg;base64,'+b+') 0 0/640px 360px';
+d.innerHTML='<div style="position:absolute;right:-64px;bottom:30px;width:380px;transform:rotate(-26deg);background:#ffc928;color:#14120a;text-align:center;font:700 32px/48px Arial,sans-serif;border-top:10px solid;border-bottom:10px solid;border-image:repeating-linear-gradient(45deg,#14120a 0 12px,#ffc928 12px 24px) 10">IN AANBOUW</div>';const o=document.getElementById('tg');if(o)o.remove();document.body.appendChild(d)},b);await p.waitForTimeout(200);await p.screenshot({path:'/tmp/'+n+'.png'});}
+await s.dicht()})();
