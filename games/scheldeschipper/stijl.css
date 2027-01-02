@@ -439,8 +439,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 /* liggend telefoonscherm: de regel over de tankstop zegt de winst al */
 @media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}
 .marktrij output.lang{font-size:16px;letter-spacing:0}
-.kans{margin:6px 0;font-size:18px;line-height:1.25}.kans small{display:block;font-size:14px;opacity:.8}.kans .goed{color:#1d5c2c}.kans .slecht{color:#9b2216}
-.wereldrij .pverschil{color:inherit}
+.wereldrij .pverschil{color:inherit}.pverschil .wwinst{font-weight:600;opacity:1;white-space:nowrap}.pverschil .wwinst.goed{color:#1d5c2c}.pverschil .wwinst.slecht{color:#9b2216}
 /* gekantelde gsm met een groot schip en veel geld: alles naast elkaar laten passen */
 @media (orientation:landscape) and (max-height:480px){#s-markt .krijtkop{gap:12px}#s-markt .krijtkop .geld{font-size:19px;padding:4px 5px}#s-markt .krijtkop .geld i{width:10px}#s-markt .knop.naarknop{width:172px;margin-right:0}#s-markt .krijtregel{flex:none}#s-markt .krijtregel .krijt{min-width:0;max-width:96px;margin-right:8px}#s-markt .keuze{flex:none;width:238px}#s-markt .keuze button{padding:0 2px;font-size:16px}}
 @media (orientation:landscape) and (max-height:480px) and (max-width:700px){#s-markt .krijtkop{gap:8px;padding-left:8px;padding-right:8px}#s-markt .knop.naarknop{width:128px;padding:0 2px;font-size:15px}#s-markt .krijtregel{flex-direction:column;align-items:flex-start}#s-markt .krijtkop .geld{font-size:17px}#s-markt .krijtkop .geld i{width:8px}#s-markt #mruim{min-width:0}#s-markt .krijtkop .peiltekst{font-size:14px}#s-markt .keuze{width:186px;gap:2px}#s-markt .keuze button{font-size:14px;border-width:6px}}

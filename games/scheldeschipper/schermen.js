@@ -106,11 +106,6 @@ function bijvulTekst(q){
   const voor=Math.round((lading?q.opbrengst-K.ladingWaarde():0)+(o?o.geld*(s.dag+q.dagen>o.tot?D.OPDRACHT.laat:1):0)),na=voor-q.bunkerKost;
   return z+'<p class="tankschip zakt"><b>'+(voor<0?'Je verlies wordt groter':na<0?'Let op, zo maak je verlies':'Je winst zakt')+(lading&&o?' (met je opdracht erbij)':'')+':</b> van '+euro(voor)+' naar <b class="'+(na<0?'slecht':'goed')+'">'+euro(na)+'</b>.</p>';
 }
-// wat een reis ongeveer kan opbrengen. De speler tikt zelf de havens af: er staat nergens welke de beste is (wens van de eigenaar)
-function kansTekst(d,p){
-  const v=KM.bestemming.verdien(d),m=Math.pow(10,Math.max(0,Math.floor(Math.log(Math.abs(v)||1)/Math.LN10)-1)),n=Math.round(v/m)*m;
-  return'<p class="kans">'+(n>0?'Je kan er ongeveer <b class="goed">'+K.kort(n)+'</b> verdienen.':'<b class="slecht">Hier verdien je nu niets aan.</b>')+' <small>Met je eigen geld, brandstof'+(p.bunker?' en '+bijvulNaam():'')+' eraf.</small></p>';
-}
 // een lijst met de havens waar je boot heen kan; een tik is genoeg
 function kiesDoel(na){
   const s=KM.S,nu=KM.bestemming.id();
@@ -578,7 +573,7 @@ S.kaart={open(el,arg){
     const kosten=Math.ceil(p.tekort*K.brandstofPrijs())+p.bunkerKost,ok=kosten<=K.budget();
     const q=nieuws(),laat=q&&s.dag+p.dagen>q.t.tot,winst=Math.round(p.opbrengst-K.ladingWaarde());
     r=(s.opdracht&&s.opdracht.naar===doel?'<p class="nieuws">'+(s.dag+p.dagen>s.opdracht.tot?'<b>Te laat voor je opdracht:</b> je krijgt de helft, '+K.kort(Math.round(s.opdracht.geld*D.OPDRACHT.laat))+'.':'<b>Je opdracht:</b> '+K.kort(s.opdracht.geld)+' bij aankomst.')+'</p>':'')+(q&&q.t.haven===doel?'<p class="nieuws">'+(laat?'<b>Te laat voor het tekort</b> aan '+esc(klein(q.w.naam))+'.':'<b>Tekort aan '+esc(klein(q.w.naam))+'</b>: +'+q.pct+'%, '+(q.nog?'nog '+(q.nog===1?'1 dag':q.nog+' dagen'):'enkel vandaag')+'.')+'</p>':'')+(duur.length||goed.length||HA.nuWaard(doel)>=1?'<p class="waarin">'+(duur.length?'Betaalt veel voor '+som(duur)+'. ':'')+(goed.length?hoofdletter(som(goed))+(goed.length>1?' zijn er':' is er')+' goedkoop.':'')+(HA.nuWaard(doel)>=1?' <b>Je hangar daar is nu '+K.kort(HA.nuWaard(doel))+' waard.</b>':'')+'</p>':'')+
-      (aan?(p.opbrengst>0?U.cijfers([['Betaald',K.kort(Math.round(K.ladingWaarde()))],['Brengt op','\u00b1 '+K.kort(p.opbrengst)],[winst<0?'Verlies':'Winst','\u00b1 '+K.kort(Math.abs(winst)),winst<0?'slecht':'goed']]):'<p><b class="min">Je lading kan je er niet verkopen.</b></p>'):(ST.open('kansen')&&K.vrij()>0?kansTekst(doel,p):s.opdracht?'':'<p>Je vaart met een leeg ruim.</p>'))+
+      (aan?(p.opbrengst>0?U.cijfers([['Betaald',K.kort(Math.round(K.ladingWaarde()))],['Brengt op','\u00b1 '+K.kort(p.opbrengst)],[winst<0?'Verlies':'Winst','\u00b1 '+K.kort(Math.abs(winst)),winst<0?'slecht':'goed']]):'<p><b class="min">Je lading kan je er niet verkopen.</b></p>'):(s.opdracht?'':'<p>Je vaart met een leeg ruim.</p>'))+
       U.cijfers([['In je tank',K.liter(b.tank)],['Reis kost',K.liter(p.nodig),'kost'],b.tank>=p.nodig?['Over',K.liter(b.tank-p.nodig),'over goed']:['Te kort',K.liter(p.nodig-b.tank),'kort slecht']])+U.tankbalk(b.tank/t.tank,p.nodig/t.tank);
     if(p.bunker)r+=bijvulTekst(p);brief.className='kaartbrief'+(p.bunker&&aan?' metstop':'');
     if(p.schade){r+='<p class="min" style="margin-top:6px"><b>Te veel schade om uit te varen.</b> Ga eerst naar de werf.</p>';knop=U.knop('Naar de werf',{soort:'hoofd',data:{doe:'werf'}});}

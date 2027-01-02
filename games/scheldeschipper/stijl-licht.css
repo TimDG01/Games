@@ -344,5 +344,4 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 /* liggend telefoonscherm: de regel over de tankstop zegt de winst al */
 @media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}
 .marktrij output.lang{font-size:14px;letter-spacing:0}
-.kans{margin:6px 0}.kans small{display:block;font-size:14px}
-.wereldrij .pverschil{color:#fff}
+.wereldrij .pverschil{color:#fff}.pverschil .wwinst{white-space:nowrap}.pverschil .wwinst.goed{color:#7fe08a}.pverschil .wwinst.slecht{color:#ffb0a0}

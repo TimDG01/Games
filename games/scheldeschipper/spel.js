@@ -185,7 +185,6 @@ SITE_HELP([
   ['','Een tekort',KM.stappen.uitleg('tekort','<br>')],
   ['','Je vloot',KM.stappen.uitleg('vloot','<br>')],
   ['','De hangar',KM.stappen.uitleg('hangar','<br>')],
-  ['','Wat brengt een reis op?',KM.stappen.uitleg('kansen','<br>')],
   ['','Wereldmarkt',KM.stappen.uitleg('wereld','<br>')],
   ['','Je bestemming',KM.stappen.uitleg('bestemming','<br>')],
   ['','Je basishaven',KM.stappen.uitleg('basis','<br>')],

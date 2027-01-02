@@ -1,4 +1,4 @@
-/* Scheldeschipper: prijzen vergelijken voor je koopt (wens van de eigenaar). Eerst vergelijk je een haven met waar je ligt; vanaf de kustvaarder blader je op de wereldmarkt door alle havens, met enkel de prijzen.
+/* Scheldeschipper: prijzen vergelijken voor je koopt (wens van de eigenaar). Eerst vergelijk je een haven met waar je ligt; vanaf de kustvaarder blader je op de wereldmarkt door alle havens, met per waar de prijs daar en je winst per ton.
    SC.toon('prijzen',{haven,van}): van = scherm waar de terugknop heen gaat. Het zijn de prijzen van vandaag: onderweg verschuiven ze nog. */
 (function(){ 'use strict';
 const KM=window.KM,K=KM.regels,U=KM.ui,D=KM.data,SC=KM.schermen,ST=KM.stappen,S=SC.S,esc=U.esc,euro=K.euro;
@@ -16,24 +16,16 @@ const bestId=()=>{const s=KM.S;if(!s.doel||s.doel===s.haven||!ST.open('bestemmin
 const rijenNaar=(id,n)=>{const hier=KM.S.haven,d=n||K.reisplan(id).dagen||1;return D.WAREN.filter(w=>K.kanLaden(w.id)&&K.verhandeld(id,w.id)&&(K.verhandeld(hier,w.id)||K.inRuim(w.id))).map(w=>{const er=K.inRuim(w.id),open=K.verhandeld(hier,w.id),koop=open?K.prijs(hier,w.id):er.prijs,daar=krijg(id,w.id,d),v=daar-koop;return{w,er,open,koop,daar,v};}).sort((a,b)=>b.v-a.v);};
 // wat de lading die je nu hebt, ginder ongeveer opbrengt
 const brengt=(id,w)=>{const r=K.inRuim(w),d=K.reisplan(id).dagen||1;return r&&K.verhandeld(id,w)?K.partij(id,w,r.ton,krijg(id,w,d),r.prijs,d):0;};
-// wat je ongeveer kan verdienen met een reis van hier naar die haven: je vrije ruim zo goed mogelijk gevuld met je eigen geld, brandstof en bijvullen onderweg eraf
-function verdien(id){
-  const s=KM.S,p=K.reisplan(id),hier=s.haven,n=p.dagen||1,kas=Math.max(0,s.geld-p.tekort*K.brandstofPrijs()-p.bunkerKost),C=[];
-  D.WAREN.forEach(w=>{if(!K.kanLaden(w.id)||!K.verhandeld(hier,w.id)||!K.verhandeld(id,w.id))return;
-    const koop=K.prijs(hier,w.id),daar=krijg(id,w.id,n),ligt=Math.min(K.voorraad(w.id),K.vrij());let van=0;if(!(daar>koop))return;
-    [1,1.5,2.5,5,12,1e9].forEach(f=>{const tot=Math.min(ligt,K.vlot(w.id)*f);if(tot>van){C.push({koop,ton:tot-van,v:(K.partij(id,w.id,tot,daar,koop,n)-K.partij(id,w.id,van,daar,koop,n))/(tot-van)-koop});van=tot;}});});
-  const vul=sort=>{let ruim=K.vrij(),geld=kas,som=0;C.sort(sort).forEach(c=>{const t=Math.min(c.ton,ruim,geld/c.koop);if(t>0){ruim-=t;geld-=t*c.koop;som+=t*c.v;}});return som;};
-  return Math.max(vul((a,b)=>b.v-a.v),vul((a,b)=>b.v/b.koop-a.v/a.koop))-p.kosten;
-}
-KM.bestemming={verdien,id:bestId,waren:rijenNaar,keuze:bereik,brengt};
-/* De wereldmarkt: bladeren per haven, enkel met de prijzen van vandaag. Geen routes en geen "beste" haven: dat zoekt de speler zelf uit (wens van de eigenaar). */
+KM.bestemming={id:bestId,waren:rijenNaar,keuze:bereik,brengt};
+/* De wereldmarkt: bladeren per haven, met per waar de prijs daar en de winst per ton als je ze koopt waar je nu ligt. Geen totaal, geen volgorde naar winst en geen "beste" haven: dat zoekt de speler zelf uit (wens van de eigenaar). */
 function wereldmarkt(el,arg){
   document.querySelector('#s-prijzen .balk .plaat span').textContent='Wereldmarkt';const s=KM.S,l=bereik(),kan={};l.forEach(q=>{kan[q.h.id]=q;});
   const lijst=l.map(q=>q.h).concat(D.HAVENS.filter(h=>h.id!==s.haven&&mag(h)&&!kan[h.id])),i=Math.max(0,lijst.findIndex(h=>h.id===(arg.haven||bestId()))),h=lijst[i],q=kan[h.id],ga=id=>{KM.klank('tik');SC.toon('prijzen',Object.assign({},arg,{haven:id}));};
-  const waren=D.WAREN.filter(w=>K.kanLaden(w.id)&&K.verhandeld(h.id,w.id));
+  const waren=D.WAREN.filter(w=>K.kanLaden(w.id)&&K.verhandeld(h.id,w.id)),n=q?q.p.dagen||1:0;
+  const winst=(w,daar)=>{if(!q)return'';if(!K.verhandeld(s.haven,w.id))return'<small class="wwinst">Hier niet te koop</small>';const v=daar-K.prijs(s.haven,w.id);return'<small class="wwinst '+(v>0?'goed':'slecht')+'">'+(v>0?'Winst ':'Verlies ')+stuk(Math.abs(v))+'</small>';};
   el.innerHTML='<div class="krijtkop"><div class="phaven">'+U.knop('\u2039',{soort:'klein',label:'Vorige haven',uit:lijst.length<2,data:{stap:-1}})+'<div class="krijt"><b>'+esc(h.naam)+'</b><small>'+(q?dagen(q.p.dagen):'Je boot kan er niet heen')+'</small></div>'+U.knop('\u203a',{soort:'klein',label:'Volgende haven',uit:lijst.length<2,data:{stap:1}})+'</div></div><div class="rol">'+
-    waren.map(w=>{const ligt=K.ligtEr(h.id,w.id),g=K.genoeg(h.id,w.id);return'<div class="marktrij prijsrij wereldrij">'+U.krat(w.id)+'<div class="mrtekst"><b>'+esc(w.naam)+'</b><span>'+{veel:'Veel',genoeg:'Genoeg',schaars:'Schaars','bijna op':'Bijna op'}[g]+': '+K.nl(+ligt.toFixed(ligt<100?1:0))+' ton</span></div><span class="pverschil">'+stuk(K.prijs(h.id,w.id)*(K.meer()>1?K.meer():1))+'<small>'+per()+'</small></span></div>';}).join('')+
-    (waren.length?'':'<p class="krijt pnoot">Ze kopen en verkopen hier niets dat je boot kan laden.</p>')+'<p class="krijt pnoot">Dit zijn de prijzen van vandaag. Terwijl je vaart, gaan ze nog wat omhoog of omlaag.</p></div><div class="voet">'+knop('Markt','gewoon',{doe:'markt'})+U.knop('Kies als bestemming',{soort:'hoofd',uit:!q,data:{doe:'kies'}})+'</div>';
+    waren.map(w=>{const ligt=K.ligtEr(h.id,w.id),g=K.genoeg(h.id,w.id),daar=krijg(h.id,w.id,n);return'<div class="marktrij prijsrij wereldrij">'+U.krat(w.id)+'<div class="mrtekst"><b>'+esc(w.naam)+'</b><span>'+{veel:'Veel',genoeg:'Genoeg',schaars:'Schaars','bijna op':'Bijna op'}[g]+': '+K.nl(+ligt.toFixed(ligt<100?1:0))+' ton</span></div><span class="pverschil">'+stuk(daar)+'<small>'+per()+'</small>'+winst(w,daar)+'</span></div>';}).join('')+
+    (waren.length?'':'<p class="krijt pnoot">Ze kopen en verkopen hier niets dat je boot kan laden.</p>')+'<p class="krijt pnoot">'+(q?'Winst of verlies '+per()+' als je koopt in '+esc(K.haven(s.haven).naam)+', waar je nu ligt. De brandstof is er niet af. ':'')+'Dit zijn de prijzen van vandaag. Terwijl je vaart, gaan ze nog wat omhoog of omlaag.</p></div><div class="voet">'+knop('Markt','gewoon',{doe:'markt'})+U.knop('Kies als bestemming',{soort:'hoofd',uit:!q,data:{doe:'kies'}})+'</div>';
   el.onclick=e=>{const b=e.target.closest('[data-stap]'),d=e.target.closest('[data-doe]');
     if(b&&!b.disabled)ga(lijst[(i+ +b.getAttribute('data-stap')+lijst.length)%lijst.length].id);
     else if(d&&!d.disabled){if(d.getAttribute('data-doe')==='kies'){s.doel=h.id;K.bewaar();KM.klank('tik');}SC.toon('markt');}};
