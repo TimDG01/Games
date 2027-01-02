@@ -408,7 +408,7 @@ S.kaart={open(el){
   }
   function vulLeeg(){
       const n=D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id])).length;
-      const q=nieuws();brief.innerHTML=U.briefje((s.opdracht?'<p class="nieuws"><b>Opdracht:</b> '+esc(vrachtZin(s.opdracht))+', '+termijn(s.opdracht)+'.</p>':'')+(q?'<p class="nieuws">'+nieuwsZin(q)+'</p>':'')+'<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1&&!q&&!s.opdracht?'<p>Naar de grijze havens kan je '+esc(klein(t.naam))+' niet. Daarvoor heb je een grotere boot nodig.</p>':''),{titel:'Waarheen?'});
+      const q=nieuws();brief.innerHTML=U.briefje((s.opdracht?'<p class="nieuws"><b>Opdracht:</b> '+esc(vrachtZin(s.opdracht))+', '+termijn(s.opdracht)+'.</p>':'')+(q?'<p class="nieuws">'+nieuwsZin(q)+'</p>':'')+'<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1?'<p>Naar de havens met een <b>grijze bol</b> kan je '+esc(klein(t.naam))+' niet.'+(q||s.opdracht?'':' Tik erop om te zien waarom.')+'</p>':''),{titel:'Waarheen?'});
   }
   function vulHaven(){
     const aan=b.ruim.length>0,p=plan[doel]=K.reisplan(doel),h=K.haven(doel),duur=waar(doel,f=>f>1.03),goed=waar(doel,f=>f<.97).filter(x=>!(nieuws()&&nieuws().t.haven===doel&&klein(nieuws().w.naam)===x));

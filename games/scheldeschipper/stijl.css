@@ -173,7 +173,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .zkhaven.hier .zkstip{fill:#14553d}.zkhaven.hier text{fill:#0f4a34}
 .zkhaven.doel .zkstip{fill:#a52a1e;stroke:#a52a1e}.zkhaven.doel text{fill:#9b2216}
 .zkkring{fill:none;stroke:#a52a1e;stroke-linecap:round}
-.zkhaven.uit text{fill:#5f5647}.zkhaven.uit .zkstip{stroke:#5f5647}
+.zkhaven.uit text{fill:#5f5647}.zkhaven.uit .zkstip{fill:#8d8d8f;stroke:#56565a}
 .passer{position:absolute;pointer-events:none;width:120px;height:170px;background:url(beeld/passer.webp) center/contain no-repeat}
 #s-kaart .briefje{flex:none;margin:0 calc(10px + var(--vr)) calc(12px + var(--vb)) calc(10px + var(--vl));z-index:4;background:linear-gradient(rgba(255,250,232,.55),rgba(255,250,232,.55)),#ecdebe url(beeld/papier.webp)}
 #s-kaart .briefje .knop{width:100%;margin-top:6px}

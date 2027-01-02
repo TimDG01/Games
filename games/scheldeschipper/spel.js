@@ -175,7 +175,7 @@ SITE_HELP([
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
   [P+'bank','De bank helpt','Is je eigen geld op, dan staat er op de markt <b>Leen</b>. Kies hoeveel je nog koopt: je leent en koopt in één tik. Terugbetalen doe je bij <b>Bank</b>, wanneer je zelf wil. Elke dag komt er rente bij.','breed'],
-  [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een <b>grijze haven</b> kan je boot niet. Zoom met twee vingers, of tik op <b>Alle havens</b>.','breed'],
+  [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een haven met een <b>grijze bol</b> kan je boot niet. Zoom met twee vingers, of tik op <b>Alle havens</b>.','breed'],
   ['Varen en aanmeren'],
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
