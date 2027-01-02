@@ -51,14 +51,22 @@ De vrachtboot verving in 19.09 de garnalenkotter (wens van de eigenaar: een viss
 | [Roeiboot met motor](https://www.boat24.com/en/smallboats/marine/marine-12r/detail/504194/) ([2](https://awn.de/en/products/honda-aussenborder-bf-5-dh-shnu)) | € 3.999 | 0,3 | 5 | 0,3 | stuk | € 1.575 | 11 | lading, knopen, tank, verbruik, B, diep |
 | [Werksloep](https://www.marktplaats.nl/v/watersport-en-boten/sloepen/m2424554485-reddingssloep-met-volvo-penta-md2b) ([2](https://hamble.boatshed.com/steel_work_boat-boat-346031.html)) | € 19.950 | 2,5 | 6 | 0,6 | stuk | € 6.680 | 10 | lading, tank, verbruik |
 | Vrachtboot | € 79.500 | 14 | 7 | 1,4 | stuk, koel, vis | € 47.181 | 12 | alles |
+| [Spits](https://www.boat24.com/uk/powerboats/spits-3897-cvo-rijn/detail/529550/) | € 95.000 | 340 | 6 | 2,4 | bulk, stuk (enkel rivier) | € 72.123 | 8 | lading, knopen, tank, verbruik |
 | [Kustvaarder](https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built) | € 600.000 | 2.100 | 8 | 4,5 | stuk, bulk | € 126.115 | 16 | diep, tank, verbruik |
 | [Binnenschip](https://gallemakelaars.nl/scheepsaanbod/vrachtschip) | € 2.375.000 | 3.103 | 8 | 3,5 | bulk, stuk | € 224.018 | 18 | B, diep, knopen, tank, verbruik |
 | [Koelschip](https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship) | € 5.503.000 | 2.000 | 12 | 5 | koel, vis | € 1.113.232 | 18 | diep, knopen, tank, verbruik |
+| [Feeder](https://www.hellenicshippingnews.com/wp-content/uploads/2026/07/Market-Report-Week-28-2.pdf) | € 16.800.000 | 12.000 | 16 | 8,5 | stuk | € 3.201.022 | 7 | lading, knopen, tank, verbruik, L, B, diep |
 | [Bulkschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf)) | € 23.356.000 | 38.000 | 14 | 10,5 | bulk, staal, hout | € 1.264.001 | 20 | tank |
 | [Containerschip](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) ([2](https://man-es.com/docs/default-source/document-sync/propulsion-of-2-200---3-000-teu-container-vessels-eng.pdf)) | € 42.040.000 | 30.000 | 19 | 11,5 | stuk, koel | € 1.262.378 | 17 | lading, tank |
 | [Tanker](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) | € 50.448.000 | 51.000 | 14 | 12 | vloeibaar | € 3.745.276 | 25 | diep, knopen, tank, verbruik |
+| [Grote olietanker (Aframax)](https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf) | € 75.700.000 | 115.000 | 14 | 14,5 | vloeibaar | € 18.195.339 | 4 | L, B, diep, knopen, tank, verbruik |
 | [Autoschip](https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493) ([2](https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity)) | € 125.654.000 | 11.200 | 18 | 10 | auto | € 5.427.293 | 23 | lading, diep, tank, verbruik |
 | [Megacontainerschip](https://container-news.com/fresh-containership-orders-span-1800-to-22000-teu/) ([2](https://en.wikipedia.org/wiki/HMM_Algeciras)) | € 209.268.000 | 200.000 | 20 | 15 | stuk, koel | € 5.872.428 | laatste boot | lading, diep, knopen, tank, verbruik |
+
+Spits, feeder en grote olietanker kwamen erbij in 19.33 (wens van de eigenaar). Hun winst en reizen komen uit 30 nagespeelde spellen van 19.33 met vloot en opdrachten, en zijn dus niet te vergelijken met de andere rijen. De spits is een echte advertentie (1958, 38,97 bij 5,08 m, diepgang 2,43 m). De feeder is een schip van 900 tot 1.200 containers van 10 jaar oud ($ 18 miljoen), de olietanker 115.000 ton en 10 jaar oud ($ 81 miljoen).
+De feeder laadt geen fruit: met een koelruim was het hele spel ongeveer 180 dagen korter.
+
+Nagerekend voor 19.33: klaar na 971/1107/1253 dagen (19.31: 987/1156/1299). De vrachtboot duurt nu 7 dagen in plaats van 56, want de spits is snel betaalbaar. De momenten waarop iets vrijkomt, verschuiven niet: die hangen aan het id van een boot (`D.STAPPEN`), en de spits staat voor de kustvaarder.
 
 Lading, tank en verbruik zijn bijna overal geschat. Andere echte maten komen uit de tweede bron, soms van een gelijkaardig schip. De prijs van de roeiboot is romp (€ 2.350) plus motor (€ 1.649). De sloep is een reddingssloep met dieselmotor; haar lengte en breedte komen van een andere stalen werkboot, diepgang van de advertentie zelf. Het autoschip is de helft van een bestelling van twee. De megacontainerprijs is voor 22.000 TEU, de maten zijn van een iets groter schip. De reus vaart niet helemaal vol en steekt daarom 15 m diep in plaats van het maximum van 16,5 m (geschat).
 
@@ -114,7 +122,7 @@ Benzine € 1,804 per liter ([België, 1-1-2027](https://www.fuel-prices.eu/live
 
 Verre havens (19.18): [New York](https://en.wikipedia.org/wiki/Port_of_New_York_City) 15,2 (50 voet), [Santos](https://agenciainfra.com/blog/?p=18000) 15 (officieel, enkel bij gunstig water), [Abidjan](https://www.apmterminals.com/en/cit/about/our-terminal) 16 (nieuwe containerterminal), [Singapore](https://www.globalpsa.com/wp-content/uploads/2026/04/PSA-SINGAPORE.pdf) 18 (in de bron staan terminals van 15 tot 23 m).
 
-Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep en vrachtboot er komen; grotere boten koop je in Antwerpen.
+Wetteren 2,5 m is geschat: een bron voor de toegelaten diepgang is niet gevonden. Het gevolg is dat enkel roeiboot, sloep, vrachtboot en spits er komen; grotere boten koop je in Antwerpen.
 
 ## Kaart en routes
 

@@ -24,19 +24,22 @@ function schrijf(d,t,x,y,s,k){t=String(t);for(var i=0;i<t.length;i++){var q=LT[t
 
 /* De boten van boven. Elk stuk: [x0,x1,y0,y1,kleur] in delen van lengte en breedte (boeg = +.5). */
 var ST={};(function(){
-  var i,a;
+  var i,j,a;
   ST.roei={romp:'teal',dek:'tan',punt:.3,st:[[-.3,-.22,-.36,.36,'bruin'],[0,.08,-.38,.38,'bruin'],[.24,.3,-.28,.28,'bruin'],[-.2,-.04,-.18,.2,'bruin2'],[-.17,-.07,-.1,.12,'or'],[-.58,-.47,-.16,.16,'zwart'],[-.5,-.38,-.05,.05,'grijs3']]};
   ST.sloep={romp:'navy',dek:'grijs',punt:.25,st:[[-.02,.27,-.36,.36,'wit'],[.16,.22,-.32,.32,'blauw'],[-.02,.15,-.32,.32,'or'],[-.34,-.2,-.34,-.02,'bruin'],[-.3,-.16,.04,.34,'tan'],[-.57,-.47,-.32,-.08,'zwart'],[-.57,-.47,.08,.32,'zwart']]};
   ST.visser={romp:'groen',dek:'tan',punt:.22,st:[[-.45,-.22,-.37,.37,'wit'],[-.27,-.23,-.32,.32,'blauw'],[-.42,-.28,-.3,.3,'or'],[-.18,.22,-.36,.36,'staal'],[-.15,-.03,-.3,.02,'bruin'],[0,.1,-.05,.3,'or'],[.25,.31,-.2,.2,'ijs'],[.34,.37,-.1,.1,'geel'],[.04,.35,-.03,.03,'geel']]};
   ST.kotter={romp:'blauw',dek:'mint',punt:.22,st:[[.04,.3,-.36,.36,'wit'],[.21,.26,-.32,.32,'blauw'],[-.42,-.28,-.2,.2,'groen'],[-.42,-.4,-.3,.3,'geel'],[-.3,-.28,-.3,.3,'geel'],[-.1,-.07,-.9,.9,'geel'],[-.13,-.05,-.98,-.74,'groen2'],[-.13,-.05,.74,.98,'groen2'],[-.22,-.14,-.34,.34,'or']]};
   a=[[-.3,.34,-.37,.37,'staal']];for(i=0;i<8;i++)a.push([-.28+i*.077,-.22+i*.077,-.3,-.02,i%3?'or':'bruin'],[-.28+i*.077,-.22+i*.077,.04,.32,i%2?'bruin':'tan']);a.push([.03,.05,-.44,.44,'geel'],[-.47,-.33,-.42,.42,'wit'],[-.365,-.34,-.42,.42,'blauw'],[-.46,-.42,-.16,.16,'rood']);ST.kust={romp:'rood',dek:'grijs',punt:.14,st:a};
   a=[];for(i=0;i<11;i++)a.push([-.33+i*.067,-.265+i*.067,-.38,.38,i%2?'wit':'staal']);a.push([-.46,-.36,-.4,.4,'wit'],[-.4,-.37,-.24,.24,'blauw'],[-.455,-.42,-.3,-.02,'rood']);ST.binnen={romp:'zwart',dek:'dekrood',punt:.06,st:a};
+  a=[];for(i=0;i<7;i++)a.push([-.25+i*.09,-.165+i*.09,-.36,.36,i%2?'tan':'zand']);a.push([-.45,-.29,-.38,.38,'wit'],[-.34,-.3,-.28,.28,'blauw'],[-.44,-.4,-.1,.1,'rood']);ST.spits={romp:'groen2',dek:'grijs2',punt:.1,st:a};
   a=[];for(i=0;i<4;i++)a.push([-.22+i*.135,-.12+i*.135,-.33,.33,'wit'],[-.22+i*.135,-.2+i*.135,-.33,.33,'teal'],[-.2+i*.135,-.13+i*.135,-.06,.06,'grijs3']);a.push([-.37,-.26,-.44,.44,'wit'],[-.28,-.26,-.44,.44,'blauw'],[-.42,-.375,-.16,.16,'teal']);ST.koel={romp:'wit',dek:'mint',punt:.27,st:a};
   a=[];for(i=0;i<5;i++)a.push([-.33+i*.15,-.22+i*.15,-.33,.33,'rood2'],[-.33+i*.15,-.22+i*.15,-.03,.03,'dekrood']);for(i=0;i<4;i++)a.push([-.215+i*.15,-.185+i*.15,-.1,.1,'geel'],[i%2?-.28+i*.15:-.185+i*.15,i%2?-.215+i*.15:-.1+i*.15,-.03,.05,'geel']);a.push([-.46,-.38,-.44,.44,'wit'],[-.4,-.38,-.44,.44,'blauw'],[-.495,-.465,-.15,.15,'or']);ST.bulk={romp:'navy',dek:'dekrood',punt:.11,st:a};
   a=[[-.35,.4,-.08,.08,'staal'],[-.35,.4,-.02,.02,'grijs3'],[-.03,0,-.44,.44,'rood'],[.01,.03,-.44,.44,'geel']];for(i=0;i<6;i++)a.push([-.28+i*.12,-.25+i*.12,-.32,-.2,'wit'],[-.28+i*.12,-.25+i*.12,.2,.32,'wit']);a.push([-.45,-.37,-.44,.44,'wit'],[-.39,-.37,-.44,.44,'blauw'],[-.49,-.455,-.15,.15,'groen']);ST.tanker={romp:'zwart',dek:'dekrood',punt:.11,st:a};
+  a=[[-.35,.41,-.06,.06,'staal'],[-.35,.41,-.015,.015,'grijs3'],[-.02,0,-.44,.44,'geel'],[.01,.03,-.44,.44,'rood']];for(i=0;i<8;i++)a.push([-.3+i*.09,-.278+i*.09,-.34,-.2,'wit'],[-.3+i*.09,-.278+i*.09,.2,.34,'wit']);a.push([-.45,-.385,-.44,.44,'wit'],[-.4,-.385,-.44,.44,'blauw'],[-.49,-.46,-.13,.13,'navy']);ST.aframax={romp:'rood',dek:'gras2',punt:.11,st:a};
   function bak(x0,x1,stap,rij,uit){var u=[],n=0;for(var x=x0;x<x1;x+=stap){if(uit&&uit(x))continue;for(var j=0;j<rij;j++){n++;u.push([x,x+stap*.84,-.38+j*.76/rij,-.38+(j+1)*.76/rij,CK[(n*7+(n*n>>2)+j*3)%8]]);}}return u;}
   a=bak(-.49,-.36,.064,4).concat(bak(-.22,.33,.064,4));a.push([-.335,-.25,-.48,.48,'wit'],[-.27,-.25,-.48,.48,'blauw'],[-.36,-.338,-.2,.2,'zwart']);ST.container={romp:'blauw',dek:'dekrood',punt:.19,st:a};
-  a=[[-.49,.4,-.5,.5,'wit']];for(i=0;i<12;i++)for(var j=0;j<4;j++)if(j<2||i>3)a.push([-.3+i*.045,-.275+i*.045,-.34+j*.18,-.22+j*.18,CK[(i*5+j*3)%8]]);a.push([.3,.37,-.46,.46,'staal'],[.35,.37,-.46,.46,'blauw'],[-.42,-.36,.1,.34,'navy'],[-.47,-.46,-.4,.4,'staal']);ST.auto={romp:'navy',dek:'wit',punt:.14,st:a};
+  a=[];for(i=0;i<8;i++)for(j=0;j<3;j++)a.push([-.28+i*.077,-.225+i*.077,-.38+j*.24,-.16+j*.24,CK[(i*5+j*3+(i*j>>1))%8]]);a.push([-.44,-.33,-.46,.46,'wit'],[-.355,-.33,-.46,.46,'blauw'],[-.48,-.45,-.16,.16,'or'],[-.14,.06,.4,.46,'geel'],[.14,.34,.4,.46,'geel'],[-.15,-.08,.36,.5,'wit'],[.13,.2,.36,.5,'wit']);ST.feeder={romp:'or',dek:'dekrood',punt:.2,st:a};
+  a=[[-.49,.4,-.5,.5,'wit']];for(i=0;i<12;i++)for(j=0;j<4;j++)if(j<2||i>3)a.push([-.3+i*.045,-.275+i*.045,-.34+j*.18,-.22+j*.18,CK[(i*5+j*3)%8]]);a.push([.3,.37,-.46,.46,'staal'],[.35,.37,-.46,.46,'blauw'],[-.42,-.36,.1,.34,'navy'],[-.47,-.46,-.4,.4,'staal']);ST.auto={romp:'navy',dek:'wit',punt:.14,st:a};
   a=bak(-.49,.42,.037,5,function(x){return abs(x+.25)<.035||abs(x-.17)<.035;});a.push([.15,.2,-.48,.48,'wit'],[.185,.2,-.48,.48,'blauw'],[-.265,-.225,-.36,.36,'wit'],[-.26,-.23,-.22,-.06,'teal'],[-.26,-.23,.06,.22,'teal']);ST.reus={romp:'teal',dek:'dekrood',punt:.14,st:a};
   ST.sleep={romp:'zwart',dek:'dekrood',punt:.3,st:[[-.1,.26,-.32,.32,'wit'],[.02,.2,-.24,.24,'or'],[-.3,-.2,-.24,-.04,'or'],[-.3,-.2,.04,.24,'or']]};
   ST.jacht={romp:'wit',dek:'wit',punt:.45,st:[[-.3,.1,-.22,.22,'blauw']]};
@@ -47,7 +50,7 @@ var BERG={graan:['geel','or'],erts:['bruin','bruin2'],olie:['zwart','zwart'],die
 var LAAD={roei:{los:[3,4],vak:[-.19,.2,-.28,.28,2,2]},sloep:{los:[3,4],vak:[-.42,-.05,-.36,.36,2,2]},visser:{los:[4,5],vak:[-.18,.22,-.34,.34,4,2]},
   kust:{los:[1,16],vak:[-.28,.32,-.32,.32,8,2,'staal'],berg:1},binnen:{los:[0,0],vak:[-.33,.4,-.36,.36,11,2,'staal'],berg:1},koel:{los:[0,0],vak:[-.22,.3,-.33,.33,4,1,'grijs'],wit:1},
   bulk:{los:[0,0],vak:[-.34,.4,-.33,.33,5,1,'rood2'],berg:1,gat:.04},tanker:{los:[0,0],vak:[-.3,.38,-.4,.4,6,2,'grijs'],berg:1,gat:.05,smal:1},
-  container:{bak:1},auto:{los:[1,43]},reus:{bak:1}};
+  container:{bak:1},feeder:{bak:1},spits:{los:[0,0],vak:[-.25,.385,-.34,.34,7,2,'staal'],berg:1},aframax:{los:[0,0],vak:[-.33,.4,-.4,.4,8,2,'grijs'],berg:1,gat:.03,smal:1},auto:{los:[1,43]},reus:{bak:1}};
 function laadST(id,o){var S=ST[id],Q=LAAD[id],uit=[],i,j,n;if(!o||o.vol===undefined||!Q)return S;var R={romp:S.romp,dek:S.dek,punt:S.punt,st:uit};
   if(o._id===id&&o._st)return o._st;
   function kies(l){var m=o.vol>0?max(1,round(l.length*min(1,o.vol))):0;return l.slice().sort(function(a,b){return abs(a[0]+a[1])-abs(b[0]+b[1])||a[2]-b[2];}).slice(0,m);}

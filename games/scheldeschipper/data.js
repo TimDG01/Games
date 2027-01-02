@@ -17,6 +17,9 @@ D.BOTEN=[
  {id:'visser',naam:'Vrachtboot',prijs:79500,lading:14,knopen:7,tank:5,stop:true,verbruik:.6,brandstof:'mgo',
   L:15.5,B:3.5,diep:1.4,gas:7,draai:7,kan:['stuk','koel','vis'],rivier:true,schatting:true,
   zin:'Je eerste boot met een koelruim: haal zalm in Bergen of bananen in Antwerpen.',geschat:['alles']},
+ {id:'spits',naam:'Spits',prijs:95000,lading:340,knopen:6,tank:4,verbruik:.5,brandstof:'mgo',
+  L:39,B:5.1,diep:2.4,gas:5,draai:5,kan:['bulk','stuk'],rivier:true,enkelRivier:true,
+  zin:'Je eerste echte ruim: veel lading voor weinig geld, maar enkel over de rivieren.',bron:'https://www.boat24.com/uk/powerboats/spits-3897-cvo-rijn/detail/529550/',geschat:['lading','knopen','tank','verbruik']},
  {id:'kust',naam:'Kustvaarder',prijs:600000,lading:2100,knopen:8,tank:90,stop:true,verbruik:3.5,brandstof:'mgo',
   L:82.5,B:11.4,diep:4.5,gas:5,draai:5,kan:['stuk','bulk'],rivier:false,
   zin:'Alleskunner: kisten, staal en graan, in elke zeehaven.',bron:'https://shipselector.com/offers/sale/cargo-ship/general-cargo/17081-for-sale-general-cargo-vessel-laila-i-ice-class-e1-european-built',geschat:['diep','tank','verbruik']},
@@ -26,6 +29,9 @@ D.BOTEN=[
  {id:'koel',naam:'Koelschip',prijs:5503000,oceaan:true,lading:2000,knopen:12,tank:150,verbruik:6,brandstof:'mgo',
   L:75.8,B:12,diep:5,gas:7,draai:6,kan:['koel','vis'],rivier:false,
   zin:'Vlot en koud: zalm naar het zuiden, sinaasappels naar het noorden.',bron:'https://shipselector.com/offers/sale/cargo-ship/reefer/16574-2017-built-2000-dwt-refrigerated-cargo-vessel-reefer-ship',geschat:['diep','knopen','tank','verbruik']},
+ {id:'feeder',naam:'Feeder',prijs:16800000,oceaan:true,lading:12000,knopen:16,tank:700,verbruik:22,brandstof:'vlsfo',
+  L:140,B:22,diep:8.5,gas:6,draai:5,kan:['stuk'],rivier:false,
+  zin:'Een klein containerschip met eigen kranen, dat in elke zeehaven binnen kan.',bron:'https://www.hellenicshippingnews.com/wp-content/uploads/2026/07/Market-Report-Week-28-2.pdf',geschat:['lading','knopen','tank','verbruik','L','B','diep']},
  {id:'bulk',naam:'Bulkschip',prijs:23356000,oceaan:true,lading:38000,knopen:14,tank:1500,verbruik:26,brandstof:'vlsfo',
   L:180,B:29.8,diep:10.5,gas:3,draai:3,kan:['bulk','staal','hout'],rivier:false,
   zin:'Een drijvende graanschuur: log, maar met een reusachtig ruim.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',bron2:'https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/historicalcircular_docs/BHSI_38_benchmarkvessel+routes_4917.pdf',geschat:['tank']},
@@ -35,6 +41,9 @@ D.BOTEN=[
  {id:'tanker',naam:'Tanker',prijs:50448000,oceaan:true,lading:51000,knopen:14,tank:1400,verbruik:26,brandstof:'vlsfo',
   L:183,B:32.2,diep:12,gas:2,draai:2,kan:['vloeibaar'],rivier:false,
   zin:'Zwaar en traag in de bocht: rem op tijd.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',geschat:['diep','knopen','tank','verbruik']},
+ {id:'aframax',naam:'Grote olietanker',prijs:75700000,oceaan:true,lading:115000,knopen:14,tank:2500,verbruik:42,brandstof:'vlsfo',
+  L:244,B:42,diep:14.5,gas:1,draai:1,kan:['vloeibaar'],rivier:false,
+  zin:'Twee tankers in \u00e9\u00e9n. Enkel diepe havens kunnen haar ontvangen.',bron:'https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf',geschat:['L','B','diep','knopen','tank','verbruik']},
  {id:'auto',naam:'Autoschip',prijs:125654000,oceaan:true,lading:11200,knopen:18,tank:3500,verbruik:45,brandstof:'vlsfo',
   L:200,B:38,diep:10,gas:5,draai:3,kan:['auto'],rivier:false,
   zin:'Een varende parkeergarage voor 7.000 auto\u2019s, of voor tractoren.',bron:'https://www.rivieramm.com/news-content-hub/ray-car-carriers-linked-to-us270m-pctc-newbuilding-contract-at-hd-hyundai-88493',bron2:'https://www.bairdmaritime.com/amp/story/shipping/dry-cargo/pcc-pctc/vessel-review-padma-leader-nyks-new-lng-dual-fuel-car-carrier-boasts-7000ceu-capacity',geschat:['lading','diep','tank','verbruik']},
@@ -407,8 +416,8 @@ D.REGELS={ruilDeel:.7};
    Per boot: uren en materiaal (euro) per procent schade, minst = minstens zoveel uren per beurt, dok = de boot droogzetten. Die vier zijn geschat;
    de grote schepen zo dat alles herstellen past bij wat een echte droogdokbeurt kost (zie GELD.md). zelf = de schipper doet het werk zelf. */
 D.WERF={uurloon:83,boten:{
- roei:{zelf:true,uren:.2,minst:1,mat:6,dok:0},sloep:{uren:.3,minst:1,mat:12,dok:0},visser:{uren:1,minst:2,mat:60,dok:150},kust:{uren:9,minst:8,mat:700,dok:3000},binnen:{uren:16,minst:8,mat:1600,dok:4000},
- koel:{uren:30,minst:16,mat:4000,dok:10000},bulk:{uren:130,minst:40,mat:20000,dok:60000},container:{uren:140,minst:40,mat:23000,dok:70000},tanker:{uren:140,minst:40,mat:23000,dok:70000},auto:{uren:160,minst:40,mat:28000,dok:80000},reus:{uren:400,minst:120,mat:75000,dok:250000}}};
+ roei:{zelf:true,uren:.2,minst:1,mat:6,dok:0},sloep:{uren:.3,minst:1,mat:12,dok:0},visser:{uren:1,minst:2,mat:60,dok:150},spits:{uren:1.3,minst:4,mat:90,dok:400},kust:{uren:9,minst:8,mat:700,dok:3000},binnen:{uren:16,minst:8,mat:1600,dok:4000},
+ koel:{uren:30,minst:16,mat:4000,dok:10000},feeder:{uren:85,minst:24,mat:12000,dok:25000},bulk:{uren:130,minst:40,mat:20000,dok:60000},container:{uren:140,minst:40,mat:23000,dok:70000},tanker:{uren:140,minst:40,mat:23000,dok:70000},aframax:{uren:200,minst:60,mat:33000,dok:110000},auto:{uren:160,minst:40,mat:28000,dok:80000},reus:{uren:400,minst:120,mat:75000,dok:250000}}};
 /* per sleepboot, op lengte van het schip: Boluda Rotterdam 2025; onder 60 m geschat (kleine boten slepen elkaar). Geeft de totale prijs. */
 D.SLEEPBOOT=function(L){
  if(L<10)return 25;if(L<60)return 150;

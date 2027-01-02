@@ -129,7 +129,7 @@ ui.rek=l=>'<div class="rek">'+l.map(b=>'<button type="button" class="plank'+(b.m
  '<span class="plankboot">'+ui.boot(b.id)+'</span>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:b.mijn?'mijn':''})+
  '<span class="plankhout">'+ui.plaat(b.naam)+'<span class="planksub">'+esc(b.sub||'')+(b.koel?ui.vlok():'')+'</span></span></button>').join('')+'</div>';
 // de foto's in het rek tonen kleine boten kleiner; op de bootpagina vult elk model de breedte
-const GROOT={roei:1.62,sloep:1.42,visser:1.22,kust:1.2,binnen:1.08,koel:1.12,bulk:1.06,container:1.04,tanker:1.04,auto:1.02};
+const GROOT={roei:1.62,sloep:1.42,visser:1.22,spits:1.14,feeder:1.04,aframax:1,kust:1.2,binnen:1.08,koel:1.12,bulk:1.06,container:1.04,tanker:1.04,auto:1.02};
 ui.bootblad=b=>'<div class="bootblad"><div class="toonkast"><div class="toonboot"><div'+(isLicht()||!GROOT[b.id]?'':' style="transform:scale('+GROOT[b.id]+')"')+'>'+ui.boot(b.id)+'</div></div>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:'groot'})+'<div class="toonplank">'+ui.plaat(b.naam,{tag:'h2'})+'</div></div>'+
  ui.briefje((b.zin?'<p>'+esc(b.zin)+'</p>':'')+'<table class="gegevens"><tbody>'+(b.rijen||[]).map(r=>'<tr><td>'+esc(r[0])+(r[3]?ui.vlok():'')+'</td>'+(r[2]==null?'<td colspan="2">':'<td class="stippen"><span class="maatje" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(r[2]>=i*2-1?' class="vol"':'')+'></i>').join('')+'</span></td><td>')+esc(r[1])+'</td></tr>').join('')+'</tbody></table>',{klas:'gegevensblad'})+'</div>';
 

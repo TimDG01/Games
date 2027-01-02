@@ -164,7 +164,7 @@ function verkoop(w,ton){
 }
 
 // hoe vol ligt de boot? {deel: 0 tot 1, niveau: 0 tot 4 (voor de plaatjes), soort: wat je erop ziet liggen}
-const ZICHT={kust:['graan','erts','kolen','suiker'],binnen:['graan','erts','kolen','suiker'],bulk:['graan','erts','kolen','suiker'],tanker:['olie','diesel']},ALS={kunstmest:'suiker',zonolie:'diesel'};   // kunstmest ziet er van ver uit als suiker
+const ZICHT={spits:['graan','erts','kolen','suiker'],aframax:['olie','diesel'],kust:['graan','erts','kolen','suiker'],binnen:['graan','erts','kolen','suiker'],bulk:['graan','erts','kolen','suiker'],tanker:['olie','diesel']},ALS={kunstmest:'suiker',zonolie:'diesel'};   // kunstmest ziet er van ver uit als suiker
 function vulling(b){
   b=b||actief();const deel=Math.min(1,aanBoord(b)/type(b).lading),meeste=b.ruim.concat(vracht(b)||[]).sort((x,y)=>y.ton-x.ton)[0],z=ZICHT[b.id];
   return{deel:deel,niveau:deel>0?klem(Math.round(deel*4),1,4):0,soort:z&&meeste&&z.indexOf(ALS[meeste.ware]||meeste.ware)>=0?ALS[meeste.ware]||meeste.ware:''};
