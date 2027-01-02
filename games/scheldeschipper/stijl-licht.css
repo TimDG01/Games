@@ -345,3 +345,4 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 @media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}
 .marktrij output.lang{font-size:14px;letter-spacing:0}
 .wereldrij .pverschil{color:#fff}.pverschil .wwinst{white-space:nowrap}.pverschil .wwinst.goed{color:#7fe08a}.pverschil .wwinst.slecht{color:#ffb0a0}
+.brandbalk{display:flex;align-items:center}.brandbalk .teken{flex:none;width:26px;height:26px;margin:0 7px 7px 0}.brandbalk .stok{flex:1 1 0;min-width:0}
