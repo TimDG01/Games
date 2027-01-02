@@ -1,8 +1,8 @@
 /* Scheldeschipper, mooie lay-out: "de stuurhut". Klassiek staat in stijl-licht.css met dezelfde klassen.
    Lettertypes (in index.html laden):
    https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&family=Patrick+Hand&family=Bungee&display=swap
-   Materialen per plek: #s-aanmeren stuurhut, #s-markt krijtbord, #s-kaart zeekaart, #s-winkel houten rek, #s-werf werkbank,
-   #s-logboek papier, #s-haven wegwijzer. Alleen .overlay .panel volgt de huisstijl van de site.
+   Materialen per plek: #s-aanmeren stuurhut, #s-markt en #s-prijzen effen blad, #s-kaart zeekaart, #s-winkel houten rek, #s-werf hout,
+   #s-logboek effen blad, #s-haven wegwijzer. Alleen .overlay .panel volgt de huisstijl van de site.
    Lagen: scherm 0, balk 20, stuurhut 15, overlay 50. */
 :root{
   --inkt:#2b1d10;--inkt2:#5a4128;--papier:#ecdebe;--krijt:#f3f1e6;--bord:#29342f;--messing:#d9ad55;
@@ -359,3 +359,28 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .mrwaarom{font-size:17px;color:#d5d9cd}.mrwaarom.let{color:#ffd86b}.mrwaarom b{font-size:inherit}.mrwaarom:empty{display:none}
 .zoomknop.wereldknop{top:60px}
 @media (max-height:480px) and (orientation:landscape){.zoomknop.wereldknop{top:10px;left:calc(140px + var(--vl))}}
+
+/* ---------- hout, rustiger (keuze van de eigenaar): de kade houdt haar pijlborden, alle andere schermen krijgen stil hout met effen lichte bladen.
+   Balk en voet zijn overal gelijk, zodat de kade en de schermen erachter aansluiten. ---------- */
+:root{--hout:linear-gradient(rgba(122,76,42,.62),rgba(122,76,42,.62)),#7a4c2a url(beeld/hout.webp) 0 0/900px;--blad:#f0e2c4}
+.scherm,#s-vloot,#s-opdrachten,#s-hangar,#s-kaart,#s-werf,#s-markt,#s-prijzen,#s-logboek{background:var(--hout)}
+.balk,.tabs,#s-haven .voet,#s-markt .voet,#s-prijzen .voet,.voet{background:var(--hout)}
+.balk{border-bottom:0;box-shadow:0 3px 7px rgba(35,16,4,.35)}
+.voet,#s-haven .voet,#s-markt .voet,#s-prijzen .voet{box-shadow:0 -3px 7px rgba(35,16,4,.3)}
+.briefje,#s-kaart .briefje{background:var(--blad);border-radius:5px;box-shadow:0 2px 0 #b58f5c,0 5px 9px rgba(35,14,2,.35)}
+.briefje::before{display:none}
+.tabs{box-shadow:none;padding-top:9px}.tabs button{background:rgba(40,20,6,.42);color:#f6e8cc}.tabs button[aria-current]{background:var(--blad);color:#33200f}
+/* markt en prijzen: geen zwart krijtbord meer, maar hetzelfde blad */
+#s-markt,#s-prijzen{--krijt:#33200f;--goed:#1d5c2c;--slecht:#9b2216;--hand:var(--tekst)}
+#s-markt .inhoud,#s-prijzen .inhoud{background:var(--blad)}
+#s-markt .krijtkop .peiltekst,#s-prijzen .krijt,#s-markt .krijt{font-size:18px}.krijtkop{border-bottom-color:rgba(90,65,40,.45)}
+.marktrij,.wrij{border-bottom-color:rgba(90,65,40,.28)}
+#s-markt .mrtekst b,#s-prijzen .mrtekst b{font-weight:700;font-size:20px}#s-markt .mrtekst,#s-prijzen .prijsrij .mrtekst{font-size:17px;line-height:1.2}#s-markt .mrprijs{font-size:17px}#s-markt .mrprijs small,#s-markt .mrtrend{font-size:16px}.mrtrend.gewoon,.paan,.pverschil small{color:#5a4128}
+.krijt.geldop{color:#7a4d00;font-weight:600}.mrtel output{font-size:21px;font-weight:700}
+.pverschil{font-size:20px;font-weight:700}.pverschil small{font-size:15px;font-weight:500}#s-prijzen .phaven b{font-weight:700;font-size:23px}.phaven small{font-size:16px}#s-prijzen .pnoot{font-size:16.500px}
+.wrij{font-size:18px}.wrij b{font-weight:700}.wrij small{font-size:15.500px}.wrij i{background:#b98a4e}.wrij.uit{color:#756a58}.wrij.uit i{background:#a8a196}
+#s-logboek .inhoud{background:var(--blad)}#s-logboek .rol{margin-left:0;border-left:0;background:none}
+.logregel{font-family:var(--tekst);font-size:17px;border-bottom:1.500px solid rgba(90,65,40,.22);padding:6px 16px}.logregel b{font-weight:700}
+.mrwaarom{color:#5a4128;font-size:16px}.mrwaarom.let{color:#8d1a10;font-weight:600}
+@media (max-width:345px){#s-markt .mrtekst b{font-size:18px}#s-markt .mrtekst,#s-markt .mrprijs,#s-markt .mrtrend,#s-markt .mrprijs small,#s-markt .mrwaarom{font-size:15px}#s-markt .marktrij .krat{width:48px;height:48px}#s-markt .krat .ware{width:36px;height:36px}#s-markt .krijtkop .peiltekst{font-size:16px}#s-markt .mrtel output{min-width:28px}#s-markt .marktrij{gap:7px}}
+@media (orientation:landscape) and (max-height:600px){.tabs{padding-top:4px}}
