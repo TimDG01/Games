@@ -16,4 +16,4 @@ De volgorde is zo gekozen dat niets twee keer gemaakt moet worden. Ze is een voo
 6. **Noodoproep op zee** *(voorstel, middelgroot)*: een schip met motorpech vraagt hulp. Je vaart met een sleepboot en brengt het veilig binnen, voor een beloning. Weigeren kost niets. Op dezelfde zee als het vissen. *Komt vrij: na 75 reizen.*
 7. **Zelf laden met de kraan** *(voorstel, groot)*: kisten en containers netjes in het ruim zetten voor een kleine premie. Overslaan mag altijd. *Komt vrij: na 150 reizen, rond het containerschip.*
 8. **Boten vergelijken met echte foto's.** Enkel foto's met een vrije licentie. Staat los van de rest en kan er op elk moment tussen. *Komt vrij: na 100 reizen.*
-
+9. **Winkel met handige hulpjes** (idee van de eigenaar): kleine hulpjes die je met geld uit het spel koopt en daarna houdt, zoals **sorteren op winst** op de markt. Nu staan enkel de waren met winst naar je bestemming al bovenaan; bepaal eerst wat het hulpje daar nog aan toevoegt. Staat los van de rest. *Komt vrij (voorstel): na 40 reizen.*

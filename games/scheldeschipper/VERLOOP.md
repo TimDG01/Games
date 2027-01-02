@@ -22,6 +22,7 @@ De reizen zijn het midden van 8 nagespeelde spellen (19.45, `VLOOT=1 OPDR=1 STAP
 | 26 | vrachtboot | hangar, haven van Londen, varen met meer boten (bij de tweede boot) | |
 | 33 | spits | | |
 | 36 | | | nacht en weer, met het weerbericht |
+| 40 | | | winkel met handige hulpjes, zoals sorteren op winst |
 | 45 | kustvaarder | wereldmarkt, bestemming, basishaven (bij drie boten), haven van Gdansk | |
 | 60 | | | zelf vissen |
 | 75 | | | noodoproep op zee |

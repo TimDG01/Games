@@ -1,0 +1,28 @@
+// het aankomstbriefje: kloppen de bedragen met wat de markt daarna echt geeft? node aankomst.js mooi|licht w h; beelden in /tmp/ak-*.png
+const {start}=require('./t.js');(async()=>{const [,,l,w,h]=process.argv,T=`${l}-${w}`,ok=(v,t)=>{if(!v){console.error(T,'FOUT',t);process.exitCode=1;}};
+const s=await start({licht:l==='licht',w:+w,h:+h,s:+(process.env.SCHAAL||1)}),p=s.p,tekst=()=>p.locator('#briefvak').innerText();
+const f=async n=>{await p.waitForTimeout(350);await p.screenshot({path:`/tmp/ak-${T}-${n}.png`});const q=await p.evaluate(()=>{const b=document.querySelector('#briefvak .briefje').getBoundingClientRect();return[b.top>=0&&b.bottom<=innerHeight,[].every.call(document.querySelectorAll('#briefvak .briefje *'),x=>x.getBoundingClientRect().right<=b.right+1)];});ok(q[0]&&q[1],n+': past niet '+q);};
+await p.click('#go');await p.waitForTimeout(200);
+// ruim = [ware, ton, deel van de prijs daar dat je betaalde]; geeft wat de markt echt opbrengt als je daarna alles verkoopt
+const reis=o=>p.evaluate(o=>{const S=KM.S,K=KM.regels;document.getElementById('briefvak').hidden=true;if(o.alles)KM.data.STAPPEN.forEach(q=>{if(q.id!=='prestige')S.open[q.id]=2;});
+  S.boten=[{id:o.boot,nr:1,naam:'',schade:0,tank:K.type(o.boot).tank,ruim:o.ruim.map(r=>({ware:r[0],ton:r[1],prijs:K.prijs(o.naar,r[0])*r[2]||1500,hier:0}))}];S.actief=1;S.haven=o.van;S.reizen=o.reizen;S.geld=5e4;S.reis=null;S.tekort=null;S.verkocht={};S.basis=o.basis?{haven:o.naar,pot:0,delen:{}}:null;
+  S.opdracht=o.opdracht?{van:o.van,naar:o.opdracht,ware:'hout',ton:5,geld:900,tot:S.dag+50,boot:1}:null;if(!K.vertrek(o.naar))return'geen vertrek';S.reis.gebeurtenis=o.geb||null;K.voorHaven();K.kom_aan({schade:0,sleepboot:!!o.sleep});
+  const l=S.logboek[0],q=KM.schermen.reisgeld(l);KM.schermen.toon('haven');KM.schermen.aankomst();
+  window.__na=()=>{const g=S.geld;K.actief().ruim.slice().forEach(r=>K.verkoop(r.ware,r.ton));return{kreeg:Math.round(S.geld-g),winst:l.winst};};return{q,opd:l.opdracht&&l.opdracht.geld};},o);
+const na=async(n,r)=>{ok(r.q,n+' '+r);if(!r.q)return;const t=await tekst(),e=await p.evaluate(()=>__na()),kost=r.q.rijen.filter(x=>/^(Brandstof|Bijgevuld|.*sleepbo|Sleepboot|Kist|.*verloren)/.test(x[0])).reduce((a,x)=>a+x[1],0);
+  ok(Math.abs(e.kreeg-r.q.waarde)<=1,n+' waarde '+r.q.waarde+' markt '+e.kreeg);ok(Math.abs(e.winst+kost-r.q.totaal)<=2,n+' totaal '+r.q.totaal+' markt '+(e.winst+kost));console.log(T,n,JSON.stringify(r.q.rijen),r.q.totaal);return t;};
+let r=await reis({boot:'roei',van:'wetteren',naar:'antwerpen',reizen:0,ruim:[['koffie',.1,.7]]});await f('eerste');ok(/Winst als je alles verkoopt/.test(await na('eerste',r)),'eerste tekst');
+r=await reis({alles:1,boot:'kust',van:'antwerpen',naar:'hamburg',reizen:40,opdracht:'hamburg',sleep:1,geb:{soort:'kist',op:.5,geld:300},ruim:[['koffie',200,.9],['staal',900,1.05],['hout',300,.95]]});await f('veel');ok(/Opdracht op tijd/.test(await na('veel',r)),'opdracht');
+r=await reis({alles:1,boot:'kust',van:'rotterdam',naar:'antwerpen',reizen:41,basis:1,opdracht:'hamburg',ruim:[['koffie',300,.9]]});await f('thuis');await na('thuis',r);ok(await p.evaluate(()=>!!KM.S.opdracht),'vracht van de opdracht blijft');
+r=await reis({alles:1,boot:'kust',van:'antwerpen',naar:'hamburg',reizen:42,ruim:[['staal',900,1.3]]});await f('verlies');ok(/Verlies als je alles/.test(await na('verlies',r)),'verlies');
+r=await reis({alles:1,boot:'kust',van:'antwerpen',naar:'hamburg',reizen:43,opdracht:'hamburg',ruim:[]});await f('enkelopdracht');ok(/van deze reis/.test(await na('enkelopdracht',r)),'enkel opdracht');
+r=await reis({alles:1,boot:'kust',van:'antwerpen',naar:'hamburg',reizen:44,ruim:[]});await f('leeg');ok(!/alles verkoopt|van deze reis/.test(await na('leeg',r)),'leeg');
+// een tussenstop: bestemming Londen blijft staan, vracht blijft aan boord, een ware houden, de rest in een keer verkopen
+await p.evaluate(()=>{KM.S.doel='londen';});r=await reis({alles:1,boot:'kust',van:'antwerpen',naar:'hamburg',reizen:45,opdracht:'bergen',ruim:[['koffie',200,.9],['staal',900,1.05],['hout',300,.95],['wijn',60,.8]]});
+ok(await p.evaluate(()=>KM.S.doel==='londen'),'bestemming weg bij tussenstop');const druk=n=>p.locator('#briefvak .knop',{hasText:n}).click();
+await p.waitForTimeout(350);await druk('Alles verkopen');await f('verkopen');ok(/Londen: ±/.test(await tekst()),'zegt niet dat Londen meer geeft: '+await tekst());
+await druk('Toch niet');await p.waitForTimeout(350);ok(/Aangekomen/.test(await tekst())&&await p.evaluate(()=>KM.S.aankomst&&KM.regels.actief().ruim.length===4),'toch niet');await druk('Alles verkopen');await p.waitForTimeout(350);
+for(const x of['koffie','staal','hout','wijn'])await p.locator('.vkrij[data-ware='+x+']').click();ok(await p.locator('#briefvak [data-nr="0"]').isDisabled(),'niets gekozen');for(const x of['koffie','staal','hout'])await p.locator('.vkrij[data-ware='+x+']').click();await p.evaluate(()=>{document.querySelector('#briefvak .lijf').scrollTop=0;});await f('houden');
+const voor=await p.evaluate(()=>({g:KM.S.geld,q:KM.schermen.reisgeld(KM.S.logboek[0],['wijn'])}));await druk('Verkoop 3 van 4');await p.waitForTimeout(350);
+const nu=await p.evaluate(()=>({g:KM.S.geld,ruim:KM.regels.actief().ruim.map(q=>q.ware+q.ton).join(),vracht:!!KM.regels.vracht(),a:KM.S.aankomst,nu:KM.schermen.nu}));ok(Math.abs(nu.g-voor.g-voor.q.waarde)<=1&&nu.ruim==='wijn60'&&nu.vracht&&!nu.a&&nu.nu==='markt','verkocht '+JSON.stringify([voor,nu]));await p.screenshot({path:`/tmp/ak-${T}-markt.png`});
+const g=s.fout.filter(x=>!/ReadPixels|willRead|Canvas2D|GL Driver|fonts\.g/.test(x));ok(!g.length,g.join('\n'));console.log(T,'klaar');await s.dicht()})().catch(e=>{console.error(e.stack.slice(0,700));process.exit(1)});

@@ -300,7 +300,7 @@ function kom_aan(o){
   b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;const pk=KM.kantoor?KM.kantoor.kaart(R.naar):false,op=KM.opdrachten?KM.opdrachten.lever(b,R.naar):null;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
     gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:op?op.geld:0,vloot:Math.round(S.vlootWinst||0),opdracht:op,kaart:pk,tankschip:R.tankschip?R.tankschip.geld:0};S.vlootWinst=0;
-  S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;S.doel='';S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;bankKijkt();onthoud();bewaar();return l;
+  S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;if(S.doel===R.naar)S.doel='';S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;bankKijkt();onthoud();bewaar();return l;
 }
 
 /* ---------- nooit vastlopen ---------- */

@@ -388,3 +388,8 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .pkgroot{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;margin:4px 0 10px;background:#78c8f8}
 .nieuwekaart{display:flex;align-items:center}.pkklein{flex:none;width:96px;height:64px;margin-right:12px}.nieuwekaart p{margin:0}
 @media (orientation:landscape) and (max-height:480px){.pk{width:calc(25% - 12px)}.stempel{width:calc(10% - 6px);height:44px}.pkgroot{width:auto;max-width:100%;margin-left:auto;margin-right:auto}}
+.bononder{margin-top:6px}
+.vkrijen{margin:6px 0 8px}.vkrij{display:flex;align-items:center;width:100%;min-height:52px;padding:5px 0;border:0;border-top:3px solid #3b4160;background:none;text-align:left}.vkrij:first-child{border-top:0}
+.vkrij .krat{flex:none;margin:0 9px 0 8px}.vktekst{flex:1 1 0;min-width:0}.vktekst b,.vktekst small{display:block}.vktekst small{font-size:19px;color:var(--zacht)}.vktekst .vklet{color:var(--slecht)}.vkgeld{flex:none;margin-left:8px;white-space:nowrap}.vkgeld.plus{color:var(--goed)}.vkgeld.min{color:var(--slecht)}
+.vink{flex:none;width:24px;height:24px;border:3px solid var(--zacht)}.vkrij[aria-pressed=true] .vink{background:var(--goed);box-shadow:inset 0 0 0 3px var(--nacht)}.vkrij[aria-pressed=false] .krat,.vkrij[aria-pressed=false] .vktekst b,.vkrij[aria-pressed=false] .vkgeld{opacity:.5}
+.vkrij .krat{width:52px;height:52px}.vkrij .krat .ware{max-width:100%;max-height:100%}@media (max-height:480px){#briefvak .knop.heel{white-space:normal}}

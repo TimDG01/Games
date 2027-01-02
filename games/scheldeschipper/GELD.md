@@ -148,7 +148,10 @@ Wens van de eigenaar (19.37): een gastanker. Het gas komt uit Noorwegen en niet 
 - Lengte van het spel (12 spellen, vloot en opdrachten): 1214, 1302 en 1422 dagen tegen 981, 1216 en 1317 ervoor. De gastanker zelf: 3 of 4 reizen, ongeveer 83 dagen.
 
 ### Je bestemming
-Wens van de eigenaar (19.22), samen vrij met de wereldmarkt. `KM.S.doel` is de haven die de speler koos; `KM.bestemming` (in `prijzen.js`) kijkt na of de boot er kan komen en rekent per waar uit wat ze daar meer opbrengt. Sinds 19.27 staat alles op de markt zelf (wens van de eigenaar: simpel, geen verschillende schermen): bovenaan waar je heen gaat, dan de opdrachten naar die haven, en per waar de prijs hier, de prijs daar en de winst. Uitvaren kan rechtstreeks van daar. Het scherm "Prijzen" toont dan enkel nog de wereldmarkt. Na elke aankomst is de bestemming leeg.
+Wens van de eigenaar (19.22), samen vrij met de wereldmarkt. `KM.S.doel` is de haven die de speler koos; `KM.bestemming` (in `prijzen.js`) kijkt na of de boot er kan komen en rekent per waar uit wat ze daar meer opbrengt. Sinds 19.27 staat alles op de markt zelf (wens van de eigenaar: simpel, geen verschillende schermen): bovenaan waar je heen gaat, dan de opdrachten naar die haven, en per waar de prijs hier, de prijs daar en de winst. Uitvaren kan rechtstreeks van daar. Het scherm "Prijzen" toont dan enkel nog de wereldmarkt. Kom je in je bestemming aan, dan is ze leeg; bij een tussenstop blijft ze staan (19.49).
+
+### Wat een reis opbracht
+Het briefje bij aankomst (19.49, wens van de eigenaar) telt op: brandstof, bijvullen, sleepboot, kist, verloren lading, opdracht en de winst als je al je lading hier verkoopt (`SC.reisgeld` in `schermen.js`). Het gebruikt `K.opbrengst`, net als de markt. Met **Alles verkopen** (vrijwillig) kiest de speler per ware of ze verkocht wordt of aan boord blijft; een ware die in je bestemming meer opbrengt of hier verlies geeft, zegt dat. De bedragen zijn die van de markt, er is geen extra of korting. Kapiteins staan er apart onder en tellen niet mee. De brandstof telt aan de prijs in de haven van vertrek.
 
 ### De wereldkaart en de verre havens
 

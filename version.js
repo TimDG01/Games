@@ -1,5 +1,5 @@
 // Versie van de site. Verhoog met tools/bump-version.sh, dat ook de verwijzingen in alle pagina's bijwerkt.
-const SITE_VERSION = '19.48';
+const SITE_VERSION = '19.49';
 
 // Een venster dat opengaat, zet de focus op een knop, en een iPhone tekent daar een rand omheen, ook na een tik.
 // Daarom krijgt de knop de focus enkel bij wie het toetsenbord gebruikt; anders gaat ze naar het venster zelf, zonder rand.

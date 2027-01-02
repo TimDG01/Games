@@ -8,7 +8,7 @@ Staat Playwright algemeen geïnstalleerd, zet er dan `NODE_PATH=$(npm root -g)` 
 `node <test>.js mooi|licht 390 780` (`licht` is de klassieke versie). Elke test start zelf een server, speelt het onderdeel na,
 toont wat er op het scherm staat en welke fouten er in de console kwamen, en zet beelden in `/tmp`. Kijk die beelden na: de test ziet niet of iets lelijk is.
 
-- Handel: `markt`, `ton` (kg met enkel kleine boten, anders overal ton), `wereldwinst` (wereldmarkt), `nieuwehavens`, `noord` (Hammerfest), `hangar`, `hangarolie` (ouder bewaard spel met olie in de hangar)
+- Handel: `aankomst` (of de bedragen op het aankomstbriefje kloppen met wat de markt daarna geeft, en alles verkopen met een ware die aan boord blijft), `markt`, `ton` (kg met enkel kleine boten, anders overal ton), `wereldwinst` (wereldmarkt), `nieuwehavens`, `noord` (Hammerfest), `hangar`, `hangarolie` (ouder bewaard spel met olie in de hangar)
 - Varen: `zoom` (zeekaart), `wereld` (wereldkaart), `roer` (loslaten van het stuurwiel), `tank`, `tankstop`, `gas` (gastanker)
 - Rederij: `vloot`, `samen` (van boot wisselen, klaarzetten en samen uitvaren, met twee en met zes boten), `wachten` (even aan boord van een klaarstaande boot, wachten tot er een boot aankomt, een extra boot kopen met een opdracht aan boord), `winkel`, `basis`, `thuis` (wat de basishaven extra opbrengt), `bank`, `rang`, `prestige`, `kantoor` (havenkantoor, alle maten tegelijk: `node kantoor.js [licht]`; kijkt ook na dat er hoogstens een nieuw onderdeel per reis vrijkomt)
 - Oude bewaarde spellen: `oudspel`, `oudgroot` (zonder argumenten)
