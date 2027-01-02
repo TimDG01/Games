@@ -169,6 +169,7 @@ const P=KM.licht?'klassiek/':'';
 SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
+  ['','Het vlokje',KM.ui.vlok()+' Zalm, bananen en sinaasappels moeten <b>gekoeld</b> blijven. Dat kan enkel in een boot met een koelruim; die heeft in de botenwinkel hetzelfde vlokje. De vrachtboot en het koelschip koelen vis en fruit, de containerschepen enkel fruit.'],
   ['','Welke boot laadt wat?','Er zijn <b>21 waren</b>, maar niet elke boot kan alles laden. Met een grotere boot krijg je er meer bij: bananen en zalm met een koelruim, graan en steenkool los in het ruim, olie in een tanker, auto\u2019s en tractoren in een autoschip. In de botenwinkel staat wat elke boot laadt.'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag. Van sommige waren ligt er maar weinig: is iets <b>uitverkocht</b>, vul je ruim dan aan met iets anders.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],

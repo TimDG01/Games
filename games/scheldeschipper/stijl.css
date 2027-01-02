@@ -413,3 +413,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 #s-kaart .briefje .kaartknoppen.metbest .knop,#s-kaart .briefje .kaartknoppen.metbest .knop:first-child{flex:1 1 0}
 @media (max-height:480px) and (orientation:landscape){#s-kaart .briefje .waarin{display:none}}
 @media (max-width:345px){.cijfers span{font-size:13px}.cijfers b{font-size:15.5px}.cijfers>div+div{padding-left:5px}#s-kaart .briefje .kaartknoppen.metbest .knop{font-size:17px;padding-left:4px;padding-right:4px}}
+/* vlokje: koeling */
+.vlok{display:inline-block;width:19px;height:19px;margin-left:5px;vertical-align:-4px;color:#1d6f9c}.vlok .teken{display:block;width:100%;height:100%;stroke-width:2.2}
+.krat{position:relative}.krat .vlok{position:absolute;right:-5px;top:-5px;width:22px;height:22px;margin:0;padding:3px;box-sizing:border-box;border-radius:50%;background:#f4fbff;box-shadow:0 0 0 1.5px #1d6f9c}
+.vloknoot{margin:0;padding:0 0 10px;font-size:17px}.vloknoot .vlok{margin:0 3px 0 0}

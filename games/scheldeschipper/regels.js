@@ -56,6 +56,8 @@ function nieuwTekort(){
 const meer=b=>type(b||actief()).meer||1;
 const verkoopPrijs=(h,w,b)=>prijs(h,w)*meer(b);
 const opbrengst=(w,ton)=>{const S=KM.S,r=inRuim(w),p=prijs(S.haven,w),elders=Math.min(ton,r?r.ton-(r.hier||0):0);return p*(elders*meer()+(ton-elders));};
+// wat gekoeld moet blijven, en wat voor koelruim een boot heeft: 'vis en fruit', 'enkel fruit' of '' (containers koelen fruit, maar nemen hier geen losse vis mee)
+const koud=w=>{const s=ware(w).soort;return s==='koel'||s==='vis';},koelruim=id=>{const k=type(id).kan;return k.indexOf('vis')>=0?'vis en fruit':k.indexOf('koel')>=0?'enkel fruit':'';};
 const kanLaden=(w,boot)=>{const t=type(boot||actief()),W=ware(w);return(t.kan.indexOf(W.soort)>=0||t.kan.indexOf(w)>=0)&&t.lading>=(W.vanaf||0);};   // kan = soorten, of het id van een ware
 function nieuwePrijzen(){
   const S=KM.S;
@@ -296,6 +298,6 @@ function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
 KM.regels={G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
-  brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
+  koud,koelruim,brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

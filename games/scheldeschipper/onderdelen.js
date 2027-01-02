@@ -72,6 +72,7 @@ const data=o=>{let s='';for(const k in o||{})s+=' data-'+k+'="'+esc(o[k])+'"';re
 /* ---------- tekens ---------- */
 const TEKENS={
  terug:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
+ koel:'<path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250L3.800 16.750M9.300 4.300L12 6.800l2.700-2.500M9.300 19.700L12 17.200l2.700 2.500M3.700 10.600l3.500-1-.8-3.500M20.300 13.400l-3.500 1 .8 3.500M20.300 10.600l-3.500-1 .8-3.500M3.700 13.400l3.500 1-.8 3.500"/>',
  huis:'<path d="M3 11.500L12 4l9 7.500M6 9.500V20h4.500v-6h3v6H18V9.500"/>',
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  geluid:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',
@@ -104,7 +105,9 @@ ui.zetGeld=(el,n)=>{n=Math.round(n);if(!el||el.getAttribute('data-geld')===Strin
 ui.prijskaartje=(t,o)=>{o=o||{};return'<span class="kaartje '+(o.soort||'')+'"><svg class="touwtje" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 2C6 12 9 22 14 31M15 2c8 8 6 20 1 29"/></svg><b>'+esc(t)+'</b>'+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</span>'};
 ui.boot=(id,o)=>'<img class="boot '+((o||{}).klas||'')+'" alt="" draggable="false" src="'+ui.map+(isLicht()?'licht/boot-'+esc(id)+'.png':'boot-'+esc(id)+'.webp')+versie()+'">';
 ui.ware=id=>'<img class="ware" alt="" draggable="false" src="'+ui.map+(isLicht()?'licht/ware-'+esc(id)+'.png':'ware-'+esc(id)+'.webp')+versie()+'">';
-ui.krat=id=>'<span class="krat">'+ui.ware(id)+'</span>';
+// een vlokje: moet gekoeld blijven, of heeft een koelruim
+ui.vlok=()=>'<span class="vlok" role="img" aria-label="koeling">'+ui.icoon('koel')+'</span>';
+ui.krat=id=>'<span class="krat">'+ui.ware(id)+(KM.regels&&KM.regels.koud(id)?ui.vlok():'')+'</span>';
 ui.keuze=(l,o)=>'<div class="keuze" role="group">'+l.map(k=>'<button type="button" data-'+((o||{}).data||'keuze')+'="'+esc(k.id)+'" aria-pressed="'+!!k.aan+'"'+(k.uit?' disabled':'')+'>'+esc(k.tekst)+'</button>').join('')+'</div>';
 ui.peil=(d,o)=>{o=o||{};d=Math.max(0,Math.min(1,+d||0));return'<div class="peil '+(o.soort||'ruim')+'"><div class="peiltekst"><span>'+esc(o.naam||'')+'</span><b>'+esc(o.tekst||'')+'</b></div><div class="stok"><i style="width:'+(d*100).toFixed(1)+'%"></i></div></div>'};
 // een rij getallen naast elkaar: [[naam, waarde, soort]], soort kleurt het getal (goed, slecht) of zet een kleurblokje bij de naam (heb, kost)
@@ -124,11 +127,11 @@ ui.logregel=(dag,t,b)=>'<div class="logregel"><span class="logdag">dag '+esc(dag
 const prijs=p=>typeof p==='number'?ui.euro(p):p;
 ui.rek=l=>'<div class="rek">'+l.map(b=>'<button type="button" class="plank'+(b.mijn?' mijn':'')+'" data-boot="'+esc(b.id)+'">'+
  '<span class="plankboot">'+ui.boot(b.id)+'</span>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:b.mijn?'mijn':''})+
- '<span class="plankhout">'+ui.plaat(b.naam)+'<span class="planksub">'+esc(b.sub||'')+'</span></span></button>').join('')+'</div>';
+ '<span class="plankhout">'+ui.plaat(b.naam)+'<span class="planksub">'+esc(b.sub||'')+(b.koel?ui.vlok():'')+'</span></span></button>').join('')+'</div>';
 // de foto's in het rek tonen kleine boten kleiner; op de bootpagina vult elk model de breedte
 const GROOT={roei:1.62,sloep:1.42,visser:1.22,kust:1.2,binnen:1.08,koel:1.12,bulk:1.06,container:1.04,tanker:1.04,auto:1.02};
 ui.bootblad=b=>'<div class="bootblad"><div class="toonkast"><div class="toonboot"><div'+(isLicht()||!GROOT[b.id]?'':' style="transform:scale('+GROOT[b.id]+')"')+'>'+ui.boot(b.id)+'</div></div>'+ui.prijskaartje(b.mijn?'Van jou':prijs(b.prijs),{soort:'groot'})+'<div class="toonplank">'+ui.plaat(b.naam,{tag:'h2'})+'</div></div>'+
- ui.briefje((b.zin?'<p>'+esc(b.zin)+'</p>':'')+'<table class="gegevens"><tbody>'+(b.rijen||[]).map(r=>'<tr><td>'+esc(r[0])+'</td>'+(r[2]==null?'<td colspan="2">':'<td class="stippen"><span class="maatje" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(r[2]>=i*2-1?' class="vol"':'')+'></i>').join('')+'</span></td><td>')+esc(r[1])+'</td></tr>').join('')+'</tbody></table>',{klas:'gegevensblad'})+'</div>';
+ ui.briefje((b.zin?'<p>'+esc(b.zin)+'</p>':'')+'<table class="gegevens"><tbody>'+(b.rijen||[]).map(r=>'<tr><td>'+esc(r[0])+(r[3]?ui.vlok():'')+'</td>'+(r[2]==null?'<td colspan="2">':'<td class="stippen"><span class="maatje" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(r[2]>=i*2-1?' class="vol"':'')+'></i>').join('')+'</span></td><td>')+esc(r[1])+'</td></tr>').join('')+'</tbody></table>',{klas:'gegevensblad'})+'</div>';
 
 /* ---------- markt ---------- */
 ui.marktrij=w=>{const t=w.trend||'gewoon';return'<div class="marktrij" data-ware="'+esc(w.id)+'">'+ui.krat(w.id)+'<div class="mrtekst"><b>'+esc(w.naam)+'</b><span class="mrprijs">'+esc(prijs(w.prijs))+'<small> '+esc(w.per||'per ton')+'</small></span><span class="mrtrend '+t+'">'+esc(w.wat||t)+'</span></div>'+
