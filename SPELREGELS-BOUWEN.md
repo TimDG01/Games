@@ -125,3 +125,4 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Meer dan zes knoppen op een scherm is te veel. Maak hoogstens vier groepen met tabbladen, zet het dringendste al op de groep, en toon wat nog op slot is grijs met wanneer het vrijkomt.
 - Wordt een knop grijs, zeg er dan bij waarom (uitverkocht, vol, te weinig geld) en wat de speler wel kan doen.
 - Regel van de eigenaar: alles moet je kunnen vrijspelen, maar pas later. Het begin blijft een heel simpel basisspel. Toon grote, late onderdelen niet eens grijs voor ze vrijkomen.
+- Een harde grens ("maar 12 ton te koop") voelt als een fout zodra de speler een groot schip heeft. Test een handelsspel met de kleinste en de grootste boot, en hou het evenwicht met de prijs in plaats van met een lage voorraad.

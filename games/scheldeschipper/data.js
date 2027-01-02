@@ -45,35 +45,38 @@ D.BOTEN=[
 
 /* vanaf = enkel in een boot met minstens zoveel ton laadruimte.
    prijs = gemiddelde in euro per ton. schommel = gewone afwijking door de dagkoers.
-   voorraad = hoeveel ton er per bezoek in een haven te koop ligt (ontbreekt = genoeg voor elk schip). */
+   vlot = zoveel ton verkoop je in een haven met de volle winst (ontbreekt = geen grens). Daarboven daalt de winst per ton, tot het deel rest. Kopen is enkel begrensd door wat er ligt (D.VOORRAAD). */
 D.WAREN=[
- {id:'koffie',naam:'Koffie',prijs:6783,soort:'stuk',schommel:.05,voorraad:15,bron:'PINK'},
- {id:'koper',naam:'Koper',prijs:13522,soort:'stuk',schommel:.04,voorraad:12,bron:'PINK'},
- {id:'olijfolie',naam:'Olijfolie',prijs:3284,soort:'stuk',schommel:.05,voorraad:40,bron:'https://wikifarmer.com/library/en/article/olive-oil-prices-italy-spain-week-52-2026'},
- {id:'zalm',naam:'Zalm',prijs:8401,soort:'vis',schommel:.03,voorraad:700,bron:'https://www.ssb.no/en/laks'},
- {id:'sinaas',naam:'Sinaasappels',prijs:738,soort:'koel',schommel:.05,voorraad:3000,bron:'PINK'},
+ {id:'koffie',naam:'Koffie',prijs:6783,soort:'stuk',schommel:.05,vlot:15,rest:0.025,bron:'PINK'},
+ {id:'koper',naam:'Koper',prijs:13522,soort:'stuk',schommel:.04,vlot:12,rest:0.02,bron:'PINK'},
+ {id:'olijfolie',naam:'Olijfolie',prijs:3284,soort:'stuk',schommel:.05,vlot:40,rest:0.04,bron:'https://wikifarmer.com/library/en/article/olive-oil-prices-italy-spain-week-52-2026'},
+ {id:'zalm',naam:'Zalm',prijs:8401,soort:'vis',schommel:.03,vlot:700,rest:0.06,bron:'https://www.ssb.no/en/laks'},
+ {id:'sinaas',naam:'Sinaasappels',prijs:738,soort:'koel',schommel:.05,vlot:3000,rest:0.3,bron:'PINK'},
  {id:'staal',naam:'Staal',prijs:795,soort:'stuk',schommel:.012,bron:'https://gmk.center/en/news/eu-hrc-mills-strengthen-pricing-power-amid-limited-supply-alternatives/'},
- {id:'hout',naam:'Hout',prijs:924,soort:'stuk',schommel:.012,voorraad:8000,bron:'PINK'},
+ {id:'hout',naam:'Hout',prijs:924,soort:'stuk',schommel:.012,vlot:8000,rest:0.35,bron:'PINK'},
  {id:'graan',naam:'Graan',prijs:260,soort:'bulk',schommel:.02,bron:'PINK'},
  {id:'erts',naam:'IJzererts',prijs:91,soort:'bulk',schommel:.03,bron:'PINK'},
  {id:'olie',naam:'Ruwe olie',prijs:800,soort:'vloeibaar',schommel:.012,bron:'PINK'},
  {id:'diesel',naam:'Diesel',prijs:934,soort:'vloeibaar',schommel:.012,bron:'COMPASS'},
  {id:'auto',naam:'Auto\u2019s',prijs:19121,soort:'auto',schommel:.005,schatting:true},
- {id:'wijn',naam:'Wijn',prijs:2880,soort:'stuk',schommel:.04,voorraad:25,bron:'https://www.vinetur.com/en/20260925107794/spains-wine-exports-lost-euro1795-million-over-12-months-through-july-2026.html'},
- {id:'cacao',naam:'Cacao',prijs:5531,soort:'stuk',schommel:.05,voorraad:12,vanaf:2,bron:'PINK'},
- {id:'aluminium',naam:'Aluminium',prijs:3067,soort:'stuk',schommel:.03,voorraad:25,vanaf:10,bron:'PINK'},
- {id:'bananen',naam:'Bananen',prijs:1046,soort:'koel',schommel:.04,voorraad:600,bron:'PINK'},
- {id:'suiker',naam:'Suiker',prijs:355,soort:'bulk',schommel:.02,voorraad:4000,bron:'PINK'},
+ {id:'wijn',naam:'Wijn',prijs:2880,soort:'stuk',schommel:.04,vlot:25,rest:0.05,bron:'https://www.vinetur.com/en/20260925107794/spains-wine-exports-lost-euro1795-million-over-12-months-through-july-2026.html'},
+ {id:'cacao',naam:'Cacao',prijs:5531,soort:'stuk',schommel:.05,vlot:12,rest:0.03,vanaf:2,bron:'PINK'},
+ {id:'aluminium',naam:'Aluminium',prijs:3067,soort:'stuk',schommel:.03,vlot:25,rest:0.09,vanaf:10,bron:'PINK'},
+ {id:'bananen',naam:'Bananen',prijs:1046,soort:'koel',schommel:.04,vlot:600,rest:0.3,bron:'PINK'},
+ {id:'suiker',naam:'Suiker',prijs:355,soort:'bulk',schommel:.02,vlot:4000,rest:0.4,bron:'PINK'},
  {id:'kolen',naam:'Steenkool',prijs:92,soort:'bulk',schommel:.03,bron:'PINK'},
- {id:'kunstmest',naam:'Kunstmest',prijs:748,soort:'bulk',schommel:.015,voorraad:6000,bron:'PINK'},
- {id:'zonolie',naam:'Zonnebloemolie',prijs:1467,soort:'vloeibaar',schommel:.01,voorraad:12000,bron:'https://www.tridge.com/prices/sunflower-oil'},
- {id:'tractor',naam:'Tractoren',prijs:18508,soort:'auto',schommel:.005,voorraad:3000,bron:'https://www.landwirt.com/en/detail/john-deere-6m-125-7460773'}
+ {id:'kunstmest',naam:'Kunstmest',prijs:748,soort:'bulk',schommel:.015,vlot:6000,rest:0.35,bron:'PINK'},
+ {id:'zonolie',naam:'Zonnebloemolie',prijs:1467,soort:'vloeibaar',schommel:.01,vlot:12000,rest:0.3,bron:'https://www.tridge.com/prices/sunflower-oil'},
+ {id:'tractor',naam:'Tractoren',prijs:18508,soort:'auto',schommel:.005,vlot:3000,rest:0.3,bron:'https://www.landwirt.com/en/detail/john-deere-6m-125-7460773'}
 ];
 const PINK='https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-October-2026.pdf',COMPASS='https://compassmar.com/wp-content/uploads/2026/12/Compass-Weekly-Report-Dec-21-26.pdf';
 D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS')w.bron=COMPASS;});
 
 /* factor: onder 1 = goedkoop (het gebied maakt of verdeelt het), boven 1 = duur. Ontbreekt = daar niet te koop en niet te verkopen.
    brandstof = factor op de brandstofprijs. indeling = de vaarweg in varen.js (elke haven een eigen), spiegel = links en rechts omgewisseld, kade = het nummer, baken = het bekende bouwwerk. */
+/* Voorraad: is er veel van een waar, dan is ze goedkoop; is er weinig, dan is ze duur. vol = in de goedkoopste haven ligt er zoveel keer het grootste schip dat er past,
+   klein = reken voor een kleine haven met een schip van minstens zoveel ton, leeg = in de duurste haven ligt er nog dit deel van. terug = wat er na een dag nog overblijft van wat jij kocht of verkocht. Bedacht voor het spel. */
+D.VOORRAAD={vol:2,leeg:.05,klein:1500,terug:.5};
 /* Tekorten: af en toe betaalt een haven tijdelijk meer voor een waar. kans = per dag, rust = zoveel dagen na het vorige, sterk = zoveel keer
    het gewone verschil tussen de duurste en de goedkoopste haven, extra = zoveel dagen [van,tot] nadat je er kan zijn. Bedacht voor het spel. */
 D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
@@ -103,7 +106,7 @@ D.STAPPEN=[
   nut:'Je vult je ruim voller en verdient dus meer per reis. Elke dag komt er een beetje rente bij.',
   begin:'Is je geld op de markt op, tik dan op <b>Leen</b> en kies hoeveel je nog koopt. Terugbetalen doe je bij <b>Kantoor</b>, op het blad <b>Bank</b>, wanneer je zelf wil.'},
  {id:'tekort',naam:'Een tekort',als:'tekort',ga:'kaart',knop:'Naar de zeekaart',
-  wat:'Soms heeft een haven te weinig van iets. Ze betaalt er dan enkele dagen meer voor.',
+  wat:'Soms ligt er in een haven bijna niets meer van een waar. Ze betaalt er dan enkele dagen meer voor.',
   nut:'Breng je die waar op tijd, dan verdien je extra. Het hoeft niet: gewoon verder handelen mag ook.',
   begin:'Op de <b>zeekaart</b> staat welke haven het is en hoeveel dagen het nog duurt. Koop die waar op de markt en vaar erheen.'},
  {id:'vloot',naam:'Vloot',boot:'sloep',

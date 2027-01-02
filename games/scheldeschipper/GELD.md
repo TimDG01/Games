@@ -8,7 +8,7 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
 
 1. **Afstand en route: gebruik `KM.data.weg(a,b,type)`.** Geeft `{nm,route,rivier}` of `null` (kan niet). Lees `AFSTAND` en `ROUTE` niet rechtstreeks: **Duisburg ligt aan de Rijn en staat daar niet in**, dus `AFSTAND[..]||0` zou een gratis reis van 0 mijl geven. Boten met `rivier:true` nemen vanzelf de kortere weg over het kanaal. Het binnenschip (`enkelRivier`) komt enkel in Antwerpen, Rotterdam en Duisburg. `null` = haven grijs op de kaart.
 2. **Winkel.** Een boot met `enkelRivier` is enkel te koop in Antwerpen, Rotterdam en Duisburg. Anders koopt iemand in Napels een boot die nergens heen kan. De test op diepgang blijft.
-3. **Voorraad.** `ware.voorraad` = hoeveel ton je per bezoek aan een haven kan kopen; ontbreekt = onbeperkt. Houd bij wat al gekocht is (bv. `S.gekocht={koffie:3}`) en maak dat leeg in `kom_aan`, niet in `nieuweDag`. Zonder deze grens kost een kustvaarder vol koffie maar één reis.
+3. **Voorraad.** De hoeveelheid bepaalt de prijs: veel is goedkoop, schaars is duur (model van de eigenaar). `ligtEr(h,w)` en `prijs(h,w)` volgen uit hetzelfde getal per dag; een tekort is een haven die bijna leeg is. De koopprijs blijft vast tijdens een bezoek. Zie "Voorraad en grote partijen".
 4. **Roeiboot verkoopt aan winkels.** `boot.meer` (1,25): lading uit een andere haven brengt dat keer de prijs op. Onthoud bij elke partij in het ruim in welke haven ze gekocht is; in diezelfde haven geldt `meer` niet, anders is kopen en meteen verkopen gratis geld. Toon het: "Je verkoopt rechtstreeks aan cafés: +25%".
 5. **Vrachtkrediet** (`D.BANK`), want niemand kan een ruim van € 40 miljoen zelf betalen. Dat bestaat echt: de bank schiet de lading voor, met de lading als pand. Voorstel met één getal, `S.lening`:
    - ruimte = `0,8 × ladingWaarde + 0,3 × ruilwaarde − lening`
@@ -92,7 +92,14 @@ Lading, tank en verbruik zijn bijna overal geschat. Andere echte maten komen uit
 - **Wat welk schip laadt** volgt de echte scheepstypes: [droge bulk, koelwaren, tankers, rollend en stukgoed](https://en.wikipedia.org/wiki/List_of_cargo_types), [tankers met olieproducten en eetbare olie](https://www.stenabulk.com/what-we-do/products-chemicals), [autoschepen met auto's, vrachtwagens en machines](https://hoeghautoliners.com/what-we-ship/trucks-buses-and-trailers-shipping). Dat containerschepen ook koelcontainers hebben en bulkschepen ook staal en hout vervoeren, is algemeen bekend maar hier niet met een bron nagekeken. `vanaf` (cacao, aluminium) is een spelkeuze: grotere boot, meer soorten.
 - Olijfolie is het gemiddelde van Spanje en Italië, staal van Noord- en Zuid-Europa. Zalm is week 52 van 2026 en ligt rond Kerstmis hoger.
 - **De factoren per haven zijn een spelkeuze, geen gemeten prijzen.** De richting volgt wat een streek maakt of verdeelt (zalm en olie in Noorwegen, staal en koper in het Ruhrgebied, koper in Hamburg, olijfolie en sinaasappels in Spanje, Portugal en Marokko, graan uit Hamburg, koffie via Antwerpen en Hamburg, diesel uit Antwerpen en Rotterdam). Daarvoor is geen bron per haven opgezocht. De verschillen zijn groter dan echt.
-- Ook `schommel` en `voorraad` zijn spelkeuzes.
+- Ook `schommel`, `vlot` en `rest` zijn spelkeuzes.
+
+### Voorraad en grote partijen
+Getallen in `KM.data.VOORRAAD`, en `vlot` en `rest` bij de waren. Bedacht voor het spel.
+- In de goedkoopste haven ligt twee keer het grootste schip dat er past, in de duurste 5 procent daarvan. Zo geraakt elk schip vol, ook het grootste.
+- Boven `vlot` ton daalt de winst per ton bij het verkopen, tot het deel `rest`. Betaalt de haven meer dan jij betaalde, dan blijft er altijd winst over. Na een dag telt nog de helft van wat je verkocht mee.
+- Nagerekend (16 spellen, met vloot en opdrachten): klaar na 1072/1171/1267 dagen; met de oude vaste grenzen 1120/1248/1418. Zonder lagere winst op grote partijen 745/817/928, met twee reizen voor een containerschip: daarom blijft die regel.
+- Kopen en meteen terug verkopen geeft nooit winst; ook met hangar houdt elk deel zijn eigen inkoopprijs (`r.kost`).
 
 ## Brandstof
 

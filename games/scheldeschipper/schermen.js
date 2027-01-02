@@ -124,8 +124,11 @@ S.markt={open(el){
       else zet(e,'');
       // waarom je niet (meer) kan kopen, of hoeveel er nog ligt
       const ligt=K.voorraad(w.id),vrij=t.lading-aan,z=r.querySelector('.mrwaarom');let waarom='';
-      if(open&&!vol){if(w.voorraad&&ligt<1e-6)waarom='<b>Uitverkocht.</b> Vul je ruim aan met iets anders.';else if(w.voorraad&&ligt<vrij-1e-6)waarom='Nog '+K.hoeveel(ligt)+' te koop hier';}
-      z.className='mrwaarom'+(/^N/.test(waarom)?'':' let');zet(z,waarom);
+      let is='';
+      if(open){if(ligt<1e-6){waarom=vol?'Uitverkocht':'<b>Uitverkocht.</b> Vul je ruim aan met iets anders.';is=vol?'':' let';}else{const g=K.genoeg(s.haven,w.id);waarom='<b>'+{veel:'Veel',genoeg:'Genoeg',schaars:'Schaars','bijna op':'Bijna op'}[g]+':</b> '+K.nl(+ligt.toFixed(ligt<100?1:0))+' ton';is=' '+g.replace(' ','');}}
+      // een grote partij brengt per ton minder op; zeg het voor je verkoopt
+      if(er&&open&&w.vlot){const mee=er.ton-(er.hier||0),vol2=p*K.meer();if(mee>0&&vol2>K.eldersKost(er)){const krijg=K.partij(s.haven,w.id,mee,vol2,K.eldersKost(er))/mee;if(krijg<vol2*.995)waarom+='<br>Grote partij: je krijgt gemiddeld '+perStuk(krijg);}}
+      z.className='mrwaarom'+is;zet(z,waarom);
       r.querySelector('output').textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));
       const plus=r.querySelector('[data-koop]');plus.disabled=!(hoog>0||leen);
       if(leen!==!!plus.leen){if(plus.leen===undefined)plus.plus=plus.innerHTML;plus.leen=leen;plus.sinds=performance.now();plus.classList[leen?'add':'remove']('leen');plus.innerHTML=leen?'<span>Leen</span>':plus.plus;plus.setAttribute('aria-label',w.naam+(leen?' kopen met een lening':' kopen'));}
@@ -433,7 +436,7 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
 let doel='';
 // een tekort dat nu loopt: {t, pct, w, h, nog}
 const nieuws=()=>{const t=KM.S.tekort;return t&&t.tot>=KM.S.dag?{t,w:K.ware(t.ware),h:K.haven(t.haven),pct:Math.round(t.deel*100),nog:t.tot-KM.S.dag}:null;};
-const nieuwsZin=n=>'<b>Tekort aan '+esc(klein(n.w.naam))+' in '+esc(n.h.naam)+'.</b> Ze betalen er '+n.pct+' procent meer, '+(n.nog?'nog '+(n.nog===1?'1 dag':n.nog+' dagen'):'enkel vandaag')+'.';
+const nieuwsZin=n=>'<b>Bijna geen '+esc(klein(n.w.naam))+' meer in '+esc(n.h.naam)+'.</b> Ze betalen er '+n.pct+' procent meer, '+(n.nog?'nog '+(n.nog===1?'1 dag':n.nog+' dagen'):'enkel vandaag')+'.';
 S.kaart={open(el,arg){
   if(!arg&&KM.bestemming.id())arg={haven:KM.bestemming.id()};   // je bestemming staat al klaar
   const s=KM.S,b=K.actief(),t=K.type(b),ver=!!K.haven(s.haven).ver;doel='';
