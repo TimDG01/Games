@@ -112,3 +112,7 @@ Klassiek moet ook werken in Chrome 70. Test ook in 75, 77 en 78: die gedragen zi
 - Laat een speler nooit ongemerkt geld lenen of een schuld aflossen (wens van de eigenaar): zeg wanneer het eigen geld op is, toon bedrag en rente, en laat de speler zelf klikken. Verandert een knop van betekenis (+ wordt Leen), negeer dan een halve seconde lang tikken, anders opent doortikken het venster ongewild.
 - Komt er een knop of bord bij op een vol scherm, kijk dan op 390×780, 320×568 en 780×390 in beide versies of het beeld erachter (hier: de boot met haar lading) nog zichtbaar is.
 - Geld dat vanzelf binnenkomt, moet je narekenen tegenover zelf spelen: laat een rekenspeler beide manieren uitspelen en vergelijk hoe lang het spel dan duurt.
+- Een tabel groeit mee met haar langste woord (bv. een webadres) en valt dan buiten het briefje: laat zo'n cel afbreken en meet bij alle boten of waren of de tekst binnen het papier blijft, ook op 320 breed.
+- Pech die toevallig is, voelt snel oneerlijk als ze twee keer na elkaar komt: bouw een pauze in en laat ze op voorhand zien.
+- Geluid hoort bij wat je ziet: start het op dezelfde drempel als het beeld (hier `H.tros>.3`), niet pas bij het einde.
+- Een hindernis op een willekeurige plek: laat een proefstuurman ze eerst varen en leg ze anders niet.

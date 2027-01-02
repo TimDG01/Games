@@ -84,8 +84,8 @@ span.kaartje.mijn{background:#8ff0a0}
 .gegevens{width:100%;border-collapse:collapse}
 .gegevens td{padding:8px 0;border-top:3px solid var(--blauw)}
 .gegevens tr:first-child td{border-top:0}
-.gegevens td:last-child{text-align:right;white-space:nowrap}
-.gegevens td:nth-child(2){width:110px;text-align:center}
+.gegevens td:last-child{text-align:right;word-break:break-word;padding-left:10px}
+.gegevens .stippen{width:110px;text-align:center}
 .maatje i{display:inline-block;width:16px;height:12px;margin-right:3px;background:var(--blauw)}
 .maatje i.vol{background:var(--geel)}
 
@@ -263,3 +263,4 @@ span.kaartje.mijn{background:#8ff0a0}
 .vlootgroot .boot{display:block;width:100%;height:108px;object-fit:contain;image-rendering:pixelated}
 .vlootknoppen{display:flex;flex-wrap:wrap;justify-content:space-between;margin:10px 12px}.vlootknoppen .knop{width:49%;margin-bottom:8px}
 .zkvloot path{fill:#f8c830;stroke:#14182c;stroke-width:3;paint-order:stroke}
+.gegevens .stippen+td{white-space:nowrap}

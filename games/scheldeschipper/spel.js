@@ -88,7 +88,7 @@ SC.S.aanmeren={open(el){
   const q=A={el,H:null,beeld:null,hut:null,klap:0,raf:0,klaar:0,stuur:0,gas:0,rust:0,weg:false};
   haalBeeld().then(()=>{
     if(q.weg)return;
-    const H=q.H=KM.varen.maak({haven:h,boot:t,schade:b.schade,zaad:R.zaad});
+    const H=q.H=KM.varen.maak({haven:h,boot:t,schade:b.schade,zaad:R.zaad,uitdaging:R.uitdaging});
     const prijs=K.sleepPrijs();
     q.hut=U.stuurhut(el,{prijs:K.kort(prijs),stuur:v=>{if(!toets.l&&!toets.r)H.stuur=v;},gas:v=>{H.gas=q.gas=v;},sleepboot:()=>{
       if(H.klaar||H.sleept||SP.stil())return;const kan=Math.min(prijs,Math.floor(K.budget()));
@@ -116,9 +116,11 @@ SC.S.aanmeren={open(el){
         if(wilS||q.toetste){const v=(wilS?2.2:3)*dt,d=wilS-q.stuur;q.stuur=Math.abs(d)<=v?wilS:q.stuur+Math.sign(d)*v;H.stuur=q.stuur;q.hut.zet({stuur:q.stuur});q.toetste=!!wilS||q.stuur!==0;}else q.stuur=H.stuur;
         H.stap(dt);toer=.72+Math.abs(H.gas)*.5;wil.motor=.1+Math.abs(H.gas)*.16;
         const k=H.klappen[H.klappen.length-1];if(k&&k.t!==q.klap){q.klap=k.t;KM.klank('bons',Math.min(1,.45+k.kracht),1.05-k.kracht*.25);if(k.kracht>.3)KM.klank('klap',k.kracht);if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}q.auw=n;}
-        const ts=H.sleept?'De sleepboot brengt je naar kade '+H.kade.nr:n-(q.auw||-9e9)<1800?'Dat kraakte: '+Math.round(H.schade)+' procent schade':TIP[H.toestand()](H.kade.nr);
+        // de trossen: je hoort ze zodra je ze ziet vastgrijpen, en pas opnieuw als de boot echt weg geweest is
+        if(H.tros>.3&&!q.touw){q.touw=1;q.touwTijd=H.tijd;KM.klank('touw',.9);}else if(q.touw&&H.tros<=0&&H.tijd-q.touwTijd>3)q.touw=0;
+        const ts=H.sleept?'De sleepboot brengt je naar kade '+H.kade.nr:n-(q.auw||-9e9)<1800?'Dat kraakte: '+Math.round(H.schade)+' procent schade':H.anker&&H.tijd<7&&H.toestand()==='varen'?'Een schip voor anker: vaar er rustig omheen':TIP[H.toestand()](H.kade.nr);
         if(ts!==oudTip){oudTip=ts;tip.textContent=ts;}
-        if(H.klaar){q.klaar=n;tip.textContent='Aangemeerd!';wil.motor=0;KM.klank('touw',.9);KM.klank(t.L>60?'hoorn-groot':'hoorn',.45);}
+        if(H.klaar){q.klaar=n;tip.textContent='Aangemeerd!';wil.motor=0;if(!q.touw)KM.klank('touw',.9);KM.klank(t.L>60?'hoorn-groot':'hoorn',.45);}
       }
       q.hut.zet({knopen:H.knopen});
       if(q.beeld)q.beeld.teken(stil?0:dt);
@@ -170,9 +172,11 @@ SITE_HELP([
   ['Varen en aanmeren'],
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
+  ['','Schip voor anker','Soms ligt er in de haven een schip <b>in de weg</b>. De stippellijn loopt er ruim omheen: volg ze rustig. In een smalle haven komt dat niet voor.'],
   ['','De sleepboot','Lukt het niet? De rode knop roept een <b>sleepboot</b>. Die legt je zonder schade aan de kade. De prijs staat op de knop en hangt af van hoe lang je boot is.'],
   ['','Toetsenbord','Pijl links en rechts draaien het wiel, pijl op en neer zetten de telegraaf een stand hoger of lager. Escape opent het menu.'],
-  ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Af en toe slaat een hoge golf een <b>klein stukje van je lading</b> overboord. Je ziet het op de kaart al liggen.'],
+  ['','Onderweg','Soms vaar je door een storm, heb je wind mee of drijft er een kist in het water. Je ziet het op de kaart al liggen.'],
+  ['','Ruwe zee','Zie je <b>hoge golven</b> op de kaart, dan kan een klein stukje van je lading overboord gaan, hoogstens 5 procent van één soort. Op een kalme zee en op de rivier verlies je nooit iets.'],
   ['Je boot'],
   [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],

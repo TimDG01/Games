@@ -102,8 +102,8 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .toonkast>span.kaartje{position:absolute;right:20px;top:34px;z-index:2}
 .gegevens{width:100%;border-collapse:collapse}
 .gegevens td{padding:7px 0;border-bottom:1px solid rgba(90,65,40,.38);font-size:17px}
-.gegevens td:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.gegevens td:nth-child(2){width:96px;text-align:center}
+.gegevens td:last-child{text-align:right;font-weight:700;word-break:break-word;padding-left:10px}
+.gegevens .stippen{width:96px;text-align:center}
 .maatje{display:inline-flex;gap:3px}
 .maatje i{width:13px;height:13px;border:1.8px solid var(--inkt);border-radius:50%}
 .maatje i.vol{background:var(--inkt)}
@@ -326,3 +326,5 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .vlootgroot .boot{display:block;width:100%;max-width:340px;margin:0 auto;height:140px;object-fit:cover;object-position:50% 62%}
 .vlootknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 14px}.vlootknoppen .knop{flex:1 1 44%}
 .zkvloot path{fill:#1d5a35;stroke:#f6ecd2;stroke-width:2;paint-order:stroke;stroke-linejoin:round}
+.gegevens .stippen+td{white-space:nowrap}
+@media (max-width:345px){.gegevens td{font-size:15px}.gegevens .stippen{width:88px}.gegevens td:last-child{padding-left:6px}}

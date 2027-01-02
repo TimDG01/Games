@@ -13,7 +13,7 @@ const BASIS={herstelDeel:.35,      // alles herstellen (0 tot 100 schade) kost d
   slijtage:.25,                    // schade per dag varen
   maxVertrek:80,                   // met meer schade mag je niet uitvaren
   noodTot:60,                      // de werf herstelt gratis tot hier als je niets meer hebt
-  kansStorm:.16,kansWind:.14,kansKist:.12,kansLading:.08,verliesMin:.03,verliesMax:.08,
+  kansStorm:.16,kansWind:.14,kansKist:.12,kansRuw:.12,kansLading:.5,verliesMin:.02,verliesMax:.05,kansAnker:.25,
   kistMin:40,kistDeel:.0008,       // inhoud van een drijvende kist: vast bedrag plus een deel van de prijs van je boot
   klusLoon:90};
 const G=naam=>{const r=D().REGELS;return r&&r[naam]!==undefined?r[naam]:BASIS[naam];};
@@ -166,11 +166,13 @@ function vertrek(naar){
     if(k<s)R.gebeurtenis={soort:'storm',op:op,schade:+(3+toeval()*9).toFixed(1)};
     else if(k<w&&p.dagen>1){R.gebeurtenis={soort:'wind',op:op,dagen:Math.max(1,Math.round(p.dagen*.15)),brandstof:p.nodig*.15};}
     else if(k<q)R.gebeurtenis={soort:'kist',op:op,geld:Math.round((G('kistMin')+type(b).prijs*G('kistDeel'))*(.6+toeval()*1.2))};
-    else if(k<q+G('kansLading')*lang&&b.ruim.length){   // een golf over het dek: een klein stukje van een van je waren is weg
-      const r=b.ruim[Math.floor(toeval()*b.ruim.length)],wil=r.ton*(G('verliesMin')+toeval()*(G('verliesMax')-G('verliesMin'))),rond=Math.max(.001,Math.pow(10,Math.floor(Math.log(wil)/Math.LN10)-1)),ton=netjes(Math.round(wil/rond)*rond);
-      if(ton>0&&ton<r.ton)R.gebeurtenis={soort:'lading',op:op,ware:r.ware,ton:ton,geld:Math.round(ton*r.prijs)};
+    else if(k<q+G('kansRuw')*lang&&!p.rivier&&S.reizen-(S.laatsteRuw===undefined?-9:S.laatsteRuw)>3){   // ruwe zee, zichtbaar op de kaart: enkel daar kan een klein stukje van een van je waren overboord gaan, en nooit twee reizen na elkaar
+      S.laatsteRuw=S.reizen;R.gebeurtenis={soort:'ruw',op:op};
+      if(b.ruim.length&&toeval()<G('kansLading')){const r=b.ruim[Math.floor(toeval()*b.ruim.length)],wil=r.ton*(G('verliesMin')+toeval()*(G('verliesMax')-G('verliesMin'))),rond=Math.max(.001,Math.pow(10,Math.floor(Math.log(wil)/Math.LN10)-1)),ton=netjes(Math.round(wil/rond)*rond);
+      if(ton>0&&ton<r.ton)R.gebeurtenis={soort:'lading',op:op,ware:r.ware,ton:ton,deel:ton/r.ton,geld:Math.round(ton*r.prijs)};}
     }
   }
+  R.uitdaging=S.reizen>=3&&S.reizen-(S.laatsteAnker||0)>1&&toeval()<G('kansAnker');if(R.uitdaging)S.laatsteAnker=S.reizen;   // soms ligt er een schip voor anker in de haven, nooit twee reizen na elkaar
   b.ruim.forEach(q=>{q.hier=0;});S.gekocht={};S.reis=R;S.reizen++;bewaar();return R;
 }
 // het schip komt bij de plek op de route: nu pas telt het gevolg
@@ -195,7 +197,7 @@ function kom_aan(o){
   const sch=+(o.schade||0).toFixed(1),sleep=o.sleepboot?Math.min(sleepPrijs(),Math.floor(budget())):0;   // wie te weinig heeft, betaalt wat hij heeft
   b.schade=Math.min(95,+(b.schade+sch).toFixed(2));betaal(sleep);S.uit.sleepboot+=sleep;S.haven=R.naar;
   const l={dag:S.dag,van:R.van,naar:R.naar,boot:b.id,dagen:R.dagen,mijl:R.mijl,brandstof:R.brandstof,kosten:Math.round(R.kosten),schade:sch,sleepboot:o.sleepboot?sleep:0,metSleepboot:!!o.sleepboot,
-    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:0,vloot:Math.round(S.vlootWinst||0)};S.vlootWinst=0;
+    gebeurtenis:R.gebeurtenis?{soort:R.gebeurtenis.soort,schade:R.gebeurtenis.schade,geld:R.gebeurtenis.geld,dagen:R.gebeurtenis.dagen,ware:R.gebeurtenis.ware,ton:R.gebeurtenis.ton,deel:R.gebeurtenis.deel}:null,lading:b.ruim.map(q=>({ware:q.ware,ton:q.ton})),winst:0,vloot:Math.round(S.vlootWinst||0)};S.vlootWinst=0;
   S.logboek.unshift(l);if(S.logboek.length>40)S.logboek.length=40;S.bezocht[R.naar]=(S.bezocht[R.naar]||0)+1;S.reis=null;S.aankomst=true;onthoud();bewaar();return l;
 }
 

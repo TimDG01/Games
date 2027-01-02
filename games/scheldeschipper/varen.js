@@ -1,5 +1,5 @@
 /* Scheldeschipper: varen en aanmeren, zonder beeld. Werkt ook in node (global.window=global).
-   KM.varen.maak({haven,boot,schade,zaad}) -> H
+   KM.varen.maak({haven,boot,schade,zaad,uitdaging}) -> H      uitdaging: er ligt een schip voor anker op de vaarlijn (H.anker), als er ruimte is
    H.stap(dt)      laat de tijd lopen; zet vooraf H.stuur (-1 links .. 1 rechts) en H.gas (-1 .. 1)
    H.boot          {x,z,hoek,v,L,B,draai,gier}   v = vaart vooruit in m/s, hoek 0 = boeg naar +x, positief is linksom
    H.kade          {x,z,L,B,hoek,nr,nx,nz}       het ligvak; (nx,nz) wijst van het water naar de kademuur
@@ -169,6 +169,39 @@ function vloeiend(P,stap){
   uit.push({x:P[P.length-1][0],z:P[P.length-1][1]});return uit;
 }
 
+/* Een schip voor anker, midden op de vaarlijn. Zoekt plekken waar de boot er met ruime marge langs kan, met een hulplijn eromheen.
+   Een proefstuurman vaart de beste plekken eerst zelf: enkel een plek waar die vlot en zonder schade langs geraakt, telt (proef).
+   Geeft {schip,via}, of null als het in deze haven met deze boot te krap is. */
+function voorAnker(st,via,H,U,L,B,zaad,proef){
+  const k=H.kade,R=toeval(zaad*31+7),W=vloeiend([st].concat(via,[[k.x,k.z]]),.05*U),n=W.length-1,romp=[],kant0=R()<.5?-1:1,alle=[];
+  const open=(P,ob)=>{   // vaart een boot met extra ruimte opzij vrij over deze lijn? De laatste meters bij de kade tellen niet mee
+    const V=vloeiend(P,.07*U);return ruim=>{for(let i=1;i<V.length-1;i++){const p=V[i];if(hyp(p.x-k.x,p.z-k.z)<.6*U)return true;if(abs(p.x)>2*U)return false;
+      const q={x:p.x,z:p.z,L:L*1.08,B:B+2*ruim*U,hoek:Math.atan2(-(V[i+1].z-V[i-1].z),V[i+1].x-V[i-1].x)};hoekpunten(q,romp);for(const e of ob)if(e.r?botsBol(romp,e):botsing(romp,e.p))return false;}return true;};};
+  for(let i=0;i<=n;i++){
+    const p=W[i],rest=(n-i)*.05,af=i*.05;if(af<.95||rest<1||hyp(p.x-k.x,p.z-k.z)<.9*U)continue;
+    const e=W[i+1],d=W[i-1],r=Math.atan2(-(e.z-d.z),e.x-d.x);
+    for(const draai of[.3,-.3]){const s={soort:'schip',anker:1,x:p.x,z:p.z,L:.38*U,B:.11*U,hoek:rond(r+draai+(kant0>0?0:PI)),romp:true,id:H.obst.length};s.p=hoekpunten(s);
+      // zelf moet het schip ook vrij liggen
+      const wijd=hoekpunten({x:s.x,z:s.z,L:s.L+.1*U,B:s.B+.1*U,hoek:s.hoek});if(H.obst.some(q=>q.r?botsBol(wijd,q):botsing(wijd,q.p)))continue;
+      for(const kant of[1,-1])for(const uit of[.2,.27]){const m=s.B*.5+B*.5+uit*U,w=[p.x+Math.sin(r)*m*kant,p.z+cos(r)*m*kant];
+        const nieuw=via.filter(v=>hyp(v[0]-p.x,v[1]-p.z)>.5*U),j=nieuw.filter(v=>{let b=0,bd=1e9;for(let q=0;q<=n;q++){const a=hyp(W[q].x-v[0],W[q].z-v[1]);if(a<bd){bd=a;b=q;}}return b<i;}).length;nieuw.splice(j,0,w);
+        const vrij=open([st].concat(nieuw,[[k.x,k.z]]),H.obst.concat([s]));let ruim=0;for(const g of[.07,.1,.13])if(vrij(g))ruim=g;else break;
+        if(!ruim)continue;const score=ruim+min(rest,1.6)*.06+R(.03);alle.push({score:score,schip:s,via:nieuw});}}}
+  alle.sort((a,b)=>b.score-a.score);
+  // probeer plekken die echt van elkaar verschillen
+  const gehad=[];for(const q of alle){if(gehad.length>=8)break;const c=q.via,zelfde=gehad.some(g=>hyp(g.schip.x-q.schip.x,g.schip.z-q.schip.z)<.12*U&&g.kant===(c.length+'/'+Math.round(c.reduce((t,v)=>t+v[0]/U,0)*2)));if(zelfde)continue;
+    q.kant=c.length+'/'+Math.round(c.reduce((t,v)=>t+v[0]/U,0)*2);gehad.push(q);if(proef(q))return q;}
+  return null;
+}
+// de proefstuurman: volgt de hulplijn, niet slimmer dan een speler
+function proefvaart(H){
+  const b=H.boot,k=H.kade;let n=0;
+  while(!H.klaar&&H.tijd<75){const W=H.hulplijn,d=hyp(k.x-b.x,k.z-b.z)/H.U,doel=W[min(W.length-1,4)]||k;let w=Math.atan2(-(doel.z-b.z),doel.x-b.x);const a=rond(k.hoek-b.hoek);if(d<.35)w=abs(a)>1.57?k.hoek+PI:k.hoek;
+    const v=rond(w-b.hoek);H.stuur=abs(v)<.05?0:klem(-v*2.5,-1,1);H.gas=d>.9?.6:d>.33?.3:H.knopen>1.2?-.4:0;if(d<.33&&H.knopen<.25&&!H.tros)H.gas=abs(a)>.6&&abs(a)<2.5?-.4:.3;
+    H.stap(.1);if(H.schade>1||H.anker.geraakt!==undefined||++n>800)return false;}
+  return !!H.klaar;
+}
+
 function maak(o){
   const hv=o.haven||{},bt=o.boot||{},L=bt.L||40,B=bt.B||9,R=toeval(o.zaad===undefined?7:o.zaad);
   const gasK=bt.gas===undefined?5:bt.gas,draaiK=bt.draai===undefined?5:bt.draai,oud=klem((o.schade||0)/100,0,1);
@@ -185,7 +218,9 @@ function maak(o){
     if(sp<0){if(e.toren)e.toren=-e.toren;if(e.licht)e.licht=-e.licht;if(e.bootjes&&e.B>e.L)e.bootjes=-e.bootjes;}
     e.romp=e.soort==='schip'||e.soort==='bootje';if(e.r===undefined)e.p=hoekpunten(e);return e;});
   const via=I.via.map(p=>[p[0]*U*sp,p[1]*U]);
-  const s0=I.start;
+  let s0=I.start;
+  if(o.uitdaging){const ver=Object.assign({},s0,{z:s0.z+.45}),q=o.uitdaging.schip?o.uitdaging:voorAnker([ver.x*U*sp,ver.z*U],via,H,U,L,B,o.zaad||1,p=>proefvaart(maak(Object.assign({},o,{uitdaging:p}))));
+    if(q){s0=ver;via.length=0;for(const v of q.via)via.push(v);H.anker=Object.assign({},q.schip);H.obst.push(H.anker);}}   // wat verder beginnen: meer tijd om te kijken
   const boot=H.boot={x:s0.x*U*sp,z:s0.z*U,hoek:draaiOm(s0.hoek),v:0,dwars:0,gier:0,L:L,B:B,romp:true,id:bt.id};
   H.start={x:boot.x,z:boot.z,hoek:boot.hoek};
   H.veld={x0:-2.3*U,x1:2.3*U,z0:-3.6*U,z1:(s0.z+.75)*U};

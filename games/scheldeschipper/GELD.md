@@ -95,7 +95,7 @@ Kustlijn: Natural Earth, publiek domein. Zeeroutes zijn met de hand gezette punt
 Een slordige speler (6 keer op 10 de tweede beste, tot 30% schade) heeft bij sommige boten tot zowat 45% meer reizen nodig. De noodregeling was in geen enkel spel nodig. Van roeiboot tot megacontainerschip: ongeveer 175 reizen. Dit is een nagebootste speler, geen echte.
 Verander je een prijs, factor of voorraad, draai dit dan opnieuw.
 
-Onderweg verlies je zelden (`kansLading`, korter dan een week varen in ongeveer 5 tot 11 van de 100 reizen) 3 tot 8 procent van een van je waren. Op de eerste reis gebeurt er nooit iets.
+Lading verlies je enkel bij ruwe zee (`kansRuw`), die je als hoge golven op de kaart ziet: nooit op de rivier en met minstens drie reizen ertussen. In de helft van de gevallen (`kansLading`) gaat dan 2 tot 5 procent van een van je waren overboord. Op de eerste reis gebeurt er nooit iets.
 
 ## Vloot
 Rekenwerk in `vloot.js`, getallen in `KM.data.VLOOT`. Ze zijn bedacht voor het spel, niet uit een bron.
