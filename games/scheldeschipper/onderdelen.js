@@ -19,7 +19,7 @@
                'klein'   vierkante messing drukknop van 46 px voor + en − (geef label mee!)
         sub: tweede regel, uit:true = niet te gebruiken
    KM.ui.balk(titel,{terug,rechts})    knoppenbalk boven: terug en geluid links, naambord, menu helemaal rechts.
-        Zonder terug is het pijltje een link naar ../../ ; met terug:'id' een knop met dat id.
+        Zonder terug staat er een huisje, een link naar ../../ ; met terug:'id' een knop met dat id.
         Het menu heeft id "menuknop" (of geef menu:'id'); het geluid is een gewone .sndbtn van version.js.
    KM.ui.geld(n)                       telwerk met klapcijfers; KM.ui.zetGeld(element,n) werkt het bij
    KM.ui.prijskaartje(tekst,{sub,soort}) kartonnen kaartje aan een touwtje; soort 'groot' of 'mijn'
@@ -72,6 +72,7 @@ const data=o=>{let s='';for(const k in o||{})s+=' data-'+k+'="'+esc(o[k])+'"';re
 /* ---------- tekens ---------- */
 const TEKENS={
  terug:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
+ huis:'<path d="M3 11.500L12 4l9 7.500M6 9.500V20h4.500v-6h3v6H18V9.500"/>',
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  geluid:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',
  anker:'<path d="M12 8v13M8 11h8M4 14a8 7 0 0 0 16 0"/><circle cx="12" cy="5.500" r="2.500"/>',
@@ -94,7 +95,7 @@ ui.icoon=n=>'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true">'+(TEKENS
 ui.plaat=(t,o)=>{o=o||{};const g=o.tag||'span';return'<'+g+' class="plaat '+(o.klas||'')+'"><span>'+esc(t)+'</span></'+g+'>'};
 ui.knop=(t,o)=>{o=o||{};const s=o.soort||'gewoon';return'<button type="button" class="knop '+s+(o.klas?' '+o.klas:'')+'"'+(o.id?' id="'+esc(o.id)+'"':'')+(o.label?' aria-label="'+esc(o.label)+'"':'')+(o.uit?' disabled':'')+data(o.data)+'><span>'+esc(t)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</span></button>'};
 ui.balk=(titel,o)=>{o=o||{};
- return'<header class="balk">'+(o.terug?'<button type="button" class="rond terug" id="'+esc(o.terug)+'" aria-label="Terug">'+ui.icoon('terug')+'</button>':'<a class="rond home" href="../../" aria-label="Terug naar alle games">'+ui.icoon('terug')+'</a>')+
+ return'<header class="balk">'+(o.terug?'<button type="button" class="rond terug" id="'+esc(o.terug)+'" aria-label="Terug">'+ui.icoon('terug')+'</button>':'<a class="rond home" href="../../" aria-label="Terug naar alle games">'+ui.icoon('huis')+'</a>')+
  '<button type="button" class="rond sndbtn" aria-label="Geluid aan of uit"></button>'+ui.plaat(titel,{tag:'h1'})+(o.rechts||'')+
  '<button type="button" class="rond menu" id="'+esc(o.menu||'menuknop')+'" aria-label="Menu">'+ui.icoon('menu')+'</button></header>'};
 const klap=n=>ui.euro(n).replace(/\u00a0/,' ').split('').map(c=>/\d/.test(c)?'<i>'+c+'</i>':c===' '?'':'<u>'+c+'</u>').join('');

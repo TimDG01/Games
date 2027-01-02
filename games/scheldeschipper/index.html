@@ -10,8 +10,8 @@
 window.KM={licht:false};try{KM.licht=localStorage.getItem('games-modus')==='klassiek'}catch(e){}
 if(KM.licht)document.documentElement.className='licht';
 </script>
-<link rel="stylesheet" id="stijl-mooi" href="stijl.css?v=19.22">
-<link rel="stylesheet" id="stijl-licht" href="stijl-licht.css?v=19.22">
+<link rel="stylesheet" id="stijl-mooi" href="stijl.css?v=19.23">
+<link rel="stylesheet" id="stijl-licht" href="stijl-licht.css?v=19.23">
 <script>{const weg=document.getElementById(KM.licht?'stijl-mooi':'stijl-licht');weg.parentNode.removeChild(weg);}</script>
 <style>
 /* schikking van de schermen; materialen en kleuren staan in stijl.css en stijl-licht.css */
@@ -20,7 +20,9 @@ if(KM.licht)document.documentElement.className='licht';
 .overlay{overflow:hidden}
 .overlay .home{position:absolute;z-index:5;left:calc(10px + env(safe-area-inset-left,0px));top:calc(7px + env(safe-area-inset-top,0px))}
 #pic{display:block;width:100%;height:auto;border-radius:4px;background:#2b6f8e}
-.panel>.link{font:600 16px/1.2 var(--tekst,sans-serif);color:#ffd591;background:none;box-shadow:none;padding:12px;margin:-6px 0}
+.panel>.link{font:600 16px/1.2 var(--tekst,sans-serif);color:#ffd591;background:none;box-shadow:none;padding:12px;min-height:44px;margin:-6px 0}
+.panel .snd{min-height:44px;min-width:44px}
+@media (max-width:345px){.panel h1{font-size:23px}}
 #s-haven .rol{display:flex;flex-direction:column}
 .inhoud>.geldhoek{top:12px}
 .geldstrook{flex:none;padding:12px calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
@@ -52,11 +54,11 @@ if(KM.licht)document.documentElement.className='licht';
 #briefvak .knoprij2{flex:none;display:flex;margin-top:12px}#briefvak .knoprij2 .knop{flex:1;min-width:0}#briefvak .knoprij2 .knop+.knop{margin-left:10px}
 #briefvak .boot{display:block;width:100%;height:150px;object-fit:contain}
 /* uitleg bij een knop die niet kan, op de houten voet */
-.voet.stapel{flex-direction:column;align-items:stretch}
+.voet.stapel{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.voet.stapel>.knop{flex:none}
 .voet.stapel>*+*{margin-top:10px}.voet.stapel{gap:0}
 .waarom{padding:8px 12px;background:#ecdebe;color:#2b1d10;font-size:16px;line-height:1.3;font-weight:600}
 .licht .voet.stapel>*+*{margin-top:10px}.voet.stapel{gap:0}
-.waarom{background:#14182c;color:#f8f8f0;font-weight:400;font-size:20px;line-height:1.05;border:3px solid #f8f8f0}
+.licht .waarom{background:#14182c;color:#f8f8f0;font-weight:400;font-size:20px;line-height:1.05;border:3px solid #f8f8f0}
 @media (max-height:640px){#pic{width:74%;margin:0 auto}}
 @media (max-width:345px){html.licht #wrap .gegevens .stippen{display:none}}
 @media (max-width:360px){.panel .knoprij .snd{padding-left:8px;padding-right:8px;font-size:13px}}
@@ -65,7 +67,7 @@ if(KM.licht)document.documentElement.className='licht';
   #s-werf .werkbank{display:none}#s-werf .rol{padding-top:44px}
   .onderweg{left:12px;right:auto;width:300px;margin:0}
   #s-winkel .toonkast{position:-webkit-sticky;position:sticky;top:0;align-self:flex-start;height:calc(100vh - 140px);flex-basis:55%}
-  .voet.stapel{flex-direction:row;align-items:center}.voet.stapel>*{flex:1}.voet.stapel>*+*{margin:0 0 0 10px}
+  .voet.stapel{flex-direction:row;align-items:center}.voet.stapel>*,.voet.stapel>.knop{flex:1}.voet.stapel>*+*{margin:0 0 0 10px}
 }
 @media (prefers-reduced-motion:reduce){.schudt,.onderweg .briefje{animation:none}}
 </style>
@@ -87,7 +89,7 @@ if(KM.licht)document.documentElement.className='licht';
   <section class="scherm" id="s-aanmeren" hidden></section>
   <div id="briefvak" role="dialog" aria-modal="true" hidden></div>
   <div class="overlay" id="start">
-    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 9.500V20h4.500v-6h3v6H18V9.500"/></svg></a>
     <div class="panel">
       <img id="pic" width="840" height="430" alt="">
       <h1>Scheldeschipper</h1>
@@ -97,7 +99,7 @@ if(KM.licht)document.documentElement.className='licht';
     </div>
   </div>
   <div class="overlay" id="paused" hidden>
-    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+    <a class="home rond" href="../../" aria-label="Terug naar alle games"><svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500L12 4l9 7.500M6 9.500V20h4.500v-6h3v6H18V9.500"/></svg></a>
     <div class="panel">
       <h1>Menu</h1>
       <p id="stand"></p>
@@ -106,19 +108,19 @@ if(KM.licht)document.documentElement.className='licht';
     </div>
   </div>
 </div>
-<script src="../../version.js?v=19.22"></script>
+<script src="../../version.js?v=19.23"></script>
 <script>window.SITE_VERSION=SITE_VERSION;</script>
-<script src="data.js?v=19.22"></script>
-<script src="regels.js?v=19.22"></script>
-<script src="vloot.js?v=19.22"></script>
-<script src="opdrachten.js?v=19.22"></script>
-<script src="hangar.js?v=19.22"></script>
-<script src="stappen.js?v=19.22"></script>
-<script src="kaart.js?v=19.22"></script>
-<script src="wereld.js?v=19.22"></script>
-<script src="varen.js?v=19.22"></script>
-<script src="onderdelen.js?v=19.22"></script>
-<script src="schermen.js?v=19.22"></script>
-<script src="prijzen.js?v=19.22"></script>
-<script src="spel.js?v=19.22"></script>
+<script src="data.js?v=19.23"></script>
+<script src="regels.js?v=19.23"></script>
+<script src="vloot.js?v=19.23"></script>
+<script src="opdrachten.js?v=19.23"></script>
+<script src="hangar.js?v=19.23"></script>
+<script src="stappen.js?v=19.23"></script>
+<script src="kaart.js?v=19.23"></script>
+<script src="wereld.js?v=19.23"></script>
+<script src="varen.js?v=19.23"></script>
+<script src="onderdelen.js?v=19.23"></script>
+<script src="schermen.js?v=19.23"></script>
+<script src="prijzen.js?v=19.23"></script>
+<script src="spel.js?v=19.23"></script>
 </body></html>
