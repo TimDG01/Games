@@ -97,9 +97,9 @@ function legNeer(){
 function zelfAan(b){
   const S=KM.S,v=b.vaart,d=v.naar,eigen=S.actief;let geld=0,kost=0,meer=0;S.actief=b.nr;   // hoeveel ton telt als een grote partij, hangt af van de boot
   b.ruim=b.ruim.filter(r=>{if(!K.verhandeld(d,r.ware))return true;const krijg=n=>K.partij(d,r.ware,r.ton,K.verkoopPrijs(d,r.ware,b,n),r.prijs),k=krijg(K.vreemd(r)/r.ton);geld+=k;meer+=k-krijg(0);kost+=r.ton*r.prijs;if(K.ware(r.ware).vlot)K.telOp('verkocht',d,r.ware,r.ton);return false;});
-  S.actief=eigen;const op=KM.opdrachten?KM.opdrachten.lever(b,d):null,w=geld-kost-v.brandstof,jij=w-loon(w);
+  S.actief=eigen;const op=KM.opdrachten?KM.opdrachten.lever(b,d):null,pk=KM.kantoor?KM.kantoor.kaart(d):false,w=geld-kost-v.brandstof,jij=w-loon(w);
   S.geld+=kost+v.brandstof+jij;if(S.geld<0)S.geld=0;S.winst+=jij;boek(b,jij,true);b.haven=d;b.vaart=null;b.tochten=(b.tochten||0)+1;b.laatste={van:v.van,naar:d,dag:S.dag,winst:Math.round(jij)};slijt(b);
-  (S.post=S.post||[]).push({nr:b.nr,naar:d,winst:Math.round(jij),terug:Math.round(kost+v.brandstof),loon:Math.round(loon(w)),thuis:Math.round(meer),rest:b.ruim.length>0,opdracht:op?op.geld:0});if(S.post.length>20)S.post.shift();K.onthoud();
+  (S.post=S.post||[]).push({nr:b.nr,naar:d,winst:Math.round(jij),terug:Math.round(kost+v.brandstof),loon:Math.round(loon(w)),thuis:Math.round(meer),rest:b.ruim.length>0,opdracht:op?op.geld:0,stempel:op?op.stempel:0,deel:op?op.deel:0,kaart:pk});if(S.post.length>20)S.post.shift();K.onthoud();
 }
 const onderweg=()=>vloot().filter(b=>b.vaart&&b.vaart.zelf).length;
 function volgendeDag(){

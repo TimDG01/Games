@@ -1,6 +1,6 @@
 // node regels-test.js : loopt de regels na, zonder beeld
 global.window=global;const op={};global.localStorage={getItem:k=>k in op?op[k]:null,setItem:(k,v)=>{op[k]=String(v)}};
-const M=require('path').join(__dirname,'../../games/scheldeschipper/');require(M+'data.js');require(M+'regels.js');['basis','vloot','opdrachten','hangar','prestige','stappen'].forEach(f=>require(M+f+'.js'));const K=KM.regels,D=KM.data,ok=(v,t)=>{if(!v){console.error('FOUT',t);process.exitCode=1;}};
+const M=require('path').join(__dirname,'../../games/scheldeschipper/');require(M+'data.js');require(M+'regels.js');['basis','vloot','kantoor','opdrachten','hangar','prestige','stappen'].forEach(f=>require(M+f+'.js'));const K=KM.regels,D=KM.data,ok=(v,t)=>{if(!v){console.error('FOUT',t);process.exitCode=1;}};
 const gaaf=w=>{const S=KM.S,b=K.actief();ok(S.geld>=0&&S.lening>=0,w+' kas '+S.geld+' '+S.lening);ok(b.tank>=0&&b.tank<=K.type(b).tank+1e-6,w+' tank');ok(K.aanBoord()<=K.type(b).lading+1e-6,w+' ruim');ok(b.schade>=0&&b.schade<=95,w+' schade');ok(isFinite(K.vermogen()),w+' vermogen');};
 // kopen en terug verkopen in dezelfde haven levert niets op
 K.nieuw();let v0=K.saldo();K.koop('koffie',9,true);gaaf('koop');K.verkoop('koffie',9);ok(Math.abs(K.saldo()-v0)<.02,'rondje '+(K.saldo()-v0));

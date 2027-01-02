@@ -9,6 +9,7 @@ Nodig: Node met `playwright`, Python 3 met `Pillow` en `numpy`, en voor de kaart
 | `pixel.js` | alle beelden van de klassieke versie in `beeld/licht/` |
 | `stof.py` | de achtergronden: hout, wand, werkbank, papier, krijtbord, kasseien |
 | `platen.js` | de beelden van de handleiding en het startscherm, uit het spel zelf (`node platen.js` en `node platen.js licht`) |
+| `postkaarten.js`, daarna `postkaarten.py` | de postkaarten van het havenkantoor, uit de 3D-havens: `beeld/kaart-*.webp` en `beeld/licht/kaart-*.png` |
 | `tegel.js` | de tegel met het lint "In aanbouw", uit de tegelbeelden van `platen.js`. Het resultaat staat in `/tmp` en moet als base64 in `index.html` |
 | `kaart.js` | de afstanden en routes in `data.js`, en de kustlijnen `kaart.js` en `wereld.js`, uit de vaarpunten in `zeenet.js` |
 
@@ -31,4 +32,5 @@ Met `UIT=/tmp/x/` voor `foto.js`, `pixel.js` of `stof.py` komen de beelden eerst
 3. `data.js`: de haven in `HAVENS` (diepte, vaarweg `indeling`, bouwwerk `baken`, prijsverschil per waar in `factor`), en in `STREKEN` voor de hangar. Later vrij: een onderdeel in `STAPPEN` en `stap` bij de haven, met het moment in `stappen.js`.
 4. Een nieuw bouwwerk teken je in `BAKEN` van `haven3d.js` en van `haven2d.js`.
 5. Ligt de haven buiten de kaart, pas dan de grenzen aan in `kaart.js` en draai `node kaart.js kust`.
-6. Testen, een map hoger: `node bot.js`, `node nieuwehavens.js`, `node balans.js`.
+6. De postkaart: `node postkaarten.js <haven>` en `python3 postkaarten.py`, en een zin in `KAARTEN` in `data.js`.
+7. Testen, een map hoger: `node bot.js`, `node nieuwehavens.js`, `node balans.js`.

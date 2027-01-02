@@ -98,6 +98,32 @@ D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
 /* Opdrachten: aantal = briefjes per haven, deelMin/deelMax = deel van je ruim, sterk = zoveel keer wat dat deel van je ruim gewoonlijk verdient,
    spoed = zoveel keer meer als je meteen moet vertrekken, laat = dit deel krijg je als je te laat bent. Bedacht voor het spel. */
 D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,laat:.5};
+/* Het havenkantoor (kantoor.js). trap = [vanaf zoveel stempels, zoveel extra voor opdrachten naar die haven]. KAARTEN = wat er op de achterkant van de postkaart staat; het beeld is beeld/kaart-<haven>.webp, zie tools/scheldeschipper/tekenen/postkaarten.js. */
+D.KANTOOR={trap:[[3,.1],[6,.2],[10,.3]]};
+D.KAARTEN={
+ wetteren:'De kerk van Wetteren, vlak bij de Schelde. In Wetteren begint je rederij.',
+ antwerpen:'Het Havenhuis: een gebouw van glas in de vorm van een schip, boven op een oude brandweerkazerne. Hier besturen ze de haven van Antwerpen.',
+ rotterdam:'De Euromast is 185 meter hoog. Boven kijk je uit over de stad en de haven.',
+ duisburg:'In de hoogovens van Duisburg maken ze ijzer uit erts. De stad heeft een van de grootste binnenhavens ter wereld.',
+ hamburg:'De Elbphilharmonie: een concertzaal van glas, boven op een oud pakhuis aan de Elbe.',
+ bergen:'Bryggen: een rij houten huizen waar kooplui vroeger stokvis bewaarden en verkochten.',
+ bilbao:'De zweefbrug bij Bilbao is van 1893. Mensen en auto\u2019s varen niet, maar hangen in een gondel boven het water.',
+ lissabon:'De toren van Bel\u00e9m bewaakt al vijfhonderd jaar de ingang van de haven van Lissabon.',
+ casablanca:'De minaret van de Hassan II-moskee is ongeveer 200 meter hoog en staat vlak aan de oceaan.',
+ barcelona:'De kabelbaan over de haven van Barcelona is van 1931. Ze brengt je naar de berg Montju\u00efc.',
+ napels:'Castel Nuovo: een kasteel met vijf ronde torens, vlak bij de haven van Napels.',
+ gent:'Het belfort van Gent. Boven op de toren staat een vergulde draak die over de stad waakt.',
+ londen:'De Tower Bridge is van 1894. Komt er een hoog schip, dan gaat de brug open.',
+ gdansk:'De oude houten havenkraan van Gdansk. Mannen liepen in grote tredmolens om de lading op te hijsen.',
+ hammerfest:'De gasfabriek bij Hammerfest. Het gas wordt er gekoeld tot meer dan 160 graden onder nul.',
+ newyork:'Het Vrijheidsbeeld was een geschenk van Frankrijk. Het staat sinds 1886 aan de ingang van de haven.',
+ santos:'De oude koffiebeurs van Santos, waar handelaars de prijs van koffie bepaalden. Nu is het een koffiemuseum.',
+ abidjan:'La Pyramide: een kantoorgebouw in de vorm van een piramide, in het midden van Abidjan.',
+ singapore:'Marina Bay Sands: drie torens met een park en een zwembad op het dak.',
+ kaapstad:'De Tafelberg is ruim 1000 meter hoog en zo plat als een tafel. Zeelui zien hem al van ver.',
+ dubai:'De Burj Khalifa is 828 meter hoog.',
+ shanghai:'De Oriental Pearl is een televisietoren van 468 meter, met bollen als parels aan een snoer.'
+};
 /* Te ver voor een volle tank? Een boot met oceaan laat zich onderweg bijvullen door een tankschip, vooraf te betalen:
    vast = voor het langskomen, keer = zoveel keer de prijs van de haven waar je vertrekt. Bedacht voor het spel. */
 D.TANKSCHIP={vast:15000,keer:2.5};
@@ -105,6 +131,7 @@ D.TANKSCHIP={vast:15000,keer:2.5};
    keer = maal de gewone brandstofprijs, ver = zoveel volle tanks ver geraak je dan hoogstens. */
 D.TANKSTOP={vast:0,keer:1.5,ver:1.9};
 /* Simpel beginnen: dit komt er een voor een bij, na zoveel reizen, vanaf die boot of (tekort) als het voor het eerst voorvalt.
+   Hoogstens een nieuw onderdeel per reis: wat tegelijk vrijkomt, schuift een reis op. Enkel wat je meteen nodig hebt (direct), wacht niet. Het hele verloop: VERLOOP.md.
    Bij elk onderdeel hoort uitleg: wat is het, wat heb je eraan, hoe begin je. Die staat ook in de handleiding. Markt, tanken, werf en botenwinkel zijn er altijd. */
 D.STAPPEN=[
  {id:'prijzen',naam:'Prijzen vergelijken',reizen:1,knop:'Bekijk de prijzen',
@@ -123,7 +150,7 @@ D.STAPPEN=[
   wat:'De bank leent je geld als je eigen geld op is. Hoeveel, hangt af van wat je boten waard zijn.',
   nut:'Je vult je ruim voller en verdient dus meer per reis. Elke dag komt er een beetje rente bij.',
   begin:'Is je geld op de markt op, tik dan op <b>Leen</b> en kies hoeveel je nog koopt. Terugbetalen doe je bij <b>Kantoor</b>, op het blad <b>Bank</b>, wanneer je zelf wil.'},
- {id:'tekort',naam:'Een tekort',als:'tekort',ga:'kaart',knop:'Naar de zeekaart',
+ {id:'tekort',naam:'Een tekort',als:'tekort',direct:true,ga:'kaart',knop:'Naar de zeekaart',
   wat:'Soms ligt er in een haven bijna niets meer van een waar. Ze betaalt er dan enkele dagen meer voor.',
   nut:'Breng je die waar op tijd, dan verdien je extra. Het hoeft niet: gewoon verder handelen mag ook.',
   begin:'Op de <b>zeekaart</b> staat welke haven het is en hoeveel dagen het nog duurt. Koop die waar op de markt en vaar erheen.'},
@@ -131,6 +158,10 @@ D.STAPPEN=[
   wat:'Gent staat nu op je zeekaart. De haven ligt dicht bij Wetteren, en zeeschepen komen er langs een kanaal uit Terneuzen.',
   nut:'Je hebt een haven meer om prijzen te vergelijken. In Gent maken ze staal, en grote schepen tot 12,5 m diep kunnen er aanleggen.',
   begin:'Tik op de <b>zeekaart</b> op Gent. Je ziet hoe ver het is en wat ze er graag kopen.'},
+ {id:'havenkantoor',naam:'Havenkantoor',reizen:10,stil:true,
+  wat:'In het havenkantoor spaar je twee dingen: <b>stempels</b> en <b>postkaarten</b>. Wat je tot nu toe deed, telt al mee.',
+  nut:'Elke opdracht die je op tijd aflevert, geeft een stempel van die haven. Vanaf drie stempels ben je er vaste klant en betalen opdrachten naar die haven meer. Je raakt ze nooit kwijt.',
+  begin:'Tik aan de kade op <b>Kantoor</b> en dan op <b>Havenkantoor</b>. Een postkaart krijg je vanzelf, de eerste keer dat je in een haven aankomt.'},
  {id:'vloot',naam:'Vloot',boot:'sloep',
   wat:'Je kan meer dan \u00e9\u00e9n boot hebben. Op de boten waar je niet zelf mee vaart, zet je een kapitein, of je laadt ze zelf en laat ze varen.',
   nut:'Een kapitein vaart heen en weer tussen twee havens en verdient geld terwijl jij zelf vaart.',
@@ -155,7 +186,7 @@ D.STAPPEN=[
   wat:'Je koopt een eigen haven voor je rederij. Ze heeft een pot die de brandstof en de herstellingen van je vloot betaalt. Wat je van elders meebrengt en er verkoopt, brengt 7 procent meer op. En de bemanning van een boot die je klaarzet, krijgt 20 procent van de winst in plaats van 25.',
   nut:'Je breidt ze uit met een tankplaats, een werf, een pakhuis, ligplaatsen en een kantoor.',
   begin:'Vaar naar de haven waar je wil blijven, tik op <b>Rederij</b> en dan op <b>Basishaven</b>. Vul na het kopen eerst de pot. Is die leeg, dan blijven je boten wachten; je verliest niets.'},
- {id:'samen',naam:'Varen met meer boten',boot:'sloep',boten:2,stil:true,ga:'haven',knop:'Naar de haven',
+ {id:'samen',naam:'Varen met meer boten',boot:'sloep',boten:2,direct:true,stil:true,ga:'haven',knop:'Naar de haven',
   wat:'Boven in de haven staan je boten. Tik op een boot en je bent aan boord, ook als ze in een andere haven ligt. Alles werkt dan zoals altijd: de markt, de prijzen, tanken en de kaart.',
   nut:'Je kan meer boten tegelijk laten varen. Wat je lading en brandstof kostten, krijg je bij aankomst terug, met de winst erbij. Vaart een boot alleen, dan gaat een kwart van de winst naar de bemanning.',
   begin:'Laad een boot, kies een haven en tik op <b>Uitvaren</b>. Met <b>Klaarzetten</b> wacht ze en ga je naar je volgende boot. Vaar je met die uit, dan vertrekken ze <b>allemaal samen</b>. Met <b>Volgende dag</b> wacht je een dag in de haven, met <b>Wacht tot er een boot aankomt</b> zoveel dagen als nodig.'},
@@ -163,11 +194,11 @@ D.STAPPEN=[
   wat:'Gdansk staat nu op je zeekaart. De haven ligt in Polen, aan de Oostzee: je vaart helemaal rond Denemarken.',
   nut:'Er is veel graan, hout, kolen en koper, en voor fruit en wijn betalen ze er goed.',
   begin:'Tik op de <b>zeekaart</b> op Gdansk. Het is een lange reis, dus kijk na of je genoeg brandstof hebt.'},
- {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
+ {id:'oceaan',naam:'De wereldzee\u00ebn',boot:'koel',direct:true,ga:'kaart',arg:{wereld:true},knop:'Bekijk de wereldkaart',
   wat:'Je schip is sterk genoeg voor de oceaan. Er komen zeven verre havens bij: New York, Santos, Abidjan, Singapore, Kaapstad, Dubai en Shanghai.',
   nut:'Sommige waren zijn daar veel goedkoper of brengen er meer op dan in Europa. De reis duurt wel langer en kost meer brandstof.',
   begin:'Tik op de zeekaart op <b>Wereldkaart</b> en kies een haven. Is je tank te klein voor de reis? Dan vult een tankschip je onderweg bij. Dat is duurder dan tanken in de haven, en je ziet de prijs voor je vertrekt.'},
- {id:'hammerfest',naam:'De haven van Hammerfest',haven:'Hammerfest',boot:'gas',stil:true,ga:'kaart',arg:{haven:'hammerfest'},knop:'Toon op de zeekaart',
+ {id:'hammerfest',naam:'De haven van Hammerfest',haven:'Hammerfest',boot:'gas',direct:true,stil:true,ga:'kaart',arg:{haven:'hammerfest'},knop:'Toon op de zeekaart',
   wat:'Hammerfest ligt helemaal in het noorden van Noorwegen. Daar wordt gas uit de zee zo koud gemaakt dat het vloeibaar wordt. Enkel een gastanker kan het meenemen.',
   nut:'Sommige havens hebben een terminal voor gas en betalen er goed voor. Van daar vaar je leeg terug, of met een opdracht van een klant.',
   begin:'Vaar met je gastanker naar <b>Hammerfest</b> en vul de tanks. Zoek dan zelf welke haven het meeste betaalt, op de wereldmarkt of op de zeekaart.'},

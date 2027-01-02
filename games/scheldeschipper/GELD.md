@@ -156,6 +156,12 @@ New York, Santos, Abidjan, Singapore, Kaapstad, Dubai en Shanghai hebben `ver:tr
 De afstanden zijn **berekend, niet opgezocht**: met de hand gezette punten op zee, daartussen de kortste lijn over de bol. Naar Singapore gaat het door het Suezkanaal (zonder tol in het spel). Nagekeken elke 2 zeemijl: geen land, behalve bij kanalen, de Straat van Messina en het binnenlopen van havens. Opnieuw maken: `tools/scheldeschipper/tekenen/kaart.js`.
 De prijsfactoren daar zijn ook een spelkeuze. Opdrachten betalen vanaf de negende dag varen nog een kwart per dag, anders zou een briefje naar Singapore te veel opbrengen.
 
+## Havenkantoor
+
+Vrij na 10 reizen (19.48, `KM.data.KANTOOR`, `kantoor.js`). Een opdracht die op tijd aankomt, geeft een stempel van die haven. Vanaf 3, 6 en 10 stempels betalen opdrachten naar die haven 10, 20 en 30 procent meer; die percentages zijn bedacht voor het spel. Te laat: de helft van de hele beloning, en geen stempel. Stempels en postkaarten tellen vanaf de eerste reis en blijven na prestige. Postkaarten geven geen geld.
+
+Nagerekend (24 spellen, met vloot, opdrachten, hangar en basishaven): opdrachten brengen samen 7 procent meer op. Het spel wordt er niet korter door: in het midden ongeveer 2250 dagen met en 2200 zonder, en dat verschil is toeval.
+
 ## Balans
 
 `node tools/scheldeschipper/balans.js 150` speelt 150 volledige spellen na met de echte functies van `regels.js` (kopen, tanken, varen, schade, krediet, boot kopen). De speler ziet de prijs van vandaag in zijn haven en de gewone prijs elders, kiest de beste reis met een blik op de volgende, neemt 1 keer op 4 de tweede beste en herstelt altijd. Schade bij het aanmeren is aangenomen: de helft van de keren 0 tot 10%; grote schepen nemen de helft van de keren een sleepboot.

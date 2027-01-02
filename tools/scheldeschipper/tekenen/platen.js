@@ -5,7 +5,10 @@ const bewaar=async(naam,clip,b,soort,doel)=>{const q=(await p.screenshot({clip})
 const vak=async(naam,sel,o)=>{o=o||{};const r=await p.evaluate(x=>{const q=document.querySelector(x).getBoundingClientRect();return[q.top,q.height];},sel);await bewaar(naam,{x:0,y:Math.max(0,r[0]+(o.dy||0)),width:390,height:o.h||Math.min(300,r[1])},840);};
 const zet=f=>p.evaluate(f);
 await p.click('#go');await p.evaluate(()=>{KM.data.STAPPEN.forEach(q=>{KM.S.open[q.id]=2})});await zet(()=>{const S=KM.S;S.zaad=4242;S.haven='antwerpen';S.geld=1500;S.boten[0].id='sloep';S.boten[0].tank=.4;S.boten[0].ruim=[{ware:'koffie',ton:1,prijs:5300,hier:0}];KM.schermen.toon('haven');document.querySelectorAll('.geldhoek').forEach(e=>{e.style.display='none'});});await p.waitForTimeout(500);
+const kantoor=async()=>{await zet(()=>{const S=KM.S,o=[S.stempels,S.kaarten];S.stempels={hamburg:4};S.kaarten={wetteren:1};KM.schermen.toon('havenkantoor');S.stempels=o[0];S.kaarten=o[1];});await p.waitForTimeout(400);await vak('havenkantoor','#s-havenkantoor .briefje',{dy:-6,h:12+await p.evaluate(()=>document.querySelector('#s-havenkantoor .briefje').getBoundingClientRect().height)});};
+if(process.env.KANTOOR){await kantoor();await s.dicht();return}   // enkel dit plaatje
 await bewaar('haven',{x:0,y:licht?225:205,width:390,height:licht?380:382},840);if(process.env.KORT){await s.dicht();return}
+await kantoor();
 await zet(()=>{const S=KM.S;S.boten[0].id='roei';S.boten[0].tank=.06;S.boten[0].ruim=[];S.geld=1500;S.prijzen.antwerpen.koffie=1;S.prijzen.antwerpen.koper=1;KM.regels.koop('koffie',.1);KM.schermen.toon('markt')});await p.waitForTimeout(300);
 await vak('markt','.marktrij',{h:await p.evaluate(()=>{const r=document.querySelectorAll('.marktrij');return r[1].getBoundingClientRect().bottom-r[0].getBoundingClientRect().top;})});
 await zet(()=>{const S=KM.S;S.haven='duisburg';S.prijzen.duisburg.koffie=1;S.boten[0].ruim[0].hier=0;S.boten[0].ruim[0].ton=.2;S.gekocht={};KM.schermen.toon('markt')});await p.waitForTimeout(300);await vak('direct','.marktrij');

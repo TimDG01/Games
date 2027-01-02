@@ -225,6 +225,7 @@ Een dier is een functie in `KOP` (vak van 100 bij 100) met een regel in `DIEREN`
 
 Een handelsspel met schepen: kopen, varen, zelf aanmeren, verkopen, een grotere boot kopen. Wordt nog getest: `test: true` in `GAMES`, met het lint "In aanbouw" op beide tegels.
 
+- `kantoor.js`: het havenkantoor, stempels en postkaarten. De postkaarten maak je met `tools/scheldeschipper/tekenen/postkaarten.js` en daarna `postkaarten.py`.
 - `data.js`: alle getallen (boten, havens, waren, routes). `GELD.md` zegt waar ze vandaan komen, wat geschat is en welke regels samen horen. Lees dat voor je een prijs verandert.
 - `opdrachten.js`: het prikbord met vrachten van klanten (een tegelijk, `KM.S.opdracht`, met in `boot` in welke boot de vracht ligt).
 - `prijzen.js`: prijzen van andere havens, de wereldmarkt (bladeren per haven, met de winst per ton) en je bestemming (`KM.bestemming`).

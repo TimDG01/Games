@@ -466,3 +466,25 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 /* 19.45: dag in de haven, soort boot in de lijst, van waar je naar prijzen kijkt */
 .dagbord{left:auto;right:calc(12px + var(--vr))}.dagbord .plaat{font-size:16px}.rijboot em{font-style:normal;font-weight:500;font-size:14px;opacity:.8}.pvan{margin:4px 0 0;text-align:center;font-size:16px}
 @media (max-width:345px){.rijboot b{font-size:15px}.dagbord{display:none}.geldhoek .rangknop{display:inline-block;margin:0 0 0 8px;vertical-align:top}.geldhoek .geld{display:inline-block;vertical-align:top}#s-haven .voet .knop{font-size:16px;min-height:44px;padding-top:4px;padding-bottom:4px}}
+
+/* havenkantoor */
+.kiesblad{flex:none;padding:12px calc(14px + var(--vr)) 2px calc(14px + var(--vl))}
+.stempels{display:flex;flex-wrap:wrap;justify-content:space-between;margin:6px 0 10px}
+.stempel{width:54px;height:54px;margin:3px calc(10% - 27px);border:2px dashed #b08d5c;border-radius:50%;color:#1d5a35;font-family:var(--plaatletter);font-weight:700;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stempel.gezet{border:3px solid #1f5f94;color:#1f5f94;opacity:.9;box-shadow:inset 0 0 0 2px var(--blad,#f6ead0),inset 0 0 0 3px #1f5f94}
+.stempel i{font-style:normal;font-size:11px;line-height:1;text-transform:uppercase;white-space:nowrap}.stempel .teken{width:24px;height:24px}
+.stempel.s1{transform:rotate(-12deg)}.stempel.s2{transform:rotate(7deg)}.stempel.s3{transform:rotate(-5deg)}.stempel.s0{transform:rotate(13deg)}
+.stempelrij{display:flex;align-items:center;width:100%;min-height:46px;padding:4px 0;border:0;border-top:1px solid rgba(90,65,40,.3);background:none;text-align:left}.stempelrij:first-of-type{border-top:0}
+.stempelrij b{flex:1 1 0;min-width:0;font-size:17px}.stempelrij small{width:52px;text-align:right;font-size:15px;font-weight:700;color:#1d5a35}
+.stipjes{flex:none;display:flex}.stipjes i{width:11px;height:11px;margin-left:3px;border-radius:50%;border:1.5px solid #b08d5c}.stipjes i.aan{background:#1f5f94;border-color:#1f5f94}
+.pkonder{margin-top:10px!important}
+.muur{display:flex;flex-wrap:wrap;padding:4px 8px 16px}
+.pk{width:calc(50% - 16px);margin:10px 8px;padding:6px 6px 8px;border:0;background:#fbf6e8;color:#33221a;text-align:left;line-height:1.15;position:relative;box-shadow:0 4px 8px rgba(20,8,0,.45)}
+.pk::before{content:"";position:absolute;z-index:1;left:50%;top:-10px;width:22px;height:24px;margin-left:-11px;background:url(beeld/punaise.webp) center/contain no-repeat}
+.pkbeeld{display:block;width:100%;height:auto;margin-bottom:6px;background:#8cc4ea}.pk b{display:block;font-size:17px}.pk small{display:block;font-size:14px;color:#5a4128}
+.pk.p0{transform:rotate(-1.8deg)}.pk.p1{transform:rotate(1.4deg)}.pk.p2{transform:rotate(1.1deg)}.pk.p3{transform:rotate(-1.2deg)}
+.pk.leeg{background:rgba(251,246,232,.3);box-shadow:none;text-align:center;color:#f6e8cc;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:128px}.pk.leeg::before{display:none}.pk.leeg span{font-size:40px;font-weight:700;line-height:1;opacity:.7}.pk.leeg small{color:#f6e8cc;font-size:15px}
+.pkgroot{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;margin:4px 0 10px;background:#8cc4ea}
+.nieuwekaart{display:flex;align-items:center}.pkklein{flex:none;width:96px;height:64px;margin-right:12px;border:3px solid #fbf6e8;box-shadow:0 2px 4px rgba(0,0,0,.4)}.nieuwekaart p{margin:0}
+@media (orientation:landscape) and (max-height:480px){.pk{width:calc(25% - 16px)}.stempel{margin:3px 0}.kiesblad{padding-top:6px}.pkgroot{width:auto;max-width:100%;margin-left:auto;margin-right:auto}}
+@media (max-width:345px){.stempel{width:46px;height:46px;margin:3px calc(10% - 23px)}.stempel i{font-size:9.5px}.stempel .teken{width:20px;height:20px}}

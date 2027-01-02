@@ -1,6 +1,6 @@
 // boten kiezen boven in de haven, klaarzetten en samen uitvaren, met twee en met zes boten: node samen.js mooi|licht w h
 const {start}=require('./t.js');(async()=>{const [,,l,w,h]=process.argv,T=`${l}-${w}`;let N=0;const ok=(v,t)=>{if(!v){console.error(T,'FOUT',t);process.exitCode=1;}};
-const open={};['prijzen','opdrachten','logboek','bank','tekort','gent','londen','vloot','hangar'].forEach(k=>{open[k]=2;});
+const open={};['prijzen','opdrachten','logboek','bank','tekort','gent','londen','vloot','hangar','havenkantoor'].forEach(k=>{open[k]=2;});
 // een spel van 19.42: er wacht een boot, er loopt een opdracht, en de speler was een boot uit de vloot aan het laden
 const oud={v:1,zaad:7,dag:40,geld:30000,lening:0,haven:'rotterdam',actief:1,op:{nr:2,haven:'antwerpen',doel:'',gekocht:{}},volgnr:3,olie:1,reizen:20,hangarMaten:6,open,rang:2,bezocht:{wetteren:1},gekocht:{},
  opdracht:{van:'antwerpen',naar:'hamburg',ware:'koffie',ton:.4,geld:900,spoed:false,tot:60,boot:2},

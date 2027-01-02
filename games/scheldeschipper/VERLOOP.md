@@ -16,7 +16,7 @@ De reizen zijn het midden van 8 nagespeelde spellen (19.45, `VLOOT=1 OPDR=1 STAP
 | 3 | | logboek | |
 | 4 | | bank | |
 | 6 | | haven van Gent | |
-| 10 | | | havenkantoor: stempels en postkaarten |
+| 10 | | havenkantoor: stempels en postkaarten | |
 | 17 | werksloep | vloot; kort daarna het eerste tekort | |
 | 20 | | | eigen kleuren en namen |
 | 26 | vrachtboot | hangar, haven van Londen, varen met meer boten (bij de tweede boot) | |
@@ -37,9 +37,9 @@ De reizen zijn het midden van 8 nagespeelde spellen (19.45, `VLOOT=1 OPDR=1 STAP
 
 Alles in 3D is een lay-out en hoeft niet vrij te komen. De basishaven in 3D hoort bij de basishaven.
 
-## Wat niet klopt (nagekeken bij 19.45, nog niet aangepast)
+## Nagekeken
 
-- **Drie briefjes na elkaar.** Bij de vrachtboot komen hangar, Londen en varen met meer boten samen; bij de kustvaarder wereldmarkt, bestemming en basishaven, en een reis later Gdansk. Voorstel: hoogstens één nieuw onderdeel per aankomst, de rest schuift een reis op.
-- **Lange stukken zonder iets nieuws.** Van reis 6 tot 17 (daar komt het havenkantoor), en van reis 45 tot 119: bijna de helft van het spel met enkel het binnenschip ertussen. Daar horen zelf vissen, de noodoproep en boten vergelijken.
+- **Drie briefjes na elkaar.** Bij de vrachtboot komen hangar, Londen en varen met meer boten samen; bij de kustvaarder wereldmarkt, bestemming en basishaven, en een reis later Gdansk. Opgelost samen met het havenkantoor: hoogstens één nieuw onderdeel per reis, de rest schuift een reis op (`bij` in `stappen.js`). Enkel wat je meteen nodig hebt (`direct` in `D.STAPPEN`), wacht niet.
+- **Lange stukken zonder iets nieuws.** Reis 6 tot 17 is gevuld met het havenkantoor. Nog open: van reis 45 tot 119: bijna de helft van het spel met enkel het binnenschip ertussen. Daar horen zelf vissen, de noodoproep en boten vergelijken.
 
 In orde: een nieuw spel toont één boot, vier borden en één knop onderaan. Boten kiezen, Klaarzetten, Volgende dag en de wachtknop komen pas met een tweede boot. Het bordje met de dag staat er vanaf het begin, en dat is nuttig vanaf de eerste opdracht.

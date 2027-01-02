@@ -1,4 +1,4 @@
-global.window=global;global.localStorage={getItem:()=>null,setItem(){}};const m=require('path').join(__dirname,'../../games/scheldeschipper/');['data','regels','basis','vloot','opdrachten','hangar','prestige','stappen'].forEach(f=>require(m+f+'.js'));
+global.window=global;global.localStorage={getItem:()=>null,setItem(){}};const m=require('path').join(__dirname,'../../games/scheldeschipper/');['data','regels','basis','vloot','kantoor','opdrachten','hangar','prestige','stappen'].forEach(f=>require(m+f+'.js'));
 const K=KM.regels,V=KM.vloot,hulp=require('./stuurhulp.js');if(process.env.LOON)KM.data.VLOOT.loon=+process.env.LOON;
 const gr={binnen:'rotterdam',koel:'rotterdam',bulk:'rotterdam',tanker:'rotterdam',reus:'rotterdam'};
 for(const id in gr)for(const lijn of [0,1]){K.nieuw();const S=KM.S;S.zaad=4242;KM.data.STAPPEN.forEach(s=>S.open[s.id]=2);S.haven=gr[id];S.boten=[];for(let i=1;i<=10;i++)S.boten.push({id,nr:i,naam:'',schade:0,tank:0,ruim:[],haven:'rotterdam',kas:0});S.volgnr=11;S.boten[0].haven=undefined;const T=K.type(id);S.geld=T.prijs*2;
