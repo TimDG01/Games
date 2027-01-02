@@ -343,3 +343,4 @@ body button.voorlees,body #handleiding button.voorlees,body #nieuw button.voorle
 .bijvul .tankschip{margin:0;padding:3px 0}
 /* liggend telefoonscherm: de regel over de tankstop zegt de winst al */
 @media (max-height:480px) and (orientation:landscape){.metstop .cijfers{display:none}.metstop .cijfers~.cijfers{display:flex}}
+.marktrij output.lang{font-size:14px;letter-spacing:0}

@@ -76,6 +76,8 @@ D.WAREN.forEach(function(w){if(w.bron==='PINK')w.bron=PINK;if(w.bron==='COMPASS'
    brandstof = factor op de brandstofprijs. indeling = de vaarweg in varen.js (elke haven een eigen), spiegel = links en rechts omgewisseld, kade = het nummer, baken = het bekende bouwwerk. */
 /* Voorraad: is er veel van een waar, dan is ze goedkoop; is er weinig, dan is ze duur. vol = in de goedkoopste haven ligt er zoveel keer het grootste schip dat er past,
    klein = reken voor een kleine haven met een schip van minstens zoveel ton, leeg = in de duurste haven ligt er nog dit deel van. terug = wat er na een dag nog overblijft van wat jij kocht of verkocht. Bedacht voor het spel. */
+/* Grote partijen groeien mee met je schip: de grens voor volle winst is minstens vlot, en anders rest * mee van je laadruimte. Boven die grens telt enkel nog rest * rest. */
+D.PARTIJ={mee:.4,rest:.1};
 D.VOORRAAD={vol:2,leeg:.05,klein:1500,terug:.5};
 /* Tekorten: af en toe betaalt een haven tijdelijk meer voor een waar. kans = per dag, rust = zoveel dagen na het vorige, sterk = zoveel keer
    het gewone verschil tussen de duurste en de goedkoopste haven, extra = zoveel dagen [van,tot] nadat je er kan zijn. Bedacht voor het spel. */
@@ -390,7 +392,7 @@ D.PRESTIGE={per:2e8,factor:3,kost:[1,2,3],gaven:[
  {id:'zuinig',naam:'Zuinige motoren',icoon:'tank',deel:[0,.1,.2,.3]},
  {id:'romp',naam:'Sterke romp',icoon:'werf',deel:[0,.2,.4,.6]},
  {id:'klanten',naam:'Goede klanten',icoon:'opdracht',deel:[0,.2,.4,.6]},
- {id:'handel',naam:'Groothandel',icoon:'markt',deel:[1,1.5,2,3]}]};
+ {id:'handel',naam:'Groothandel',icoon:'markt',deel:[1,1.25,1.5,2]}]};
 D.START={geld:1500,haven:'wetteren',boot:'roei'};
 /* De bank leent hoogstens de inruilwaarde van al je boten samen. Enkel met de eerste boot alleen: opVracht*inkoopwaarde van het ruim + opBoot*ruilwaarde.
    rente per dag. respijt = zoveel reizen krijg je als je schuld groter wordt dan je boten waard zijn. Zie GELD.md. */

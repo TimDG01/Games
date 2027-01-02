@@ -146,7 +146,7 @@ S.markt={open(el){
     if(best){const q=K.reisplan(best),w=Math.round(q.opbrengst-K.ladingWaarde()),k=el.querySelector('[data-doe=uit] small');zet(el.querySelector('.bijvul'),q.bunker?bijvulTekst(q):'');if(q.bunker)zet(k,'Minstens\u00a0'+euro(minstens(q)));else zet(k,aan>0&&K.actief().ruim.length?(w<0?'Verlies':'Winst')+'\u00a0'+K.kort(Math.abs(w)):aan>0?'Met je opdracht':'Leeg ruim');}
     kan.forEach(w=>{
       const r=rij[w.id],er=K.inRuim(w.id),p=K.prijs(s.haven,w.id),open=K.verhandeld(s.haven,w.id),hoog=open?K.hoogstensKoop(w.id):0,leen=open&&!(hoog>0)&&metLening(w.id)>0,tr=r.querySelector('.mrtrend');
-      if(open){const g0=goedkoop(p,w.prijs),g=g0==='duur'&&er&&K.opbrengst(w.id,er.ton)>er.prijs*er.ton?'verkoop':g0;zet(r.querySelector('.mrprijs'),esc(perStuk(p))+'<small> '+(K.klein()?'per kg':'per ton')+'</small>');tr.className='mrtrend '+g;zet(tr,g==='gewoon'?g:(g==='verkoop'?'goed om te verkopen':g)+'<br>normaal\u00a0'+perStuk(w.prijs));}
+      if(open){const g0=goedkoop(p,w.prijs),g=g0==='duur'&&er&&K.opbrengst(w.id,er.ton)>er.prijs*er.ton?'verkoop':g0;zet(r.querySelector('.mrprijs'),esc(perStuk(p))+'<small> '+(K.klein()?'per kg':'per ton')+'</small>');tr.className='mrtrend '+g;zet(tr,g==='gewoon'?g:(g==='verkoop'?'goed om te verkopen':g)+'<br>normaal '+perStuk(w.prijs));}
       else{zet(r.querySelector('.mrprijs'),'<small>Niet te koop hier</small>');tr.className='mrtrend gewoon';zet(tr,'en ook niet te verkopen');}
       const e=r.querySelector('.mrbetaald');
       if(er){const w2=open?K.opbrengst(w.id,er.ton)-er.prijs*er.ton:0;zet(e,'betaald '+perStuk(er.prijs)+(open&&K.meer()>1?', je krijgt '+perStuk(p*K.meer()):'')+(open&&Math.abs(w2)>=1?', <span class="'+(w2>0?'goed':'slecht')+'">'+(w2>0?'winst ':'verlies ')+K.kort(Math.abs(w2))+'</span>':''));}
@@ -168,7 +168,7 @@ S.markt={open(el){
       // een grote partij brengt per ton minder op; zeg het voor je verkoopt
       if(er&&open&&w.vlot){const mee=er.ton-(er.hier||0),vol2=p*K.meer();if(mee>0&&vol2>K.eldersKost(er)){const krijg=K.partij(s.haven,w.id,mee,vol2,K.eldersKost(er))/mee;if(krijg<vol2*.995)waarom+='<br>Grote partij: je krijgt gemiddeld '+perStuk(krijg);}}
       z.className='mrwaarom'+is;zet(z,waarom);
-      r.querySelector('output').textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));
+      const uit=r.querySelector('output');uit.textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));uit.className=uit.textContent.length>6?'lang':'';
       const plus=r.querySelector('[data-koop]');plus.disabled=!(hoog>0||leen);
       if(leen!==!!plus.leen){if(plus.leen===undefined)plus.plus=plus.innerHTML;plus.leen=leen;plus.sinds=performance.now();plus.classList[leen?'add':'remove']('leen');plus.innerHTML=leen?'<span>Leen</span>':plus.plus;plus.setAttribute('aria-label',w.naam+(leen?' kopen met een lening':' kopen'));}
 r.querySelector('[data-verkoop]').disabled=!(er&&open);
@@ -372,7 +372,7 @@ S.vloot={open(el,arg){
 /* ---------- prestige ---------- */
 const ankerTekst=n=>n+(n===1?' gouden anker':' gouden ankers'),pct=x=>Math.round(x*100)+' procent';
 const GDOET={start:x=>'Je begint met '+euro(x),snel:x=>x?'Je boten varen '+pct(x)+' sneller':'Gewone snelheid',zuinig:x=>x?'Je verbruikt '+pct(x)+' minder brandstof':'Gewoon verbruik',romp:x=>x?pct(x)+' minder schade':'Gewone schade',
-  klanten:x=>x?'Opdrachten betalen '+pct(x)+' meer':'Gewone beloning',handel:x=>x>1?K.nl(x,x%1?1:0)+' keer zoveel verkopen met volle winst':'Gewone partijen'};
+  klanten:x=>x?'Opdrachten betalen '+pct(x)+' meer':'Gewone beloning',handel:x=>x>1?'Partijen met volle winst '+pct(x-1)+' groter':'Gewone partijen'};
 S.prestige={open(el){
   const s=KM.S,P=D.PRESTIGE,q=s.prestige,mag=PR.mag(),n=mag?PR.ankers():0,vrij=q.ankers||0;
   const gaven=P.gaven.map(g=>{const t=PR.trap(g.id),k=PR.kost(g.id);return'<div class="briefje hangarmaat"><span class="hmteken">'+U.icoon(g.icoon)+'</span><span class="hmtekst"><b>'+esc(g.naam)+' <small class="btrap">'+t+' van 3</small></b><small>'+esc(GDOET[g.id](g.deel[t]))+'</small>'+(k===undefined?'':'<small class="bnieuw">Hierna: '+esc(klein(GDOET[g.id](g.deel[t+1])))+'</small>')+'</span>'+

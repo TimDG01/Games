@@ -8,7 +8,7 @@ const KLANT={koffie:'Een koffiebrander',koper:'Een elektricien',olijfolie:'Een d
 function dagwinst(a){
   let best=0;const b=K.actief(),T=K.type(b),q={id:b.id,schade:0};
   D().HAVENS.forEach(h=>{if(!bereikbaar(a,h.id))return;let vrij=T.lading,w=-K.brandstofNodig(a,h.id,q)*K.brandstofPrijs(b,a);
-    D().WAREN.filter(x=>K.verhandeld(a,x.id)&&K.verhandeld(h.id,x.id)&&K.kanLaden(x.id)).map(x=>({x:x,m:K.gewoon(h.id,x.id)*K.meer()-K.gewoon(a,x.id)})).filter(c=>c.m>0).sort((e,f)=>f.m-e.m).forEach(c=>{const t=Math.min(vrij,c.x.vlot||Infinity);vrij-=t;w+=t*c.m;});
+    D().WAREN.filter(x=>K.verhandeld(a,x.id)&&K.verhandeld(h.id,x.id)&&K.kanLaden(x.id)).map(x=>({x:x,m:K.gewoon(h.id,x.id)*K.meer()-K.gewoon(a,x.id)})).filter(c=>c.m>0).sort((e,f)=>f.m-e.m).forEach(c=>{const t=Math.min(vrij,K.vlot(c.x.id));vrij-=t;w+=t*c.m;});
     best=Math.max(best,w/K.dagen(a,h.id,q));});
   return best;
 }

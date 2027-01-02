@@ -59,7 +59,9 @@ const verkoopPrijs=(h,w,b)=>prijs(h,w)*meer(b);
 /* Veel verkopen: boven vlot ton (zie de waren) daalt je winst per ton, tot het deel rest. Betaalt een haven meer dan jij betaalde, dan maak je dus altijd winst.
    De koopprijs blijft vast tijdens je bezoek. S.verkocht en S.opgekocht={haven:{ware:ton}} lopen elke dag terug. */
 const telOp=(veld,h,w,ton)=>{const v=KM.S[veld]||(KM.S[veld]={}),x=v[h]||(v[h]={});x[w]=(x[w]||0)+ton;};
-const deelTot=(w,n)=>{const W=ware(w),v=W.vlot*gave('handel',1);return!v||n<=v?n:v+W.rest*(n-v)+(1-W.rest)*(v-v*v/n);};   // zoveel ton telt mee voor de winst
+// hoe groter je schip, hoe grotere partijen de kooplui van je gewoon zijn (D.PARTIJ): minstens vlot, en anders een vast deel van je ruim
+const vlot=(w,t)=>{const W=ware(w),L=(t||type(actief())).lading;return W.vlot?Math.max(W.vlot,W.rest*D().PARTIJ.mee*L)*gave('handel',1):Infinity;};
+const deelTot=(w,n,t)=>{const W=ware(w),v=vlot(w,t),r=(W.rest||0)*(v>W.vlot*gave('handel',1)?D().PARTIJ.rest:1);return n<=v?n:v+r*(n-v)+(1-r)*(v-v*v/n);};   // zoveel ton telt mee voor de winst
 const alVerkocht=(h,w,n)=>{const v=KM.S.verkocht&&KM.S.verkocht[h];return(v&&v[w]||0)*Math.pow(D().VOORRAAD.terug,n||0);};
 // wat een partij opbrengt: p = prijs daar, kost = wat jij per ton betaalde, na = zoveel dagen later
 const partij=(h,w,ton,p,kost,na)=>{if(!(p>kost))return p*ton;const n=alVerkocht(h,w,na);return kost*ton+(p-kost)*(deelTot(w,n+ton)-deelTot(w,n));};
@@ -351,7 +353,7 @@ function hoeveel(t,b){return klein(b)||t>0&&t<1?nl(Math.round(t*1000))+' kg':nl(
 function perMaat(p,b){return klein(b)?euro(p/1000,2)+' per kg':euro(p)+' per ton';}
 const liter=(t,b)=>{const B=type(b||actief());return B.tank<=10?nl(Math.round(t*1000/(B.brandstof==='benzine'?.745:.84)))+' liter':nl(t,t<100&&t%1?1:0)+' ton';};   // kleine tank in liter, grote in ton
 
-KM.regels={slepers,starter,pand,teveel,genoeg,schaarste,deelTot,alVerkocht,partij,eldersKost,ligtEr,G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
+KM.regels={slepers,starter,pand,teveel,genoeg,schaarste,deelTot,vlot,alVerkocht,partij,eldersKost,ligtEr,G,vracht,tekort,verwacht,vulling,bank,betaalTerug,ruimte,type,ware,haven,actief,weg,afstand,route,vaart,dagen,brandstofNodig,past,verhandeld,gewoon,prijs,kanLaden,nieuweDag,aanBoord,vrij,voorraad,meer,verkoopPrijs,opbrengst,saldo,krediet,budget,laadBudget,stap,inRuim,hoogstensKoop,koop,verkoop,
   koud,koelruim,brandstofPrijs,hoogstensTank,tank,werfbon,herstelKost,herstelVoor,herstel,ruilwaarde,ladingWaarde,vermogen,magBoot,koopBoot,reisplan,vertrek,gebeur,voorHaven,sleepPrijs,kom_aan,nood,helpUitNood,
   nieuw,lees,bewaar,onthoud,toeval,nl,euro,kort,hoeveel,perMaat,klein,liter,SLEUTEL,RECORD};
 })();

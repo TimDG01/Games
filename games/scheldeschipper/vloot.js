@@ -18,7 +18,7 @@ const kanHeen=(b,a,d)=>a!==d&&K.past(a,b)&&K.past(d,b)&&!!K.weg(a,d,b)&&K.brands
 function tocht(b,a,d,prijs,vul){
   const T=K.type(b),q={id:b.id,schade:b.schade||0},brand=K.brandstofNodig(a,d,q)*K.brandstofPrijs(b,a);let ruimte=T.lading*(vul||KM.basis.deel('pakhuis')),som=0;const lading=[];
   D().WAREN.filter(w=>K.verhandeld(a,w.id)&&K.verhandeld(d,w.id)&&K.kanLaden(w.id,b)).map(w=>({w:w,p:prijs(a,w.id),m:K.gewoon(d,w.id)-prijs(a,w.id)})).filter(c=>c.m>0).sort((x,y)=>y.m-x.m).forEach(c=>{
-    const ton=Math.min(ruimte,c.w.vlot||Infinity);if(ton<=1e-6)return;ruimte-=ton;som+=ton*c.m;lading.push({ware:c.w.id,ton:+ton.toFixed(4),prijs:c.p});});
+    const ton=Math.min(ruimte,K.vlot(c.w.id,K.type(b)));if(ton<=1e-6)return;ruimte-=ton;som+=ton*c.m;lading.push({ware:c.w.id,ton:+ton.toFixed(4),prijs:c.p});});
   if(som<=0)lading.length=0;
   return{dagen:K.dagen(a,d,q),handel:som,brandstof:brand,lading:lading,winst:som-brand};
 }

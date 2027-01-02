@@ -99,6 +99,8 @@ Lading, tank en verbruik zijn bijna overal geschat. Andere echte maten komen uit
 Getallen in `KM.data.VOORRAAD`, en `vlot` en `rest` bij de waren. Bedacht voor het spel.
 - In de goedkoopste haven ligt twee keer het grootste schip dat er past, in de duurste 5 procent daarvan. Zo geraakt elk schip vol, ook het grootste.
 - Boven `vlot` ton daalt de winst per ton bij het verkopen, tot het deel `rest`. Betaalt de haven meer dan jij betaalde, dan blijft er altijd winst over. Na een dag telt nog de helft van wat je verkocht mee.
+- Sinds 19.31 groeit de grens mee met je schip (`D.PARTIJ`, wens van de eigenaar): minstens `vlot`, en anders `rest x 0,4` van het laadruim. Koper gaat zo van 12 ton (kleine boten) naar 17 (kustvaarder), 240 (containerschip) en 1.600 ton (megacontainerschip). Boven die grens telt nog `rest x 0,1`. Groothandel (prestige) maakt de grens 25, 50 of 100 procent groter.
+- Nagerekend voor 19.31 (30 spellen, met vloot en opdrachten): klaar na 987/1156/1299 dagen, met de vaste grens 1095/1234/1344. Met alle voordelen van prestige op trap 3: 541/623/687.
 - Nagerekend (16 spellen, met vloot en opdrachten): klaar na 1072/1171/1267 dagen; met de oude vaste grenzen 1120/1248/1418. Zonder lagere winst op grote partijen 745/817/928, met twee reizen voor een containerschip: daarom blijft die regel.
 - Kopen en meteen terug verkopen geeft nooit winst; ook met hangar houdt elk deel zijn eigen inkoopprijs (`r.kost`).
 
