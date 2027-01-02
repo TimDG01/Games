@@ -1,0 +1,9 @@
+const {start}=require('./t.js');(async()=>{const[,,l,w,h]=process.argv,s=await start({licht:l==='licht',w:+w,h:+h,uit:true,rang:true}),p=s.p,T=l+'-'+w;await p.click('#go');let i=0;
+const f=async()=>{await p.waitForTimeout(450);await p.screenshot({path:`/tmp/rg-${T}-${++i}.png`})},dicht=async()=>{for(let k=0;k<12&&await p.locator('#briefvak .knop').count();k++){console.log(T,' brief:',await p.locator('#briefvak h2').innerText());await p.waitForTimeout(350);await p.locator('#briefvak .knop').last().click();await p.waitForTimeout(100);}},st=()=>p.evaluate(()=>[KM.S.rang,Math.round(KM.S.geld)].join(' € '));
+const zet=fn=>p.evaluate(fn).then(()=>p.evaluate(()=>KM.schermen.toon('haven')));
+console.log(T,'begin',await p.locator('.rangknop').count(),await st());
+await zet(()=>{KM.data.STAPPEN.forEach(q=>KM.S.open[q.id]=q.id==='hangar'?1:2);KM.S.reizen=5;});await f();console.log(T,await st());await dicht();await f();await p.click('.rangknop');await f();await dicht();
+await zet(()=>{const S=KM.S;S.boten.push({id:'reus',nr:2,naam:'',schade:0,tank:0,ruim:[],haven:'rotterdam',kas:0},{id:'koel',nr:3,naam:'',schade:0,tank:0,ruim:[],haven:'rotterdam',kas:0});S.bezocht={a:1,b:1,c:1,d:1,e:1,f:1}});await f();console.log(T,await st());await dicht();await p.click('.rangknop');await f();await dicht();
+await zet(()=>{KM.S.boten.push({id:'roei',nr:4,naam:'',schade:0,tank:0,ruim:[],haven:'gent',kas:0});KM.S.haven='antwerpen';KM.S.geld=987654321});await f();console.log(T,await st());await dicht();await f();await p.click('.rangknop');await f();await dicht();
+console.log(T,'prestige',await p.evaluate(()=>KM.prestige.verkoopAlles(2)),await p.evaluate(()=>[KM.S.rang,KM.S.prestige.rang].join()));await zet(()=>{});await dicht();await p.click('.rangknop');await f();
+console.log(T,'fouten',s.fout.filter(f=>!/ReadPixels|willRead/.test(f)).join('\n')||'geen');await s.dicht()})().catch(e=>{console.error(process.argv.slice(2).join(),e.message.slice(0,500));process.exit(1)});
