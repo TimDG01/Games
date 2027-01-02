@@ -88,7 +88,7 @@ S.haven={open(el){
   const eerst=id=>D.STAPPEN.findIndex(x=>x.id===id);
   const groepen=()=>GROEPEN.map(q=>{const dicht=q.in.filter(x=>ST.zicht(x)&&ST.slot(x)).sort((x,y)=>eerst(x)-eerst(y)),uit=dicht.length===q.in.length,r=uit?null:nieuws1[q.id]();
     return{id:q.id,naam:q.naam,icoon:q.icoon,uit,inhoud:q.in.filter(ST.zicht).map(id=>({naam:KORT[id],slot:dicht.indexOf(id)>=0})),sub:r?r[0]:'',let:r&&r[1],slot:!r&&dicht.length?KORT[dicht[0]]+' '+ST.slot(dicht[0]):''};});
-  el.innerHTML='<div class="geldhoek">'+U.geld(s.geld)+(KM.rang.zicht()?U.knop(KM.rang.nu().naam,{klas:'rangknop',label:'Je rang: '+KM.rang.nu().naam,data:{doe:'rang'}}):'')+'</div>'+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',sub:best?'Bestemming: '+havenNaam(best):'',data:{doe:'kaart'}})+'</div>';
+  el.innerHTML='<div class="geldhoek">'+U.geld(s.geld)+(KM.rang.zicht()?U.knop(KM.rang.nu().naam,{klas:'rangknop',label:'Je rang: '+KM.rang.nu().naam,data:{doe:'rang'}}):'')+'</div>'+'<div class="rol">'+U.kade('vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.groepen(groepen())+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',sub:best?'Bestemming: '+havenNaam(best):'',data:{doe:'kaart'}})+'</div>';
   knoppen(el,{kaart:()=>SC.toon('kaart'),rang:()=>{klank('tik');SC.brief({titel:KM.rang.nu().naam,rechts:'je rang',lees:true,html:rangDoel(),knoppen:[{tekst:'Goed',soort:'hoofd'}]});}});
   el.querySelector('.groepen').onclick=e=>{const q=e.target.closest('[data-groep]');if(!q)return;klank('tik');const id=q.getAttribute('data-groep'),l=GROEPEN.filter(x=>x.id===id)[0].in,vrij=l.filter(x=>!ST.slot(x));
     if(!vrij.length)return opSlot(l);
@@ -171,7 +171,7 @@ S.markt={terug(){const nr=KM.S.op&&KM.S.actief;if(!nr)return false;SC.toon('vloo
         if(mee>0&&open){const w3=Math.round(K.opbrengst(w.id,mee)-K.eldersKost(er)*mee);if(w3>0)e.innerHTML+='<br>Hier verkopen: <span class="goed">+ '+K.kort(w3)+'</span>';}
       }
       // waarom je niet (meer) kan kopen, of hoeveel er nog ligt
-      const ligt=K.voorraad(w.id),vrij=t.lading-aan,z=r.querySelector('.mrwaarom');let waarom='';
+      const ligt=K.voorraad(w.id),z=r.querySelector('.mrwaarom');let waarom='';
       let is='';
       if(open){if(ligt<1e-6){waarom=vol?'Uitverkocht':'<b>Uitverkocht.</b> Vul je ruim aan met iets anders.';is=vol?'':' let';}else{const g=K.genoeg(s.haven,w.id);waarom='<b>'+{veel:'Veel',genoeg:'Genoeg',schaars:'Schaars','bijna op':'Bijna op'}[g]+':</b> '+K.nl(+ligt.toFixed(ligt<100?1:0))+' ton';is=' '+g.replace(' ','');}}
       // een grote partij brengt per ton minder op; zeg het voor je verkoopt

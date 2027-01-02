@@ -26,7 +26,7 @@ function stof(){if(ST)return ST;const S=(o)=>new T.MeshStandardMaterial(Object.a
   return ST;}
 
 // ---- verzamelaar: alle stukken van een verfsoort in een geheel ----
-const M4=new T.Matrix4(),M3=new T.Matrix3(),V3=new T.Vector3(),Q=new T.Quaternion(),EU=new T.Euler(),OP=new T.Vector3(0,1,0);
+const M4=new T.Matrix4(),M3=new T.Matrix3(),V3=new T.Vector3(),Q=new T.Quaternion(),OP=new T.Vector3(0,1,0);
 class Bouw{
   constructor(){this.per={};this.los=[];this.basis=null;}
   bak(k){return this.per[k]||(this.per[k]={p:[],n:[],c:[]});}
@@ -241,7 +241,7 @@ kotter(b,L,B,o,R){   /* enkel nog als buur in de haven */const k=L/18,K=B/5.5;
   h.opdruk(letters(o.naam,'#f6f5f0'),.74,.9,.95,1.5);h.opdruk(letters('Z 27','#f6f5f0',800),.18,.33,.55,1.2);return h;},
 kust(b,L,B,o,R){const k=L/82,K=B/12.5;
   const h=romp(b,{L,B,D:3.1*k,T:4.6*k,boeg:.17,vol:2.4,rake:3.4*k,V0:.05*k,V1:1.3*k,ops:2.2*k,opv:.86,opm:.7,opa:0,hek:.93,kleur:'#c23b2b',rand:'#f6f5f0',streep:'#f6f5f0',dek:'#7f8a8c',boord:'#f6f5f0'});
-  const d=3.1*k,w=dekhuis(b,-L*.385,d,{dx:10*k,br:10.6*K,lagen:3,h:2.5*k,vleugel:B*1.01,trap:1*k,dak:'#eceeea'});
+  const d=3.1*k;dekhuis(b,-L*.385,d,{dx:10*k,br:10.6*K,lagen:3,h:2.5*k,vleugel:B*1.01,trap:1*k,dak:'#eceeea'});
   schoorsteen(b,-L*.452,d+5*k,0,2.8*k,5.6*k,3.4*K,'#c23b2b');redding(b,-L*.47,d+4.2*k,-3.9*K,4.6*k,.5);
   // lang ruim met luiken en een rijdende portaalkraan erover
   const x0=-L*.3,x1=L*.33;b.blok(x1-x0,1.7*k,9.6*K,(x0+x1)/2,d,0,'#c9ccc8');const n=10,los=HOOP[o.lading]&&o.vol>0?gevuld(n,o.vol):{};for(let i=0;i<n;i++){const l=(x1-x0)/n;if(los[i]){hoop(b,x0+l*(i+.5),d+1.1*k,l,9*K,2*k,o.lading);continue;}b.blok(l*.96,.5*k,10*K,x0+l*(i+.5),d+1.7*k,0,i%2?'#3f6f86':'#4a7d95');b.blok(l*.1,.14*k,9*K,x0+l*(i+.5),d+2.2*k,0,'#34596c');for(const s of[1,-1])b.blok(.25*k,1.7*k,.25*k,x0+l*(i+.5),d,s*4.95*K,'#a9adaa');}
@@ -333,7 +333,7 @@ auto(b,L,B,o,R){const k=L/200,K=B/35,d=8*k,H=19*k;
     b.blok(11*k,9*k,.16*k,-L*.2,d+.2*k,s*(B/2),'#dfe3e1');for(const q of[-1,1])b.blok(.35*k,9*k,.3*k,-L*.2+q*5.5*k,d+.2*k,s*B/2,'#8e9a9f');b.blok(11.3*k,.35*k,.3*k,-L*.2,d+9.2*k,s*B/2,'#8e9a9f');}
   // klep aan het hek
   b.blok(.8*k,13*k,12*K,-L/2-.5*k,d-3*k,8*K,'#aab3b7');for(const q of[-4.6,0,4.6])b.blok(.5*k,13*k,.6*K,-L/2-1*k,d-3*k,(8+q)*K,'#7e888d');for(const q of[-6.2,6.2])b.staaf([-L/2-.6*k,d+13*k,(8+q)*K],[-L/2-.6*k,d+3*k,(8+q)*K],.4*k,'#eda31d');
-  const t=d+H+.2*k;const br=dekhuis(b,L*.33,t,{dx:15*k,br:28*K,lagen:1,h:3*k,vleugel:B*1.02,trap:2*k});
+  const t=d+H+.2*k;dekhuis(b,L*.33,t,{dx:15*k,br:28*K,lagen:1,h:3*k,vleugel:B*1.02,trap:2*k});
   for(const s of[1,-1]){redding(b,L*.24,t+2*k,s*13.5*K,8*k);}schoorsteen(b,-L*.37,t,8*K,9*k,9*k,7*K,'#16324f','#f0a437');b.blok(12*k,3*k,11*K,-L*.36,t,8*K,'#eceeea');
   for(let i=0;i<17;i++)for(const s of[-12.2,12.2]){b.buis(1*k,1*k,1.5*k,L*(-.42+i*.037),t,s*K,'#dfe3e1',0,10);b.buis(1.4*k,1.2*k,.5*k,L*(-.42+i*.037),t+1.5*k,s*K,'#b9c2c4',0,10);}
   {const P=[],ck=['#c8352c','#f4f4ef','#2b6ca3','#33383d','#8c9aa3','#e0b23c','#2c7a55'];for(let r=0;r<4;r++)for(let i=0;i<18;i++)if(!(i<5&&r>1))P.push([L*(-.3+i*.0265),0,(-8.5+r*3.9)*K,ck[Math.floor(R(ck.length))]]);for(const q of(o.vol===undefined?P:deel(P,o.vol,L,1)))autootje(b,q[0],t+.1*k,q[2],q[3],(o.vol===undefined?1.02:1.2)*k);}

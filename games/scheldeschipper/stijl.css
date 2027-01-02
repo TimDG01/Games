@@ -5,8 +5,8 @@
    #s-logboek effen blad, #s-haven wegwijzer. Alleen .overlay .panel volgt de huisstijl van de site.
    Lagen: scherm 0, balk 20, stuurhut 15, overlay 50. */
 :root{
-  --inkt:#2b1d10;--inkt2:#5a4128;--papier:#ecdebe;--krijt:#f3f1e6;--bord:#29342f;--messing:#d9ad55;
-  --groen:#14553d;--rood:#a52a1e;--goed:#b4e8a6;--slecht:#ffbba6;--matig:#f6e2a0;
+  --inkt:#2b1d10;--inkt2:#5a4128;--krijt:#f3f1e6;--messing:#d9ad55;
+  --goed:#b4e8a6;--slecht:#ffbba6;
   --plaatletter:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--tekst:Barlow,'Segoe UI',Arial,sans-serif;--hand:'Patrick Hand','Comic Sans MS',cursive;
   --vt:env(safe-area-inset-top,0px);--vb:env(safe-area-inset-bottom,0px);--vl:env(safe-area-inset-left,0px);--vr:env(safe-area-inset-right,0px);
   --gidskop:var(--plaatletter);--gidstekst:var(--tekst);--gidsdikte:700
@@ -114,7 +114,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .briefje h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--plaatletter);font-weight:700;font-size:26px;line-height:1.1;margin:0 0 6px}
 .briefje h2 small{font-family:var(--hand);font-weight:400;font-size:20px;color:var(--inkt2)}
 .briefje p{margin:0 0 6px;font-size:17px}
-.briefje .hand{font-family:var(--hand);font-size:20px;line-height:1.2}
+
 .briefje .plus{color:#1d5c2c}.briefje .min{color:#9b2216}
 .bon{width:100%;border-collapse:collapse}
 .bon td{padding:7px 0;border-bottom:1px dotted #7b5f3f}
@@ -174,11 +174,10 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .zkhaven.doel .zkstip{fill:#a52a1e;stroke:#a52a1e}.zkhaven.doel text{fill:#9b2216}
 .zkkring{fill:none;stroke:#a52a1e;stroke-linecap:round}
 .zkhaven.uit text{fill:#5f5647}.zkhaven.uit .zkstip{fill:#8d8d8f;stroke:#56565a}
-.passer{position:absolute;pointer-events:none;width:120px;height:170px;background:url(beeld/passer.webp) center/contain no-repeat}
+
 #s-kaart .briefje{flex:none;margin:0 calc(10px + var(--vr)) calc(12px + var(--vb)) calc(10px + var(--vl));z-index:4;background:linear-gradient(rgba(255,250,232,.55),rgba(255,250,232,.55)),#ecdebe url(beeld/papier.webp)}
 #s-kaart .briefje .knop{width:100%;margin-top:6px}
 
-#s-kaart .briefje .passer{right:26px;top:-96px;width:84px;height:160px;transform:rotate(97deg)}
 
 /* ---------- haven: uitzicht en wegwijzer ---------- */
 #s-haven{background:#c9bca0 url(beeld/steen.webp) 50% 0/480px}
@@ -335,7 +334,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .prijsrij{width:100%;text-align:left;background:none;border-width:0 0 1.5px;cursor:default}button.prijsrij{cursor:pointer}.prijsrij .mrtekst{font-size:19px}.paan{color:#d5d9cd}
 .pverschil{flex:none;text-align:right;font-family:var(--hand);font-size:24px;line-height:1.05;color:var(--krijt)}.pverschil small{display:block;font-size:16px;color:#d5d9cd}.pverschil.goed,#s-prijzen .goed{color:var(--goed)}.pverschil.slecht{color:var(--slecht)}
 .pnoot{margin:12px 0 0;font-size:19px;line-height:1.25}.krijtkop .pnoot{margin:0}
-.wrij{padding:9px 0;border-bottom:1.5px solid rgba(243,241,230,.3);font-family:var(--hand);color:var(--krijt);font-size:22px}.wrij>div{display:flex;justify-content:space-between}.wrij b{font-weight:400}.wrij i{display:block;height:7px;margin-top:4px;background:#f3f1e6;border-radius:3px;opacity:.85}.wrij small{font-size:17px}.wrij.hier i{background:var(--goed)}.wrij.uit{color:#a9b0a6}.wrij.uit i{background:#8d8d8f}
+
 .kaartknoppen{display:flex}#s-kaart .briefje .kaartknoppen .knop{width:auto;flex:1.6 1 0;min-width:0}#s-kaart .briefje .kaartknoppen .knop:first-child{flex:1 1 0;margin-right:10px}
 /* ---------- de kade: vier pijlborden aan een paal, en tabbladen binnen een groep ---------- */
 .groepen{position:relative;flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;padding:12px calc(8px + var(--vr)) 4px calc(8px + var(--vl));background:#c9bca0 url(beeld/steen.webp) 50% 0/480px}
@@ -374,11 +373,11 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 #s-markt,#s-prijzen{--krijt:#33200f;--goed:#1d5c2c;--slecht:#9b2216;--hand:var(--tekst)}
 #s-markt .inhoud,#s-prijzen .inhoud{background:var(--blad)}
 #s-markt .krijtkop .peiltekst,#s-prijzen .krijt,#s-markt .krijt{font-size:18px}.krijtkop{border-bottom-color:rgba(90,65,40,.45)}
-.marktrij,.wrij{border-bottom-color:rgba(90,65,40,.28)}
+.marktrij{border-bottom-color:rgba(90,65,40,.28)}
 #s-markt .mrtekst b,#s-prijzen .mrtekst b{font-weight:700;font-size:20px}#s-markt .mrtekst,#s-prijzen .prijsrij .mrtekst{font-size:17px;line-height:1.2}#s-markt .mrprijs{font-size:17px}#s-markt .mrprijs small,#s-markt .mrtrend{font-size:16px}.mrtrend.gewoon,.paan,.pverschil small{color:#5a4128}
 .krijt.geldop{color:#7a4d00;font-weight:600}.mrtel output{font-size:21px;font-weight:700}
 .pverschil{font-size:20px;font-weight:700}.pverschil small{font-size:15px;font-weight:500}#s-prijzen .phaven b{font-weight:700;font-size:23px}.phaven small{font-size:16px}#s-prijzen .pnoot{font-size:16.500px}
-.wrij{font-size:18px}.wrij b{font-weight:700}.wrij small{font-size:15.500px}.wrij i{background:#b98a4e}.wrij.uit{color:#756a58}.wrij.uit i{background:#a8a196}
+
 #s-logboek .inhoud{background:var(--blad)}#s-logboek .rol{margin-left:0;border-left:0;background:none}
 .logregel{font-family:var(--tekst);font-size:17px;border-bottom:1.500px solid rgba(90,65,40,.22);padding:6px 16px}.logregel b{font-weight:700}
 .mrwaarom{color:#5a4128;font-size:16px}.mrwaarom.let{color:#8d1a10;font-weight:600}
@@ -404,7 +403,7 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .stok.reisstok{margin:0 0 8px}.stok.reisstok i{border:0;min-width:0;background:rgba(38,112,66,.85)}.stok.reisstok i.kost{background:repeating-linear-gradient(115deg,#c9742a 0 7px,#b56420 7px 14px)}.stok.reisstok i.kort{background:#b3291d}
 /* bestemming */
 .bestop{margin:0;padding:10px 0;border-bottom:1.5px solid rgba(90,65,40,.28);font-size:17px}
-.wrij[data-haven]{cursor:pointer}
+
 @media (max-height:600px) and (orientation:portrait){#s-kaart .briefje .waarin{display:none}}
 @media (max-height:480px) and (orientation:landscape){.kaartbalk{justify-content:flex-start;padding-top:5px;padding-bottom:5px}}
 .heel{white-space:nowrap}.krijttitel,.bijvul{grid-column:1/-1}

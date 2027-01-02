@@ -343,5 +343,5 @@ function maak(o){
   meten();lijn();
   return H;
 }
-KM.varen={maak:maak,hoekpunten:hoekpunten,botsing:botsing,botsBol:botsBol,toeval:toeval,INDELINGEN:INDELING.map(f=>f.name)};
+KM.varen={maak:maak,hoekpunten:hoekpunten,botsing:botsing,botsBol:botsBol,toeval:toeval};
 })();

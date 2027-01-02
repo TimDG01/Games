@@ -296,7 +296,7 @@ function open(houder,H,o){
 
   // ---- camera ----
   const cam=new T.PerspectiveCamera(30,1,U*.5,U*60),HEL=.42,C={x:0,z:0,d:0,klaar:false};   // HEL: hoeveel schuin
-  let W=1,Hh=1,dprNu=0,schaduwT=0,tel=0,som=0,warmloop=0,stil=0,laatste={x:1e9};
+  let W=1,Hh=1,dprNu=0,schaduwT=0,tel=0,som=0,warmloop=0,laatste={x:1e9};
   const DPR=[2,1.6,1.25,1],SCH=[2048,1536,1024,1024];
   function kwaliteit(){const d=min(DPR[kwal],window.devicePixelRatio||1);if(d!==dprNu){dprNu=d;r.setPixelRatio(d);}if(zon.shadow.mapSize.x!==SCH[kwal]){zon.shadow.mapSize.set(SCH[kwal],SCH[kwal]);if(zon.shadow.map){zon.shadow.map.dispose();zon.shadow.map=null;}}r.shadowMap.needsUpdate=true;}
   function maat(nr){if(nr)rand=Object.assign(rand,nr);W=max(1,houder.clientWidth||innerWidth);Hh=max(1,houder.clientHeight||innerHeight);kwaliteit();r.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();C.klaar=false;mikken(0);}

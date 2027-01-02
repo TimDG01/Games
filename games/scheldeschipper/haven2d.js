@@ -6,7 +6,7 @@
 var KM=window.KM=window.KM||{};
 var K={zee:'#2466b8',zee2:'#2f78cc',zee3:'#5aa0e6',diep:'#1d57a2',wit:'#f8f8f0',zwart:'#14182c',grijs:'#a8a8b0',grijs2:'#96969f',grijs3:'#62626e',geel:'#f8c830',rood:'#d83828',rood2:'#a02418',groen:'#2f9048',groen2:'#206838',bruin:'#a86838',bruin2:'#784420',tan:'#dca868',or:'#f08828',blauw:'#2848a0',cy:'#60c8d8',paars:'#8848a8',zand:'#e8cc80',gras:'#58a848',gras2:'#3f8c3c',staal:'#98a8b8',dekrood:'#b45a44',teal:'#1f7f86',navy:'#20345c',mint:'#7fc0a8'};
 var CK=['rood','geel','groen','or','cy','paars','wit','blauw'];
-var cos=Math.cos,sin=Math.sin,PI=Math.PI,abs=Math.abs,min=Math.min,max=Math.max,round=Math.round,floor=Math.floor;
+var cos=Math.cos,sin=Math.sin,abs=Math.abs,min=Math.min,max=Math.max,round=Math.round,floor=Math.floor;
 var hyp=function(a,b){return Math.sqrt(a*a+b*b);};
 function doek(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');
   var d={c:c,g:g,w:w,h:h,
@@ -54,7 +54,7 @@ var LAAD={roei:{los:[3,4],vak:[-.19,.2,-.28,.28,2,2]},sloep:{los:[3,4],vak:[-.42
   container:{bak:1},feeder:{bak:1},spits:{los:[0,0],vak:[-.25,.385,-.34,.34,7,2,'staal'],berg:1},gas:{los:[0,0],vak:[-.3395,.3125,-.42,.42,4,1],bol:1},aframax:{los:[0,0],vak:[-.33,.4,-.4,.4,8,2,'grijs'],berg:1,gat:.03,smal:1},auto:{los:[1,43]},reus:{bak:1}};
 // een bol van een gastanker van boven: drie vakjes en een glans
 function bol(x,k,l){return[[x-.042,x+.042,-.42,.42,k],[x-.062,x+.062,-.33,.33,k],[x-.072,x+.072,-.18,.18,k],[x-.045,x-.015,-.28,-.08,l]];}
-function laadST(id,o){var S=ST[id],Q=LAAD[id],uit=[],i,j,n;if(!o||o.vol===undefined||!Q)return S;var R={romp:S.romp,dek:S.dek,punt:S.punt,st:uit};
+function laadST(id,o){var S=ST[id],Q=LAAD[id],uit=[],i,j;if(!o||o.vol===undefined||!Q)return S;var R={romp:S.romp,dek:S.dek,punt:S.punt,st:uit};
   if(o._id===id&&o._st)return o._st;
   function kies(l){var m=o.vol>0?max(1,round(l.length*min(1,o.vol))):0;return l.slice().sort(function(a,b){return abs(a[0]+a[1])-abs(b[0]+b[1])||a[2]-b[2];}).slice(0,m);}
   if(Q.bak||id==='auto'){var los=[];for(i=0;i<S.st.length;i++){var q=S.st[i],is=Q.bak?q[1]-q[0]<.06&&q[3]-q[2]<.25&&CK.indexOf(q[4])>=0&&!(id==='reus'&&abs(q[0]+.26)<.002):i>0&&q[1]-q[0]<.03&&q[3]-q[2]<.13;if(is){los.push(q);if(Q.bak)uit.push([q[0],q[1],q[2],q[3],'grijs3']);}}
@@ -104,7 +104,7 @@ var ZEE={zee:K.zee,zee2:K.zee2,zee3:K.zee3,diep:K.diep},WATER={rivier:{zee:'#338
 function open(houder,H,o){
   var w0=(H.haven||{}).rivier||(H.haven||{}).kanaal?WATER.rivier:(H.haven||{}).land==='Noorwegen'?WATER.noord:ZEE;for(var kn in w0)K[kn]=w0[kn];
   o=o||{};var rand={boven:70,onder:0,links:0,rechts:0},k;for(k in o.rand||{})rand[k]=o.rand[k];
-  var U=H.U,bt=H.boot,V=H.kade,W,Hh,p,cw,ch,s,ox,oz,stil,beeld,dood=false,tijd=0,wacht=0,kiel=[],kt=0,vuil=true,schud=0,klapNr=H.klappen.length,sleepKant=0;
+  var U=H.U,bt=H.boot,V=H.kade,W,Hh,p,cw,ch,s,ox,oz,stil,beeld,dood=false,tijd=0,wacht=0,kiel=[],kt=0,schud=0,klapNr=H.klappen.length,sleepKant=0;
   var c=document.createElement('canvas');c.style.cssText='display:block;position:absolute;left:0;top:0;image-rendering:-moz-crisp-edges;image-rendering:pixelated';
   if(getComputedStyle(houder).position==='static')houder.style.position='relative';houder.insertBefore(c,houder.firstChild);
   var X=function(x){return(x-ox)*s;},Z=function(z){return(z-oz)*s;};   // wereld naar pixelvakjes
@@ -115,7 +115,7 @@ function open(houder,H,o){
     var x0=min(bt.x-bx,V.x-kx,st.x-.3*U),x1=max(bt.x+bx,V.x+kx,st.x+.3*U),z0=min(bt.z-bz,V.z-kz),z1=max(bt.z+bz,V.z+kz,st.z+sL);
     if(V.nx<0)x0=min(x0,V.x-.55*U);if(V.nx>0)x1=max(x1,V.x+.55*U);if(V.nz)z0=min(z0,V.z-.5*U);
     var vb=(W-rand.links-rand.rechts)/p,vh=(Hh-rand.boven-rand.onder)/p;s=min(vb/(x1-x0),vh/(z1-z0),vb/(1.9*U));
-    ox=(x0+x1)/2-(rand.links/p+vb/2)/s;oz=(z0+z1)/2-(rand.boven/p+vh/2)/s;ox=round(ox*s)/s;oz=round(oz*s)/s;leg();vuil=true;}
+    ox=(x0+x1)/2-(rand.links/p+vb/2)/s;oz=(z0+z1)/2-(rand.boven/p+vh/2)/s;ox=round(ox*s)/s;oz=round(oz*s)/s;leg();}
   function leg(){   // alles wat stilstaat
     var d=stil=doek(cw,ch),R=KM.varen.toeval(H.kade.nr*97+H.indeling*13+5),x,y,i,j,e,n=1,M=40,mw=cw+2*M,mh=ch+2*M,land=new Uint8Array(mw*mh),oev=new Uint8Array(mw*mh),opGras=false,ver=new Uint8Array(mw*mh),f=max(.7,s*U/56);
     d.vak(0,0,cw,ch,'zee');for(y=2;y<ch;y+=5)for(x=(y*7)%13-13;x<cw;x+=13){var a=x+floor(R(6)),l=2+floor(R(4));if(R()<.72){d.vak(a,y,l,1,'zee2');if(R()<.16)d.vak(a+1,y-1,2,1,'zee3');}}

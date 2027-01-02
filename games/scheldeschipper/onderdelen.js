@@ -119,7 +119,7 @@ ui.bon=(r,s)=>'<table class="bon"><tbody>'+r.map(q=>'<tr><td>'+esc(q[0])+'</td><
 ui.groepen=l=>'<nav class="groepen">'+l.map(k=>'<button type="button" class="groep'+(k.uit?' uit':'')+'" data-groep="'+esc(k.id)+'"><span class="gkop">'+ui.icoon(k.icoon)+'<b>'+esc(k.naam)+'</b></span><span class="gin">'+k.inhoud.map((q,i)=>{const n=i?q.naam.toLowerCase():q.naam;return q.slot?'<i>'+esc(n)+'</i>':esc(n);}).join(', ')+'</span>'+(k.sub?'<span class="gsub'+(k.let?' let':'')+'">'+esc(k.sub)+'</span>':k.slot?'<span class="gslot">'+ui.icoon('slot')+'<span>'+esc(k.slot)+'</span></span>':'')+'</button>').join('')+'</nav>';
 ui.tabs=(l,nu)=>'<nav class="tabs">'+l.map(k=>'<button type="button" data-tab="'+esc(k.id)+'"'+(k.id===nu?' aria-current="page"':'')+(k.slot?' class="uit"':'')+'>'+(k.slot?ui.icoon('slot'):'')+'<span>'+esc(k.naam)+'</span></button>').join('')+'</nav>';
 const plaatje=(n,kl)=>'<img class="'+kl+'" alt="" draggable="false" src="'+ui.map+(isLicht()?'licht/'+esc(n)+'.png':esc(n)+'.webp')+versie()+'">';
-ui.kade=(id,beeld)=>'<div class="kadezicht"><div class="kadelucht"></div><div class="kadewater"></div><div class="kadeboot">'+plaatje(beeld||'zee-'+id,'boot')+'</div><div class="kaderand"></div></div>';
+ui.kade=beeld=>'<div class="kadezicht"><div class="kadelucht"></div><div class="kadewater"></div><div class="kadeboot">'+plaatje(beeld,'boot')+'</div><div class="kaderand"></div></div>';
 ui.werkbank=id=>'<div class="werkbank">'+ui.boot(id)+'</div>';
 ui.logregel=(dag,t,b)=>'<div class="logregel"><span class="logdag">dag '+esc(dag)+'</span><span>'+esc(t)+'</span>'+(b==null?'':'<b class="'+(b<0?'min':'plus')+'">'+(b>0?'+ ':'')+ui.euro(b)+'</b>')+'</div>';
 

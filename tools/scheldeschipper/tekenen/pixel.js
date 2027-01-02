@@ -45,7 +45,7 @@ function bt(d,s,x0,y){if(VOL!==undefined)y-=VOL===0?2:VOL<3?1:0;const L=LEN[s],x
 const SOORT={spits:['','graan','erts','kolen','suiker'],aframax:['olie','diesel'],kust:['','graan','erts','kolen','suiker'],binnen:['','graan','erts','kolen','suiker'],bulk:['','graan','erts','kolen','suiker'],tanker:['olie','diesel']},zaad0=seed;
 for(const s in LEN){seed=zaad0+LEN[s]*97;const d=doek(120,54);bt(d,s,60,51);uit['boot-'+s]=d;
  const z0=n=>{const z=doek(120,54);bt(z,s,60,50);z.g.clearRect(0,51,120,3);for(let i=-2;i<LEN[s]+2;i++){const x=60-LEN[s]/2+i;z.px(x,Math.sin(i*.9)>0?51:50,'wit')}uit[n]=z};
- for(let n=0;n<5;n++)for(const l of n?SOORT[s]||['']:['']){seed=zaad0+LEN[s]*97;VOL=n;LAD=l;z0('vol-'+s+'-'+n+(l?'-'+l:''))}VOL=undefined;LAD='';seed=zaad0+LEN[s]*97;const z=doek(120,54);bt(z,s,60,50);z.g.clearRect(0,51,120,3);for(let i=-2;i<LEN[s]+2;i++){const x=60-LEN[s]/2+i;z.px(x,Math.sin(i*.9)>0?51:50,'wit')}uit['zee-'+s]=z}
+ for(let n=0;n<5;n++)for(const l of n?SOORT[s]||['']:['']){seed=zaad0+LEN[s]*97;VOL=n;LAD=l;z0('vol-'+s+'-'+n+(l?'-'+l:''))}VOL=undefined;LAD=''}
 // ---- waren 18 x 18 ----
 const ic=(n,f)=>{const d=doek(18,18);f(d);uit['ware-'+n]=d};
 const vat=(d,a,b,c)=>{d.rect(3,3,12,14,a);d.rect(4,2,10,1,b);d.rect(4,17,10,1,c);for(const y of[4,9,14])d.rect(3,y,12,1,c);d.rect(5,5,2,11,b)};

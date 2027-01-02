@@ -34,7 +34,6 @@ const L={
  schroef(){O(W,H);zon(-8,20,24,2);rond(sc,.4,.44,.16,0,ME('#a67a2e'),24);const s=box(sc,.72,.1,.05,0,-.05,.17,'#2f2008');s.rotation.z=.5},
  krat(){O(W,H);zon(-6,16,24,6);const t=hout('#c08d55','#8f6130','#dcb27c',.5,.2);schaduwvlak(9,9,-1,.5);for(let i=0;i<4;i++)box(sc,6.9,1.58,.3,0,-3.4+i*1.72,-.6,t);for(const x of[-3,3])box(sc,1,6.9,.34,x,-3.45,-.24,hout('#b47f48','#855727','#d2a56d',.2,1));for(const x of[-3,3])for(let i=0;i<4;i++)for(const q of[-.22,.22])bol(sc,.08,x+q,-2.6+i*1.72,.12,M('#4a4038',.5,.6),8);const p=sh(new T.Mesh(new T.BoxGeometry(5.1,5.1,.05),M('#f1e6ca',.95)));p.position.z=.12;p.rotation.z=.02;sc.add(p)},
  punaise(){O(W,H);zon(-5,12,14,3);schaduwvlak(6,6,-.1,.5);rond(sc,.72,.78,.16,0,ME());const b=bol(sc,.7,0,0,.1,ME('#e6b95f',.2));b.scale.z=.55},
- passer(){O(W,H);zon(-10,16,26,14);schaduwvlak(40,40,-.35,.35);for(const s of[-1,1]){const g=new T.Group(),q=new T.Shape();q.moveTo(-.5,0);q.lineTo(.5,0);q.lineTo(.2,-8.4);q.lineTo(-.2,-8.4);ex(g,q,.25,.08,ME(),0);const q2=new T.Shape();q2.moveTo(-.16,-8.3);q2.lineTo(.16,-8.3);q2.lineTo(0,-13.2);ex(g,q2,.12,.04,M('#b9c0c6',.25,.95,{envMapIntensity:1.1}),.05);g.rotation.z=s*.27;g.position.set(0,6.1,s>0?.1:0);sc.add(g)}rond(sc,1.05,1.1,.75,-.05,ME());ring(sc,.7,.1,.7,ME('#a97c2c'));bol(sc,.3,0,0,.7,ME()).position.y=6.1;sc.children.slice(-3,-1).forEach(o=>o.position.y=6.1);cyl(sc,.35,.45,1.3,0,7,.3,ME(),20)}
 };
 for(const n in knoppen)L[n]=()=>{const[k,in_]=knoppen[n];O(W,H);zon(-8,24,20,8);const w=W/10,h=H/10;schaduwvlak(w*2,h*2,-.35,.55);
  // messing rand met een plaat die erin beweegt
@@ -88,7 +87,6 @@ L.kaderand=()=>{const k=.5;O(W,H,k);zon(-20,50,40,50,2.5,4);const t=steen.clone(
 const zeeFoto=(id,o)=>{const k=.2;O(W,H,k);r.localClippingEnabled=true;const b=FOTO?FOTO.maak(id,o):boot(id),bb=new T.Box3().setFromObject(b),s1=BREED[id]/10/(bb.max.x-bb.min.x);b.scale.multiplyScalar(s1);b.position.x=-(bb.max.x+bb.min.x)/2*s1;b.rotation.y=-.1;sc.add(b);
  if(!FOTO)b.position.y=-.02;b.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const f=m=>{m=m.clone();m.clippingPlanes=[ZEE];return m};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});
  zon(-16,30,34,46,2.7,5);sc.environment=hemel;C.position.y+=H/20-1.4;C.updateMatrixWorld()};
-['roei','sloep','visser','kust','binnen','koel','bulk','container','tanker','auto','reus','spits','feeder','aframax','gas'].forEach(id=>{L['zee-'+id]=()=>zeeFoto(id)});
 // vol-<boot>-<0..4>[-lading]: dezelfde boot, leeg tot vol geladen
 for(const id of['roei','sloep','visser','kust','binnen','koel','bulk','container','tanker','auto','reus','spits','feeder','aframax','gas'])for(let n=0;n<5;n++)for(const l of['','graan','erts','kolen','suiker','olie','diesel'])L['vol-'+id+'-'+n+(l?'-'+l:'')]=()=>zeeFoto(id,{vol:n/4,lading:l});
 ['roei','sloep','visser','kust','binnen','koel','bulk','container','tanker','auto','reus','spits','feeder','aframax','gas'].forEach(id=>{L['boot-'+id]=()=>bootFoto(id)});
