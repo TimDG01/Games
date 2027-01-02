@@ -303,3 +303,13 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
 .panel>button[disabled]{opacity:.6}
 .panel .ver{font-size:15px;color:#c3c9df}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.zoomknop{position:absolute;right:10px;top:10px;z-index:3;min-height:42px;padding:4px 14px;border:2px solid #6d4712;border-radius:5px;background:linear-gradient(#e9bf62,#c8933a);box-shadow:0 2px 4px rgba(30,14,2,.45),inset 0 1px 0 #ffe7a8;color:#2b1a08;font:700 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;cursor:pointer}
+.zoomknop:active{background:#b98430}
+
+.marktrij .knop.leen{font-size:18px;padding:0;filter:saturate(1.25)}
+.krijt.geldop{color:#ffd86b}
+.leental{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}.leental output{min-width:110px;text-align:center;font-weight:700;font-size:24px}
+.leenbon{margin-top:10px}.leennoot{margin-top:8px}
+@media (max-height:600px){#briefvak .leental{margin:6px 0}.leenbon{margin-top:6px}}
+@media (max-height:600px){.leenkop{display:none}}

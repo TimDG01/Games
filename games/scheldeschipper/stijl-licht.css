@@ -206,7 +206,8 @@ span.kaartje.mijn{background:#8ff0a0}
   .shsleep{left:auto;right:55px;right:calc(55px + var(--vr));margin:0;bottom:196px;padding:52px 0 0;height:100px;background:var(--nacht);border:3px solid var(--wit)}
   .shsleep i{top:2px;width:50px;height:50px;margin-left:-25px}
   .wegwijzer{flex-direction:row;flex-wrap:wrap}
-  .bord{width:48%;margin-left:1%;min-height:48px}
+  .bord{width:32%;margin-left:1%;min-height:52px;padding:2px 10px}.bord>.teken{margin-right:10px}
+  .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst small{font-size:18px;margin-top:3px}
   #s-haven .kadezicht{top:-90px}
   .toonkast{flex-basis:250px}
   .krijtkop{display:flex;align-items:center}.krijtkop>*{flex:1}.krijtkop>*+*{margin:0 0 0 18px}
@@ -214,7 +215,11 @@ span.kaartje.mijn{background:#8ff0a0}
   .kadezicht{height:300px}
 }
 @media (max-width:379px){.balk .plaat{margin:0 6px;padding:0 4px}h1.plaat{font-size:23px}.mrprijs small{display:none}.krat{margin-right:8px}.shplaat text{font-size:20px}}
-@media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.bord{min-height:46px;margin-top:6px}.toonkast{flex-basis:260px}}
+@media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.toonkast{flex-basis:260px}
+  /* laag scherm: borden twee aan twee, zodat je boot en haar lading zichtbaar blijven */
+  .wegwijzer{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.bord{width:49%;min-height:52px;margin-top:6px;padding:2px 8px}.bord>.teken{width:26px;height:26px;margin-right:8px}
+  .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst b{font-size:22px}.bordtekst small{font-size:17px;margin-top:3px}}
+@media (max-width:359px){.bord>.teken{display:none}}
 .opdracht{position:absolute;left:0;right:0;top:70px;top:calc(70px + var(--vt));z-index:10;display:flex;justify-content:center;pointer-events:none}
 .opdracht>span{padding:5px 12px;background:var(--nacht);font-size:22px}
 
@@ -236,3 +241,12 @@ span.kaartje.mijn{background:#8ff0a0}
 .panel>button:active{transform:translateY(4px);box-shadow:0 1px 0 #b86e14}
 .panel>button[disabled]{opacity:.6}
 .panel .ver{font-size:15px;color:#c3c9df}
+
+.zoomknop{position:absolute;right:10px;top:10px;z-index:3;min-height:42px;padding:2px 12px;border:3px solid var(--wit);border-radius:0;background:var(--nacht);color:var(--wit);font-family:var(--pixel);font-size:20px;cursor:pointer}
+.zoomknop:active{background:var(--blauw)}
+
+.marktrij .knop.leen{font-size:19px;padding:0}
+.krijt.geldop{color:var(--geel,#ffcb3d)}
+.leental{display:flex;align-items:center;justify-content:center;margin:10px 0}.leental output{min-width:130px;text-align:center;font-size:26px}
+.leenbon{margin-top:10px}.leennoot{margin-top:8px}
+@media (max-height:600px){.leenkop{display:none}}

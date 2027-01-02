@@ -1,7 +1,7 @@
 /* Scheldeschipper: de haven van bovenaf in pixelstijl (klassieke lay-out, ook voor Chrome 70).
    Zelfde vorm als haven3d.js: KM.haven.open(houder,H,{rand}) -> {teken(dt), maat(rand), weg(), plek(x,z)}
    Wat stilstaat wordt een keer getekend; daarna enkel de boot, het schuim en de stippen, hoogstens 30 keer per seconde.
-   KM.haven2d.boven(d,x,y,hoek,L,B,id,kleur) tekent een boot van bovenaf op een pixeldoek (KM.haven2d.doek). */
+   KM.haven2d.boven(d,x,y,hoek,L,B,id,kleur,lading) tekent een boot van bovenaf op een pixeldoek (KM.haven2d.doek). */
 (function(){ 'use strict';
 var KM=window.KM=window.KM||{};
 var K={zee:'#2466b8',zee2:'#2f78cc',zee3:'#5aa0e6',diep:'#1d57a2',wit:'#f8f8f0',zwart:'#14182c',grijs:'#a8a8b0',grijs2:'#96969f',grijs3:'#62626e',geel:'#f8c830',rood:'#d83828',rood2:'#a02418',groen:'#2f9048',groen2:'#206838',bruin:'#a86838',bruin2:'#784420',tan:'#dca868',or:'#f08828',blauw:'#2848a0',cy:'#60c8d8',paars:'#8848a8',zand:'#e8cc80',gras:'#58a848',gras2:'#3f8c3c',staal:'#98a8b8',dekrood:'#b45a44',teal:'#1f7f86',navy:'#20345c',mint:'#7fc0a8'};
@@ -40,7 +40,29 @@ var ST={};(function(){
   ST.sleep={romp:'zwart',dek:'dekrood',punt:.3,st:[[-.1,.26,-.32,.32,'wit'],[.02,.2,-.24,.24,'or'],[-.3,-.2,-.24,-.04,'or'],[-.3,-.2,.04,.24,'or']]};
   ST.jacht={romp:'wit',dek:'wit',punt:.45,st:[[-.3,.1,-.22,.22,'blauw']]};
 })();
-function boven(d,x,y,hoek,L,B,id,kleur){var c=cos(hoek),s=sin(hoek),S=ST[id]||ST.kust,t=function(a,b){return[x+a*c+b*s,y-a*s+b*c];},i;
+/* Lading van boven: plaatsen van het midden naar buiten, zoveel als er aan boord is ({vol: 0 tot 1, lading: graan, erts, olie, diesel of leeg}).
+   los = stukken van de gewone tekening die lading zijn en dan vervangen worden; vak = [x0,x1,y0,y1,aantal langs,aantal dwars,kleur als het leeg is] */
+var BERG={graan:['geel','or'],erts:['bruin','bruin2'],olie:['zwart','zwart'],diesel:['geel','or']};
+var LAAD={roei:{los:[3,4],vak:[-.19,.2,-.28,.28,2,2]},sloep:{los:[3,4],vak:[-.42,-.05,-.36,.36,2,2]},visser:{los:[8],vak:[-.27,-.11,-.38,.38,2,3]},
+  kust:{los:[1,16],vak:[-.28,.32,-.32,.32,8,2,'staal'],berg:1},binnen:{los:[0,0],vak:[-.33,.4,-.36,.36,11,2,'staal'],berg:1},koel:{los:[0,0],vak:[-.22,.3,-.33,.33,4,1,'grijs'],wit:1},
+  bulk:{los:[0,0],vak:[-.34,.4,-.33,.33,5,1,'rood2'],berg:1,gat:.04},tanker:{los:[0,0],vak:[-.3,.38,-.4,.4,6,2,'grijs'],berg:1,gat:.05,smal:1},
+  container:{bak:1},auto:{los:[1,43]},reus:{bak:1}};
+function laadST(id,o){var S=ST[id],Q=LAAD[id],uit=[],i,j,n;if(!o||o.vol===undefined||!Q)return S;var R={romp:S.romp,dek:S.dek,punt:S.punt,st:uit};
+  if(o._id===id&&o._st)return o._st;
+  function kies(l){var m=o.vol>0?max(1,round(l.length*min(1,o.vol))):0;return l.slice().sort(function(a,b){return abs(a[0]+a[1])-abs(b[0]+b[1])||a[2]-b[2];}).slice(0,m);}
+  if(Q.bak||id==='auto'){var los=[];for(i=0;i<S.st.length;i++){var q=S.st[i],is=Q.bak?q[1]-q[0]<.06&&q[3]-q[2]<.25&&CK.indexOf(q[4])>=0&&!(id==='reus'&&abs(q[0]+.26)<.002):i>0&&q[1]-q[0]<.03&&q[3]-q[2]<.13;if(is){los.push(q);if(Q.bak)uit.push([q[0],q[1],q[2],q[3],'grijs3']);}}
+    var vast=S.st.filter(function(q){return los.indexOf(q)<0;});
+    if(id==='auto')uit=R.st=vast.concat(kies(los));else uit=R.st=uit.concat(kies(los),vast);}
+  else{var v=Q.vak,P=[],g=Q.gat||.008,l=(v[1]-v[0])/v[4],b=(v[3]-v[2])/v[5],k=BERG[o.lading];
+    for(i=0;i<v[4];i++)for(j=0;j<v[5];j++)P.push([v[0]+i*l+g/2,v[0]+(i+1)*l-g/2,v[2]+j*b+(Q.smal&&j?b*.35:.015),v[2]+(j+1)*b-(Q.smal&&!j?b*.35:.015),['bruin','or','tan'][(i+j*2)%3]]);
+    for(i=0;i<S.st.length;i++)if(!Q.los[1]||i<Q.los[0]||i>Q.los[1]||Q.los.length<2)if(Q.los.indexOf(i)<0||Q.los[1]===0)uit.push(S.st[i]);
+    if(v[6])P.forEach(function(q){uit.push([q[0],q[1],q[2],q[3],v[6]]);});
+    kies(P).forEach(function(q){if(Q.wit){uit.push([q[0],q[1],q[2],q[3],'cy']);uit.push([q[0]+.01,q[1]-.01,q[2]+.06,q[3]-.06,'wit']);}
+      else if(Q.berg&&k){uit.push([q[0],q[1],q[2],q[3],k[1]]);uit.push([q[0]+l*.15,q[1]-l*.15,q[2]+b*.2,q[3]-b*.2,k[0]]);}else uit.push(q);});
+    // kranen en gieken blijven boven de lading
+    if(id==='bulk'||id==='koel')S.st.forEach(function(q){if(q[4]==='geel'||q[4]==='grijs3')uit.push(q);});}
+  o._id=id;o._st=R;return R;}
+function boven(d,x,y,hoek,L,B,id,kleur,lading){var c=cos(hoek),s=sin(hoek),S=laadST(ST[id]?id:'kust',lading),t=function(a,b){return[x+a*c+b*s,y-a*s+b*c];},i;
   function vorm(m){var l=L/2+m,b=B/2+m,p=S.punt*L;return[[-l,-b*.78],[-l+B*.15,-b],[l-p,-b],[l-p*.4,-b*.62],[l,-b*.08],[l,b*.08],[l-p*.4,b*.62],[l-p,b],[-l+B*.15,b],[-l,b*.78]].map(function(q){return t(q[0],q[1]);});}
   d.veel(vorm(.9),'zwart');d.veel(vorm(0),kleur||S.romp);d.veel(vorm(-max(.9,B*.09)),S.dek);
   for(i=0;i<S.st.length;i++){var q=S.st[i];d.veel([t(q[0]*L,q[2]*B),t(q[1]*L,q[2]*B),t(q[1]*L,q[3]*B),t(q[0]*L,q[3]*B)],q[4]);}}
@@ -123,7 +145,7 @@ function open(houder,H,o){
     if(!goed&&!H.sleept){var W2=H.hulplijn,u=(tijd*1.1)%1;for(i=1;i<W2.length-1;i++){var x=W2[i].x+(W2[i+1].x-W2[i].x)*u,z=W2[i].z+(W2[i+1].z-W2[i].z)*u;if(hyp(x-V.x,z-V.z)>V.B*.6)d.vak(X(x)-1,Z(z)-1,2,2,'wit');}}
     if(H.tros>.25){var kant=V.nx*S+V.nz*C>0?1:-1,om=C*cos(V.hoek)+S*sin(V.hoek)>0?1:-1;[-.42,.42].forEach(function(r){var a=r*L,b=kant*B*.45,g=r*V.L*1.06*om;d.lijn(bx+a*C+b*S,by-a*S+b*C,X(V.x+g*cos(V.hoek)+V.nx*(V.B*.5+.045*U)),Z(V.z-g*sin(V.hoek)+V.nz*(V.B*.5+.045*U)),'tan');});}
     var sx=schud>.1?(Math.random()*2-1):0;schud*=.8;
-    boven(d,bx+sx,by,bt.hoek,L,B,bt.id);
+    boven(d,bx+sx,by,bt.hoek,L,B,bt.id,undefined,o.lading);
     if(H.sleept){sleepKant=V.nx*S+V.nz*C>0?-1:1;var sb=.085*U*s,sl=.24*U*s,a2=-L*.18,b2=sleepKant*(B*.5+sb*.62);boven(d,bx+a2*C+b2*S,by-a2*S+b2*C,bt.hoek+sleepKant*.12,sl,sb,'sleep');}
     c.getContext('2d').drawImage(d.c,0,0);}
   maat();

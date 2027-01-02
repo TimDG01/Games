@@ -79,6 +79,7 @@ const TEKENS={
  tank:'<path d="M5 21V4h9v17M3 21h13M5 10h9M14 8h3l3 3v7a1.800 1.800 0 0 1-3.600 0V14H14"/>',
  werf:'<path d="M14 7l3-3 4 4-3 3zM15.500 9.500L5 20l-2-2L13.500 7.500"/>',
  winkel:'<path d="M3 20h18M3 12h18M5 12c0 3 1 4 2 4h9c1 0 3-2 3-4M9 12V6h4v6M3 4v16M21 4v16"/>',
+ bank:'<path d="M3 9l9-5 9 5zM5 9v8M9.500 9v8M14.500 9v8M19 9v8M3 20h18M4 17h16"/>',
  boek:'<path d="M5 4h13v16H5zM5 8H3M5 12H3M5 16H3M9 8h6M9 12h6"/>',
  boot:'<path d="M3 14h18l-3 6H6zM8 14V7h6v7M11 7V3"/>',
  sleutel:'<path d="M14 7l3-3 4 4-3 3zM15.500 9.500L5 20"/>'};
@@ -104,7 +105,7 @@ ui.briefje=(h,o)=>{o=o||{};return'<section class="briefje '+(o.klas||'')+'">'+(o
 ui.bon=(r,s)=>'<table class="bon"><tbody>'+r.map(q=>'<tr><td>'+esc(q[0])+'</td><td>'+esc(q[1])+'</td></tr>').join('')+'</tbody>'+(s?'<tfoot><tr><td>'+esc(s[0])+'</td><td>'+esc(s[1])+'</td></tr></tfoot>':'')+'</table>';
 ui.wegwijzer=l=>'<nav class="wegwijzer">'+l.map((k,i)=>'<button type="button" class="bord'+(i%2?' links':'')+'" data-ga="'+esc(k.id)+'"'+(k.uit?' disabled':'')+'><span class="bordhout"></span>'+(k.icoon?ui.icoon(k.icoon):'')+'<span class="bordtekst"><b>'+esc(k.tekst)+'</b>'+(k.sub?'<small>'+esc(k.sub)+'</small>':'')+'</span></button>').join('')+'</nav>';
 const plaatje=(n,kl)=>'<img class="'+kl+'" alt="" draggable="false" src="'+ui.map+(isLicht()?'licht/'+esc(n)+'.png':esc(n)+'.webp')+versie()+'">';
-ui.kade=id=>'<div class="kadezicht"><div class="kadelucht"></div><div class="kadewater"></div><div class="kadeboot">'+plaatje('zee-'+id,'boot')+'</div><div class="kaderand"></div></div>';
+ui.kade=(id,beeld)=>'<div class="kadezicht"><div class="kadelucht"></div><div class="kadewater"></div><div class="kadeboot">'+plaatje(beeld||'zee-'+id,'boot')+'</div><div class="kaderand"></div></div>';
 ui.werkbank=id=>'<div class="werkbank">'+ui.boot(id)+'</div>';
 ui.logregel=(dag,t,b)=>'<div class="logregel"><span class="logdag">dag '+esc(dag)+'</span><span>'+esc(t)+'</span>'+(b==null?'':'<b class="'+(b<0?'min':'plus')+'">'+(b>0?'+ ':'')+ui.euro(b)+'</b>')+'</div>';
 

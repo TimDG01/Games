@@ -205,7 +205,7 @@ function open(houder,H,o){
   const stipN=40,stip=new T.InstancedMesh(new T.CircleGeometry(1,16),new T.MeshBasicMaterial({color:kleur('#fff4c8'),transparent:true,opacity:.95,depthWrite:false,toneMapped:false}),stipN);stip.frustumCulled=false;stip.renderOrder=4;stip.instanceMatrix.setUsage(T.DynamicDrawUsage);erbij(stip);
 
   // ---- eigen boot ----
-  const bt=H.boot,G=new T.Group(),model=B3.maak(bt.id||'kust',{L:bt.L,B:bt.B}),wr=waterrand(bt.L,bt.B);model.scale.set(1,1,1);G.add(model);wr.position.y=.005*U;const grond=new T.Group();grond.add(wr);erbij(G);erbij(grond);
+  const bt=H.boot,G=new T.Group(),model=B3.maak(bt.id||'kust',Object.assign({L:bt.L,B:bt.B},o.lading||{})),wr=waterrand(bt.L,bt.B);model.scale.set(1,1,1);G.add(model);wr.position.y=.005*U;const grond=new T.Group();grond.add(wr);erbij(G);erbij(grond);
   const sch=new Schuim(kwal>1?130:260);sch.m.position.y=.0035*U;erbij(sch.m);
   // trossen naar de kade
   const tros=[-.42,-.2,.2,.42].map(f=>{const m=new T.Mesh(GR.KUB,new T.MeshStandardMaterial({color:kleur('#e6d7a6'),roughness:.9}));m.visible=false;m.castShadow=true;erbij(m);return[m,f];});

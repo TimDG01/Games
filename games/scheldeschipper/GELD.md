@@ -14,7 +14,8 @@ Alle zes staan al in `regels.js`; verander ze niet los van `data.js`.
    - ruimte = `0,8 × ladingWaarde + 0,3 × ruilwaarde − lening`
    - hoogstens kopen (€) = `(geld + 0,3 × ruilwaarde + 0,8 × ladingWaarde − lening) / 0,2`, en nooit meer dan het ruim of de voorraad
    - eerst eigen geld, de rest komt bij `lening`. Tanken, herstellen en de sleepboot mogen ook uit de ruimte.
-   - bij verkoop gaat het geld eerst naar de lening. Elke dag: `lening × 1,0002` (ongeveer 7,5% per jaar).
+   - lenen gebeurt nooit ongemerkt (wens van de eigenaar): `koop` gebruikt enkel eigen geld, tenzij je `leen` meegeeft. Op de markt wordt de + dan een knop Leen met een briefje; tanken, herstellen en uitvaren vragen het via `SC.leen`, de sleepboot zegt het in zijn eigen briefje;
+   - verkoop lost niet vanzelf af: de speler betaalt zelf terug bij de bank (`betaalTerug`, wens van de eigenaar). Geld en een lening kunnen dus samen bestaan. Zit de lening boven de grens, dan leent de bank niets bij, maar je eigen geld mag je wel uitgeven. Elke dag: `lening × 1,0002` (ongeveer 7,5% per jaar).
    - vermogen = geld + boot + lading − lening. Een nieuwe boot kopen: `geld − lening ≥ bijbetalen`.
    - nooit vast: zolang er ruimte is, kan je tanken. De noodregeling `nood()` blijft voor de rest; tel daar de ruimte mee.
 6. `D.REGELS` zet `herstelDeel` op 0,15 (niet 0,35): anders eet één botsing bij grote schepen de winst van een reis op.

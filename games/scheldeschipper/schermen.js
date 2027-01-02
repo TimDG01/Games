@@ -5,7 +5,7 @@
 const KM=window.KM=window.KM||{},K=KM.regels,U=KM.ui,D=KM.data,$=id=>document.getElementById(id);
 const SC=KM.schermen={nu:'',S:{}},S=SC.S;
 const esc=U.esc,euro=K.euro,klank=(n,v)=>KM.klank&&KM.klank(n,v);
-const TITEL={haven:'Haven',markt:'Markt',tank:'Tanken',werf:'Werf',winkel:'Botenwinkel',logboek:'Logboek',kaart:'Zeekaart',varen:'Onderweg',aanmeren:'Haven'};
+const TITEL={haven:'Haven',markt:'Markt',tank:'Tanken',werf:'Werf',bank:'Bank',winkel:'Botenwinkel',logboek:'Logboek',kaart:'Zeekaart',varen:'Onderweg',aanmeren:'Haven'};
 const procent=v=>v>0&&v<1?'minder dan 1 procent':Math.round(v)+' procent';
 const som=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];
 const klein=t=>t.charAt(0).toLowerCase()+t.slice(1);
@@ -44,14 +44,24 @@ SC.brief=o=>{
   const b=v.querySelectorAll('.knop');b[b.length-1].focus({preventScroll:true});
 };
 
+// je eigen geld is niet genoeg: eerst vragen, dan pas lenen. o = {titel, wat, kost, leen(), eigen:{tekst,doe}}
+const renteDag=k=>{const r=k*K.bank().rente;return r<.01?'minder dan 1 cent':euro(r,r<100?2:0);};
+SC.leen=o=>{
+  const s=KM.S,tekort=o.kost-s.geld;if(tekort<=.005){o.leen();return;}
+  const bedrag=euro(Math.ceil(tekort));
+  SC.brief({titel:'Niet genoeg geld',html:'<p>'+esc(o.wat)+' kost <b>'+euro(Math.ceil(o.kost))+'</b>. Je hebt zelf <b>'+euro(Math.floor(s.geld))+'</b>.</p><p>De bank kan je <b>'+bedrag+'</b> lenen. Dat kost '+renteDag(tekort)+' rente per dag.</p>'+(s.lening>=1?'<p>Je leende al '+euro(s.lening)+'.</p>':''),
+    knoppen:[{tekst:'Leen '+bedrag,soort:'hoofd',doe:o.leen},o.eigen||{tekst:'Niet lenen'}]});
+};
+
 /* ---------- haven ---------- */
 S.haven={open(el){
   const s=KM.S,b=K.actief(),t=K.type(b),h=K.haven(s.haven);titel('haven',h.naam);
-  const aan=K.aanBoord(b);
-  el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id)+U.wegwijzer([
-    {id:'markt',tekst:'Markt',sub:aan?'Aan boord: '+K.hoeveel(aan):'Je ruim is leeg',icoon:'markt'},
+  const aan=K.aanBoord(b),vol=K.vulling(b);
+  el.innerHTML=bord()+'<div class="rol">'+U.kade(b.id,'vol-'+b.id+'-'+vol.niveau+(vol.soort?'-'+vol.soort:''))+U.wegwijzer([
+    {id:'markt',tekst:'Markt',sub:aan?K.hoeveel(aan)+', '+(vol.deel>=.995?'helemaal vol':Math.max(1,Math.round(vol.deel*100))+' procent vol'):'Je ruim is leeg',icoon:'markt'},
     {id:'tank',tekst:'Tanken',sub:'Tank: '+Math.round(b.tank/t.tank*100)+' procent vol',icoon:'tank'},
     {id:'werf',tekst:'Werf',sub:b.schade>0?'Schade: '+procent(b.schade):'Je boot is in orde',icoon:'werf'},
+    {id:'bank',tekst:'Bank',sub:s.lening>=1?'Lening: '+K.kort(s.lening):'Je hebt geen lening',icoon:'bank'},
     {id:'winkel',tekst:'Botenwinkel',sub:D.BOTEN.length+' boten',icoon:'winkel'},
     {id:'logboek',tekst:'Logboek',sub:'Dag '+s.dag,icoon:'boek'}])+'</div><div class="voet">'+U.knop('Naar de zeekaart',{soort:'hoofd',data:{doe:'kaart'}})+'</div>';
   knoppen(el,{kaart:()=>SC.toon('kaart')});
@@ -77,10 +87,12 @@ S.markt={open(el){
   const rij={};kan.forEach(w=>{rij[w.id]=el.querySelector('.marktrij[data-ware="'+w.id+'"]');const e=document.createElement('span');e.className='mrbetaald';rij[w.id].querySelector('.mrtekst').appendChild(e);});
   const zet=(e,t2)=>{if(e.innerHTML!==t2)e.innerHTML=t2;};
   const bij=()=>{
-    U.zetGeld(el.querySelector('.geld'),s.geld);const aan=K.aanBoord(),q=s.lening>=1?leen():K.laadBudget()>s.geld*1.02+1?'Met de bank erbij: '+K.kort(Math.floor(K.laadBudget())):'Je geld';
+    U.zetGeld(el.querySelector('.geld'),s.geld);const aan=K.aanBoord(),markt=kan.filter(w=>K.verhandeld(s.haven,w.id)),zelf=markt.some(w=>K.hoogstensKoop(w.id)>0),bank=markt.some(w=>K.hoogstensKoop(w.id,true)>0),vol=t.lading-aan<1e-6,
+      op=!zelf&&!vol,bijna=!op&&markt.some(w=>!(K.hoogstensKoop(w.id)>0)&&K.hoogstensKoop(w.id,true)>0),schuld=s.lening>=1?'Lening: '+K.kort(s.lening):'',q=op?(s.geld<1?'Je eigen geld is op. ':'Je hebt te weinig eigen geld. ')+(bank?'Tik op Leen om verder te kopen.':'De bank leent nu niets meer.'):bijna?'Je eigen geld is bijna op. Voor meer tik je op Leen.':schuld||'Je geld';
+    $('mkrediet').className='krijt'+(op||bijna?' geldop':'');
     zet($('mkrediet'),esc(q));zet($('mruim'),U.peil(aan/t.lading,{naam:'In je ruim',tekst:K.hoeveel(aan)+' van '+K.hoeveel(t.lading)}));
     kan.forEach(w=>{
-      const r=rij[w.id],er=K.inRuim(w.id),p=K.prijs(s.haven,w.id),open=K.verhandeld(s.haven,w.id),hoog=open?K.hoogstensKoop(w.id):0,tr=r.querySelector('.mrtrend');
+      const r=rij[w.id],er=K.inRuim(w.id),p=K.prijs(s.haven,w.id),open=K.verhandeld(s.haven,w.id),hoog=open?K.hoogstensKoop(w.id):0,leen=open&&!(hoog>0)&&K.hoogstensKoop(w.id,true)>0,tr=r.querySelector('.mrtrend');
       if(open){const g=goedkoop(p,w.prijs);zet(r.querySelector('.mrprijs'),esc(perStuk(p))+'<small> '+(K.klein()?'per kg':'per ton')+'</small>');tr.className='mrtrend '+g;zet(tr,g==='gewoon'?g:g+'<br>normaal\u00a0'+perStuk(w.prijs));}
       else{zet(r.querySelector('.mrprijs'),'<small>Niet te koop hier</small>');tr.className='mrtrend gewoon';zet(tr,'en ook niet te verkopen');}
       const e=r.querySelector('.mrbetaald');
@@ -88,25 +100,47 @@ S.markt={open(el){
       else zet(e,open&&w.voorraad&&t.lading>K.voorraad(w.id)?(K.voorraad(w.id)>0?'nog '+K.hoeveel(K.voorraad(w.id))+' te koop':'uitverkocht'):'');
       e.className='mrbetaald';
       r.querySelector('output').textContent=K.nl(+((er?er.ton:0)*maat()).toFixed(2));
-      r.querySelector('[data-koop]').disabled=!(hoog>0);r.querySelector('[data-verkoop]').disabled=!(er&&open);
+      const plus=r.querySelector('[data-koop]');plus.disabled=!(hoog>0||leen);
+      if(leen!==!!plus.leen){if(plus.leen===undefined)plus.plus=plus.innerHTML;plus.leen=leen;plus.sinds=performance.now();plus.classList[leen?'add':'remove']('leen');plus.innerHTML=leen?'<span>Leen</span>':plus.plus;plus.setAttribute('aria-label',w.naam+(leen?' kopen met een lening':' kopen'));}
+r.querySelector('[data-verkoop]').disabled=!(er&&open);
     });
   };
-  let gemeld=0;
+  // eigen geld op: kies hoeveel je nog koopt, leen het en koop het in één tik
+  const leenKoop=id=>{
+    const w=K.ware(id),p=K.prijs(s.haven,id),max=K.hoogstensKoop(id,true),vrij=Math.min(t.lading-K.aanBoord(),K.voorraad(id));if(!(max>0))return;
+    let n=Math.min(max,keus==='max'?max:st*(keus==='10'?10:1));
+    const leen=()=>Math.max(0,n*p-s.geld),bedrag=()=>euro(Math.ceil(leen())),knop=()=>({soort:'hoofd',sub:bedrag(),data:{nr:0}});
+    SC.brief({titel:w.naam+' kopen',rechts:perStuk(p)+(K.klein()?' per kg':' per ton'),html:'<p class="leenkop"><b>Je eigen geld is niet genoeg.</b> De bank leent je de rest.</p><div class="leental">'+U.knop('−',{soort:'klein',label:'Minder',data:{min:1}})+'<output></output>'+U.knop('+',{soort:'klein',label:'Meer',data:{meer:1}})+'</div>'+
+      U.keuze([{id:'1',tekst:K.hoeveel(Math.min(max,st))},{id:'10',tekst:K.hoeveel(st*10),uit:st*10>max+1e-9},{id:'max',tekst:'Alles'}],{data:'hoeveel'})+'<div class="leenbon"></div>',
+      knoppen:[{tekst:'Leen en koop',sub:' ',soort:'hoofd',doe:()=>{if(K.koop(id,n,true)){klank('krat',.5);klank('munten',.5);bij();}}},{tekst:'Niet lenen'}]});
+    const v=$('briefvak'),ver=()=>{
+      v.querySelector('output').textContent=K.hoeveel(n);v.querySelector('[data-min]').disabled=n<=Math.min(max,st)+1e-9;v.querySelector('[data-meer]').disabled=n>=max-1e-9;
+      [].forEach.call(v.querySelectorAll('[data-hoeveel]'),x=>{const h=x.getAttribute('data-hoeveel');x.setAttribute('aria-pressed',Math.abs(n-(h==='max'?max:st*h))<1e-9);});
+      const na=K.ruimte()+s.geld-n*p*(1-K.bank().opVracht),vol=(t.tank-K.actief().tank)*K.brandstofPrijs();
+      v.querySelector('.leenbon').innerHTML=U.bon([['Dit kost',euro(Math.ceil(n*p))],['Van je eigen geld',euro(Math.floor(Math.min(s.geld,n*p)))],['Rente per dag',renteDag(leen())]],['Van de bank',bedrag()])+
+        '<p class="leennoot">'+(na<vol?'<b>Let op:</b> daarna leent de bank niet genoeg meer om vol te tanken.':n>=max-1e-9?(max>=vrij-1e-6?(K.voorraad(id)<t.lading-K.aanBoord()-1e-6?'Meer is er hier niet te koop.':'Meer past er niet in je boot.'):'Meer leent de bank je niet.'):s.lening>=1?'Je leende al '+euro(s.lening)+'.':'Terugbetalen doe je bij de bank, wanneer je zelf wil.')+'</p>';
+      v.querySelector('.knop[data-nr="0"]').outerHTML=U.knop('Leen en koop',knop());
+    };
+    const naar=x=>{n=+Math.max(Math.min(max,st),Math.min(max,x)).toFixed(4);klank('tik');ver();};
+    v.querySelector('[data-min]').onclick=()=>naar(n>=max-1e-9?Math.ceil(n/st-1e-6)*st-st:n-st);v.querySelector('[data-meer]').onclick=()=>naar(n+st);
+    [].forEach.call(v.querySelectorAll('[data-hoeveel]'),x=>{x.onclick=()=>{const h=x.getAttribute('data-hoeveel');naar(h==='max'?max:st*h);};});
+    ver();
+  };
   const een=(id,koop)=>{
-    const voor=s.lening,n=keus==='max'?1e9:st*(keus==='10'?10:1),er=K.inRuim(id),d=koop?K.koop(id,n):K.verkoop(id,keus==='max'||er&&er.ton<n?1e9:n);if(!d)return false;
+    const n=keus==='max'?1e9:st*(keus==='10'?10:1),er=K.inRuim(id),d=koop?K.koop(id,n):K.verkoop(id,keus==='max'||er&&er.ton<n?1e9:n);if(!d)return false;
     if(koop)klank('krat',.5);else klank('munten',.6);
-    bij();if(koop&&!voor&&s.lening>=1&&!gemeld){gemeld=1;SITE_UITLEG(['bank']);}
+    bij();
     return true;
   };
   // een tik is één keer; vasthouden herhaalt, steeds sneller
   let houd=null,laatst=0;const stop=()=>{if(houd){clearTimeout(houd.klok);if(houd.n)laatst=performance.now();}houd=null;};
   const lijst=el.querySelector('.rol');
-  lijst.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-koop],[data-verkoop]');stop();if(!b||b.disabled||e.button||keus==='max')return;
+  lijst.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-koop],[data-verkoop]');stop();if(!b||b.disabled||e.button||b.leen||keus==='max')return;
     const q=houd={n:0,x:e.clientX,y:e.clientY,id:e.pointerId};const nog=()=>{if(houd!==q)return;q.n++;if(!een(b.getAttribute('data-koop')||b.getAttribute('data-verkoop'),b.hasAttribute('data-koop')))return stop();q.klok=setTimeout(nog,Math.max(45,170-q.n*9));};q.klok=setTimeout(nog,380);});
   S.markt.los=[['pointermove',e=>{if(houd&&!houd.n&&e.pointerId===houd.id&&Math.abs(e.clientY-houd.y)>8)stop();}],['pointerup',stop],['pointercancel',stop],['blur',stop]];
   S.markt.los.forEach(a=>addEventListener(a[0],a[1]));
   el.addEventListener('click',S.markt.klik=e=>{const k=e.target.closest('[data-stap]');if(k){keus=k.getAttribute('data-stap');[].forEach.call(el.querySelectorAll('[data-stap]'),x=>x.setAttribute('aria-pressed',x===k));klank('tik');return;}
-    const b=e.target.closest('[data-koop],[data-verkoop]');if(!b||b.disabled||performance.now()-laatst<500)return;een(b.getAttribute('data-koop')||b.getAttribute('data-verkoop'),b.hasAttribute('data-koop'));});
+    const b=e.target.closest('[data-koop],[data-verkoop]');if(!b||b.disabled||performance.now()-laatst<500)return;if(b.leen){if(performance.now()-b.sinds>450)leenKoop(b.getAttribute('data-koop'));return;}een(b.getAttribute('data-koop')||b.getAttribute('data-verkoop'),b.hasAttribute('data-koop'));});
   S.markt.stop=stop;S.markt.el=el;
   knoppen(el,{kaart:()=>SC.toon('kaart')});bij();
   SITE_UITLEG(t.meer>1&&s.reizen>0?['markt','direct']:['markt']);
@@ -124,7 +158,7 @@ S.tank={open(el){
     '<p style="margin-top:12px">'+(ver.length?'Je geraakt nu tot '+esc(som(ver.map(h=>h.naam)))+'.':'Je geraakt met deze tank nog nergens.')+(alle.length>ver.length?' Met een volle tank ook tot '+esc(som(alle.filter(h=>ver.indexOf(h)<0).map(h=>h.naam)))+'.':'')+'</p>'+(s.lening>=1?'<p>'+leen()+'</p>':''),{titel:'Pomp',rechts:K.haven(s.haven).naam})+
     '</div><div class="voet">'+(vol<=1e-6?U.knop('Je tank is vol',{soort:'hoofd',uit:true}):
       (helft>1e-6&&helft<kan-1e-9?U.knop('Tot de helft',{sub:euro(helftKost),data:{doe:'helft'}}):'')+U.knop(kan<vol-1e-6?'Zoveel je kan':'Vol tanken',{soort:'hoofd',sub:euro(volKost),uit:kan<1e-6,data:{doe:'vol'}}))+'</div>';
-  const tank=n=>{if(K.tank(n)){klank('tanken',.8);SC.toon('tank');}};
+  const giet=n=>{if(K.tank(n)){klank('tanken',.8);SC.toon('tank');}},tank=n=>{const zelf=s.geld/K.brandstofPrijs();SC.leen({wat:n>=vol-1e-6?'Vol tanken':K.liter(n)+' tanken',kost:n*K.brandstofPrijs(),leen:()=>giet(n),eigen:s.geld>=1&&zelf>t.tank*.01?{tekst:'Tank voor '+euro(Math.floor(s.geld)),doe:()=>giet(Math.min(n,zelf))}:0});};
   knoppen(el,{vol:()=>tank(kan),helft:()=>tank(helft)});
   if(s.reizen<3)SITE_UITLEG(['tanken']);
 }};
@@ -140,8 +174,33 @@ S.werf={open(el){
       '<p style="margin-top:10px">Met schade vaart en stuurt je boot trager.'+(b.schade>K.G('maxVertrek')?' <b>Zo mag je niet uitvaren.</b>':' Boven '+K.G('maxVertrek')+' procent mag je niet uitvaren.')+'</p>':
       '<p style="margin-top:12px">Je '+esc(klein(t.naam))+' is helemaal in orde.</p>')+(s.lening>=1?'<p>'+leen()+'</p>':''),{titel:t.naam,rechts:K.haven(s.haven).naam})+'</div>'+
     '<div class="voet">'+(b.schade>0?(alles>1&&half>1?U.knop('De helft',{sub:euro(K.herstelKost(b,half)),uit:K.herstelKost(b,half)>kan,data:{doe:'half'}}):'')+U.knop(alles<=kan?'Herstellen':'Zoveel je kan',{soort:'hoofd',sub:euro(Math.min(alles,Math.floor(kan))),uit:kan<1,data:{doe:'alles'}}):U.knop('Niets te herstellen',{soort:'hoofd',uit:true}))+'</div>';
-  const maak=n=>{if(K.herstel(n)){klank('hamer',.8);SC.toon('werf');}};
+  const slaan=n=>{if(K.herstel(n)){klank('hamer',.8);SC.toon('werf');}},maak=n=>{
+    const p=n===undefined?b.schade:n,eigen=Math.floor(b.schade*s.geld/alles*10)/10;
+    SC.leen({wat:p>=b.schade?'Alles herstellen':'De helft herstellen',kost:Math.min(kan,K.herstelKost(b,p)),leen:()=>slaan(n),eigen:eigen>=1&&K.herstelKost(b,eigen)<=s.geld?{tekst:'Herstel voor '+euro(K.herstelKost(b,eigen)),doe:()=>slaan(eigen)}:0});};
   knoppen(el,{alles:()=>maak(),half:()=>maak(half)});
+}};
+
+/* ---------- bank ---------- */
+const BOEK={geleend:'Geleend',terug:'Terugbetaald',rente:'Rente'};
+let aflos=1;   // welk deel je wil terugbetalen
+S.bank={open(el){
+  const s=KM.S,b=K.bank(),schuld=s.lening>=.5,jaar=K.nl((Math.pow(1+b.rente,365)-1)*100,1),proc=v=>Math.round(v*100)+' procent',boek=(s.bankboek||[]).filter(r=>r.bedrag>=.5),rente=s.lening*b.rente;
+  const ruimte=Math.max(0,K.ruimte()),kan=Math.min(s.geld,s.lening),deel=()=>aflos===1?kan:Math.min(kan,Math.round(kan*aflos)),knop=()=>deel()>=s.lening-.005?'Alles terugbetalen':'Terugbetalen';
+  const betalen=schuld&&kan>=.5;aflos=1;
+  el.innerHTML=bordRuimte()+'<div class="rol">'+U.briefje(
+      U.bon([['Je eigen geld',euro(Math.round(s.geld))],['De bank wil nog lenen',K.kort(Math.floor(ruimte))],['Rente per dag',euro(schuld?rente:0,schuld&&rente<100?2:0)]],['Je lening',euro(schuld?Math.round(s.lening):0)])+
+      (schuld?'<div style="height:10px"></div>'+U.peil(Math.min(1,s.lening/(s.lening+ruimte)),{soort:'schade',naam:'Geleend',tekst:K.kort(Math.round(s.lening))+' van '+K.kort(Math.round(s.lening+ruimte))})+
+        (betalen?'<p style="margin:12px 0 8px"><b>Hoeveel betaal je terug?</b></p>'+U.keuze([{id:'.25',tekst:'Een kwart'},{id:'.5',tekst:'De helft'},{id:'1',tekst:'Alles',aan:true}],{data:'deel'}):
+          '<p style="margin-top:12px"><b>Je hebt nu geen geld om terug te betalen.</b> Verkoop eerst wat.</p>')+
+        '<p style="margin-top:12px">Je kiest zelf wanneer je terugbetaalt. Zolang je wacht, komt er elke dag rente bij.</p>':
+        '<p style="margin-top:12px"><b>Je bent de bank niets schuldig.</b></p>'),{titel:'Je rekening',rechts:'dag '+s.dag})+
+    U.briefje('<p>Heb je te weinig geld om waren te kopen, te tanken of je boot te herstellen? Dan vraagt het spel of je de rest bij de bank wil lenen.</p><p>Je kan lenen tot '+proc(b.opVracht)+' van wat je lading kostte, plus '+proc(b.opBoot)+' van wat je boot waard is.</p><p>De rente is '+K.nl(b.rente*100,2)+' procent per dag. Dat is ongeveer '+jaar+' procent per jaar.</p><p>Een nieuwe boot koop je met eigen geld. Wat je nog moet terugbetalen, telt daarbij niet mee als eigen geld.</p>',{titel:'Zo werkt het'})+
+    (boek.length?U.briefje('<table class="bon"><tbody>'+boek.slice(0,12).map(r=>'<tr><td>Dag '+r.dag+': '+BOEK[r.soort]+'</td><td>'+(r.soort==='terug'?'- ':'+ ')+euro(Math.round(r.bedrag))+'</td></tr>').join('')+'</tbody></table>',{titel:'Bankboekje'}):'')+
+    '</div><div class="voet">'+(betalen?U.knop(knop(),{soort:'hoofd',sub:euro(deel(),deel()<100?2:0),data:{doe:'terug'}}):schuld&&K.aanBoord()>0?U.knop('Naar de markt',{soort:'hoofd',data:{doe:'markt'}}):U.knop('Terug naar de haven',{soort:'hoofd',data:{doe:'haven'}}))+'</div>';
+  knoppen(el,{markt:()=>SC.toon('markt'),haven:()=>SC.toon('haven'),terug:()=>{if(K.betaalTerug(deel())){klank('munten',.7);SC.toon('bank');}}});
+  const keuze=[].slice.call(el.querySelectorAll('[data-deel]'));
+  keuze.forEach(q=>{q.addEventListener('click',()=>{aflos=+q.getAttribute('data-deel');klank('tik');keuze.forEach(x=>x.setAttribute('aria-pressed',x===q));
+    el.querySelector('.voet').innerHTML=U.knop(knop(),{soort:'hoofd',sub:euro(deel(),deel()<100?2:0),data:{doe:'terug'}});});});
 }};
 
 /* ---------- winkel ---------- */
@@ -192,22 +251,41 @@ function kaartvlak(vlak,o,zoomOp,volg,bedekt){
   const B=GEBIED[2]-GEBIED[0],H=mercator(GEBIED[3])-mercator(GEBIED[1]);let w=0,h=0,x=0,y=0;
   const deel=p=>[(p[0]-GEBIED[0])/B,(mercator(GEBIED[3])-mercator(p[1]))/H],grens=(P,i)=>{const a=P.map(z=>z[i]);return[Math.min.apply(null,a),Math.max.apply(null,a)];};
   // zoomOp: punten die samen in beeld moeten passen
+  // eigen: de zoom die de speler koos (0 = vanzelf). heel: zo klein dat alle havens samen passen
+  let eigen=0,nu=0;const ALLE=D.HAVENS.map(h=>deel([h.lon,h.lat]));
+  const heel=()=>{const gx=grens(ALLE,0),gy=grens(ALLE,1),b=breed(),c=vlak.clientHeight;return Math.min((b-70)/((gx[1]-gx[0])*B),(c-64)/((gy[1]-gy[0])*H));};
+  const meest=()=>Math.max(heel(),Math.min(2400/B,heel()*6));
   const passen=()=>{
     const b=breed(),c=vlak.clientHeight,basis=Math.max(vlak.clientWidth/B,c/H);let q=basis;
-    if(zoomOp&&zoomOp.length>1){const P=zoomOp.map(deel),gx=grens(P,0),gy=grens(P,1),dx=(gx[1]-gx[0])*B,dy=(gy[1]-gy[0])*H;
+    if(eigen)q=eigen=Math.max(heel(),Math.min(meest(),eigen));
+    else if(zoomOp&&zoomOp.length>1){const P=zoomOp.map(deel),gx=grens(P,0),gy=grens(P,1),dx=(gx[1]-gx[0])*B,dy=(gy[1]-gy[0])*H;
       q=Math.max(basis,Math.min(basis*3.2,1900/B,Math.max(b*.4,b-210)/Math.max(.1,dx),(c-130)/Math.max(.1,dy)));}
-    w=B*q;h=H*q;houder.style.width=w.toFixed(1)+'px';houder.style.height=h.toFixed(1)+'px';
+    nu=q;w=B*q;h=H*q;houder.style.width=w.toFixed(1)+'px';houder.style.height=h.toFixed(1)+'px';
   };
-  const zet=(a,c)=>{x=Math.max(breed()-w,Math.min(0,a));y=Math.max(vlak.clientHeight-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
+  const zet=(a,c)=>{const b=breed(),d=vlak.clientHeight;x=w<b?(b-w)/2:Math.max(b-w,Math.min(0,a));y=h<d?(d-h)/2:Math.max(d-h,Math.min(0,c));houder.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';};
   const midden=(a,c)=>zet(breed()/2-a*w,vlak.clientHeight/2-c*h);
   const naar=P=>{const q=P.map(deel),gx=grens(q,0),gy=grens(q,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);};
   passen();const z=U.zeekaart(houder,Object.assign({land:KM.kaart.LAND,gebied:GEBIED,rivieren:['antwerpen-wetteren','antwerpen-rotterdam','duisburg-rotterdam'].map(k=>D.RIVIER_ROUTE[k])},o));
   const op=()=>{passen();zet(x,y);};addEventListener('resize',op);
-  if(!volg){let v=null;
-    vlak.addEventListener('pointerdown',e=>{v={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};});
-    vlak.addEventListener('pointermove',e=>{if(!v||e.pointerId!==v.id)return;if(!v.weg&&Math.hypot(e.clientX-v.x0,e.clientY-v.y0)<8)return;v.weg=true;zet(x+e.clientX-v.x,y+e.clientY-v.y);v.x=e.clientX;v.y=e.clientY;});
-    ['pointerup','pointercancel'].forEach(n=>vlak.addEventListener(n,()=>{v=null;}));vlak.addEventListener('wheel',e=>zet(x-e.deltaX,y-e.deltaY));}
-  return{z,houder,naar,midden,weg(){removeEventListener('resize',op);z.weg();}};
+  // zoom tot q, met het punt (px,py) van het vlak op zijn plaats
+  const zoom=(q,px,py)=>{const fx=(px-x)/w,fy=(py-y)/h;eigen=q;passen();zet(px-fx*w,py-fy*h);if(k.opZoom)k.opZoom();};
+  let los=()=>{};const k={z,houder,naar,midden,knepen:0,weg(){removeEventListener('resize',op);los();z.weg();},
+    alles:()=>nu<=heel()*1.02,heel(){eigen=heel();passen();const gx=grens(ALLE,0),gy=grens(ALLE,1);midden((gx[0]+gx[1])/2,(gy[0]+gy[1])/2);},dicht(P){eigen=0;passen();naar(P);}};
+  if(!volg){const vingers={};let kneep=null;vlak.style.touchAction='none';
+    const plek=e=>{const r=vlak.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,x0:e.clientX,y0:e.clientY};},lijst=()=>Object.keys(vingers).map(i=>vingers[i]);
+    const begin=()=>{const a=lijst();kneep=a.length===2?{d:Math.max(20,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,f:1,nx:0,ny:0}:null;if(kneep){kneep.nx=kneep.mx;kneep.ny=kneep.my;k.knepen=performance.now();}};
+    // tijdens het knijpen enkel het beeld rekken; pas bij het loslaten de kaart opnieuw tekenen
+    const klaar=()=>{if(!kneep)return;const q=kneep;kneep=null;k.knepen=performance.now();const fx=(q.mx-x)/w,fy=(q.my-y)/h;eigen=nu*q.f;passen();zet(q.nx-fx*w,q.ny-fy*h);if(k.opZoom)k.opZoom();};
+    vlak.addEventListener('pointerdown',e=>{if(lijst().length>1||e.target.closest('.zoomknop'))return;const p=plek(e);p.sx=e.clientX;p.sy=e.clientY;vingers[e.pointerId]=p;begin();});
+    const schuif=e=>{const v=vingers[e.pointerId];if(!v)return;const p=plek(e),dx=p.x-v.x,dy=p.y-v.y;
+      if(kneep){v.x=p.x;v.y=p.y;const a=lijst();kneep.f=Math.max(heel()/nu,Math.min(meest()/nu,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/kneep.d));kneep.nx=(a[0].x+a[1].x)/2;kneep.ny=(a[0].y+a[1].y)/2;
+        houder.style.transform='translate('+(kneep.nx-(kneep.mx-x)*kneep.f).toFixed(1)+'px,'+(kneep.ny-(kneep.my-y)*kneep.f).toFixed(1)+'px) scale('+kneep.f.toFixed(4)+')';return;}
+      if(!v.weg&&Math.hypot(e.clientX-v.sx,e.clientY-v.sy)<8)return;v.weg=true;v.x=p.x;v.y=p.y;zet(x+dx,y+dy);};
+    const op2=e=>{if(!vingers[e.pointerId])return;klaar();delete vingers[e.pointerId];lijst().forEach(v=>{v.weg=true;});};
+    addEventListener('pointermove',schuif);addEventListener('pointerup',op2);addEventListener('pointercancel',op2);
+    los=()=>{removeEventListener('pointermove',schuif);removeEventListener('pointerup',op2);removeEventListener('pointercancel',op2);};
+    vlak.addEventListener('wheel',e=>{e.preventDefault();const p=plek(e);zoom(nu*Math.pow(1.0016,-e.deltaY*(e.deltaMode?30:1)),p.x,p.y);},{passive:false});}
+  return k;
 }
 let doel='';
 S.kaart={open(el){
@@ -220,8 +298,12 @@ S.kaart={open(el){
   const plekVan=h=>[h.lon,h.lat],dicht=[K.haven(s.haven)].concat(D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id]))).map(plekVan);
   vulLeeg();
   const k=S.kaart.k=kaartvlak(el.querySelector('.kaartvlak'),{havens:D.HAVENS.map(h=>({id:h.id,naam:h.naam,lon:h.lon,lat:h.lat,uit:h.id!==s.haven&&!kan(plan[h.id])})),hier:s.haven,doel:'',route:[],
-    kies:id=>{klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
+    kies:id=>{if(performance.now()-(k.knepen||-1e9)<400)return;klank('tik');if(id===s.haven){doel='';k.z.zet({doel:'',route:[]});}else{doel=id;k.z.zet({doel:id,route:K.route(s.haven,id)});}vul();k.naar(doel&&plan[doel].weg?K.route(s.haven,doel):doel?[plekVan(K.haven(doel))]:dicht);}},dicht,false,brief);
   k.naar(dicht);
+  // alle havens tonen, of terug naar waar je nu kan komen
+  const zk=document.createElement('button');zk.type='button';zk.className='zoomknop';el.querySelector('.kaartvlak').appendChild(zk);
+  k.opZoom=()=>{zk.textContent=k.alles()?'Dichterbij':'Alle havens';};k.opZoom();
+  zk.onclick=()=>{klank('tik');if(k.alles())k.dicht(doel&&plan[doel].weg?K.route(s.haven,doel):dicht);else k.heel();k.opZoom();};
   const waar=(id,f)=>D.WAREN.filter(w=>K.verhandeld(id,w.id)&&K.kanLaden(w.id)&&f(K.haven(id).factor[w.id])).sort((a,c)=>{const q=K.haven(id).factor;return Math.abs(q[c.id]-1)-Math.abs(q[a.id]-1);}).slice(0,4).map(w=>klein(w.naam));
   const hoofdletter=x=>x.charAt(0).toUpperCase()+x.slice(1);
   function vul(){
@@ -229,7 +311,7 @@ S.kaart={open(el){
   }
   function vulLeeg(){
       const n=D.HAVENS.filter(h=>h.id!==s.haven&&kan(plan[h.id])).length;
-      brief.innerHTML=U.briefje('<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1?'<p>Naar de grijze havens kan je '+esc(klein(t.naam))+' niet. Schuif de kaart om ze te zien.</p>':''),{titel:'Waarheen?'});
+      brief.innerHTML=U.briefje('<p>Je ligt in '+esc(K.haven(s.haven).naam)+'. Tik op een haven om te zien hoe ver het is en wat ze er betalen.</p>'+(n<D.HAVENS.length-1?'<p>Naar de grijze havens kan je '+esc(klein(t.naam))+' niet. Daarvoor heb je een grotere boot nodig.</p>':''),{titel:'Waarheen?'});
   }
   function vulHaven(){
     const aan=K.aanBoord()>0,p=plan[doel]=K.reisplan(doel),h=K.haven(doel),duur=waar(doel,f=>f>1.03),goed=waar(doel,f=>f<.97);
@@ -249,7 +331,7 @@ S.kaart={open(el){
     brief.innerHTML=U.briefje(r+knop,{titel:h.naam,rechts:p.dagen+(p.dagen===1?' dag varen':' dagen varen')});
   }
   const vaar=()=>{const d=doel;if(!K.vertrek(d))return;klank(t.L>60?'hoorn-groot':'hoorn',.8);SC.toon('varen');};
-  knoppen(el,{werf:()=>SC.toon('werf'),vaar,tankvaar:()=>{const p=K.reisplan(doel);K.tank(p.tekort*1.0001+1e-9);if(K.reisplan(doel).ok)vaar();else vul();}});
+  knoppen(el,{werf:()=>SC.toon('werf'),vaar,tankvaar:()=>{const n=K.reisplan(doel).tekort*1.0001+1e-9;SC.leen({wat:'Bijtanken voor deze reis',kost:n*K.brandstofPrijs(),leen:()=>{K.tank(n);if(K.reisplan(doel).ok)vaar();else vul();}});}});
   SITE_UITLEG(['kaart']);
 },weg(){if(S.kaart.k)S.kaart.k.weg();S.kaart.k=null;}};
 

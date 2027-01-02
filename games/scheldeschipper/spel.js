@@ -92,15 +92,15 @@ SC.S.aanmeren={open(el){
     const prijs=K.sleepPrijs();
     q.hut=U.stuurhut(el,{prijs:K.kort(prijs),stuur:v=>{if(!toets.l&&!toets.r)H.stuur=v;},gas:v=>{H.gas=q.gas=v;},sleepboot:()=>{
       if(H.klaar||H.sleept||SP.stil())return;const kan=Math.min(prijs,Math.floor(K.budget()));
-      SC.brief({titel:'Sleepboot roepen?',html:'<p>De sleepboot legt je veilig aan de kade voor <b>'+K.euro(prijs)+'</b>.</p>'+(kan<prijs?'<p>Zoveel heb je niet. De schipper neemt genoegen met '+K.euro(kan)+'.</p>':''),
+      SC.brief({titel:'Sleepboot roepen?',html:'<p>De sleepboot legt je veilig aan de kade voor <b>'+K.euro(prijs)+'</b>.</p>'+(kan<prijs?'<p>Zoveel heb je niet. De schipper neemt genoegen met '+K.euro(kan)+'.</p>':'')+(kan>s.geld?'<p>Je hebt zelf '+K.euro(Math.floor(s.geld))+'. De rest, '+K.euro(Math.ceil(kan-s.geld))+', leen je van de bank.</p>':''),
         knoppen:[{tekst:'Ja, roep hem',soort:'hoofd',doe:()=>{H.sleepboot();q.hut.zet({gas:0,stuur:0,sleepboot:{uit:true}});KM.klank('hoorn',.6,1.2);}},{tekst:'Zelf varen'}]});
     }});
     // zoveel beeld zit onder de balk en de stuurhut
     q.rand=()=>{const r=q.hut.ruimte(),top=$('s-aanmeren').querySelector('.balk').getBoundingClientRect().height+44;return{boven:top,onder:r.onder,links:r.links,rechts:r.rechts};};
-    const houder=el.querySelector('.havenbeeld');
-    try{q.beeld=KM.haven.open(houder,H,{rand:q.rand()});}catch(e){
+    const houder=el.querySelector('.havenbeeld'),vol=K.vulling(b),lading={vol:vol.deel,lading:vol.soort};
+    try{q.beeld=KM.haven.open(houder,H,{rand:q.rand(),lading:lading});}catch(e){
       if(KM.licht)throw e;console.warn('3D lukt niet, het lichte beeld neemt over',e);houder.innerHTML='';
-      haal('haven2d.js').then(()=>{if(!q.weg)q.beeld=KM.haven.open(houder,H,{rand:q.rand()});});
+      haal('haven2d.js').then(()=>{if(!q.weg)q.beeld=KM.haven.open(houder,H,{rand:q.rand(),lading:lading});});
     }
     const namen=s.reizen<=1?['aanmeren','stuurhut']:['aanmeren'];SITE_UITLEG(namen);
     let vorig=performance.now();const tip=el.querySelector('.opdracht span');let oudTip='';
@@ -165,8 +165,8 @@ SITE_HELP([
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],
-  [P+'bank','De bank helpt','Kom je geld te kort, dan schiet de bank een deel van je lading voor. Wat je verkoopt, betaalt eerst die <b>lening</b> af. Er komt elke dag wat rente bij.','breed'],
-  [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een <b>grijze haven</b> kan je boot niet.','breed'],
+  [P+'bank','De bank helpt','Is je eigen geld op, dan staat er op de markt <b>Leen</b>. Kies hoeveel je nog koopt: je leent en koopt in één tik. Terugbetalen doe je bij <b>Bank</b>, wanneer je zelf wil. Elke dag komt er rente bij.','breed'],
+  [P+'kaart','De zeekaart','Tik op een haven: je ziet hoeveel dagen het varen is, hoeveel brandstof je nodig hebt en wat ze er graag kopen. Naar een <b>grijze haven</b> kan je boot niet. Zoom met twee vingers, of tik op <b>Alle havens</b>.','breed'],
   ['Varen en aanmeren'],
   [P+'aanmeren','Aanmeren','Volg de <b>stippellijn</b> naar het vak aan de kade. Vaar traag, leg je boot evenwijdig en zet de telegraaf op stop. De trossen trekken je de laatste meter erin.','breed'],
   [P+'stuurhut','Wiel en telegraaf','Draai het <b>wiel</b> om te sturen; los draait het terug. Met de <b>telegraaf</b> kies je hoe hard je vaart. Een boot remt niet vanzelf: zet hem op tijd op stop of achter.','breed'],
@@ -177,6 +177,7 @@ SITE_HELP([
   [P+'tanken','Tanken','Elke dag varen kost brandstof. In elke haven kun je <b>bijtanken</b>, maar niet overal is het even duur. Is je tank te leeg, dan zegt de zeekaart dat voor je vertrekt.','breed'],
   [P+'werf','Schade en herstellen','Een klap tegen de kade of een storm geeft <b>schade</b>. Je boot wordt er trager van en stuurt moeilijker. De werf herstelt ze. Boven 80 procent mag je niet uitvaren.','breed'],
   [P+'winkel','De botenwinkel','Er zijn <b>11 boten</b>. Een grotere boot laadt meer, maar draait trager en kan niet in elke haven. Je oude boot ruil je in. Elke boot laadt andere waren.','breed'],
+  ['','Hoe vol is je boot?','Kijk naar de boot zelf: leeg ligt ze hoog op het water, en hoe meer je koopt, hoe meer <b>lading</b> je aan boord ziet liggen.'],
   ['','Zonder geld','Je kunt niet verliezen. Kan je niet meer uitvaren, dan is er werk aan de kade of lapt de werfbaas je boot gratis op.'],
   ['','Echte prijzen','De boten, waren en brandstof hebben richtprijzen uit 2026. Wat een haven meer of minder betaalt, is voor het spel verzonnen.'],
 ]);
