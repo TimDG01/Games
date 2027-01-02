@@ -82,6 +82,7 @@ const TEKENS={
  bank:'<path d="M3 9l9-5 9 5zM5 9v8M9.500 9v8M14.500 9v8M19 9v8M3 20h18M4 17h16"/>',
  boek:'<path d="M5 4h13v16H5zM5 8H3M5 12H3M5 16H3M9 8h6M9 12h6"/>',
  brief:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M12 2v4"/>',
+ hangar:'<path d="M3 20V10l9-6 9 6v10M7 20v-7h10v7M7 16.500h10"/>',
  boot:'<path d="M3 14h18l-3 6H6zM8 14V7h6v7M11 7V3"/>',
  sleutel:'<path d="M14 7l3-3 4 4-3 3zM15.500 9.500L5 20"/>'};
 ui.icoon=n=>'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true">'+(TEKENS[n]||'')+'</svg>';
@@ -175,16 +176,21 @@ ui.stuurhut=(houder,o)=>{o=o||{};const max=o.max||12;
  const wek=()=>{if(!raf)last=performance.now();start()};
  const hoek=(e,x)=>{const r=x.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2;return{h:Math.atan2(a,-b)*180/Math.PI,r:Math.hypot(a,b)/r.width}};
  const pak=(x,e)=>{e.preventDefault();try{x.setPointerCapture(e.pointerId)}catch(_){}};
- wiel.addEventListener('pointerdown',e=>{if(wv||e.button)return;pak(wiel,e);terug=false;const p=hoek(e,wiel);wv={id:e.pointerId,h:p.h,r:p.r}});
+ wiel.addEventListener('pointerdown',e=>{if(e.button)return;pak(wiel,e);terug=false;const p=hoek(e,wiel);wv={id:e.pointerId,h:p.h,r:p.r}});
  wiel.addEventListener('pointermove',e=>{if(!wv||e.pointerId!==wv.id)return;const p=hoek(e,wiel);let d=p.h-wv.h;d-=Math.round(d/360)*360;wv.h=p.h;if(p.r<.07||wv.r<.07){wv.r=p.r;return}wv.r=p.r;wh=Math.max(-WMAX,Math.min(WMAX,wh+d));toonWiel();meldWiel()});
  const wlos=e=>{if(!wv||e.pointerId!==wv.id)return;wv=null;if(wh){terug=true;wek()}};
  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>wiel.addEventListener(n,wlos));
  const trek=e=>{const p=hoek(e,tele);if(p.r<.06)return;let h=p.h;if(h>STANDEN[4].a)h=h>175?STANDEN[0].a:STANDEN[4].a;if(h<STANDEN[0].a)h=h<-175?STANDEN[4].a:STANDEN[0].a;
   if(hv.v&&Math.abs(h-hv.v)>140)h=hv.v;hv.v=h;let i=STANDEN.findIndex(s=>h<s.e);if(i<0)i=4;kies(i);hh=STANDEN[i].a+(h-STANDEN[i].a)*.35;toonHendel()}; // de hendel kleeft aan de vaste stand
- tele.addEventListener('pointerdown',e=>{if(hv||e.button)return;pak(tele,e);hv={id:e.pointerId,v:0};trek(e)});
+ tele.addEventListener('pointerdown',e=>{if(e.button)return;pak(tele,e);hv={id:e.pointerId,v:0};trek(e)});
  tele.addEventListener('pointermove',e=>{if(hv&&e.pointerId===hv.id)trek(e)});
  const hlos=e=>{if(!hv||e.pointerId!==hv.id)return;hv=null;wek()};
  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>tele.addEventListener(n,hlos));
+ // een iPhone meldt niet altijd dat een vinger weg is (melding, schermafbeelding, ander venster): een nieuwe vinger neemt dus altijd over, en alles gaat los zodra er geen vinger meer op het scherm is
+ const los=()=>{if(wv){wv=null;if(wh)terug=true;wek()}if(hv){hv=null;wek()}};
+ const geenVinger=e=>{if(e.touches&&!e.touches.length)los()},weggegaan=()=>{if(document.hidden)los()};
+ const LUISTER=[[window,'touchend',geenVinger],[window,'touchcancel',geenVinger],[window,'pointerup',e=>{wlos(e);hlos(e)}],[window,'pointercancel',e=>{wlos(e);hlos(e)}],[window,'blur',los],[window,'pagehide',los],[document,'visibilitychange',weggegaan]];
+ LUISTER.forEach(l=>l[0].addEventListener(l[1],l[2],true));
  ui.tik(sleep,()=>{if(o.sleepboot)o.sleepboot()});
  const zet=z=>{
   if(z.stuur!=null&&!wv&&Math.abs(z.stuur-gemeld)>.001){terug=false;gemeld=z.stuur;wh=z.stuur*WMAX;toonWiel()}
@@ -192,7 +198,7 @@ ui.stuurhut=(houder,o)=>{o=o||{};const max=o.max||12;
   if(z.knopen!=null){const k=Math.round(Math.abs(z.knopen)*10)/10;if(k!==kn){kn=k;naald.style.transform='rotate('+(-130+Math.min(1.03,k/max)*260).toFixed(1)+'deg)';const t=ui.getal(k,1);tel.textContent=t;meter.setAttribute('aria-label',t+' knopen')}}
   if(z.sleepboot){if(z.sleepboot.uit!=null)sleep.disabled=!!z.sleepboot.uit;if(z.sleepboot.prijs!=null)sprijs.textContent=z.sleepboot.prijs}};
  toonWiel();toonHendel();toonStand();zet({knopen:0});
- return{el,zet,ruimte(){const r=el.getBoundingClientRect();if(ui.gekanteld()){const a=$('.shblad').getBoundingClientRect(),b=$('.shblad.rechts').getBoundingClientRect();return{onder:0,links:a.width,rechts:b.width}}return{onder:r.height,links:0,rechts:0}},weg(){weg=true;cancelAnimationFrame(raf);if(el.parentNode)el.parentNode.removeChild(el)}}};
+ return{el,zet,los,ruimte(){const r=el.getBoundingClientRect();if(ui.gekanteld()){const a=$('.shblad').getBoundingClientRect(),b=$('.shblad.rechts').getBoundingClientRect();return{onder:0,links:a.width,rechts:b.width}}return{onder:r.height,links:0,rechts:0}},weg(){weg=true;cancelAnimationFrame(raf);LUISTER.forEach(l=>l[0].removeEventListener(l[1],l[2],true));if(el.parentNode)el.parentNode.removeChild(el)}}};
 
 /* ---------- zeekaart ---------- */
 const my=b=>Math.log(Math.tan(Math.PI/4+b*Math.PI/360))*180/Math.PI;

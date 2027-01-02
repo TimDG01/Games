@@ -220,7 +220,7 @@ span.kaartje.mijn{background:#8ff0a0}
   .wegwijzer{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.bord{width:49%;min-height:52px;margin-top:6px;padding:2px 8px}.bord>.teken{width:26px;height:26px;margin-right:8px}
   .bordtekst{display:block}.bordtekst b,.bordtekst small{display:block;text-align:left;margin:0}.bordtekst b{font-size:22px}.bordtekst small{font-size:17px;margin-top:3px}}
 @media (max-height:720px) and (orientation:portrait){.kadezicht{height:230px;background-position:50% -70px}.kaderand{height:60px}.kadeboot{bottom:44px}.toonkast{flex-basis:260px}
-  .bord{min-height:44px;margin-top:4px}.kadeboot{bottom:60px}}
+  .bord{min-height:38px;margin-top:3px;padding:0 8px}.bordtekst b{font-size:20px}.bordtekst small{font-size:16px;margin-top:1px}.kadeboot{bottom:60px}}
 @media (max-width:359px){.bord>.teken{display:none}}
 .opdracht{position:absolute;left:0;right:0;top:70px;top:calc(70px + var(--vt));z-index:10;display:flex;justify-content:center;pointer-events:none}
 .opdracht>span{padding:5px 12px;background:var(--nacht);font-size:22px}
@@ -274,3 +274,9 @@ span.kaartje.mijn{background:#8ff0a0}
 .opdrachtje .knop{width:100%;margin-top:12px}.opdrachtje.mijn{border-color:var(--geel)}
 .opnee{margin-top:8px;color:#ffb0a0}
 .opdeel{margin:14px 14px 0;color:var(--wit);font-size:24px;line-height:1.1}
+
+/* ---------- hangar ---------- */
+.hangarmaat{display:flex;align-items:center}.hmteken{flex:none;width:34px;margin-right:12px}.hmteken .teken{width:34px;height:34px}.hmtekst{flex:1;min-width:0;line-height:1.2}.hmtekst b,.hmtekst small{display:block}.hmtekst b{font-size:23px}.hmtekst small{font-size:18px;color:var(--zacht)}.hangarmaat .knop{flex:none;width:42%;margin:0}
+.hknoppen{display:flex;justify-content:space-between;margin-top:10px}.hknoppen .knop{width:49%;margin:0}.hverkoop{margin:12px 14px}.hverkoop .knop{width:100%}
+#s-hangar .peil{margin-bottom:10px}
+@media (max-height:480px) and (orientation:landscape){.bord{width:19%;min-height:46px}.bord>.teken{display:none}.bordtekst small{font-size:16px}}

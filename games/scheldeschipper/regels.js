@@ -138,7 +138,7 @@ function herstel(punten){   // zonder getal: alles, of zoveel je kan betalen
 }
 const ruilwaarde=b=>{b=b||actief();return Math.max(0,Math.round(type(b).prijs*G('ruilDeel')-herstelKost(b)));};
 const ladingWaarde=b=>(b||actief()).ruim.reduce((s,r)=>s+r.ton*r.prijs,0);
-const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduce((s,b)=>s+ruilwaarde(b)+ladingWaarde(b)+(b.kas||0),0));};
+const vermogen=()=>{const S=KM.S;return Math.round(S.geld-S.lening+S.boten.reduce((s,b)=>s+ruilwaarde(b)+ladingWaarde(b)+(b.kas||0),0)+(KM.hangar?KM.hangar.waarde():0));};
 
 /* ---------- boten ---------- */
 // mag je deze boot hier kopen? {ok, reden, betaal}

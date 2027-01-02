@@ -116,3 +116,8 @@ Rekenwerk in `opdrachten.js`, getallen in `KM.data.OPDRACHT`, bedacht voor het s
 - De vracht is van de klant en vult 15 tot 36 procent van het ruim. De beloning is 0,9 keer wat dat deel van het ruim op de beste route per dag verdient, maal het aantal dagen varen; bij haast 1,35 keer zoveel. Te laat: de helft.
 - Het loont omdat de vracht niets kost om te kopen, vooral als je nog weinig geld hebt of toch die kant op vaart.
 - Nagerekend (24 spellen): per boot ongeveer 10 tot 25 procent minder reizen tot de volgende boot, en ongeveer evenveel dagen in het hele spel. Met 1,3 in plaats van 0,9 ging het spel merkbaar te snel.
+
+## Hangars
+Rekenwerk in `hangar.js`, getallen in `KM.data.HANGARS` en `KM.data.STREKEN`, bedacht voor het spel. Een hangar per streek (vier streken), in een haven naar keuze; kopen kan enkel met eigen geld, uitbreiden kost het verschil en bij verkoop krijg je 80 procent terug.
+- Waren uit de hangar moeten via je boot naar de markt. Wat je in die haven zelf kocht, krijgt geen toeslag van kleine boten.
+- Er is geen huur: het nadeel is dat je geld vastzit. Nagerekend (24 spellen): een rekenspeler die bij elke dip een flink deel van zijn geld in de hangar steekt, doet langer over het spel dan een die alles in de handel houdt (919 tegen 654 dagen). De hangar maakt het spel dus niet te makkelijk; ze loont vooral bij een tekort.

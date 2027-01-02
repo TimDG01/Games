@@ -107,7 +107,7 @@ SC.S.aanmeren={open(el){
     const lus=n=>{
       if(q.weg)return;const stil=SP.stil();
       // staat het spel stil, teken dan nog even en laat de gsm daarna rusten: tien keer per seconde kijken of het weer verder gaat
-      if(!stil)q.rust=0;else if(++q.rust>10){vorig=n;setTimeout(()=>{if(!q.weg)q.raf=requestAnimationFrame(lus);},100);return;}
+      if(stil)q.hut.los();if(!stil)q.rust=0;else if(++q.rust>10){vorig=n;setTimeout(()=>{if(!q.weg)q.raf=requestAnimationFrame(lus);},100);return;}
       q.raf=requestAnimationFrame(lus);if(n-vorig<10.5)return;   // een scherm van 120 beelden per seconde krijgt er 60
       const dt=Math.min(.1,(n-vorig)/1000);vorig=n;
       if(!stil&&!q.klaar){
@@ -166,6 +166,7 @@ SITE_HELP([
   ['Zo speel je'],
   [P+'haven','De haven','Koop waren op de <b>markt</b>, kies op de <b>zeekaart</b> een haven en verkoop ze daar voor meer. Met de winst koop je een grotere boot.','breed'],
   ['','Opdrachten','Aan het prikbord bij <b>Opdrachten</b> hangen vrachten van klanten. Breng ze op tijd naar de juiste haven en je krijgt een beloning. De vracht kost niets, maar neemt plaats in je ruim. Te laat? Dan krijg je de helft.'],
+  ['','De hangar','In elke streek kan je <b>een hangar</b> kopen, in een haven naar keuze. Bewaar er waren en verkoop ze als de prijs stijgt. De zeekaart zegt hoeveel je hangar in een haven waard is.'],
   ['','Een tekort','Soms is er ergens te weinig van iets. Die haven betaalt dan enkele dagen <b>meer</b>. Je leest het bij aankomst, op de markt en op de <b>zeekaart</b>, met hoelang het nog duurt.'],
   [P+'markt','De markt','Tik op <b>+</b> om te kopen en op <b>−</b> om te verkopen. Vasthouden gaat sneller. Groen is goedkoop: dan koop je best. Prijzen veranderen elke dag.','breed'],
   [P+'direct','Recht aan de klant','Met je roeiboot verkoop je aan cafés en winkels op de kade. Waren uit een andere haven brengen daardoor <b>een kwart meer</b> op.','breed'],

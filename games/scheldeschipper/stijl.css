@@ -349,3 +349,9 @@ span.kaartje.mijn::before{background:radial-gradient(circle at 50% 11px,transpar
   .bord>.teken{flex:none;width:25px;height:25px}.bordtekst{min-width:0}.bordtekst b{font-size:20px}.bordtekst small{font-size:14.500px;line-height:1.15}
 }
 @media (max-width:345px){.bord>.teken{display:none}}
+
+/* ---------- hangar ---------- */
+#s-hangar{background:#5f3419 url(beeld/hout.webp) 0 0/512px}
+.hangarmaat{display:flex;align-items:center}.hmteken{flex:none;width:34px;margin-right:12px}.hmteken .teken{width:34px;height:34px}.hmtekst{flex:1;min-width:0;line-height:1.2}.hmtekst b,.hmtekst small{display:block}.hmtekst b{font-size:20px}.hmtekst small{font-size:15px;color:#5a4128}#s-hangar .goed{color:#1d5a35;font-weight:700}#s-hangar .slecht{color:#9b2216;font-weight:700}.hangarmaat .knop{flex:none;width:42%;margin:0}
+.hknoppen{display:flex;justify-content:space-between;margin-top:10px}.hknoppen .knop{width:49%;margin:0}.hverkoop{margin:12px 14px}.hverkoop .knop{width:100%}
+#s-hangar .peil{margin-bottom:10px}

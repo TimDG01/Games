@@ -68,6 +68,10 @@ D.TEKORT={kans:.1,rust:5,sterk:.55,minst:.04,extra:[3,8]};
 /* Opdrachten: aantal = briefjes per haven, deelMin/deelMax = deel van je ruim, sterk = zoveel keer wat dat deel van je ruim gewoonlijk verdient,
    spoed = zoveel keer meer als je meteen moet vertrekken, laat = dit deel krijg je als je te laat bent. Bedacht voor het spel. */
 D.OPDRACHT={aantal:3,deelMin:.15,deelMax:.36,sterk:.9,kansSpoed:.3,spoed:1.35,laat:.5};
+/* Hangars: een per streek, in een haven naar keuze. Prijzen bedacht voor het spel. HANGAR_TERUG = dit deel krijg je terug bij verkoop. */
+D.STREKEN=[{naam:'Schelde en Rijn',havens:['wetteren','antwerpen','rotterdam','duisburg']},{naam:'het noorden',havens:['hamburg','bergen']},{naam:'de Atlantische kust',havens:['bilbao','lissabon','casablanca']},{naam:'de Middellandse Zee',havens:['barcelona','napels']}];
+D.HANGARS=[{naam:'Berging',ton:3,prijs:1500},{naam:'Loods',ton:30,prijs:9000},{naam:'Hangar',ton:3000,prijs:180000},{naam:'Grote hangar',ton:40000,prijs:2400000},{naam:'Havenloods',ton:200000,prijs:14000000}];
+D.HANGAR_TERUG=.8;
 /* De vloot: vul = hoe vol een kapitein laadt, terug = op de beste lijn brengt een boot haar prijs pas na zoveel dagen op,
    hoogsteDeel = hoogstens dit deel van de handelswinst is voor de speler, slijt = schade per tocht,
    kansStorm = per tocht, herstelVanaf = bij zoveel schade naar de werf, hoogstens = boten samen met die van de speler. Bedacht voor het spel. */
